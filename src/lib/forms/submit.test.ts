@@ -178,7 +178,16 @@ describe("submitToHouse", () => {
     expect(result.ok).toBe(false);
   });
 
-  it("reports a network error with the house email as a fallback", async () => {
+  it("falls back to a plain form post when the JSON request is refused", async () => {
+    fetchMock.mockRejectedValueOnce(new TypeError("Failed to fetch")).mockResolvedValueOnce(new Response(null, { status: 0 }));
+    const result = await submitToHouse({ form: "contact", subject: "Contact", fields: { name: "A" } });
+    expect(result.ok).toBe(true);
+    const [, init] = fetchMock.mock.calls[1] as [string, RequestInit];
+    expect(init.mode).toBe("no-cors");
+    expect(init.body).toBeInstanceOf(URLSearchParams);
+  });
+
+  it("reports a network error with the house email when both attempts fail", async () => {
     fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
     const result = await submitToHouse({ form: "contact", subject: "Contact", fields: { name: "A" } });
     expect(result.ok).toBe(false);

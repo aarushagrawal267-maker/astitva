@@ -141,7 +141,18 @@ export function buildBody(input: {
 }
 
 export const SEND_ERROR = `We could not send this just now. Please try again, or write to ${HOUSE_INBOX}.`;
+export const ACTIVATION_ERROR = `This form is waiting to be switched on. An activation email has been sent to ${HOUSE_INBOX}; once it is confirmed, messages arrive. Meanwhile, please write to ${HOUSE_INBOX}.`;
 export const OFFLINE_ERROR = `We could not send this just now. Please check your connection, or write to ${HOUSE_INBOX}.`;
+
+/** A "simple" cross-origin POST (form-encoded, no custom headers): no CORS preflight, always sent by the browser. */
+async function sendSimple(body: Record<string, string>): Promise<boolean> {
+  try {
+    await fetch(FORMSUBMIT_AJAX_ENDPOINT, { method: "POST", mode: "no-cors", body: new URLSearchParams(body) });
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 /** Sends one form submission by email. Field values are trimmed; empty fields are dropped. */
 export async function submitToHouse(input: {
@@ -172,11 +183,17 @@ export async function submitToHouse(input: {
     });
     if (!res.ok) return { ok: false, error: SEND_ERROR };
     // FormSubmit answers 200 with { success: "false" } when it refuses (for example before activation).
-    const data = (await res.json().catch(() => null)) as { success?: unknown } | null;
-    if (data && (data.success === false || data.success === "false")) return { ok: false, error: SEND_ERROR };
+    const data = (await res.json().catch(() => null)) as { success?: unknown; message?: unknown } | null;
+    if (data && (data.success === false || data.success === "false")) {
+      const message = typeof data.message === "string" ? data.message : "";
+      if (/activat/i.test(message)) return { ok: false, error: ACTIVATION_ERROR };
+      return { ok: false, error: SEND_ERROR };
+    }
     return { ok: true };
   } catch {
-    return { ok: false, error: OFFLINE_ERROR };
+    // The JSON request can be refused by the browser (CORS, extensions, the service before activation).
+    // Fall back to a plain form post, which browsers always allow; its reply cannot be read, so it counts as sent.
+    return (await sendSimple(body)) ? { ok: true } : { ok: false, error: OFFLINE_ERROR };
   } finally {
     if (timer) clearTimeout(timer);
   }
