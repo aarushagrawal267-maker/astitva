@@ -7,3 +7,8 @@
 - Services gifting planner uses its own demo pieces → switch to src/content getPieces.
 - Account uses src/components/account/demo-data.ts → derive pieces/certificates from src/content (keep order/journal demo data, but piece references must match content slugs and certificate codes must match verify).
 - Auth pages and sign-out-form must not import src/server (frontend-only previews).
+- Piece gallery (src/components/piece/piece-gallery.tsx) needs PieceViewer {glb, poster, alt, sizeMB, heightCm} and SpinSet {frames, alt} from src/components/three/piece-viewer and spin-set.
+- src/proxy.ts redirects /account to sign-in when no session cookie → in frontend-only mode /account is a public demo preview; remove that redirect (keep it behind a flag for the later backend).
+- Nonce CSP on /bag, /checkout, /account, /search, /verify/<code> requires those routes to render dynamically (connection()) or they won't hydrate — verify in the browser that bag/checkout/search work; if not, use the static CSP for them in frontend-only mode.
+- tsconfig must include src/app/.well-known/**; add MAINTENANCE_MODE, MAINTENANCE_RETRY_AFTER, HSTS_PRELOAD, CORS_ALLOWED_ORIGINS, SECURITY_CONTACT, SENTRY_TRACES_SAMPLE_RATE, NEXT_PUBLIC_APP_ENV to .env.example.
+- robots.ts: per §18.3, don't block /account if spec says so — check §18.3.
