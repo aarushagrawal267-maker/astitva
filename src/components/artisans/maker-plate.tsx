@@ -29,7 +29,7 @@ export function MakerPlate({ image, label, craftName, district, state, since, is
           src={image}
           alt={`${label}, ${craftName}, ${district}, ${state}`}
           fill
-          priority={priority}
+          priority={priority ?? false}
           sizes={size === "hero" ? "(min-width: 1024px) 40vw, 100vw" : "(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"}
           className="object-cover"
         />

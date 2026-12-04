@@ -41,11 +41,13 @@ export async function writeGlb(name, surfaces, opts = {}) {
 
     const tx = bake(S);
     maxTex = Math.max(maxTex, tx.w, tx.h);
-    const q = opts.textureQuality ?? 86;
+    const q = S.material?.textureQuality ?? opts.textureQuality ?? 86;
     const [baseJ, ormJ, nrmJ] = await Promise.all([
       encodeJpeg(tx.base, tx.w, tx.h, q, true),
-      encodeJpeg(tx.orm, tx.w, tx.h, q - 4, true),
-      encodeJpeg(tx.nrm, tx.w, tx.h, Math.min(95, q + 4), false),
+      // ORM channels are independent data: no chroma subsampling.
+      encodeJpeg(tx.orm, tx.w, tx.h, Math.min(95, q + 4), false),
+      // Normals: high quality, 4:4:4, or 8×8 DCT blocks show in close-up reflections.
+      encodeJpeg(tx.nrm, tx.w, tx.h, Math.min(97, q + 10), false),
     ]);
     texBytes += baseJ.length + ormJ.length + nrmJ.length;
     const mk = (suffix, data) => doc.createTexture(`${S.name}-${suffix}`).setImage(new Uint8Array(data)).setMimeType("image/jpeg").setURI(`${S.name}-${suffix}.jpg`);

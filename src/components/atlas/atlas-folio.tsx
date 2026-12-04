@@ -1,11 +1,11 @@
 import Link from "next/link";
 import type { Craft, Maker, Piece } from "@/content/types";
 import { DemoBadge } from "@/components/ui";
-import { PieceCard } from "@/components/catalogue";
+import { PieceCard } from "@/components/catalogue/piece-card";
 import "./atlas.css";
 
 /** Arrival folio (§3.5 item 3): server-rendered from ?craft=. */
-export function AtlasFolio({ craft, pieces, makers, prev, next, family }: { craft: Craft; pieces: Piece[]; makers: Maker[]; prev?: Craft; next?: Craft; family?: string }) {
+export function AtlasFolio({ craft, pieces, makers, prev, next, family }: { craft: Craft; pieces: Piece[]; makers: Maker[]; prev?: Craft | undefined; next?: Craft | undefined; family?: string | undefined }) {
   const href = (c: Craft) => `/crafts?${new URLSearchParams({ craft: c.slug, ...(family ? { family } : {}) })}#folio`;
   const voice = makers.find((m) => m.statement);
   return (
@@ -28,7 +28,7 @@ export function AtlasFolio({ craft, pieces, makers, prev, next, family }: { craf
       </div>
       {pieces.length > 0 ? (
         <ul className="list-none p-0 mt-8 grid gap-6 grid-cols-1 sm:grid-cols-3">
-          {pieces.slice(0, 3).map((p) => <li key={p.slug}><PieceCard piece={p} /></li>)}
+          {pieces.slice(0, 3).map((p) => <li key={p.slug}><PieceCard piece={p} craft={craft} /></li>)}
         </ul>
       ) : (
         <p className="mt-8">Tell me when {craft.name} arrives — <Link className="link" href={`/crafts/${craft.slug}#notify`}>register interest</Link>.</p>

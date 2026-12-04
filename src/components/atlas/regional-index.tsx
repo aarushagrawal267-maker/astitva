@@ -21,7 +21,7 @@ export function buildStops(crafts: Craft[]): AtlasStop[] {
   return stops;
 }
 
-export function RegionalIndex({ stops, active, family, makerCounts }: { stops: AtlasStop[]; active?: string; family?: string; makerCounts: Record<string, number> }) {
+export function RegionalIndex({ stops, active, family, makerCounts }: { stops: AtlasStop[]; active?: string | undefined; family?: string | undefined; makerCounts: Record<string, number> }) {
   return (
     <nav aria-label="Craft Atlas index" className="atlas-plate p-4 sm:p-8">
       <p className="text-sm text-[var(--teak)] mb-4">A regional index, read from north to south as the house has assembled it.</p>

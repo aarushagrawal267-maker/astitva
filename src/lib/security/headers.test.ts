@@ -71,7 +71,7 @@ describe("next.config headers() rules", () => {
   const rules = buildHeaderRules(prod);
 
   it("every path gets the baseline", () => {
-    expect(headersFor(rules, "/").get("X-Content-Type-Options")).toBe("nosniff");
+    expect(headersFor(rules, "/about").get("X-Content-Type-Options")).toBe("nosniff");
     expect(headersFor(rules, "/piece/x").get("Strict-Transport-Security")).toBe(hstsHeader(prod));
   });
 

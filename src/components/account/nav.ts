@@ -17,12 +17,13 @@ export interface AccountSection {
 export const ACCOUNT_OVERVIEW = { href: "/account", label: "Overview" } as const;
 
 export const ACCOUNT_SECTIONS: readonly AccountSection[] = [
-  { href: "/account/orders", label: "Your pieces", description: "Orders and their making journals", ready: false },
-  { href: "/account/commissions", label: "Bespoke", description: "Requests, conversations and quotes", ready: false },
-  { href: "/account/certificates", label: "Your collection", description: "Certificates for the pieces you own", ready: false },
-  { href: "/account/wishlist", label: "Saved", description: "Pieces you have kept for later", ready: false },
-  { href: "/account/letters", label: "Letters", description: "Letters from the house about your pieces", ready: false },
-  { href: "/account/profile", label: "Details", description: "Name, email, password and privacy", ready: false },
+  { href: "/account/orders", label: "Your pieces", description: "Orders and their making journals", ready: true },
+  { href: "/account/commissions", label: "Bespoke", description: "Requests, conversations and quotes", ready: true },
+  { href: "/account/certificates", label: "Your collection", description: "Certificates for the pieces you own", ready: true },
+  { href: "/account/wishlist", label: "Saved", description: "Pieces you have kept for later", ready: true },
+  
+  { href: "/account/addresses", label: "Addresses", description: "Where your pieces are delivered", ready: true },
+  { href: "/account/profile", label: "Details", description: "Name, email, password and privacy", ready: true },
 ];
 
 export function readySections(): AccountSection[] {

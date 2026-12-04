@@ -1,0 +1,25 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import type { Piece } from "@/content/types";
+import { estimatedWeekOf } from "./format";
+
+/** The delivery week depends on today, so it is computed on the client (keeps the page static). */
+export function MakingLine({ piece }: { piece: Piece }) {
+  const [week, setWeek] = useState<string | null>(null);
+  useEffect(() => setWeek(estimatedWeekOf(piece)), [piece]);
+  const [a, b] = piece.leadWeeks;
+  return (
+    <div className="border-y border-[var(--color-line)] py-4">
+      <p className="flex flex-wrap items-baseline gap-x-2 text-[length:var(--text-small)]">
+        <span>Commissioned today</span>
+        <span aria-hidden="true">→</span>
+        <span className="sr-only">then</span>
+        <span>Estimated delivery, week of <span className="inline-block min-w-[9ch]">{week ?? "…"}</span></span>
+      </p>
+      <p className="mt-1 text-[length:var(--text-caption)] text-[var(--color-text-muted)]">
+        Made by hand over {a}–{b} weeks, then checked and shipped. <a className="link" href="/house/model">How made to order works</a>
+      </p>
+    </div>
+  );
+}

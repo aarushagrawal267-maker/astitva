@@ -17,7 +17,8 @@ function toHit(kind: string, r: Record<string, unknown>): Hit | null {
   if (!title) return null;
   const slug = r.slug as string | undefined;
   const href = (r.href as string | undefined) ?? (slug ? `${ROUTES[kind] ?? "/" + kind}/${slug}` : "/search");
-  return { kind, title, href, meta: (r.region ?? r.state ?? r.dek ?? r.summary) as string | undefined };
+  const meta = (r.region ?? r.state ?? r.dek ?? r.summary) as string | undefined;
+  return meta ? { kind, title, href, meta } : { kind, title, href };
 }
 
 function normalise(raw: unknown): Hit[] {

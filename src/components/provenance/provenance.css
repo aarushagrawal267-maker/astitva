@@ -1,0 +1,33 @@
+.verify-col { max-width: 560px; margin-inline: auto; padding: clamp(48px, 12vw, 192px) 16px 96px; }
+.verify-eyebrow { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-muted, inherit); }
+.verify-form { display: grid; gap: 12px; margin-top: 32px; }
+.verify-label { font-weight: 600; }
+.verify-hint, .muted { color: var(--ink-muted, inherit); font-size: 15px; }
+.verify-input { font-size: 32px; font-variant-numeric: tabular-nums; letter-spacing: .06em; width: 100%; min-height: 56px; }
+.verify-error { min-height: 1.5em; color: var(--error, #9b2c2c); }
+.tabular { font-variant-numeric: tabular-nums; }
+.verdict { display: grid; gap: 12px; padding-block: 24px; opacity: 1; animation: none; transition: none; }
+.verdict[data-tone="olive"] { color: var(--olive, inherit); }
+.verdict[data-tone="teak"] { color: var(--teak, inherit); }
+.verdict[data-tone="error"] { color: var(--error, inherit); }
+.verdict-h1 { color: var(--ink, inherit); font-size: clamp(28px, 5vw, 44px); line-height: 1.15; margin: 0; }
+.verdict-line { color: var(--ink, inherit); margin: 0; }
+.verdict-meta { display: flex; gap: 24px; color: var(--ink, inherit); margin: 0; }
+.verdict-meta dt { font-size: 13px; color: var(--ink-muted, inherit); }
+.verdict-meta dd { margin: 0; }
+.register-line { font-size: 13px; padding-block: 8px; border-block: 1px solid var(--brass, currentColor); }
+.verify-warning { font-size: 15px; }
+.folio { margin-top: 40px; display: grid; gap: 16px; position: relative; }
+.folio-head { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+.folio-seal { width: 56px; }
+.folio-grid { display: grid; gap: 8px; margin: 0; }
+.folio-row { display: grid; grid-template-columns: minmax(120px, 40%) 1fr; gap: 16px; }
+.folio-row dt { color: var(--ink-muted, inherit); }
+.folio-row dd { margin: 0; }
+.folio-makers, .plain-list { padding-left: 1.2em; margin: 0; }
+.check-yourself { margin-top: 40px; border-top: 1px solid var(--rule, currentColor); padding-top: 16px; }
+.check-yourself summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.payload { overflow-x: auto; font-size: 13px; max-height: 320px; padding: 12px; background: var(--paper-2, transparent); }
+.demo-codes { margin-top: 48px; font-size: 15px; }
+.demo-codes ul { padding-left: 1.2em; }
+@media (max-width: 480px) { .folio-row { grid-template-columns: 1fr; gap: 0; } .verdict-meta { flex-direction: column; gap: 8px; } }

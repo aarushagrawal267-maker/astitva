@@ -27,10 +27,11 @@ export function contentNavigation(options: { viewingRoomOpen?: boolean } = {}): 
     if (item.kind !== "menu") return item;
     if (item.id === "crafts" && crafts.length) {
       const first = crafts[0]!;
+      const { emptyText: _unused, ...rest } = item;
+      void _unused;
       const menu: NavMenu = {
-        ...item,
+        ...rest,
         groups: [...byRegion.values()],
-        emptyText: undefined,
         plate: {
           src: first.image,
           alt: `${first.name}, ${first.region}`,
@@ -59,7 +60,7 @@ export function contentNavigation(options: { viewingRoomOpen?: boolean } = {}): 
               }
             : g,
         ),
-        plate: lead
+        plate: (lead
           ? {
               src: lead.images.hero,
               alt: lead.title,
@@ -69,10 +70,11 @@ export function contentNavigation(options: { viewingRoomOpen?: boolean } = {}): 
                 .filter(Boolean)
                 .join(" · "),
               isDemo: true,
-              honestyLabel: lead.model ? "3D render" : undefined,
+              ...(lead.model ? { honestyLabel: "3D render" } : {}),
             }
-          : undefined,
+          : undefined) as NavMenu["plate"] & object,
       };
+      if (!menu.plate) delete menu.plate;
       return menu;
     }
     return item;

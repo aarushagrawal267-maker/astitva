@@ -35,26 +35,6 @@ function SearchControl({ compact = false }: { compact?: boolean }) {
   );
 }
 
-function BagControl({ count, compact = false }: { count: number | null | undefined; compact?: boolean }) {
-  const known = typeof count === "number";
-  const name = known ? shellCopy.bagAccessible(count) : shellCopy.bag;
-  return (
-    <NextLink href="/bag" prefetch={false} className="hdr-control" aria-label={name}>
-      {/* Mobile and lintel: glyph plus a tabular numeral in one 44 × 44 target; no bubble. */}
-      <span className={compact ? "inline-flex items-center gap-1" : "hdr-mobile inline-flex items-center gap-1"} aria-hidden="true">
-        <BagGlyph />
-        {known ? <span className="hdr-control__count">{count}</span> : null}
-      </span>
-      {compact ? null : (
-        <span className="hdr-desktop" aria-hidden="true">
-          {shellCopy.bag}
-          {known ? <span className="hdr-control__count">&nbsp;({count})</span> : null}
-        </span>
-      )}
-    </NextLink>
-  );
-}
-
 export function SiteHeader({ items, mobileSecondary, utilities = {}, announcement }: SiteHeaderProps) {
   return (
     <>
