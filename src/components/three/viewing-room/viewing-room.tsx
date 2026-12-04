@@ -33,13 +33,13 @@ const noopSubscribe = () => () => undefined;
 const searchSnapshot = () => window.location.search;
 const mountedSnapshot = () => true;
 
-class SceneBoundary extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
+class SceneBoundary extends Component<{ onError: (error: unknown) => void; children: ReactNode }, { failed: boolean }> {
   override state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
   }
-  override componentDidCatch() {
-    this.props.onError();
+  override componentDidCatch(error: unknown) {
+    this.props.onError(error);
   }
   override render() {
     return this.state.failed ? null : this.props.children;
@@ -264,11 +264,28 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
     requestAnimationFrame(() => document.getElementById("room-sheet")?.scrollIntoView());
   }, []);
 
+  // A scene error is retried once in safe mode (basic shaders); a second error is reported with its reason.
+  const sceneErrors = useRef(0);
+  const handleSceneError = useCallback((error: unknown) => {
+    sceneErrors.current += 1;
+    const reason = error instanceof Error ? error.message : String(error);
+    console.error("Viewing Room scene error", error);
+    if (sceneErrors.current === 1) {
+      setRoomLite(true);
+      setRoomSafe(true);
+      setReady(false);
+      setSceneKey((k) => k + 1);
+      return;
+    }
+    fail(`The 3D room could not load on this device — here are the same pieces. (Reason: ${reason.slice(0, 180)})`);
+  }, [fail]);
+
+
   // a stuck load falls back rather than spinning (no retry loop)
   useEffect(() => {
     if (phase !== "room" || ready || progress.active) return;
     // Only give up when nothing is still downloading and the room has not drawn for 45 s.
-    const t = window.setTimeout(() => fail("The 3D room could not load on this device — here are the same pieces."), 45000);
+    const t = window.setTimeout(() => fail("The 3D room took too long to load on this device — here are the same pieces. (Reason: timed out)"), 45000);
     return () => window.clearTimeout(t);
   }, [phase, ready, fail, progress.active]);
 
@@ -484,7 +501,7 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
         ) : null}
         {phase === "room" && !contextLost ? (
           <div className="vr-canvas">
-            <SceneBoundary key={sceneKey} onError={() => fail("The 3D room could not load on this device — here are the same pieces.")}>
+            <SceneBoundary key={sceneKey} onError={handleSceneError}>
               <RoomScene
                 stops={stops}
                 view={view}
