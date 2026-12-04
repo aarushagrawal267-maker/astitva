@@ -1,15 +1,29 @@
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+
+test.beforeEach(async ({ context, baseURL }) => {
+  await context.addCookies([{ name: "astitva_consent", value: "v1.a0", url: baseURL ?? "http://localhost:3100" }]);
+});
+
 test("legal pages show draft banner", async ({ page }) => {
   await page.goto("/legal/terms");
   await expect(page.getByText("Draft — pending counsel review")).toBeVisible();
   await expect(page.locator("h1")).toHaveCount(1);
 });
+
 test("impact shows no invented figures", async ({ page }) => {
   await page.goto("/impact");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("What reaches the makers");
   await expect(page.getByText(/appears once real, verified records exist/).first()).toBeVisible();
 });
-test("journal index links to a post with demo badge", async ({ page }) => {
+
+test("journal sits under About Us and its index opens a post", async ({ page }) => {
   await page.goto("/journal");
-  await page.locator("main a[href^='/journal/']").first().click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Journal");
+  await expect(page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "About Us" })).toHaveAttribute(
+    "href",
+    /\/about$/,
+  );
+  await page.getByRole("region", { name: "Essays" }).getByRole("article").first().getByRole("link").click();
+  await expect(page).toHaveURL(/\/journal\/[^/]+$/);
   await expect(page.locator("h1")).toHaveCount(1);
 });

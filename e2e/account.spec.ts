@@ -1,6 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
+// Consent is pre-set so the panel never overlaps the forms. "Email" is matched exactly: the footer
+// newsletter field is labelled "Email address".
+test.beforeEach(async ({ context, baseURL }) => {
+  await context.addCookies([{ name: "astitva_consent", value: "v1.a0", url: baseURL ?? "http://localhost:3100" }]);
+});
+
 /**
  * Sign-in pages in FRONTEND-ONLY MODE (§3.21): forms validate in the browser, show their success states
  * labelled "Preview — accounts are not live yet", and sign-in opens the demonstration account.
@@ -14,13 +20,13 @@ test("register shows field errors, then the preview success state", async ({ pag
   await page.goto("/register");
   await expect(page.getByRole("heading", { level: 1, name: "Create an account" })).toBeVisible();
   await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page.getByLabel("Name")).toBeFocused();
-  const email = page.getByLabel("Email");
+  await expect(page.getByLabel("Name", { exact: true })).toBeFocused();
+  const email = page.getByLabel("Email", { exact: true });
   await expect(email).toHaveAttribute("aria-invalid", "true");
   const describedBy = (await email.getAttribute("aria-describedby")) ?? "";
   await expect(page.locator(`[id="${describedBy.split(" ").at(-1)}"]`)).toContainText("Enter your email address.");
 
-  await page.getByLabel("Name").fill("Account Preview");
+  await page.getByLabel("Name", { exact: true }).fill("Account Preview");
   await email.fill("client@example.test");
   await page.getByLabel("Password", { exact: true }).fill("a quiet morning in the workshop");
   await expect(page.getByRole("checkbox", { name: /letters from the house/i })).not.toBeChecked();
@@ -35,19 +41,19 @@ test("sign in opens the demonstration account; sign out returns to sign in", asy
   await page.goto("/login");
   await expect(page.getByTestId("preview-note")).toContainText(PREVIEW);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByLabel("Email")).toBeFocused();
-  await page.getByLabel("Email").fill("client@example.test");
+  await expect(page.getByLabel("Email", { exact: true })).toBeFocused();
+  await page.getByLabel("Email", { exact: true }).fill("client@example.test");
   await page.getByLabel("Password", { exact: true }).fill("anything");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/account$/);
   await expect(page.getByTestId("account-email")).toBeVisible();
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.getByRole("main").getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/login$/);
 });
 
 test("sign in keeps only same-site return paths", async ({ page }) => {
   await page.goto("/login?next=https://evil.example");
-  await page.getByLabel("Email").fill("client@example.test");
+  await page.getByLabel("Email", { exact: true }).fill("client@example.test");
   await page.getByLabel("Password", { exact: true }).fill("anything");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/account$/);
@@ -55,17 +61,17 @@ test("sign in keeps only same-site return paths", async ({ page }) => {
 
 test("forgot, reset and confirm show preview states", async ({ page }) => {
   await page.goto("/forgot-password");
-  await page.getByLabel("Email").fill("client@example.test");
+  await page.getByLabel("Email", { exact: true }).fill("client@example.test");
   await page.getByRole("button", { name: "Send the link" }).click();
   await expect(page.getByTestId("sent-notice")).toContainText(PREVIEW);
 
   await page.goto("/reset-password");
   await expect(page.getByTestId("link-problem")).toBeVisible();
   await page.goto("/reset-password?token=abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG");
-  await page.getByLabel("New password").fill("short");
+  await page.getByLabel("New password", { exact: true }).fill("short");
   await page.getByRole("button", { name: "Set new password" }).click();
   await expect(page.getByText("Use at least 10 characters.")).toBeVisible();
-  await page.getByLabel("New password").fill("a long enough new phrase");
+  await page.getByLabel("New password", { exact: true }).fill("a long enough new phrase");
   await page.getByRole("button", { name: "Set new password" }).click();
   await expect(page.getByTestId("sent-notice")).toContainText(PREVIEW);
 

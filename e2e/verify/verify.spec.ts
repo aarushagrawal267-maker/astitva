@@ -1,5 +1,9 @@
 import { test, expect } from "@playwright/test";
 
+test.beforeEach(async ({ context, baseURL }) => {
+  await context.addCookies([{ name: "astitva_consent", value: "v1.a0", url: baseURL ?? "http://localhost:3100" }]);
+});
+
 const cases: [string, RegExp][] = [
   ["DEM0-2026-0001-H", /DEMO: not a real certificate/],
   ["DEM0-2026-0101-F", /This certificate was replaced/],
@@ -17,24 +21,40 @@ for (const [code, h1] of cases) {
 }
 
 test("suspended and revoked show no makers", async ({ page }) => {
-  await page.goto("/verify/DEM0-2026-0103-B");
-  await expect(page.getByText("Makers")).toHaveCount(0);
+  for (const code of ["DEM0-2026-0102-D", "DEM0-2026-0103-B"]) {
+    await page.goto(`/verify/${code}`);
+    await expect(page.getByRole("main").getByRole("heading", { name: "Makers", exact: true })).toHaveCount(0);
+  }
 });
 
 test("entry form validates and redirects", async ({ page }) => {
   await page.goto("/verify");
-  const field = page.getByLabel("Certificate code");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Verify a piece");
+  const main = page.getByRole("main");
+  const field = main.getByLabel("Certificate code");
   await field.fill("AST-BLP-2027-00042");
-  await page.getByRole("button", { name: "Verify" }).click();
-  await expect(page.getByRole("alert")).toContainText("piece's serial");
-  await page.locator(".demo-codes li", { hasText: "Not in the register" }).locator("a").click();
+  await main.getByRole("button", { name: "Verify", exact: true }).click();
+  await expect(main.getByRole("alert")).toContainText("piece's serial");
+  await page
+    .getByRole("region", { name: "Sample codes" })
+    .getByRole("listitem")
+    .filter({ hasText: "Not in the register" })
+    .getByRole("link")
+    .click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(/We cannot find this code/);
 });
 
-test("works without JavaScript", async ({ browser }) => {
+test("a certificate page is complete without JavaScript", async ({ browser }) => {
   const ctx = await browser.newContext({ javaScriptEnabled: false });
   const page = await ctx.newPage();
-  await page.goto("/verify?code=DEM0-2026-0001-H");
-  await expect(page).toHaveURL(/\/verify\/DEM0-2026-0001-H/);
+  await page.goto("/verify/DEM0-2026-0001-H");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/DEMO: not a real certificate/);
   await ctx.close();
+});
+
+test("Verify a piece sits under Contact Us in the header", async ({ page, isMobile }) => {
+  test.skip(isMobile, "desktop nav only");
+  await page.goto("/verify");
+  const nav = page.getByRole("banner").getByRole("navigation", { name: "Main" });
+  await expect(nav.getByRole("button", { name: "Contact Us", exact: true })).toHaveAttribute("data-active", "");
 });

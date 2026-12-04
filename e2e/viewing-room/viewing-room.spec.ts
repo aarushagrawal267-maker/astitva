@@ -1,42 +1,124 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
-/** Viewing Room journeys (§3.28): threshold, List view without JS, entering the room, stops, panel, Close. */
+/**
+ * 3D Viewing Room (RESTRUCTURE_PLAN §4): a full-screen lamp-lit threshold with "Enter the room" and
+ * "View as list"; the room itself; the list view (the Room Sheet), complete without JavaScript.
+ */
+
+const PREVIEW_NOTICE = "Preview site · all pieces, makers and prices are demonstrations";
+
+test.beforeEach(async ({ context, baseURL }) => {
+  await context.addCookies([{ name: "astitva_consent", value: "v1.a0", url: baseURL ?? "http://localhost:3100" }]);
+});
+
+function roomSheet(page: Page) {
+  return page.getByRole("region", { name: "The Room Sheet" });
+}
 
 test("threshold and Room Sheet are server-rendered", async ({ page }) => {
   await page.goto("/viewing-room");
+  await expect(page.locator("h1")).toHaveCount(1);
   await expect(page.getByRole("heading", { level: 1, name: "The Viewing Room" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "The Room Sheet" })).toBeVisible();
-  await expect(page.locator("#room-sheet li.vr-entry")).toHaveCount(7);
-  await expect(page.locator("[data-demo-ribbon]")).toBeVisible();
+  const threshold = page.getByRole("region", { name: "The Viewing Room", exact: true });
+  await expect(threshold.getByText("3D Viewing Room · The Haveli Alcove")).toBeVisible();
+  // After hydration: Enter the room (WebGL 2), Load the 3D room (save-data), or a notice (no WebGL).
+  await expect(
+    threshold
+      .getByRole("button", { name: "Enter the room", exact: true })
+      .or(threshold.getByRole("button", { name: /^Load the 3D room/ }))
+      .or(threshold.getByText("3D is not available in this browser", { exact: false })),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "Skip to list of pieces" })).toHaveAttribute("href", /#room-sheet$/);
+
+  const sheet = roomSheet(page);
+  await expect(sheet.getByRole("heading", { level: 2, name: "The Room Sheet" })).toBeVisible();
+  const entries = sheet.getByRole("listitem");
+  expect(await entries.count()).toBeGreaterThanOrEqual(4);
+  await expect(sheet.getByRole("link", { name: "View the piece" })).toHaveCount(await entries.count());
+  // The one site-wide preview line; no per-page ribbon and no DEMO pills.
+  await expect(page.getByRole("note").filter({ hasText: PREVIEW_NOTICE })).toHaveCount(1);
+  await expect(page.locator("[data-demo-ribbon]")).toHaveCount(0);
+  await expect(page.locator("[data-demo-badge]")).toHaveCount(0);
+});
+
+test("a Room Sheet entry opens its piece", async ({ page }) => {
+  await page.goto("/viewing-room");
+  const first = roomSheet(page).getByRole("listitem").first();
+  await expect(first.getByRole("heading", { level: 3 })).toBeVisible();
+  await expect(first.getByRole("link", { name: "Show in the room" })).toHaveAttribute("href", /\/viewing-room\?piece=[^&]+$/);
+  await first.getByRole("link", { name: "View the piece" }).click();
+  await expect(page).toHaveURL(/\/piece\/[^/]+$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
 });
 
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
   test("List view is complete", async ({ page }) => {
     await page.goto("/viewing-room");
-    await expect(page.getByRole("link", { name: "View the piece" }).first()).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "The Viewing Room" })).toBeVisible();
+    const sheet = roomSheet(page);
+    await expect(sheet.getByRole("link", { name: "View the piece" }).first()).toBeVisible();
+    await expect(sheet.getByRole("link", { name: "View the piece" })).toHaveCount(await sheet.getByRole("listitem").count());
+  });
+
+  test("threshold offers Enter the room and View as list; View as list moves to the Room Sheet", async ({ page }) => {
+    await page.goto("/viewing-room");
+    const threshold = page.getByRole("region", { name: "The Viewing Room", exact: true });
+    // Server HTML: the button waits for the capability probe, so it is present but disabled.
+    await expect(threshold.getByRole("button", { name: "Enter the room", exact: true })).toBeVisible();
+    const list = threshold.getByRole("link", { name: "View as list" });
+    await expect(list).toHaveAttribute("href", /#room-sheet$/);
+    await list.click();
+    await expect(page).toHaveURL(/#room-sheet$/);
+    await expect(roomSheet(page).getByRole("heading", { level: 2, name: "The Room Sheet" })).toBeInViewport();
   });
 });
 
 test("enter, move between pieces, open details, close", async ({ page }) => {
   await page.goto("/viewing-room");
-  const enter = page.getByRole("button", { name: "Enter" });
-  test.skip(!(await enter.isVisible().catch(() => false)), "No WebGL 2 in this browser");
+  const threshold = page.getByRole("region", { name: "The Viewing Room", exact: true });
+  const enter = threshold.getByRole("button", { name: "Enter the room", exact: true });
+  const load = threshold.getByRole("button", { name: /^Load the 3D room/ });
+  const unavailable = threshold.getByText("3D is not available in this browser", { exact: false });
+  await expect(enter.or(load).or(unavailable)).toBeVisible();
+  if (await load.isVisible()) await load.click();
+  test.skip(!(await enter.isVisible()), "No WebGL 2 in this browser");
+  await expect(enter).toBeEnabled();
   await enter.click();
-  await expect(page.getByRole("button", { name: "Close", exact: true })).toBeVisible();
-  await page.getByRole("button", { name: /^Piece 1 of 7/ }).click();
-  await expect(page.locator("[aria-live=polite]")).toContainText("Piece 1 of 7");
+
+  const close = page.getByRole("button", { name: "Close", exact: true });
+  await expect(close).toBeVisible();
+  const index = page.getByRole("list", { name: "Pieces in the room" });
+  const n = await index.getByRole("button").count();
+  expect(n).toBeGreaterThan(1);
+  await expect(index.getByRole("button")).toHaveCount(await roomSheet(page).getByRole("listitem").count());
+
+  const live = page.locator(".vr-stage").locator('[aria-live="polite"]');
+  await index.getByRole("button", { name: new RegExp(`^Piece 1 of ${n}:`) }).click();
+  await expect(live).toContainText(`Piece 1 of ${n}`);
   await expect(page).toHaveURL(/piece=/);
-  await page.getByRole("button", { name: "Details" }).click();
-  await expect(page.getByRole("complementary")).toContainText("View the piece");
-  await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "Next" }).click();
-  await expect(page.locator("[aria-live=polite]")).toContainText("Piece 2 of 7");
-  await page.getByRole("button", { name: "Close", exact: true }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+
+  await page.getByRole("button", { name: "Details", exact: true }).click();
+  const panel = page.getByRole("complementary", { name: /^About / });
+  await expect(panel).toContainText("View the piece");
+  await panel.getByRole("button", { name: "Close details" }).click();
+  await expect(panel).toBeHidden();
+
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(live).toContainText(`Piece 2 of ${n}`);
+  await close.click();
+  await expect(page.getByRole("heading", { level: 1, name: "The Viewing Room" })).toBeVisible();
+  await expect(threshold.getByRole("button", { name: `Return to the Viewing Room, piece 2 of ${n}` })).toBeVisible();
 });
 
 test("unknown ?piece= shows a notice", async ({ page }) => {
   await page.goto("/viewing-room?piece=not-a-piece");
   await expect(page.getByText("That piece is no longer in the room.")).toBeVisible();
+});
+
+test("3D Viewing Room is the active item in the header", async ({ page, isMobile }) => {
+  test.skip(isMobile, "desktop nav only");
+  await page.goto("/viewing-room");
+  const link = page.getByRole("banner").getByRole("navigation", { name: "Main" }).getByRole("link", { name: "3D Viewing Room", exact: true });
+  await expect(link).toHaveAttribute("aria-current", "page");
 });

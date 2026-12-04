@@ -1,5 +1,9 @@
 import { expect, test } from "@playwright/test";
 
+test.beforeEach(async ({ context, baseURL }) => {
+  await context.addCookies([{ name: "astitva_consent", value: "v1.a0", url: baseURL ?? "http://localhost:3100" }]);
+});
+
 test.describe("account preview", () => {
   test("overview shows the demo customer and the preview band", async ({ page }) => {
     await page.goto("/account");

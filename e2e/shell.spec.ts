@@ -1,20 +1,47 @@
 import { expect, test } from "@playwright/test";
 
-// Public shell (§4.1.1, §4.3, §4.9, §4.12). Consent is pre-set so the panel never overlaps controls.
+// Public shell (RESTRUCTURE_PLAN §1–§3): landmarks, the one preview line, the footer columns, the skip
+// link and the 404. Consent is pre-set so the panel never overlaps controls. The header navigation and
+// its menus are covered in e2e/navigation/navigation.spec.ts.
 test.beforeEach(async ({ context, baseURL }) => {
   await context.addCookies([{ name: "astitva_consent", value: "v1.a0", url: baseURL ?? "http://localhost:3100" }]);
 });
 
-test("home renders with one H1, landmarks and the promise", async ({ page }) => {
+const PREVIEW_NOTICE = "Preview site · all pieces, makers and prices are demonstrations";
+
+test("home renders with one H1, landmarks and the single preview line", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Identity, made by hand.");
   await expect(page.locator("h1")).toHaveCount(1);
   await expect(page.getByRole("banner")).toBeVisible();
   await expect(page.getByRole("main")).toBeVisible();
   await expect(page.getByRole("contentinfo")).toBeVisible();
-  for (const word of ["Signed", "Numbered", "Traceable", "Fairly paid"]) {
-    await expect(page.getByRole("main").getByText(word, { exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Astitva, home" }).first()).toHaveAttribute("href", /\/$/);
+  // One site-wide notice under the header; no per-item DEMO pills (§2).
+  await expect(page.getByRole("note").filter({ hasText: PREVIEW_NOTICE })).toHaveCount(1);
+  await expect(page.getByText("Preview environment")).toHaveCount(0);
+  await expect(page.locator("[data-demo-badge]")).toHaveCount(0);
+});
+
+test("the preview line sits under the header on every kind of page", async ({ page }) => {
+  for (const route of ["/collections", "/crafts", "/artisans", "/about", "/contact", "/journal", "/verify"]) {
+    await page.goto(route);
+    await expect(page.getByRole("note").filter({ hasText: PREVIEW_NOTICE }), route).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 }), route).toHaveCount(1);
   }
+});
+
+test("footer has the four columns, ship-to and the quiet preview line", async ({ page }) => {
+  await page.goto("/");
+  const footer = page.getByRole("contentinfo");
+  const columns = footer.getByRole("navigation", { name: "Site" });
+  for (const heading of ["Shop", "About Us", "Client care", "Legal"]) {
+    await expect(columns.getByRole("heading", { level: 2, name: heading, exact: true })).toBeVisible();
+  }
+  await expect(columns.getByRole("link", { name: "Our story" })).toHaveAttribute("href", /\/about$/);
+  await expect(columns.getByRole("link", { name: "Contact Us" })).toHaveAttribute("href", /\/contact$/);
+  await expect(footer.getByRole("heading", { name: "Shipping and currency" })).toBeVisible();
+  await expect(footer.getByText("Preview — demonstration content")).toBeVisible();
 });
 
 test("skip link is the first stop and moves focus to main", async ({ page }) => {
@@ -26,43 +53,10 @@ test("skip link is the first stop and moves focus to main", async ({ page }) => 
   await expect(page.locator("#main")).toBeFocused();
 });
 
-test("mobile menu opens, traps focus, drills in and closes on Escape", async ({ page, isMobile }) => {
-  test.skip(!isMobile, "mobile header only");
-  await page.goto("/");
-  const trigger = page.getByRole("button", { name: "Menu", exact: true });
-  await trigger.click();
-  const sheet = page.getByRole("dialog", { name: "Menu" });
-  await expect(sheet).toBeVisible();
-  for (let i = 0; i < 25; i++) {
-    await page.keyboard.press("Tab");
-    expect(await sheet.evaluate((el) => el.contains(document.activeElement))).toBe(true);
-  }
-  await sheet.getByRole("button", { name: "The House" }).click();
-  await expect(sheet.getByRole("heading", { name: "The House", level: 2 })).toBeFocused();
-  await sheet.getByRole("button", { name: "All menus" }).click();
-  await expect(sheet.getByRole("button", { name: "The House" })).toBeFocused();
-  await page.keyboard.press("Escape");
-  await expect(sheet).toBeHidden();
-  await expect(trigger).toBeFocused();
-});
-
-test("desktop menu opens by keyboard and closes on Escape", async ({ page, isMobile }) => {
-  test.skip(isMobile, "desktop nav only");
-  await page.goto("/");
-  const trigger = page.getByRole("navigation", { name: "Main" }).getByRole("button", { name: "The House" });
-  await trigger.focus();
-  await page.keyboard.press("Enter");
-  await expect(trigger).toHaveAttribute("aria-expanded", "true");
-  await expect(page.getByRole("link", { name: /Verify a piece/ }).first()).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(trigger).toHaveAttribute("aria-expanded", "false");
-  await expect(trigger).toBeFocused();
-});
-
 test("unknown URL renders the 404 with status 404", async ({ page }) => {
   const response = await page.goto("/this-page-does-not-exist-shell");
   expect(response?.status()).toBe(404);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nothing stands here now.");
   await expect(page.getByRole("search")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Verify a piece" }).first()).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Begin again" }).getByRole("link", { name: "Verify a piece" })).toBeVisible();
 });

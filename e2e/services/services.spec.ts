@@ -1,5 +1,11 @@
 import { expect, test } from "@playwright/test";
 
+/** Bespoke / Gifting / Trade / Partners (RESTRUCTURE_PLAN §4): PageHeader + Sections, ending in the enquiry form. */
+
+test.beforeEach(async ({ context, baseURL }) => {
+  await context.addCookies([{ name: "astitva_consent", value: "v1.a0", url: baseURL ?? "http://localhost:3100" }]);
+});
+
 const pages = [
   { path: "/bespoke", h1: /Commission something/, submit: "Send your brief" },
   { path: "/gifting", h1: /A gift with a maker/, submit: "Send gifting request" },
@@ -12,20 +18,22 @@ for (const p of pages) {
     await page.goto(p.path);
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(p.h1);
-    await page.getByRole("button", { name: p.submit }).click();
-    await expect(page.getByText(/Check \d+ answers? below/)).toBeVisible();
+    const form = page.getByRole("form", { name: p.submit });
+    await form.getByRole("button", { name: p.submit }).click();
+    await expect(form.getByText(/Check (\d+ answers|one answer) below/)).toBeVisible();
   });
 }
 
 test("partners: valid enquiry shows preview success with reference", async ({ page }) => {
   await page.goto("/partners");
-  await page.getByLabel("Your name").fill("Meera Das");
-  await page.getByLabel("Phone or WhatsApp").fill("+91 98200 00000");
-  await page.getByLabel("You are filling this in as").selectOption("A cluster coordinator");
-  await page.getByLabel("Craft").fill("Kantha embroidery");
-  await page.getByLabel("Village or district, and state").fill("Bolpur, West Bengal");
-  await page.getByLabel(/You may contact me/).check();
-  await page.getByRole("button", { name: "Express interest" }).click();
+  const form = page.getByRole("form", { name: "Express interest" });
+  await form.getByLabel("Your name", { exact: true }).fill("Meera Das");
+  await form.getByLabel("Phone or WhatsApp", { exact: true }).fill("+91 98200 00000");
+  await form.getByLabel("You are filling this in as", { exact: true }).selectOption("A cluster coordinator");
+  await form.getByLabel("Craft", { exact: true }).fill("Kantha embroidery");
+  await form.getByLabel("Village or district, and state", { exact: true }).fill("Bolpur, West Bengal");
+  await form.getByLabel(/You may contact me/).check();
+  await form.getByRole("button", { name: "Express interest" }).click();
   await expect(page.getByText("Preview — enquiries are not sent yet").first()).toBeVisible();
   await expect(page.getByTestId("enquiry-reference")).toHaveText(/^PTN-\d{4}-\d{4}$/);
 });
