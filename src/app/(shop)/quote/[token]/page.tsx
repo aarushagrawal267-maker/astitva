@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { PageHeader, Section } from "@/components/system";
 import { formatInr } from "@/components/commerce/format";
 import { TestModeBanner } from "@/components/commerce/test-mode-banner";
 
@@ -21,25 +22,39 @@ async function QuoteReference({ params }: { params: Params }) {
   return <>Quote {token.slice(0, 12)}</>;
 }
 
+const ROWS: [string, string][] = [
+  ["Piece", "Hand-painted Pattachitra scroll, 120 × 60 cm"],
+  ["Lead time", "10–12 weeks"],
+  ["Price (incl. GST)", formatInr(6_500_000)],
+  ["Valid until", "14 days from issue"],
+];
+
 export default function QuotePage({ params }: { params: Params }) {
   return (
     <>
-      <TestModeBanner />
-      <div className="mx-auto max-w-2xl px-4 py-10">
-        <p className="mb-2 text-sm"><span className="border px-1 text-xs uppercase">Demo</span>{" "}
+      <PageHeader
+        breadcrumb={[{ label: "Bespoke commissions", href: "/bespoke" }]}
+        label={
           <Suspense fallback={<>Quote</>}>
             <QuoteReference params={params} />
           </Suspense>
-        </p>
-        <h1 className="mb-4 text-3xl">Your bespoke quote</h1>
-        <dl className="grid grid-cols-2 gap-2 border p-5">
-          <dt>Piece</dt><dd>Hand-painted Pattachitra scroll, 120 × 60 cm</dd>
-          <dt>Lead time</dt><dd>10–12 weeks</dd>
-          <dt>Price (incl. GST)</dt><dd className="tabular-nums">{formatInr(6_500_000)}</dd>
-          <dt>Valid until</dt><dd>14 days from issue</dd>
-        </dl>
-        <p className="mt-6 text-sm">This is a demonstration quote. Accepting quotes opens when payments go live.</p>
-      </div>
+        }
+        title="Your bespoke quote"
+      />
+      <Section>
+        <div className="grid max-w-2xl gap-8">
+          <dl className="grid gap-x-8 gap-y-5 border-t border-line pt-6 sm:grid-cols-2">
+            {ROWS.map(([k, v]) => (
+              <div key={k}>
+                <dt className="type-label text-text-muted">{k}</dt>
+                <dd className="mt-1 type-body tabular-nums">{v}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="type-body">This is a demonstration quote. Accepting quotes opens when payments go live.</p>
+          <TestModeBanner />
+        </div>
+      </Section>
     </>
   );
 }

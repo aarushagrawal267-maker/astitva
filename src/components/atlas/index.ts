@@ -1,3 +1,2 @@
-export * from "./regional-index";
-export * from "./atlas-folio";
+export * from "./craft-tile";
 export * from "./notify-form";

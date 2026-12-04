@@ -2,13 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { getCollection, getCollections, getCrafts, getJournal, getMakers, getPieces, viewingRoomHang } from "@/content";
+import { getCollection, getCollections, getCrafts, getJournal, getPieces, viewingRoomHang } from "@/content";
 import type { Collection, Piece } from "@/content/types";
-import { Button, Container, DemoBadge, DemoRibbon } from "@/components/ui";
-import { ListingBody, ListingView } from "@/components/catalogue";
+import { Button, CardGrid, PageHeader, Section, TextLink } from "@/components/system";
+import { ImageTile, ListingBody, ListingView } from "@/components/catalogue";
 import "@/components/catalogue/catalogue.css";
 
-import { DemoImage } from "@/components/ui/demo-image";
 type Params = Promise<{ slug: string }>;
 
 const ALL: Collection = { pieceSlugs: [], slug: "all", title: "Every piece", summary: "Every piece the house can commission today, from every master and every region.", isDemo: true };
@@ -29,7 +28,7 @@ export default async function CollectionPage({ params }: { params: Params }) {
   const isAll = slug === "all";
   const collection: Collection | null = isAll ? ALL : getCollection(slug);
   if (!collection) notFound();
-  const [all, crafts, makers, journal] = [getPieces(), getCrafts(), getMakers(), getJournal()];
+  const [all, crafts, journal] = [getPieces(), getCrafts(), getJournal()];
   const bySlug = new Map(all.map((p) => [p.slug, p]));
   const pieces: Piece[] = isAll ? all : collection.pieceSlugs.map((s) => bySlug.get(s)).filter((p): p is Piece => Boolean(p));
   const hero = pieces[0];
@@ -41,79 +40,69 @@ export default async function CollectionPage({ params }: { params: Params }) {
   const firstCraft = pieces[0]?.craftSlug;
   const related = journal
     .filter((j) => pieces.some((p) => j.body.join(" ").includes(craftMap.get(p.craftSlug)?.name ?? "\u0000")))
-    .slice(0, 2);
-  void makers;
+    .slice(0, 3);
+  const path = `/collections/${collection.slug}`;
 
   return (
     <>
-      <DemoRibbon />
-      <Container className="cat-page">
-        <header className="cat-hero">
-          <div className="flex flex-col gap-4">
-            <p className="cat-eyebrow">
-              <Link href="/collections" className="link">Collections</Link>
-            </p>
-            <h1 className="cat-h1">{collection.title} {collection.isDemo ? <DemoBadge /> : null}</h1>
-            <p className="cat-lede hidden sm:block">{collection.summary}</p>
-            <details className="cat-essay sm:hidden">
-              <summary>Read the essay</summary>
-              <p className="cat-lede">{collection.summary}</p>
-            </details>
+      <PageHeader
+        breadcrumb={[{ label: "Collection", href: "/collections" }]}
+        label="Collection"
+        title={collection.title}
+        standfirst={collection.summary}
+        {...(hero && !isAll
+          ? { plate: { src: hero.images.hero, alt: `${hero.title}, from ${collection.title}`, caption: hero.title, demo: hero.isDemo } }
+          : {})}
+        {...(standing >= 4
+          ? {
+              actions: (
+                <>
+                  <span className="type-small text-text-muted">{standing} of these pieces stand in the Viewing Room</span>
+                  <TextLink href={`/viewing-room?collection=${collection.slug}`}>Enter with this collection</TextLink>
+                </>
+              ),
+            }
+          : {})}
+      />
+
+      <Section aria-labelledby="pieces-heading" heading={{ title: `Pieces in ${collection.title}`, id: "pieces-heading" }}>
+        {pieces.length === 0 ? (
+          <div className="cat-empty">
+            <p className="type-body-l">This collection is being made.</p>
+            <TextLink href="/bespoke">Commission something of your own</TextLink>
           </div>
-          {hero && !isAll ? (
-            <div className="cat-hero-image">
-              <DemoImage src={hero.images.hero} alt={`${hero.title}, from ${collection.title}`} />
-            </div>
-          ) : null}
-        </header>
+        ) : (
+          <Suspense fallback={<ListingBody pieces={pieces} searchParams={{}} path={path} allowHang={!isAll} extendedFilters={isAll} />}>
+            <ListingView pieces={pieces} path={path} allowHang={!isAll} extendedFilters={isAll} />
+          </Suspense>
+        )}
+      </Section>
 
-        {standing >= 4 ? (
-          <p>
-            {standing} of these pieces stand in the Viewing Room ·{" "}
-            <Link href={`/viewing-room?collection=${collection.slug}`} className="link">Enter with this collection</Link>
-          </p>
-        ) : null}
+      {pieces.length > 0 ? (
+        <Section
+          tone="sandstone"
+          aria-labelledby="closing-heading"
+          heading={{
+            title: "Something of your own",
+            id: "closing-heading",
+            intro: `That is every piece in ${collection.title}: made by ${makerCount} ${makerCount === 1 ? "master" : "masters"} in ${regionCount} ${regionCount === 1 ? "region" : "regions"}.`,
+          }}
+        >
+          <Button asChild variant="secondary">
+            <Link href={`/bespoke${firstCraft ? `?craft=${firstCraft}` : ""}`}>Commission something of your own</Link>
+          </Button>
+        </Section>
+      ) : null}
 
-        <section aria-labelledby="pieces-heading">
-          <h2 id="pieces-heading" className="sr-only">Pieces in {collection.title}</h2>
-          {pieces.length === 0 ? (
-            <div className="cat-empty">
-              <p className="cat-lede">This collection is being made.</p>
-              <Link href="/bespoke" className="link">Commission something of your own</Link>
-            </div>
-          ) : (
-            <Suspense fallback={<ListingBody pieces={pieces} searchParams={{}} path={`/collections/${collection.slug}`} allowHang={!isAll} extendedFilters={isAll} />}>
-              <ListingView pieces={pieces} path={`/collections/${collection.slug}`} allowHang={!isAll} extendedFilters={isAll} />
-            </Suspense>
-          )}
-        </section>
-
-        {pieces.length > 0 ? (
-          <section className="cat-closing" aria-label="End of the collection">
-            <p>
-              That is every piece in {collection.title}: made by {makerCount} {makerCount === 1 ? "master" : "masters"} in {regionCount}{" "}
-              {regionCount === 1 ? "region" : "regions"}.
-            </p>
-            <Button asChild variant="secondary">
-              <Link href={`/bespoke${firstCraft ? `?craft=${firstCraft}` : ""}`}>Commission something of your own</Link>
-            </Button>
-          </section>
-        ) : null}
-
-        {related.length > 0 ? (
-          <section aria-labelledby="related-journal" className="flex flex-col gap-6">
-            <h2 id="related-journal" className="cat-eyebrow">From the journal</h2>
-            <ul className="cat-related list-none p-0 m-0">
-              {related.map((j) => (
-                <li key={j.slug} className="cat-coll-card">
-                  <h3><Link href={`/journal/${j.slug}`} className="cat-stretch">{j.title}</Link> {j.isDemo ? <DemoBadge /> : null}</h3>
-                  <p className="cat-detail">{j.dek}</p>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
-      </Container>
+      {related.length > 0 ? (
+        <Section aria-labelledby="related-journal" heading={{ title: "From the journal", id: "related-journal", action: { label: "All journal entries", href: "/journal" } }}>
+          <CardGrid max={3}>
+            {related.map((j) => (
+              <ImageTile key={j.slug} href={`/journal/${j.slug}`} title={j.title} meta={j.dek} image={j.image} aspect="3:2" />
+            ))}
+          </CardGrid>
+        </Section>
+      ) : null}
     </>
   );
 }

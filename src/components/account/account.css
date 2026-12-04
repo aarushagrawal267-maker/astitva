@@ -1,0 +1,19 @@
+/*
+ * The account frame: inside the content column every block is a Section (contained={false}); the
+ * column's own gap gives the rhythm, so the Sections drop their page-level padding here.
+ */
+.account-main {
+  display: grid;
+  gap: 48px;
+  align-content: start;
+}
+
+@media (min-width: 64rem) {
+  .account-main {
+    gap: 64px;
+  }
+}
+
+.account-main > .sys-section {
+  padding-block: 0;
+}

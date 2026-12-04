@@ -1,22 +1,12 @@
-import type { ReactNode } from "react";
-import { DemoBadge } from "@/components/ui/demo-badge";
-
-/** Every account page in the preview: says plainly that this is a demonstration account. */
+/**
+ * The account preview line: one quiet sentence (Small, --teak) at the top of the account's content
+ * column. The site chrome already carries the site-wide preview notice; this adds only what is
+ * particular to the account (RESTRUCTURE_PLAN §2: no ribbons, no DEMO pills).
+ */
 export function PreviewBand() {
   return (
-    <p role="note" className="demo-strip" data-testid="account-preview-band">
+    <p role="note" className="type-small text-teak" data-testid="account-preview-band">
       Preview: a demonstration account. Nothing here is a real order, and changes stay in this browser.
     </p>
-  );
-}
-
-export function AccountPageHeader({ title, lede, demo = true }: { title: ReactNode; lede?: ReactNode; demo?: boolean }) {
-  return (
-    <header className="grid gap-4">
-      <h1 className="type-h1 text-ink">
-        {title} {demo ? <DemoBadge className="align-middle" /> : null}
-      </h1>
-      {lede ? <p className="max-w-[56ch] type-body-l text-text-muted">{lede}</p> : null}
-    </header>
   );
 }

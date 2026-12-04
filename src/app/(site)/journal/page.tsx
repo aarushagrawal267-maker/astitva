@@ -7,7 +7,7 @@ export default async function Page() {
   const posts = getJournal();
   return (
     <>
-      <PageHeader breadcrumb={[ABOUT_CRUMB]} label="About Us" title="Journal" standfirst="Long reads on crafts, makers and materials." />
+      <PageHeader breadcrumb={[ABOUT_CRUMB]} title="Journal" standfirst="Long reads on crafts, makers and materials." />
       <Section aria-label="Essays">
         {posts.length === 0 ? <p className="type-body">No essays yet.</p> : (
           <CardGrid max={3}>

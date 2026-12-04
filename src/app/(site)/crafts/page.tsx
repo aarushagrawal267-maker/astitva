@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { Container, DemoRibbon } from "@/components/ui";
-import { AtlasBody, AtlasView } from "./atlas-body";
+import { getCrafts } from "@/content";
+import { CardGrid, PageHeader, Section, TextLink } from "@/components/system";
+import { CraftTile } from "@/components/atlas";
 
 export const metadata: Metadata = {
   title: "The Craft Atlas",
@@ -9,18 +9,32 @@ export const metadata: Metadata = {
   alternates: { canonical: "/crafts" },
 };
 
-/** Static shell; ?craft= and ?family= are read in the browser (./atlas-body.tsx). */
+/** Crafts index (RESTRUCTURE_PLAN §4): PageHeader, then a grid of craft tiles (image, name, region). */
 export default function CraftsPage() {
+  const crafts = getCrafts();
   return (
     <>
-      <DemoRibbon />
-      <Container className="py-12 sm:py-20">
-        <h1 className="font-serif text-4xl sm:text-6xl">The Craft Atlas</h1>
-        <p className="mt-4 max-w-[60ch]">Each craft here is chosen with the people who practise it, in the place it belongs to. Only regions we have confirmed with a maker are marked.</p>
-      </Container>
-      <Suspense fallback={<AtlasView active={undefined} family={undefined} />}>
-        <AtlasBody />
-      </Suspense>
+      <PageHeader
+        label="Crafts"
+        title="The Craft Atlas"
+        standfirst="Each craft here is chosen with the people who practise it, in the place it belongs to. Only regions we have confirmed with a maker are marked."
+      />
+
+      <Section aria-labelledby="all-crafts" heading={{ title: "All crafts", id: "all-crafts" }}>
+        <CardGrid aria-label="Crafts">
+          {crafts.map((c, i) => (
+            <CraftTile key={c.slug} craft={c} priority={i < 4} />
+          ))}
+        </CardGrid>
+      </Section>
+
+      <Section
+        tone="sandstone"
+        aria-labelledby="road"
+        heading={{ title: "The road ahead", id: "road", intro: "More regions join only when a maker there has agreed to work with the house." }}
+      >
+        <TextLink href="/viewing-room">See the pieces by lamp-light</TextLink>
+      </Section>
     </>
   );
 }

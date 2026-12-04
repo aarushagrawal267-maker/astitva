@@ -6,10 +6,10 @@ import { verifyHref } from "@/components/provenance";
 import { withBasePath } from "@/lib/asset";
 
 /**
- * Inline verify field (§3.2 chapters 3 and 9). Submits to /verify/[code]; works without JavaScript
- * through the GET fallback to /verify?code=.
+ * Inline verify field (Home's provenance band). Submits to /verify/[code]; works without JavaScript
+ * through the GET fallback to /verify?code= (withBasePath: a raw form action under the static export).
  */
-export function VerifyField({ label = "Certificate code", tone = "light" }: { label?: string; tone?: "light" | "paper" }) {
+export function VerifyField({ label = "Certificate code" }: { label?: string }) {
   const router = useRouter();
   const id = useId();
   const [error, setError] = useState<string | null>(null);
@@ -27,7 +27,7 @@ export function VerifyField({ label = "Certificate code", tone = "light" }: { la
   }
 
   return (
-    <form action={withBasePath("/verify")} method="get" className="home-verify" data-tone={tone} onSubmit={onSubmit} noValidate>
+    <form action={withBasePath("/verify")} method="get" className="home-verify" onSubmit={onSubmit} noValidate>
       <label htmlFor={id} className="field-label">
         {label}
       </label>

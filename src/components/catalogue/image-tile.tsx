@@ -27,7 +27,7 @@ export function ImageTile({ href, title, meta, image, fallbackSrc, alt = "", asp
     <article className={cn("sys-card", className)}>
       <Plate src={image} fallbackSrc={fallbackSrc} alt={alt} aspect={aspect} priority={priority} />
       <div className="sys-card__body">
-        <Tag className="sys-card__title type-card-title">
+        <Tag className="sys-card__title type-card-title text-balance">
           <NextLink href={href} prefetch={false} className="sys-card__link">
             {title}
           </NextLink>

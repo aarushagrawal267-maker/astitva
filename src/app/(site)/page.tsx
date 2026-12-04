@@ -1,24 +1,15 @@
 import type { Metadata } from "next";
-import { DemoRibbon } from "@/components/ui/demo-badge";
-import {
-  ColophonChapter,
-  CommissionChapter,
-  CraftsChapter,
-  JournalChapter,
-  PiecesOfTheHouse,
-  PromiseChapter,
-  ViewingRoomBand,
-} from "@/components/home/chapters";
-import { HomeHero } from "@/components/home/hero";
-import { loadHome } from "@/components/home/home-data";
-import { HomeMotion } from "@/components/home/home-motion";
-import { Sutra } from "@/components/home/sutra";
+import NextLink from "next/link";
+import { Button, CardGrid, Page, PieceCard, Plate, Section, SectionHeading, Split, TextCard, TextLink } from "@/components/system";
+import { MAKING_STEPS, loadHome } from "@/components/home/home-data";
+import { CraftTile, JournalItem } from "@/components/home/home-tiles";
+import { VerifyField } from "@/components/home/verify-field";
+import { homeCopy } from "@/messages/en/shell";
 import "@/components/home/home.css";
 
 export const metadata: Metadata = {
   title: { absolute: "ASTITVA — Identity, made by hand" },
-  description:
-    "Pieces made to order by named Indian masters — signed, numbered and traceable for life. Delivered worldwide.",
+  description: homeCopy.metaDescription,
   alternates: { canonical: "/" },
   openGraph: {
     title: "ASTITVA — Identity, made by hand",
@@ -28,27 +19,227 @@ export const metadata: Metadata = {
 };
 
 /**
- * Home (§3.2, §5B.2–5B.4): nine chapters "through the haveli", driven by the `home` block in House
- * mode. Budgets: no Motion, three.js, R3F or model-viewer; CSS plus one small observer island.
+ * Home (RESTRUCTURE_PLAN §4): hero → the house → featured pieces → 3D Viewing Room → crafts → how a
+ * piece is made → verify → journal → contact. Built only from the page system. No 3D or Motion here
+ * (eslint astitva/no-heavy-bundles-home-shop); the one client island is the verify field.
  */
-export default async function HomePage() {
-  const model = await loadHome();
+export default function HomePage() {
+  const { hero, pieces, crafts, journal, roomPoster, roomSizeMB } = loadHome();
   return (
-    <div className="home" data-mode={model.mode}>
-      <a href="#pieces" className="skip-link home-skip-pieces">
-        Skip to the pieces
-      </a>
-      <HomeHero model={model} />
-      <PromiseChapter anchor={model.anchor} mode={model.mode} />
-      {model.anchor ? <Sutra record={model.anchor} mode={model.mode} /> : null}
-      <PiecesOfTheHouse cards={model.pieces} />
-      <ViewingRoomBand open={model.viewingRoomOpen} sizeMB={model.roomSizeMB} poster={model.roomPoster} />
-      <CraftsChapter crafts={model.crafts} />
-      <CommissionChapter />
-      <JournalChapter posts={model.journal} />
-      <ColophonChapter anchor={model.anchor} />
-      <DemoRibbon className="home-demo-ribbon" />
-      <HomeMotion />
+    <div className="home">
+      {/* Hero: one piece, the H1, two buttons */}
+      <section className="home-hero" aria-labelledby="home-h1">
+        <Page className="home-hero__grid">
+          <div className="home-hero__text">
+            <p className="home-hero__kicker" lang="hi">
+              {homeCopy.tagline}
+            </p>
+            <h1 id="home-h1" className="home-hero__title type-display">
+              {homeCopy.heading}
+            </h1>
+            <p className="home-hero__standfirst type-body-l">{homeCopy.promise}</p>
+            <div className="home-actions">
+              <Button asChild>
+                <NextLink href="/collections" prefetch={false}>
+                  See the pieces
+                </NextLink>
+              </Button>
+              <Button asChild variant="secondary">
+                <NextLink href="/crafts" prefetch={false}>
+                  Explore the crafts
+                </NextLink>
+              </Button>
+            </div>
+          </div>
+          {hero ? (
+            <div className="home-hero__plate">
+              <Plate
+                src={hero.piece.images.hero}
+                alt={`${hero.piece.title}, ${hero.craft.name}, resting on a teak plinth in daylight.`}
+                aspect="4:5"
+                caption={`${hero.piece.title} · ${hero.craft.name}, ${hero.craft.region}`}
+                demo
+                priority
+              />
+            </div>
+          ) : null}
+        </Page>
+      </section>
+
+      {/* The house: three lines and a link to About Us */}
+      <Section aria-labelledby="house-h">
+        <Split
+          aside={
+            <div>
+              <p className="type-label m-0">The house</p>
+              <p className="home-translit type-body-l" translate="no" lang="hi-Latn">
+                {homeCopy.transliteration}
+              </p>
+            </div>
+          }
+        >
+          <h2 id="house-h" className="type-h2 m-0">
+            {homeCopy.meaning}
+          </h2>
+          <p className="home-lines type-body-l">
+            Each piece is made for you after you order, by a master you can name. It is signed, numbered and recorded in the house
+            registry, and its certificate can be checked by anyone.
+          </p>
+          <TextLink href="/about">About Us</TextLink>
+        </Split>
+      </Section>
+
+      {/* Featured pieces */}
+      {pieces.length > 0 ? (
+        <Section
+          id="pieces"
+          aria-labelledby="pieces-h"
+          heading={{
+            id: "pieces-h",
+            label: "The collection",
+            title: "Featured pieces",
+            intro: "Each is made for you after you order.",
+            action: { label: "View all", href: "/collections" },
+          }}
+        >
+          <CardGrid kind="pieces">
+            {pieces.map((p) => (
+              <PieceCard key={p.slug} piece={p} />
+            ))}
+          </CardGrid>
+        </Section>
+      ) : null}
+
+      {/* 3D Viewing Room feature band (the page's one lamp section) */}
+      <Section tone="lamp" aria-labelledby="room-h" className="home-room">
+        <Split
+          aside={
+            <div>
+              <p className="type-label m-0">3D Viewing Room</p>
+              <h2 id="room-h" className="type-h2 home-room__title">
+                Sit with the pieces in lamp-light.
+              </h2>
+              <p className="type-body-l home-room__text">
+                An original room in the tradition of the merchant havelis of western Rajasthan, where selected pieces can be turned and
+                looked at from every side before they are commissioned.
+              </p>
+              <div className="home-actions">
+                <Button asChild>
+                  <NextLink href="/viewing-room" prefetch={false}>
+                    Enter the 3D Viewing Room
+                  </NextLink>
+                </Button>
+                <TextLink href="/viewing-room#room-sheet">View as list</TextLink>
+              </div>
+              {roomSizeMB !== null ? <p className="home-note">Opens a 3D room, about {roomSizeMB} MB.</p> : null}
+            </div>
+          }
+        >
+          <Plate
+            src={roomPoster}
+            alt="A piece in the Viewing Room, a render from the 3D room."
+            aspect="3:2"
+            caption="The Viewing Room · a render"
+            demo
+          />
+        </Split>
+      </Section>
+
+      {/* Crafts: six image tiles */}
+      {crafts.length > 0 ? (
+        <Section
+          aria-labelledby="crafts-h"
+          heading={{
+            id: "crafts-h",
+            label: "Crafts",
+            title: "The crafts of the house",
+            intro: "Each craft is chosen with the people who practise it, in the place it belongs to.",
+            action: { label: "All crafts", href: "/crafts" },
+          }}
+        >
+          <CardGrid kind="pieces" max={3}>
+            {crafts.map((c) => (
+              <CraftTile key={c.slug} craft={c} />
+            ))}
+          </CardGrid>
+        </Section>
+      ) : null}
+
+      {/* How a piece is made: four steps */}
+      <Section
+        tone="sandstone"
+        aria-labelledby="making-h"
+        heading={{
+          id: "making-h",
+          label: "Made to order",
+          title: "How a piece is made",
+          action: { label: "Bespoke commissions", href: "/bespoke" },
+        }}
+      >
+        <CardGrid>
+          {MAKING_STEPS.map((s, i) => (
+            <TextCard key={s.title} label={String(i + 1).padStart(2, "0")} title={s.title}>
+              <p>{s.body}</p>
+            </TextCard>
+          ))}
+        </CardGrid>
+      </Section>
+
+      {/* Provenance: verify a piece */}
+      <Section aria-labelledby="verify-h" className="home-verify-band">
+        <Split
+          aside={
+            <div>
+              <p className="type-label m-0">Provenance</p>
+              <h2 id="verify-h" className="type-h2 home-verify-band__title">
+                Own a piece? Verify it.
+              </h2>
+              <p className="type-body home-muted">
+                Every certificate carries a code. Enter it to see the piece, its maker and its record in the registry.
+              </p>
+            </div>
+          }
+        >
+          <VerifyField label="Certificate code" />
+          <TextLink href="/authenticity">How authenticity works</TextLink>
+        </Split>
+      </Section>
+
+      {/* Journal: three items */}
+      {journal.length > 0 ? (
+        <Section
+          aria-labelledby="journal-h"
+          heading={{ id: "journal-h", label: "Journal", title: "From the journal", action: { label: "Read the journal", href: "/journal" } }}
+        >
+          <CardGrid max={3}>
+            {journal.map((p) => (
+              <JournalItem key={p.slug} post={p} />
+            ))}
+          </CardGrid>
+        </Section>
+      ) : null}
+
+      {/* Contact band */}
+      <Section tone="sandstone" aria-labelledby="speak-h">
+        <SectionHeading
+          id="speak-h"
+          label="Contact Us"
+          title="Speak with the house"
+          intro="A person from the house reads every message and replies within two working days."
+          action={{ label: "Contact Us", href: "/contact" }}
+        />
+        <CardGrid max={3}>
+          <TextCard label="Appointment" title="A private viewing" link={{ label: "Request an appointment", href: "/contact#enquiry" }}>
+            <p>See pieces with a member of the house, at the studio or by video call.</p>
+          </TextCard>
+          <TextCard label="Email" title="Client care" link={{ label: "Write to us", href: "/contact#enquiry" }}>
+            <p>[Client care email address]</p>
+          </TextCard>
+          <TextCard label="WhatsApp" title="Message the house" link={{ label: "All the ways to reach us", href: "/contact" }}>
+            <p>[WhatsApp number, to be confirmed]</p>
+          </TextCard>
+        </CardGrid>
+      </Section>
     </div>
   );
 }

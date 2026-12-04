@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { EditorialPage, LegalDraftBanner } from "@/components/editorial";
-import { Link } from "@/components/ui";
+import { ABOUT_CRUMB, LegalDraftBanner, RelatedLinks } from "@/components/editorial";
+import { RuledSteps } from "@/components/services";
+import { PageHeader, Section } from "@/components/system";
 
 export const metadata: Metadata = { title: "Maker Charter", description: "The public commitments the house makes to every maker, and how each one is evidenced." };
 
@@ -20,17 +21,28 @@ const COMMITMENTS = [
 /** /house/charter (§3.10): numbered commitments, each with how we evidence it. Draft until approved. */
 export default function MakerCharterPage() {
   return (
-    <EditorialPage eyebrow="The House" title="Maker Charter" dek="What the house commits to every maker, and how you can see that we keep it." badge={<LegalDraftBanner version={VERSION} updated={UPDATED} />}>
-      <ol>
-        {COMMITMENTS.map((c) => (
-          <li key={c.title}>
-            <strong>{c.title}.</strong> {c.promise} <em>How we evidence it:</em> {c.evidence}
-          </li>
-        ))}
-      </ol>
-      <p>
-        <Link href="/house/model">How made to order works</Link> · <Link href="/impact">Impact</Link> · <Link href="/authenticity">Authenticity</Link>
-      </p>
-    </EditorialPage>
+    <>
+      <PageHeader
+        breadcrumb={[ABOUT_CRUMB]}
+        label="The House"
+        title="Maker Charter"
+        standfirst="What the house commits to every maker, and how you can see that we keep it."
+      />
+      <Section heading={{ title: "Our commitments" }}>
+        <LegalDraftBanner version={VERSION} updated={UPDATED} className="mb-12 max-w-[66ch]" />
+        <RuledSteps
+          steps={COMMITMENTS.map((c) => ({
+            title: c.title,
+            body: (
+              <>
+                <p>{c.promise}</p>
+                <p className="mt-2 text-text-muted"><em>How we evidence it:</em> {c.evidence}</p>
+              </>
+            ),
+          }))}
+        />
+      </Section>
+      <RelatedLinks links={[{ label: "How made to order works", href: "/house/model" }, { label: "Impact", href: "/impact" }, { label: "Authenticity", href: "/authenticity" }]} />
+    </>
   );
 }

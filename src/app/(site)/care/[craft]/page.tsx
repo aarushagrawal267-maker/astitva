@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { EditorialPage } from "@/components/editorial";
-import { DemoBadge, Link } from "@/components/ui";
+import { RelatedLinks } from "@/components/editorial";
+import { CardGrid, PageHeader, PieceCard, Section } from "@/components/system";
+import { Prose } from "@/components/ui";
 import { getCraft, getCrafts, getPieces } from "@/content";
 
 type Params = { params: Promise<{ craft: string }> };
@@ -23,28 +24,36 @@ export default async function CraftCarePage({ params }: Params) {
   const pieces = getPieces({ craftSlug: craft.slug });
   const notes = [...new Set(pieces.flatMap((p) => p.care))];
   return (
-    <EditorialPage eyebrow="Care" title={`Caring for ${craft.name}`} dek={`${craft.family} from ${craft.region}, ${craft.state}. Each piece page lists its own care notes, which take precedence.`} badge={<DemoBadge />}>
-      <h2>Materials</h2>
-      <p>{craft.materials.join(", ")}.</p>
-      <h2>Everyday care</h2>
-      {notes.length ? (
-        <ul>
-          {notes.map((n) => <li key={n}>{n}</li>)}
-        </ul>
-      ) : (
-        <p>Handle with clean, dry hands, keep away from heat and damp, and dust gently. Ask us before cleaning anything more deeply.</p>
-      )}
+    <>
+      <PageHeader
+        breadcrumb={[{ label: "Care", href: "/care" }]}
+        label="Care"
+        title={`Caring for ${craft.name}`}
+        standfirst={`${craft.family} from ${craft.region}, ${craft.state}. Each piece page lists its own care notes, which take precedence.`}
+        plate={{ src: craft.image, alt: "", caption: `${craft.name}, ${craft.region}`, demo: true }}
+      />
+      <Section>
+        <Prose>
+          <h2>Materials</h2>
+          <p>{craft.materials.join(", ")}.</p>
+          <h2>Everyday care</h2>
+          {notes.length ? (
+            <ul>
+              {notes.map((n) => <li key={n}>{n}</li>)}
+            </ul>
+          ) : (
+            <p>Handle with clean, dry hands, keep away from heat and damp, and dust gently. Ask us before cleaning anything more deeply.</p>
+          )}
+        </Prose>
+      </Section>
       {pieces.length ? (
-        <>
-          <h2>Pieces in this craft</h2>
-          <ul>
-            {pieces.map((p) => <li key={p.slug}><Link href={`/piece/${p.slug}`}>{p.title}</Link></li>)}
-          </ul>
-        </>
+        <Section tone="sandstone" heading={{ title: "Pieces in this craft" }}>
+          <CardGrid kind="pieces">
+            {pieces.map((p) => <PieceCard key={p.slug} piece={p} craft={craft} />)}
+          </CardGrid>
+        </Section>
       ) : null}
-      <p>
-        <Link href={`/crafts/${craft.slug}`}>About {craft.name}</Link> · <Link href="/care">General care guidance</Link>
-      </p>
-    </EditorialPage>
+      <RelatedLinks links={[{ label: `About ${craft.name}`, href: `/crafts/${craft.slug}` }, { label: "General care guidance", href: "/care" }]} />
+    </>
   );
 }

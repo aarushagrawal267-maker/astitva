@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
+import { PageHeader, Section } from "@/components/system";
 import { CheckoutFlow } from "@/components/commerce/checkout-flow";
-import { TestModeBanner } from "@/components/commerce/test-mode-banner";
 
 export const metadata: Metadata = { title: "Checkout", robots: { index: false } };
 
+/** PageHeader, then the four checkout steps directly under it (CheckoutFlow renders them first). */
 export default function CheckoutPage() {
   return (
     <>
-      <TestModeBanner />
-      <div className="mx-auto max-w-5xl px-4 py-10">
-        <h1 className="mb-10 font-serif text-h1 text-ink">Checkout</h1>
+      <PageHeader breadcrumb={[{ label: "Your bag", href: "/bag" }]} title="Checkout" />
+      <Section>
         <CheckoutFlow />
-      </div>
+      </Section>
     </>
   );
 }
