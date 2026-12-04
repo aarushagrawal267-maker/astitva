@@ -15,7 +15,7 @@ export function SignOutForm({ className }: { className?: string }) {
     <div className={className}>
       <button
         type="button"
-        className={cn("btn btn-text")}
+        className={cn("btn btn-secondary")}
         aria-busy={pending || undefined}
         data-testid="sign-out"
         onClick={() => startTransition(() => router.push("/login"))}

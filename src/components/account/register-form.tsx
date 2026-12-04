@@ -11,6 +11,7 @@ import { Turnstile } from "./turnstile";
 import { previewRegister, PREVIEW_LABEL } from "./preview-actions";
 import { useAuthForm } from "./use-auth-form";
 import { FIELD, NAME_MAX, PASSWORD_HINT, PASSWORD_MAX, PASSWORD_MIN, validateRegister } from "./validation";
+import { TextLink } from "@/components/system/text-link";
 
 /**
  * Create an account (§3.21): name, email, password, optional newsletter (unticked), terms
@@ -25,9 +26,9 @@ export function RegisterForm({ turnstileSiteKey }: { turnstileSiteKey: string | 
       <SentNotice
         heading="Details accepted"
         action={
-          <Link href="/account" variant="standalone">
+          <TextLink href="/account">
             See the demonstration account
-          </Link>
+          </TextLink>
         }
       >
         {form.state.message}

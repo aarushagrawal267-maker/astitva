@@ -4,6 +4,8 @@
  * mirrored to the URL (?craft=&region=) so a filtered view can be shared; no motion beyond the house fade.
  */
 import { useMemo, useSyncExternalStore } from "react";
+import { CardGrid } from "@/components/system/card-grid";
+import { Button } from "@/components/ui/button";
 import { MakerCard, type MakerCardData } from "./maker-card";
 
 type Option = { value: string; label: string };
@@ -62,7 +64,7 @@ export function ArtisanIndex({ makers, crafts, regions }: { makers: (MakerCardDa
           </span>
         </label>
         {craft || region ? (
-          <button type="button" className="btn btn-text" onClick={() => writeFilters("", "")}>Clear filters</button>
+          <Button type="button" variant="secondary" onClick={() => writeFilters("", "")}>Clear filters</Button>
         ) : null}
         <p className="ml-auto type-small text-text-muted" aria-live="polite" data-testid="maker-count">
           {shown.length === 1 ? "1 maker" : `${shown.length} makers`}
@@ -70,9 +72,9 @@ export function ArtisanIndex({ makers, crafts, regions }: { makers: (MakerCardDa
       </form>
 
       {shown.length ? (
-        <ul className="mt-10 grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
-          {shown.map((m) => <li key={m.slug}><MakerCard maker={m} /></li>)}
-        </ul>
+        <CardGrid className="mt-10" aria-label="Makers">
+          {shown.map((m, i) => <MakerCard key={m.slug} maker={m} priority={i < 4} />)}
+        </CardGrid>
       ) : (
         <p className="mt-10 type-body text-text-muted">No maker matches both filters yet. Try one craft or one region.</p>
       )}

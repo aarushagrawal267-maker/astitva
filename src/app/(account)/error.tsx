@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Link } from "@/components/ui/link";
+import { TextLink } from "@/components/system/text-link";
 
 /**
  * (account) error boundary (§3.1 errors, §6.10): say it is the house's fault, offer a retry and a
@@ -20,9 +20,9 @@ export default function AccountError({ error, reset }: { error: Error & { digest
         ) : null}
         <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
           <Button onClick={() => reset()}>Try again</Button>
-          <Link href="/contact" variant="standalone">
+          <TextLink href="/contact">
             Write to the house
-          </Link>
+          </TextLink>
         </div>
       </div>
     </div>

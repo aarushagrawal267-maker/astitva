@@ -3,6 +3,7 @@ import { DemoBadge, Link } from "@/components/ui";
 import { SealGlyph } from "@/components/heritage";
 import type { CertView } from "./model";
 import { VERDICT } from "./verdict";
+import { TextLink } from "@/components/system";
 
 function Row({ k, v }: { k: string; v?: string | undefined }) {
   if (!v) return null;
@@ -60,7 +61,7 @@ export function RestrictedRecord({ c }: { c: CertView }) {
         <Row k="Serial" v={c.serial} />
         {c.state === "SUSPENDED" && <Row k="Craft" v={c.craft} />}
       </dl>
-      <p><Link href="/contact" variant="standalone">Contact the register</Link></p>
+      <p><TextLink href="/contact">Contact the register</TextLink></p>
     </section>
   );
 }
@@ -75,7 +76,7 @@ export function SupersededRecord({ c }: { c: CertView }) {
         <>
           <p className="current-state" data-state={cur.state}>Current version: {VERDICT[cur.state].h1}</p>
           {cur.state === "SUSPENDED" || cur.state === "REVOKED" ? <RestrictedRecord c={cur} /> : <CertificateFolio c={cur} />}
-          {cur.code && <p><Link href={`/verify/${cur.code}`} variant="standalone">Open the current version</Link></p>}
+          {cur.code && <p><TextLink href={`/verify/${cur.code}`}>Open the current version</TextLink></p>}
         </>
       ) : <p>The current version could not be loaded. Contact the register.</p>}
     </section>
@@ -91,7 +92,7 @@ export function NotFoundHelp({ malformed }: { malformed: boolean }) {
         <li>I and L read as 1; O reads as 0.</li>
         {!malformed && <li>A piece that cannot be verified should be treated with caution.</li>}
       </ul>
-      <p><Link href="/verify" variant="standalone">Try another code</Link> · <Link href="/contact">Contact the register</Link></p>
+      <p><TextLink href="/verify">Try another code</TextLink> · <Link href="/contact">Contact the register</Link></p>
     </section>
   );
 }

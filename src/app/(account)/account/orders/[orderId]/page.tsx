@@ -4,6 +4,7 @@ import { DEMO_ORDERS, formatDate, formatInr } from "@/components/account/demo-da
 import { MakingJournal } from "@/components/account/making-journal";
 import { AccountPageHeader } from "@/components/account/preview";
 import { Link } from "@/components/ui/link";
+import { TextLink } from "@/components/system";
 
 type Params = Promise<{ orderId: string }>;
 
@@ -25,9 +26,9 @@ export default async function OrderPage({ params }: { params: Params }) {
   return (
     <div className="grid gap-16">
       <nav aria-label="Breadcrumb">
-        <Link href="/account/orders" variant="standalone">
+        <TextLink href="/account/orders">
           Your pieces
-        </Link>
+        </TextLink>
       </nav>
       <AccountPageHeader title={order.pieceTitle} lede={order.statusLine} />
       <dl className="grid grid-cols-2 gap-6 border-t border-line pt-8 lg:grid-cols-4">
@@ -60,9 +61,9 @@ export default async function OrderPage({ params }: { params: Params }) {
           <h2 id="cert-heading" className="type-h3">
             Certificate
           </h2>
-          <Link href={`/account/certificates/${order.certificateId}`} variant="standalone" className="justify-self-start">
+          <TextLink href={`/account/certificates/${order.certificateId}`} className="justify-self-start">
             View the certificate
-          </Link>
+          </TextLink>
         </section>
       ) : null}
       <p className="type-small text-text-muted">

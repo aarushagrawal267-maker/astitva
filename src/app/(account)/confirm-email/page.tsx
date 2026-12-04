@@ -4,6 +4,7 @@ import { AuthFrame } from "@/components/account/account-chrome";
 import { LinkProblem } from "@/components/account/link-problem";
 import { ConfirmEmailFromQuery } from "@/components/account/query-islands";
 import { Link } from "@/components/ui/link";
+import { TextLink } from "@/components/system";
 
 export const metadata: Metadata = {
   title: "Confirm your email",
@@ -17,12 +18,9 @@ export default function ConfirmEmailPage() {
       <Suspense fallback={<p className="type-body">Checking the link…</p>}>
         <ConfirmEmailFromQuery
           problem={
-            <LinkProblem
-              heading="This link is incomplete"
-              action={
-                <Link href="/login" variant="standalone">
+            <TextLinkProblem heading="This link is incomplete" action={ <Link href="/login">
                   Sign in
-                </Link>
+                </TextLink>
               }
             >
               Open the link from the email again, or copy the whole address into the browser. Confirmation links work

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { AccountMobileMenu } from "@/components/account/account-mobile-menu";
 import { DEMO_COMMISSIONS, DEMO_CUSTOMER, DEMO_ORDERS } from "@/components/account/demo-data";
 import { DemoBadge } from "@/components/ui/demo-badge";
-import { Link } from "@/components/ui/link";
+import { TextLink } from "@/components/system";
 
 export const metadata: Metadata = { title: "Your account" };
 
@@ -33,9 +33,9 @@ export default function AccountOverviewPage() {
           <p className="type-card-title text-ink">{inMaking.pieceTitle}</p>
           <p className="type-body">{inMaking.statusLine}.</p>
           <p className="type-small text-text-muted">{inMaking.estimate}</p>
-          <Link href={`/account/orders/${inMaking.id}`} variant="standalone" className="justify-self-start">
+          <TextLink href={`/account/orders/${inMaking.id}`} className="justify-self-start">
             Open the making journal
-          </Link>
+          </TextLink>
         </section>
       ) : null}
 
@@ -47,9 +47,9 @@ export default function AccountOverviewPage() {
           <p className="type-body">
             {commission.title}: {commission.status.toLowerCase()}.
           </p>
-          <Link href="/account/commissions" variant="standalone" className="justify-self-start">
+          <TextLink href="/account/commissions" className="justify-self-start">
             See the conversation
-          </Link>
+          </TextLink>
         </section>
       ) : null}
 

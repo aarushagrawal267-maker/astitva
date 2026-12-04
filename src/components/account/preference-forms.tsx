@@ -114,13 +114,13 @@ export function PrivacyActions() {
             </Field>
             <div className="flex flex-wrap gap-4">
               <Button type="submit">Close my account</Button>
-              <Button type="button" variant="text" onClick={() => setConfirming(false)}>
+              <Button type="button" variant="secondary" onClick={() => setConfirming(false)}>
                 Keep my account
               </Button>
             </div>
           </form>
         ) : (
-          <Button type="button" variant="text" className="justify-self-start" onClick={() => setConfirming(true)}>
+          <Button type="button" variant="secondary" className="justify-self-start" onClick={() => setConfirming(true)}>
             Close your account
           </Button>
         )}

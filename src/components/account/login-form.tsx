@@ -5,11 +5,11 @@ import { useEffect } from "react";
 
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Link } from "@/components/ui/link";
 import { FormMessage, PreviewNote, PasswordField, SubmitButton } from "./form-parts";
 import { previewLogin, PREVIEW_LABEL } from "./preview-actions";
 import { useAuthForm } from "./use-auth-form";
 import { FIELD, validateLogin } from "./validation";
+import { TextLink } from "@/components/system/text-link";
 
 /**
  * Sign in (§3.21, §10.2). Preview: client checks only, then the demonstration account at `next`.
@@ -45,9 +45,9 @@ export function LoginForm({ next, initialEmail }: { next: string; initialEmail?:
       <div className="grid gap-1">
         <PasswordField label="Password" autoComplete="current-password" error={form.errorFor(FIELD.password)} />
         <p className="type-small">
-          <Link href="/forgot-password" variant="standalone">
+          <TextLink href="/forgot-password">
             Forgotten your password?
-          </Link>
+          </TextLink>
         </p>
       </div>
       <SubmitButton pendingLabel="Signing in…">Sign in</SubmitButton>

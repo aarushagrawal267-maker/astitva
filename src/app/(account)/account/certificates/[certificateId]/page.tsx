@@ -4,6 +4,7 @@ import { DEMO_CERTIFICATES, formatDate } from "@/components/account/demo-data";
 import { Seal } from "@/components/heritage/seal";
 import { DemoBadge } from "@/components/ui/demo-badge";
 import { Link } from "@/components/ui/link";
+import { TextLink } from "@/components/system";
 
 type Params = Promise<{ certificateId: string }>;
 
@@ -20,9 +21,9 @@ export default async function CertificatePage({ params }: { params: Params }) {
   return (
     <div className="grid gap-10">
       <nav aria-label="Breadcrumb">
-        <Link href="/account/certificates" variant="standalone">
+        <TextLink href="/account/certificates">
           Your collection
-        </Link>
+        </TextLink>
       </nav>
       <article
         className="relative grid gap-8 border border-line-strong bg-surface-raised px-6 py-10 sm:px-12 sm:py-14"

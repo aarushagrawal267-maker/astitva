@@ -4,6 +4,7 @@ import { Link } from "@/components/ui/link";
 import { DemoBadge } from "@/components/ui/demo-badge";
 import { useSavedSlugs, writeSavedSlugs } from "@/components/catalogue/saved-store";
 import { getPiece } from "@/content";
+import { TextLink } from "@/components/system/text-link";
 
 interface SavedPiece {
   slug: string;
@@ -34,9 +35,9 @@ export function SavedPieces() {
         <p className="max-w-[52ch] type-body">
           Nothing kept yet. Save a piece from its page and it waits here, in this browser.
         </p>
-        <Link href="/viewing-room" variant="standalone">
+        <TextLink href="/viewing-room">
           Enter the Viewing Room
-        </Link>
+        </TextLink>
       </div>
     );
   }
@@ -51,7 +52,7 @@ export function SavedPieces() {
             </Link>{" "}
             <DemoBadge />
           </p>
-          <button type="button" className="btn btn-text justify-self-start" onClick={() => remove(p.slug)}>
+          <button type="button" className="btn btn-secondary justify-self-start" onClick={() => remove(p.slug)}>
             Remove from Saved
           </button>
         </li>

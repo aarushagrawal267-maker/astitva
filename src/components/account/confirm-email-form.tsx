@@ -6,6 +6,7 @@ import { SentNotice } from "./sent-notice";
 import { previewConfirmEmail } from "./preview-actions";
 import { useAuthForm } from "./use-auth-form";
 import { FIELD } from "./validation";
+import { TextLink } from "@/components/system/text-link";
 
 const noChecks = () => ({});
 
@@ -21,9 +22,9 @@ export function ConfirmEmailForm({ token }: { token: string }) {
       <SentNotice
         heading="Confirmation received"
         action={
-          <Link href="/account" variant="standalone">
+          <TextLink href="/account">
             Go to your account
-          </Link>
+          </TextLink>
         }
       >
         {form.state.message}

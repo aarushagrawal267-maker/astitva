@@ -6,6 +6,7 @@ import { SentNotice } from "./sent-notice";
 import { previewResetPassword, PREVIEW_LABEL } from "./preview-actions";
 import { useAuthForm } from "./use-auth-form";
 import { FIELD, PASSWORD_HINT, PASSWORD_MAX, PASSWORD_MIN, validateResetPassword } from "./validation";
+import { TextLink } from "@/components/system/text-link";
 
 /**
  * Set a new password from an emailed PASSWORD_RESET link (§10.2). The token travels as a hidden field
@@ -20,9 +21,9 @@ export function ResetPasswordForm({ token }: { token: string }) {
       <SentNotice
         heading="New password accepted"
         action={
-          <Link href="/login" variant="standalone">
+          <TextLink href="/login">
             Sign in
-          </Link>
+          </TextLink>
         }
       >
         {form.state.message}

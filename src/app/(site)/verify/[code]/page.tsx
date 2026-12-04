@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Link } from "@/components/ui";
 import { VerifyResult, prerenderedVerifyCodes } from "@/components/provenance";
 import "@/components/provenance/provenance.css";
+import { TextLink } from "@/components/system";
 
 type Params = Promise<{ code: string }>;
 
@@ -31,7 +32,7 @@ export default function VerifyResultPage({ params }: { params: Params }) {
     <div className="verify-col">
       <p className="verify-eyebrow">The Register</p>
       <Suspense fallback={<p>Checking the register…</p>}><Result params={params} /></Suspense>
-      <p style={{ marginTop: 48 }}><Link href="/verify" variant="standalone">Check another code</Link></p>
+      <p style={{ marginTop: 48 }}><TextLink href="/verify">Check another code</TextLink></p>
     </div>
   );
 }

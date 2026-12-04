@@ -2,13 +2,13 @@
 
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Link } from "@/components/ui/link";
 import { FormMessage, PreviewNote, SubmitButton } from "./form-parts";
 import { SentNotice } from "./sent-notice";
 import { Turnstile } from "./turnstile";
 import { previewForgotPassword, PREVIEW_LABEL } from "./preview-actions";
 import { useAuthForm } from "./use-auth-form";
 import { FIELD, validateForgotPassword } from "./validation";
+import { TextLink } from "@/components/system/text-link";
 
 /** The neutral response (§3.21, §10.2): the same words whether or not an account exists. */
 export const RESET_SENT_COPY =
@@ -22,9 +22,9 @@ export function ForgotPasswordForm({ turnstileSiteKey }: { turnstileSiteKey: str
       <SentNotice
         heading="Link requested"
         action={
-          <Link href="/login" variant="standalone">
+          <TextLink href="/login">
             Return to sign in
-          </Link>
+          </TextLink>
         }
       >
         {form.state.message ?? RESET_SENT_COPY}

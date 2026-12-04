@@ -1,4 +1,4 @@
-import { Link } from "@/components/ui/link";
+import { TextLink } from "@/components/system";
 
 /** (account) not-found (§6.1). The house language, one next step. */
 export default function AccountNotFound() {
@@ -9,14 +9,14 @@ export default function AccountNotFound() {
         <p className="mt-6 type-body-l">The link may be out of date, or the page may have moved.</p>
         <ul className="mt-10 flex flex-wrap gap-x-8 gap-y-2">
           <li>
-            <Link href="/account" variant="standalone">
+            <TextLink href="/account">
               Your account
-            </Link>
+            </TextLink>
           </li>
           <li>
-            <Link href="/" variant="standalone">
+            <TextLink href="/">
               The house
-            </Link>
+            </TextLink>
           </li>
         </ul>
       </div>

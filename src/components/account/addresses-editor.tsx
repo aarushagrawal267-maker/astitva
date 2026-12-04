@@ -66,7 +66,7 @@ export function AddressesEditor({ initial }: { initial: DemoAddress[] }) {
             {!a.isDefault ? (
               <button
                 type="button"
-                className="btn btn-text justify-self-start"
+                className="btn btn-secondary justify-self-start"
                 onClick={() => {
                   setAddresses((list) => list.filter((x) => x.id !== a.id));
                   setStatus("Address removed.");
@@ -103,7 +103,7 @@ export function AddressesEditor({ initial }: { initial: DemoAddress[] }) {
           </Field>
           <div className="flex flex-wrap gap-4">
             <Button type="submit">Save address</Button>
-            <Button type="button" variant="text" onClick={() => setAdding(false)}>
+            <Button type="button" variant="secondary" onClick={() => setAdding(false)}>
               Cancel
             </Button>
           </div>
