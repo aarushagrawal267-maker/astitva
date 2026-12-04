@@ -62,7 +62,10 @@ describe("money schemas", () => {
   });
 
   it("money objects are strict", () => {
-    expect(moneySchema.parse({ amountMinor: 1250000, currency: "INR" })).toEqual({ amountMinor: 1250000, currency: "INR" });
+    expect(moneySchema.parse({ amountMinor: 1250000, currency: "INR" })).toEqual({
+      amountMinor: 1250000,
+      currency: "INR",
+    });
     expect(moneySchema.parse({ amountMinor: -5, currency: "USD" }).amountMinor).toBe(-5);
     expect(moneySchema.safeParse({ amountMinor: 12.5, currency: "INR" }).success).toBe(false);
     expect(moneySchema.safeParse({ amountMinor: 1, currency: "INR", extra: true }).success).toBe(false);
@@ -77,7 +80,10 @@ describe("money schemas", () => {
     expect(fxRateToDecimal(fxRateSchema.parse("0.01197605"))).toBe("0.01197605");
     expect(firstMessage(fxRateSchema, "1e-8")).toBe("Use a decimal with at most 8 places");
     expect(firstMessage(fxRateSchema, "0.00")).toBe("Rate must be positive");
-    expect(fxRoundingRuleSchema.parse({ mode: "UP", incrementMinor: 100 })).toEqual({ mode: "UP", incrementMinor: 100 });
+    expect(fxRoundingRuleSchema.parse({ mode: "UP", incrementMinor: 100 })).toEqual({
+      mode: "UP",
+      incrementMinor: 100,
+    });
     expect(fxRoundingRuleSchema.safeParse({ mode: "NEAREST", incrementMinor: 1 }).success).toBe(false);
     expect(fxRoundingRuleSchema.safeParse({ mode: "UP", incrementMinor: 0 }).success).toBe(false);
   });
@@ -88,7 +94,9 @@ describe("identifier schemas", () => {
     expect(uuidSchema.safeParse("0192f1e4-6c1a-7b2e-8f3d-1a2b3c4d5e6f").success).toBe(true);
     expect(uuidSchema.safeParse("nope").success).toBe(false);
     expect(slugSchema.parse(" dhokra-bastar ")).toBe("dhokra-bastar");
-    expect(firstMessage(slugSchema, "Dhokra Bastar")).toBe("Use lowercase letters, digits and single hyphens");
+    expect(firstMessage(slugSchema, "Dhokra Bastar")).toBe(
+      "Use lowercase letters, digits and single hyphens",
+    );
     expect(slugSchema.safeParse("").success).toBe(false);
   });
 
@@ -105,12 +113,18 @@ describe("identifier schemas", () => {
   it("publicCode with reason-specific messages", () => {
     const body = "0123456789AB";
     const code = body + crockfordCheckCharacter(body);
-    expect(publicCodeSchema.parse(`${code.slice(0, 4)}-${code.slice(4, 8)}-${code.slice(8, 12)}-${code.slice(12)}`)).toBe(code);
+    expect(
+      publicCodeSchema.parse(
+        `${code.slice(0, 4)}-${code.slice(4, 8)}-${code.slice(8, 12)}-${code.slice(12)}`,
+      ),
+    ).toBe(code);
     expect(firstMessage(publicCodeSchema, "")).toBe("Enter the code on the certificate card");
     expect(firstMessage(publicCodeSchema, "ABC")).toBe("The code has 13 characters");
     expect(firstMessage(publicCodeSchema, "0123456789ABU")).toBe("The code uses letters and digits only");
     const wrong = code.slice(-1) === "0" ? "1" : "0";
-    expect(firstMessage(publicCodeSchema, body + wrong)).toBe("This code looks mistyped. Check the last character.");
+    expect(firstMessage(publicCodeSchema, body + wrong)).toBe(
+      "This code looks mistyped. Check the last character.",
+    );
   });
 
   it("creation serial", () => {

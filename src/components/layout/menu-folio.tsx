@@ -15,13 +15,15 @@ interface FolioProps {
   onNavigate?: () => void;
 }
 
+const noop = () => {};
+
 function current(pathname: string | null, link: NavLink) {
   return linkIsCurrent(pathname, link) ? ("page" as const) : undefined;
 }
 
 function FolioLink({ link, pathname, onNavigate }: { link: NavLink; pathname: string | null; onNavigate?: (() => void) | undefined }) {
   return (
-    <IntentLink href={link.href} className="folio__link" aria-current={current(pathname, link)} onClick={onNavigate}>
+    <IntentLink href={link.href} className="folio__link" aria-current={current(pathname, link)} onClick={onNavigate ?? noop}>
       <span className="link-label" translate={link.meta ? "no" : undefined}>
         {link.label}
       </span>
@@ -33,7 +35,7 @@ function FolioLink({ link, pathname, onNavigate }: { link: NavLink; pathname: st
 
 function DescribedLink({ link, pathname, onNavigate }: { link: NavLink; pathname: string | null; onNavigate?: (() => void) | undefined }) {
   return (
-    <IntentLink href={link.href} className="folio__described" aria-current={current(pathname, link)} onClick={onNavigate}>
+    <IntentLink href={link.href} className="folio__described" aria-current={current(pathname, link)} onClick={onNavigate ?? noop}>
       <span className="folio__described-title link-standalone">
         <span className="link-label">{link.label}</span>
       </span>
@@ -96,7 +98,7 @@ function FeatureCard({ card, pathname, onNavigate }: { card: NavFeatureCard; pat
       <ul className="m-0 flex list-none flex-wrap gap-x-6 p-0">
         {card.links.map((link) => (
           <li key={link.href}>
-            <IntentLink href={link.href} className="link-standalone" aria-current={current(pathname, link)} onClick={onNavigate}>
+            <IntentLink href={link.href} className="link-standalone" aria-current={current(pathname, link)} onClick={onNavigate ?? noop}>
               <span className="link-label">{link.label}</span>
             </IntentLink>
           </li>
@@ -147,11 +149,11 @@ export function MenuFolio({ menu, pathname, onNavigate }: FolioProps) {
       </div>
       {aside ? <div className="folio__aside">{aside}</div> : null}
       <div className="folio__foot">
-        <IntentLink href={menu.landing.href} className="link-standalone" aria-current={current(pathname, menu.landing)} onClick={onNavigate}>
+        <IntentLink href={menu.landing.href} className="link-standalone" aria-current={current(pathname, menu.landing)} onClick={onNavigate ?? noop}>
           <span className="link-label">{menu.landing.label}</span>
         </IntentLink>
         {menu.extraLinks?.map((link) => (
-          <IntentLink key={link.href} href={link.href} className="link-standalone" aria-current={current(pathname, link)} onClick={onNavigate}>
+          <IntentLink key={link.href} href={link.href} className="link-standalone" aria-current={current(pathname, link)} onClick={onNavigate ?? noop}>
             <span className="link-label">{link.label}</span>
           </IntentLink>
         ))}

@@ -10,8 +10,31 @@
 
 export const FILTERED = "[Filtered]";
 
-const SENSITIVE_KEY_RE =
-  /pass(word|code)?|secret|token|otp|totp|recovery|api[-_]?key|authorization|auth|cookie|session|signature|private[-_]?key|^code$|bank|account[-_]?number|ifsc|iban|swift|upi|kyc|aadhaar|^pan$|gstin|tax[-_]?id|passport|phone|mobile|email|address|street|postal|pincode|^zip|card|cvv|cvc|^ip(_address)?$/i;
+// Matched against the lower-cased key with separators removed ("api_key" -> "apikey").
+const SENSITIVE_KEY_PATTERNS: readonly RegExp[] = [
+  /passw(or)?d|passcode/,
+  /secret/,
+  /token/,
+  /^otp|totp/,
+  /recoverycode/,
+  /apikey/,
+  /^auth$|authorization/,
+  /cookie/,
+  /session/,
+  /signature/,
+  /privatekey/,
+  /^code$/,
+  /bank/,
+  /accountnumber/,
+  /ifsc|iban|swift/,
+  /^upi|vpa/,
+  /kyc|aadhaar|passport|gstin|taxid|^pan(number)?$/,
+  /phone|mobile/,
+  /email/,
+  /address|street|postal|pincode|^zip/,
+  /cardnumber|^card$|cvv|cvc/,
+  /^ip$|ipaddress/,
+];
 
 const SENSITIVE_QUERY_PARAMS = new Set([
   "token",
@@ -72,7 +95,7 @@ export function scrubUrl(input: string): string {
       } catch {
         // keep raw name
       }
-      return SENSITIVE_QUERY_PARAMS.has(decoded.toLowerCase()) || SENSITIVE_KEY_RE.test(decoded)
+      return SENSITIVE_QUERY_PARAMS.has(decoded.toLowerCase()) || isSensitiveKey(decoded)
         ? `${name}=${encodeURIComponent(FILTERED)}`
         : pair;
     });
@@ -80,7 +103,8 @@ export function scrubUrl(input: string): string {
 }
 
 export function isSensitiveKey(key: string): boolean {
-  return SENSITIVE_KEY_RE.test(key);
+  const k = key.toLowerCase().replace(/[^a-z0-9]/g, "");
+  return SENSITIVE_KEY_PATTERNS.some((re) => re.test(k));
 }
 
 /** Deep-scrubs JSON-like data: sensitive keys are replaced, strings are pattern-scrubbed. */

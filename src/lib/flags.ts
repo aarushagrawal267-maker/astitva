@@ -39,14 +39,27 @@ const notInProduction: Record<AppEnv, boolean> = { ...everywhere(true), producti
 export const FLAG_DEFINITIONS = {
   piece3d: { description: "“View in 3D” tab on piece pages (§5A.2.2).", defaults: everywhere(true) },
   viewingRoom: {
-    description: "The Viewing Room at /viewing-room and its navigation link (§3.28). Production stays off until the founders switch it on (§21.3A).",
+    description:
+      "The Viewing Room at /viewing-room and its navigation link (§3.28). Production stays off until the founders switch it on (§21.3A).",
     defaults: notInProduction,
   },
-  viewingRoomSound: { description: "Room sound toggle, “Hear the metal” (v1.1, §4).", defaults: everywhere(false) },
+  viewingRoomSound: {
+    description: "Room sound toggle, “Hear the metal” (v1.1, §4).",
+    defaults: everywhere(false),
+  },
   arView: { description: "“View in your space” AR on QA-passed models (§5A).", defaults: everywhere(true) },
-  smoothScroll: { description: "Lenis smooth scrolling; off in v1 (§5.9, §6.1).", defaults: everywhere(false) },
-  viewTransitionMorph: { description: "Card-to-piece and Atlas-to-craft View Transition morphs (§6.8).", defaults: everywhere(true) },
-  internationalCheckout: { description: "Checkout to non-Indian addresses and non-INR charge currencies (§11.12).", defaults: everywhere(true) },
+  smoothScroll: {
+    description: "Lenis smooth scrolling; off in v1 (§5.9, §6.1).",
+    defaults: everywhere(false),
+  },
+  viewTransitionMorph: {
+    description: "Card-to-piece and Atlas-to-craft View Transition morphs (§6.8).",
+    defaults: everywhere(true),
+  },
+  internationalCheckout: {
+    description: "Checkout to non-Indian addresses and non-INR charge currencies (§11.12).",
+    defaults: everywhere(true),
+  },
   bespokeQuotes: { description: "Bespoke enquiries and quotes (§3.14, §8.12).", defaults: everywhere(true) },
   atlas: { description: "The Craft Atlas map on /crafts (§3.5).", defaults: everywhere(true) },
   hindi: { description: "Hindi at /hi/… (later; §6.5, §18).", defaults: everywhere(false) },

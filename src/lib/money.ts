@@ -45,7 +45,13 @@ export const CURRENCY_EXPONENTS = {
 export type CurrencyCode = keyof typeof CURRENCY_EXPONENTS;
 
 /** Display and charge currencies at launch (§11.12). */
-export const LAUNCH_CURRENCIES = ["INR", "USD", "EUR", "GBP", "AED"] as const satisfies readonly CurrencyCode[];
+export const LAUNCH_CURRENCIES = [
+  "INR",
+  "USD",
+  "EUR",
+  "GBP",
+  "AED",
+] as const satisfies readonly CurrencyCode[];
 export type LaunchCurrency = (typeof LAUNCH_CURRENCIES)[number];
 
 export const BASE_CURRENCY = "INR" satisfies CurrencyCode;
@@ -97,10 +103,12 @@ export type MinorInput = number | bigint | string;
 function toBigIntMinor(value: MinorInput): bigint {
   if (typeof value === "bigint") return value;
   if (typeof value === "number") {
-    if (!Number.isSafeInteger(value)) throw new RangeError(`Minor amount must be a safe integer, got ${value}`);
+    if (!Number.isSafeInteger(value))
+      throw new RangeError(`Minor amount must be a safe integer, got ${value}`);
     return BigInt(value);
   }
-  if (!/^-?\d+$/.test(value.trim())) throw new RangeError(`Minor amount must be an integer string, got "${value}"`);
+  if (!/^-?\d+$/.test(value.trim()))
+    throw new RangeError(`Minor amount must be an integer string, got "${value}"`);
   return BigInt(value.trim());
 }
 
@@ -156,7 +164,8 @@ export function subtractMoney(a: Money, b: Money): Money {
 export function sumMoney(values: readonly Money[], currency: CurrencyCode): Money {
   let total = 0n;
   for (const value of values) {
-    if (value.currency !== currency) throw new RangeError(`Currency mismatch: ${value.currency} in a ${currency} sum`);
+    if (value.currency !== currency)
+      throw new RangeError(`Currency mismatch: ${value.currency} in a ${currency} sum`);
     total += toBigInt(value);
   }
   return fromBigIntMinor(total, currency);
@@ -217,7 +226,11 @@ export const ROUNDING_MODES = ["HALF_UP", "HALF_EVEN", "UP", "DOWN", "CEILING", 
 export type RoundingMode = (typeof ROUNDING_MODES)[number];
 
 /** Exact integer division `numerator / denominator` rounded by `mode`. */
-export function divideRounded(numerator: bigint, denominator: bigint, mode: RoundingMode = "HALF_UP"): bigint {
+export function divideRounded(
+  numerator: bigint,
+  denominator: bigint,
+  mode: RoundingMode = "HALF_UP",
+): bigint {
   if (denominator === 0n) throw new RangeError("Division by zero");
   if (denominator < 0n) {
     numerator = -numerator;
@@ -247,7 +260,11 @@ export function divideRounded(numerator: bigint, denominator: bigint, mode: Roun
 }
 
 /** Rounds an amount to a multiple of `incrementMinor` (e.g. 100 = whole units). */
-export function roundToIncrement(value: Money, incrementMinor: number, mode: RoundingMode = "HALF_UP"): Money {
+export function roundToIncrement(
+  value: Money,
+  incrementMinor: number,
+  mode: RoundingMode = "HALF_UP",
+): Money {
   if (!Number.isSafeInteger(incrementMinor) || incrementMinor < 1) {
     throw new RangeError(`incrementMinor must be a positive integer, got ${incrementMinor}`);
   }
@@ -270,7 +287,10 @@ function assertBps(bps: number, label = "bps", max = BPS_DENOMINATOR): void {
 /** `value × bps / 10000`, rounded (default half-up). bps may exceed 10000 (e.g. 11800 for ×1.18). */
 export function applyBps(value: Money, bps: number, mode: RoundingMode = "HALF_UP"): Money {
   assertBps(bps, "bps", Number.MAX_SAFE_INTEGER);
-  return fromBigIntMinor(divideRounded(toBigInt(value) * BigInt(bps), BigInt(BPS_DENOMINATOR), mode), value.currency);
+  return fromBigIntMinor(
+    divideRounded(toBigInt(value) * BigInt(bps), BigInt(BPS_DENOMINATOR), mode),
+    value.currency,
+  );
 }
 
 /**
@@ -278,7 +298,11 @@ export function applyBps(value: Money, bps: number, mode: RoundingMode = "HALF_U
  * and rest = value − part, so the two always sum exactly. Used for deposit /
  * balance (§11.5) and discount / remainder.
  */
-export function splitByBps(value: Money, bps: number, mode: RoundingMode = "HALF_UP"): [part: Money, rest: Money] {
+export function splitByBps(
+  value: Money,
+  bps: number,
+  mode: RoundingMode = "HALF_UP",
+): [part: Money, rest: Money] {
   assertBps(bps);
   const part = applyBps(value, bps, mode);
   return [part, subtractMoney(value, part)];
@@ -323,8 +347,12 @@ export function allocateMoney(value: Money, weights: readonly (number | bigint)[
 
 /** Splits `value` into `count` near-equal parts (earlier parts take the extra units). */
 export function allocateEvenly(value: Money, count: number): Money[] {
-  if (!Number.isSafeInteger(count) || count < 1) throw new RangeError(`count must be a positive integer, got ${count}`);
-  return allocateMoney(value, Array.from({ length: count }, () => 1));
+  if (!Number.isSafeInteger(count) || count < 1)
+    throw new RangeError(`count must be a positive integer, got ${count}`);
+  return allocateMoney(
+    value,
+    Array.from({ length: count }, () => 1),
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -389,13 +417,21 @@ export function extractInclusiveGst(
 }
 
 /** Single-rate inclusive extraction: `{ net, tax }` with net + tax = gross. */
-export function extractInclusiveTax(gross: Money, rateBps: number, mode: RoundingMode = "HALF_UP"): { net: Money; tax: Money } {
+export function extractInclusiveTax(
+  gross: Money,
+  rateBps: number,
+  mode: RoundingMode = "HALF_UP",
+): { net: Money; tax: Money } {
   const breakdown = extractInclusiveGst(gross, rateBps, "INTER_STATE", 0, mode);
   return { net: breakdown.taxable, tax: breakdown.totalTax };
 }
 
 /** Tax on a tax-exclusive amount: `{ tax, gross }` with gross = net + tax. */
-export function addExclusiveTax(net: Money, rateBps: number, mode: RoundingMode = "HALF_UP"): { tax: Money; gross: Money } {
+export function addExclusiveTax(
+  net: Money,
+  rateBps: number,
+  mode: RoundingMode = "HALF_UP",
+): { tax: Money; gross: Money } {
   assertBps(rateBps, "rateBps");
   const tax = applyBps(net, rateBps, mode);
   return { tax, gross: addMoney(net, tax) };
@@ -437,7 +473,8 @@ export function fxRateFromDecimal(input: DecimalLike): FxRate {
 
 /** From parts per million (rate × 10^6), e.g. 11_976 ppm = 0.011976. */
 export function fxRateFromPpm(ppm: number | bigint): FxRate {
-  if (typeof ppm === "number" && !Number.isSafeInteger(ppm)) throw new RangeError(`ppm must be an integer, got ${ppm}`);
+  if (typeof ppm === "number" && !Number.isSafeInteger(ppm))
+    throw new RangeError(`ppm must be an integer, got ${ppm}`);
   const value = BigInt(ppm);
   if (value <= 0n) throw new RangeError("FX rate must be positive");
   return Object.freeze({ scaled: value * 100n });
@@ -482,7 +519,12 @@ export type ConvertOptions = {
  * minor_to = minor_from × 10^(exp_to − exp_from) × rate × (10000 + buffer) / 10000.
  * Same-currency conversion requires the identity rate.
  */
-export function convertMoney(value: Money, to: CurrencyCode, rate: FxRate, options: ConvertOptions = {}): Money {
+export function convertMoney(
+  value: Money,
+  to: CurrencyCode,
+  rate: FxRate,
+  options: ConvertOptions = {},
+): Money {
   const { bufferBps = 0, rounding = DEFAULT_FX_ROUNDING_RULE } = options;
   assertBps(bufferBps, "bufferBps");
   if (!isCurrencyCode(to)) throw new RangeError(`Unsupported currency: "${String(to)}"`);
@@ -528,7 +570,8 @@ export function parseMajor(input: string, currency: CurrencyCode): Money {
   if (fraction.length > exponent) {
     throw new RangeError(`Amount "${input}" has more than ${exponent} decimal places for ${currency}`);
   }
-  const minor = BigInt(match[2] as string) * minorFactor(currency) + BigInt(fraction.padEnd(exponent, "0") || "0");
+  const minor =
+    BigInt(match[2] as string) * minorFactor(currency) + BigInt(fraction.padEnd(exponent, "0") || "0");
   return fromBigIntMinor(match[1] ? -minor : minor, currency);
 }
 

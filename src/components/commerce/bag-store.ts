@@ -1,0 +1,95 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+import { pieceInfo } from "./catalog";
+
+export type BagLine = { slug: string; qty: number; title: string; priceMinor: number };
+export type Bag = { lines: BagLine[]; count: number; subtotalMinor: number; open: boolean };
+
+const KEY = "astitva.bag.v1";
+const MAX_QTY = 5;
+type Raw = { slug: string; qty: number }[];
+
+let raw: Raw = [];
+let open = false;
+let loaded = false;
+let snapshot: Bag = build();
+const listeners = new Set<() => void>();
+const EMPTY: Bag = { lines: [], count: 0, subtotalMinor: 0, open: false };
+
+function build(): Bag {
+  const lines = raw.map((l) => ({ ...l, ...pieceInfo(l.slug) }));
+  return {
+    lines,
+    count: lines.reduce((n, l) => n + l.qty, 0),
+    subtotalMinor: lines.reduce((n, l) => n + l.qty * l.priceMinor, 0),
+    open,
+  };
+}
+
+function load() {
+  if (loaded || typeof window === "undefined") return;
+  loaded = true;
+  try {
+    const parsed: unknown = JSON.parse(window.localStorage.getItem(KEY) ?? "[]");
+    if (Array.isArray(parsed)) {
+      raw = parsed.filter(
+        (l): l is Raw[number] => typeof l?.slug === "string" && Number.isInteger(l?.qty) && l.qty > 0,
+      );
+    }
+  } catch {
+    raw = [];
+  }
+  snapshot = build();
+}
+
+function commit() {
+  try {
+    window.localStorage.setItem(KEY, JSON.stringify(raw));
+  } catch {
+    /* storage unavailable: keep in memory */
+  }
+  snapshot = build();
+  listeners.forEach((l) => l());
+}
+
+function subscribe(fn: () => void) {
+  load();
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+
+export function useBag(): Bag {
+  return useSyncExternalStore(subscribe, () => (load(), snapshot), () => EMPTY);
+}
+
+export function addToBag(slug: string, qty = 1): void {
+  load();
+  const existing = raw.find((l) => l.slug === slug);
+  if (existing) existing.qty = Math.min(MAX_QTY, existing.qty + qty);
+  else raw = [...raw, { slug, qty: Math.min(MAX_QTY, Math.max(1, qty)) }];
+  raw = [...raw];
+  open = true;
+  commit();
+}
+
+export function setQty(slug: string, qty: number): void {
+  load();
+  raw = qty <= 0 ? raw.filter((l) => l.slug !== slug) : raw.map((l) => (l.slug === slug ? { ...l, qty: Math.min(MAX_QTY, qty) } : l));
+  commit();
+}
+
+export function removeFromBag(slug: string): void {
+  setQty(slug, 0);
+}
+
+export function clearBag(): void {
+  load();
+  raw = [];
+  commit();
+}
+
+export function setBagOpen(next: boolean): void {
+  open = next;
+  commit();
+}

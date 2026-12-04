@@ -7,3 +7,7 @@ export { StatusPage } from "./status-page";
 export { NotFoundView } from "./not-found-view";
 export { ShopHeader, ShopFooter } from "./shop-shell";
 export { Wordmark, Monogram } from "./brand";
+export { SearchOverlay } from "./search-overlay";
+export { ShipToSelector } from "./ship-to";
+export { BagTrigger } from "./bag-trigger";
+export { contentNavigation } from "./content-nav";

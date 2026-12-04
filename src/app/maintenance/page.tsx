@@ -18,7 +18,7 @@ async function ReturnTime({ searchParams }: { searchParams: Promise<Record<strin
   return <p>{maintenanceCopy.returnAt(when)}</p>;
 }
 
-export default function MaintenancePage({ searchParams }: PageProps<"/maintenance">) {
+export default function MaintenancePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   return (
     <>
       <SkipLink />

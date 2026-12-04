@@ -1,0 +1,42 @@
+"use client";
+/** Verify entry (§5B.12): real GET form that works without JS; this island adds masking and inline check feedback. */
+import { useState, type ChangeEvent, type FormEvent } from "react";
+import { classifyCode, formatCode, normaliseCode, HELP } from "./code";
+
+export function VerifyForm({ initial = "" }: { initial?: string }) {
+  const [value, setValue] = useState(initial);
+  const [composing, setComposing] = useState(false);
+  const [shown, setShown] = useState<string | null>(null);
+
+  function onChange(e: ChangeEvent<HTMLInputElement>) {
+    const el = e.target;
+    const atEnd = el.selectionStart === el.value.length;
+    const next = !composing && atEnd ? formatCode(normaliseCode(el.value).slice(0, 13)) : el.value;
+    setValue(next);
+    if (shown) setShown(null);
+  }
+
+  function onSubmit(e: FormEvent<HTMLFormElement>) {
+    const shape = classifyCode(value);
+    if (shape === "valid") return;
+    e.preventDefault();
+    setShown(shape === "serial" || shape === "order" ? HELP[shape] : shape === "empty" ? "Enter the 13-character code on the certificate card." : HELP.mistyped);
+  }
+
+  const errId = "verify-code-error";
+  return (
+    <form action="/verify" method="get" onSubmit={onSubmit} noValidate className="verify-form" data-testid="verify-form">
+      <label htmlFor="verify-code" className="verify-label">Certificate code</label>
+      <p id="verify-code-hint" className="verify-hint">13 characters, as printed on the certificate card: XXXX-XXXX-XXXX-X. Or scan the QR on the card with your phone's camera.</p>
+      <input
+        id="verify-code" name="code" value={value} onChange={onChange}
+        onCompositionStart={() => setComposing(true)} onCompositionEnd={() => setComposing(false)}
+        inputMode="text" autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={20}
+        aria-describedby={shown ? `verify-code-hint ${errId}` : "verify-code-hint"} aria-invalid={shown ? true : undefined}
+        className="input verify-input" placeholder="XXXX-XXXX-XXXX-X"
+      />
+      <p id={errId} className="verify-error" role="alert">{shown}</p>
+      <button type="submit" className="btn btn-primary">Verify</button>
+    </form>
+  );
+}

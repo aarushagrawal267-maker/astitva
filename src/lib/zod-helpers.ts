@@ -38,11 +38,20 @@ export const LIMITS = {
 // ---------------------------------------------------------------------------
 
 export const currencyCodeSchema = z.enum(SUPPORTED_CURRENCIES as [CurrencyCode, ...CurrencyCode[]]);
-export const launchCurrencySchema = z.enum(LAUNCH_CURRENCIES as unknown as [LaunchCurrency, ...LaunchCurrency[]]);
+export const launchCurrencySchema = z.enum(
+  LAUNCH_CURRENCIES as unknown as [LaunchCurrency, ...LaunchCurrency[]],
+);
 
 /** Integer minor units: a safe integer, a bigint or an integer string → number. */
 export const minorAmountSchema = z
-  .union([z.int(), z.bigint(), z.string().trim().regex(/^-?\d+$/, "Must be a whole number of minor units")])
+  .union([
+    z.int(),
+    z.bigint(),
+    z
+      .string()
+      .trim()
+      .regex(/^-?\d+$/, "Must be a whole number of minor units"),
+  ])
   .transform((value, ctx) => {
     const big = BigInt(value);
     if (big > BigInt(Number.MAX_SAFE_INTEGER) || big < BigInt(Number.MIN_SAFE_INTEGER)) {
@@ -125,7 +134,11 @@ export const publicCodeSchema = z
   .transform((value, ctx) => {
     const parsed = parsePublicCode(value);
     if (!parsed.ok) {
-      ctx.addIssue({ code: "custom", message: PUBLIC_CODE_MESSAGES[parsed.reason], params: { reason: parsed.reason } });
+      ctx.addIssue({
+        code: "custom",
+        message: PUBLIC_CODE_MESSAGES[parsed.reason],
+        params: { reason: parsed.reason },
+      });
       return z.NEVER;
     }
     return parsed.code;
@@ -157,13 +170,20 @@ export const nameSchema = textSchema(LIMITS.name);
 export const messageSchema = textSchema(LIMITS.message);
 
 /** Trimmed, lower-cased email (§9.1). */
-export const emailSchema = z.string().trim().toLowerCase().max(LIMITS.email).pipe(z.email("Enter a valid email address"));
+export const emailSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .max(LIMITS.email)
+  .pipe(z.email("Enter a valid email address"));
 
 /** E.164 phone: spaces, hyphens, dots and parentheses are removed first ("+91 98765 43210" → "+919876543210"). */
 export const e164PhoneSchema = z
   .string()
   .transform((value) => value.replace(/[\s\-.()]/g, ""))
-  .pipe(z.string().regex(/^\+[1-9]\d{6,14}$/, "Enter the number with its country code, e.g. +91 98765 43210"));
+  .pipe(
+    z.string().regex(/^\+[1-9]\d{6,14}$/, "Enter the number with its country code, e.g. +91 98765 43210"),
+  );
 
 /** Indian PIN code: six digits, first not zero. */
 export const indianPinCodeSchema = z
@@ -172,7 +192,10 @@ export const indianPinCodeSchema = z
   .pipe(z.string().regex(/^[1-9]\d{5}$/, "Enter a 6-digit PIN code"));
 
 /** HSN / ITC-HS code: 4, 6 or 8 digits (§11.12). */
-export const hsnCodeSchema = z.string().trim().regex(/^(?:\d{4}|\d{6}|\d{8})$/, "HSN code is 4, 6 or 8 digits");
+export const hsnCodeSchema = z
+  .string()
+  .trim()
+  .regex(/^(?:\d{4}|\d{6}|\d{8})$/, "HSN code is 4, 6 or 8 digits");
 
 const BASE36 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
@@ -268,11 +291,13 @@ export function problemErrorsFromZod(error: z.ZodError): ProblemFieldError[] {
 }
 
 export type FormParseResult<T> =
-  | { success: true; data: T }
-  | { success: false; fieldErrors: Record<string, string[]>; error: z.ZodError };
+  { success: true; data: T } | { success: false; fieldErrors: Record<string, string[]>; error: z.ZodError };
 
 /** Validates FormData with a schema; failure carries `fieldErrors` ready for FormState. */
-export function parseFormData<T extends z.ZodType>(schema: T, formData: FormData): FormParseResult<z.output<T>> {
+export function parseFormData<T extends z.ZodType>(
+  schema: T,
+  formData: FormData,
+): FormParseResult<z.output<T>> {
   const result = schema.safeParse(formDataToObject(formData));
   if (result.success) return { success: true, data: result.data };
   return { success: false, fieldErrors: fieldErrorsFromZod(result.error), error: result.error };

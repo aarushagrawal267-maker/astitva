@@ -31,7 +31,8 @@ const LIGATURES: Record<string, string> = {
  * possible so a word is not split.
  */
 export function slugify(input: string, maxLength: number = SLUG_MAX_LENGTH): string {
-  if (!Number.isSafeInteger(maxLength) || maxLength < 1) throw new RangeError(`maxLength must be a positive integer, got ${maxLength}`);
+  if (!Number.isSafeInteger(maxLength) || maxLength < 1)
+    throw new RangeError(`maxLength must be a positive integer, got ${maxLength}`);
   const folded = input
     .normalize("NFKD")
     .replace(/\p{M}/gu, "")
@@ -68,7 +69,10 @@ export async function uniqueSlug(
   if (!(await isTaken(base))) return base;
   for (let n = 2; n <= maxAttempts; n += 1) {
     const suffix = `-${n}`;
-    const stem = base.length + suffix.length > SLUG_MAX_LENGTH ? base.slice(0, SLUG_MAX_LENGTH - suffix.length).replace(/-+$/, "") : base;
+    const stem =
+      base.length + suffix.length > SLUG_MAX_LENGTH
+        ? base.slice(0, SLUG_MAX_LENGTH - suffix.length).replace(/-+$/, "")
+        : base;
     const candidate = `${stem}${suffix}`;
     if (!(await isTaken(candidate))) return candidate;
   }

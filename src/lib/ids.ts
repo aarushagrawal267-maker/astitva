@@ -25,7 +25,8 @@ function randomBytes(length: number): Uint8Array {
 
 /** `length` uniformly random Crockford base32 characters (32 divides 256: no modulo bias). */
 export function randomCrockford(length: number): string {
-  if (!Number.isSafeInteger(length) || length < 1) throw new RangeError(`length must be a positive integer, got ${length}`);
+  if (!Number.isSafeInteger(length) || length < 1)
+    throw new RangeError(`length must be a positive integer, got ${length}`);
   let out = "";
   for (const byte of randomBytes(length)) out += CROCKFORD_ALPHABET[byte & 31];
   return out;
@@ -100,8 +101,7 @@ export function formatPublicCode(code: string): string {
 }
 
 export type PublicCodeParseResult =
-  | { ok: true; code: string }
-  | { ok: false; reason: "EMPTY" | "LENGTH" | "CHARACTERS" | "CHECK_CHARACTER" };
+  { ok: true; code: string } | { ok: false; reason: "EMPTY" | "LENGTH" | "CHARACTERS" | "CHECK_CHARACTER" };
 
 /**
  * Normalises and validates user input (typed, scanned or a pasted
@@ -150,7 +150,10 @@ export function isOrderNumber(value: string): boolean {
  * or returns null if it cannot be an order number.
  */
 export function normalizeOrderNumber(input: string): string | null {
-  const compact = input.trim().toUpperCase().replace(/[\s\-‐-―−._]/g, "");
+  const compact = input
+    .trim()
+    .toUpperCase()
+    .replace(/[\s\-‐-―−._]/g, "");
   if (!compact.startsWith("AST")) return null;
   const candidate = ORDER_NUMBER_PREFIX + normalizeCrockford(compact.slice(3));
   return isOrderNumber(candidate) ? candidate : null;
@@ -175,7 +178,8 @@ export function isCraftCode(value: string): boolean {
 export function creationSerial(craftCode: string, year: number, n: number): string {
   const code = craftCode.trim().toUpperCase();
   if (!isCraftCode(code)) throw new RangeError(`Craft code must be 3–4 letters, got "${craftCode}"`);
-  if (!Number.isSafeInteger(year) || year < 2000 || year > 9999) throw new RangeError(`Invalid serial year ${year}`);
+  if (!Number.isSafeInteger(year) || year < 2000 || year > 9999)
+    throw new RangeError(`Invalid serial year ${year}`);
   if (!Number.isSafeInteger(n) || n < 1 || n > SERIAL_MAX_SEQUENCE) {
     throw new RangeError(`Serial sequence must be between 1 and ${SERIAL_MAX_SEQUENCE}, got ${n}`);
   }
@@ -186,7 +190,10 @@ export type ParsedSerial = { serial: string; craftCode: string; year: number; se
 
 /** Parses a serial (case-insensitive, trimmed, spaces around hyphens tolerated) or returns null. */
 export function parseCreationSerial(input: string): ParsedSerial | null {
-  const text = input.trim().toUpperCase().replace(/\s*[-‐-―−]\s*/g, "-");
+  const text = input
+    .trim()
+    .toUpperCase()
+    .replace(/\s*[-‐-―−]\s*/g, "-");
   const match = SERIAL_PATTERN.exec(text);
   if (!match) return null;
   const year = Number(match[2]);
@@ -277,7 +284,8 @@ export function uuidv7Timestamp(value: string): number | null {
  * Store only a hash of it.
  */
 export function randomToken(bytes = 32): string {
-  if (!Number.isSafeInteger(bytes) || bytes < 16) throw new RangeError(`A token needs at least 16 bytes, got ${bytes}`);
+  if (!Number.isSafeInteger(bytes) || bytes < 16)
+    throw new RangeError(`A token needs at least 16 bytes, got ${bytes}`);
   let binary = "";
   for (const byte of randomBytes(bytes)) binary += String.fromCharCode(byte);
   return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");

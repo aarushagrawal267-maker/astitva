@@ -124,7 +124,10 @@ describe("publicCode", () => {
     expect(parsePublicCode(display)).toEqual({ ok: true, code });
     expect(parsePublicCode(`  ${display.toLowerCase()}  `)).toEqual({ ok: true, code });
     expect(parsePublicCode(display.replace("0", "O").replace("1", "l"))).toEqual({ ok: true, code });
-    expect(parsePublicCode(`https://example.invalid/verify/${display}?src=qr#top`)).toEqual({ ok: true, code });
+    expect(parsePublicCode(`https://example.invalid/verify/${display}?src=qr#top`)).toEqual({
+      ok: true,
+      code,
+    });
     expect(parsePublicCode(`/verify/${code}`)).toEqual({ ok: true, code });
     expect(parsePublicCode(`example.invalid/${code}/`)).toEqual({ ok: true, code });
   });
@@ -261,10 +264,12 @@ describe("randomToken", () => {
   });
 
   it("maps + and / to URL-safe characters", () => {
-    const spy = vi.spyOn(globalThis.crypto, "getRandomValues").mockImplementation(<T extends ArrayBufferView | null>(array: T): T => {
-      if (array instanceof Uint8Array) array.fill(0xfb);
-      return array;
-    });
+    const spy = vi
+      .spyOn(globalThis.crypto, "getRandomValues")
+      .mockImplementation(<T extends ArrayBufferView | null>(array: T): T => {
+        if (array instanceof Uint8Array) array.fill(0xfb);
+        return array;
+      });
     try {
       // 0xfb 0xfb 0xfb → "+/v7" in base64.
       expect(randomToken(18)).toBe("-_v7".repeat(6));

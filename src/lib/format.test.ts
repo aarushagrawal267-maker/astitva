@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   DEFAULT_LOCALE,
   HOUSE_TIME_ZONE,
@@ -82,7 +82,19 @@ describe("dates", () => {
   it("formats date-time with the zone, as hold expiries need", () => {
     expect(formatDateTime(instant)).toBe("4 December 2026, 6:45 pm IST");
     expect(formatDateTime(instant, { showZone: false })).toBe("4 December 2026, 6:45 pm");
-    expect(formatDateTime(instant, { style: "medium", timeZone: "Europe/London", locale: "en-GB" })).toBe("4 Dec 2026, 13:15 GMT");
+    expect(formatDateTime(instant, { style: "medium", timeZone: "Europe/London", locale: "en-GB" })).toBe(
+      "4 Dec 2026, 13:15 GMT",
+    );
+  });
+
+  it("falls back if the runtime omits date parts", () => {
+    const spy = vi.spyOn(Intl.DateTimeFormat.prototype, "formatToParts").mockReturnValue([]);
+    try {
+      expect(formatTimeZoneName(instant, "Asia/Kolkata")).toBe("Asia/Kolkata");
+      expect(formatIsoDate(instant)).toBe("--");
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it("validates input and copies dates", () => {

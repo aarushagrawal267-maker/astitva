@@ -138,7 +138,8 @@ export function stringifyJson(value: unknown): string {
 // URLs and idempotency
 // ---------------------------------------------------------------------------
 
-export type QueryValue = string | number | boolean | null | undefined | readonly (string | number | boolean)[];
+export type QueryValue =
+  string | number | boolean | null | undefined | readonly (string | number | boolean)[];
 
 /** Appends query parameters; null/undefined are skipped, arrays repeat the key. Keeps any existing query. */
 export function buildUrl(path: string, query?: Readonly<Record<string, QueryValue>>): string {
@@ -197,7 +198,11 @@ function clientProblem(code: ClientErrorCode, status: number, detail: string): P
 }
 
 async function readProblem(response: Response): Promise<ProblemDetails> {
-  const fallback = clientProblem("HTTP_ERROR", response.status, `Request failed with status ${response.status}`);
+  const fallback = clientProblem(
+    "HTTP_ERROR",
+    response.status,
+    `Request failed with status ${response.status}`,
+  );
   let parsed: ProblemDetails = fallback;
   try {
     const result = problemDetailsSchema.safeParse(await response.json());
@@ -221,7 +226,8 @@ async function request<T>(path: string, options: ApiFetchOptions<T>): Promise<En
   if (timeoutMs !== undefined) signals.push(AbortSignal.timeout(timeoutMs));
   const init: RequestInit = { method, headers, credentials: options.credentials ?? "same-origin" };
   if (options.body !== undefined) init.body = stringifyJson(options.body);
-  if (signals.length > 0) init.signal = signals.length === 1 ? (signals[0] as AbortSignal) : AbortSignal.any(signals);
+  if (signals.length > 0)
+    init.signal = signals.length === 1 ? (signals[0] as AbortSignal) : AbortSignal.any(signals);
 
   const doFetch = options.fetch ?? globalThis.fetch;
   let response: Response;
@@ -229,8 +235,10 @@ async function request<T>(path: string, options: ApiFetchOptions<T>): Promise<En
     response = await doFetch(apiPath(buildUrl(path, options.query)), init);
   } catch (error) {
     const name = error instanceof Error ? error.name : "";
-    if (name === "TimeoutError") throw new ApiError(clientProblem("TIMEOUT", 0, `No response within ${timeoutMs} ms`), { cause: error });
-    if (name === "AbortError") throw new ApiError(clientProblem("ABORTED", 0, "The request was cancelled"), { cause: error });
+    if (name === "TimeoutError")
+      throw new ApiError(clientProblem("TIMEOUT", 0, `No response within ${timeoutMs} ms`), { cause: error });
+    if (name === "AbortError")
+      throw new ApiError(clientProblem("ABORTED", 0, "The request was cancelled"), { cause: error });
     throw new ApiError(clientProblem("NETWORK_ERROR", 0, "The network request failed"), { cause: error });
   }
 
@@ -242,10 +250,15 @@ async function request<T>(path: string, options: ApiFetchOptions<T>): Promise<En
   try {
     json = JSON.parse(text);
   } catch (error) {
-    throw new ApiError(clientProblem("INVALID_RESPONSE", response.status, "The response was not valid JSON"), { cause: error });
+    throw new ApiError(
+      clientProblem("INVALID_RESPONSE", response.status, "The response was not valid JSON"),
+      { cause: error },
+    );
   }
   if (typeof json !== "object" || json === null || !("data" in json)) {
-    throw new ApiError(clientProblem("INVALID_RESPONSE", response.status, "The response has no data envelope"));
+    throw new ApiError(
+      clientProblem("INVALID_RESPONSE", response.status, "The response has no data envelope"),
+    );
   }
   return json as Envelope;
 }
@@ -275,7 +288,11 @@ export async function apiFetchPage<T = unknown>(
 ): Promise<{ items: T[]; nextCursor: string | null }> {
   const { itemSchema, ...rest } = options;
   const envelope = await request(path, rest);
-  const items = validate(envelope?.data ?? [], itemSchema ? z.array(itemSchema) : z.array(z.unknown()), 200) as T[];
+  const items = validate(
+    envelope?.data ?? [],
+    itemSchema ? z.array(itemSchema) : z.array(z.unknown()),
+    200,
+  ) as T[];
   const cursor = envelope?.nextCursor;
   return { items, nextCursor: typeof cursor === "string" && cursor.length > 0 ? cursor : null };
 }
@@ -335,7 +352,8 @@ export function problemResponse(input: ProblemInput): Response {
   const headers = new Headers(input.headers);
   headers.set("Content-Type", PROBLEM_CONTENT_TYPE);
   if (input.requestId !== undefined) headers.set("X-Request-Id", input.requestId);
-  if (input.retryAfterSeconds !== undefined) headers.set("Retry-After", String(Math.max(0, Math.ceil(input.retryAfterSeconds))));
+  if (input.retryAfterSeconds !== undefined)
+    headers.set("Retry-After", String(Math.max(0, Math.ceil(input.retryAfterSeconds))));
   return new Response(stringifyJson(problem), { status: problem.status, headers });
 }
 
@@ -386,12 +404,23 @@ export async function readJsonBody<T extends z.ZodType>(
   const extra = requestId === undefined ? {} : { requestId };
   const contentType = req.headers.get("Content-Type") ?? "";
   if (!/^application\/([\w.+-]+\+)?json\b/i.test(contentType)) {
-    return { ok: false, response: problemResponse({ code: "UNSUPPORTED_MEDIA_TYPE", detail: "Send application/json", ...extra }) };
+    return {
+      ok: false,
+      response: problemResponse({
+        code: "UNSUPPORTED_MEDIA_TYPE",
+        detail: "Send application/json",
+        ...extra,
+      }),
+    };
   }
   const declared = Number(req.headers.get("Content-Length") ?? "0");
   const tooLarge = (): JsonBodyResult<z.output<T>> => ({
     ok: false,
-    response: problemResponse({ code: "PAYLOAD_TOO_LARGE", detail: `The body exceeds ${maxBytes} bytes`, ...extra }),
+    response: problemResponse({
+      code: "PAYLOAD_TOO_LARGE",
+      detail: `The body exceeds ${maxBytes} bytes`,
+      ...extra,
+    }),
   });
   if (declared > maxBytes) return tooLarge();
   const text = await readBodyText(req, maxBytes);
@@ -400,7 +429,14 @@ export async function readJsonBody<T extends z.ZodType>(
   try {
     json = JSON.parse(text);
   } catch {
-    return { ok: false, response: problemResponse({ code: "VALIDATION_FAILED", detail: "The body is not valid JSON", ...extra }) };
+    return {
+      ok: false,
+      response: problemResponse({
+        code: "VALIDATION_FAILED",
+        detail: "The body is not valid JSON",
+        ...extra,
+      }),
+    };
   }
   const result = schema.safeParse(json);
   if (result.success) return { ok: true, data: result.data };

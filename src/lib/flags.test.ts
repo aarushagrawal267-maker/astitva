@@ -24,7 +24,17 @@ afterEach(() => {
 describe("registry", () => {
   it("lists the launch flags", () => {
     expect(FLAG_NAMES).toEqual(
-      expect.arrayContaining(["piece3d", "viewingRoom", "arView", "smoothScroll", "viewTransitionMorph", "internationalCheckout", "bespokeQuotes", "atlas", "hindi"]),
+      expect.arrayContaining([
+        "piece3d",
+        "viewingRoom",
+        "arView",
+        "smoothScroll",
+        "viewTransitionMorph",
+        "internationalCheckout",
+        "bespokeQuotes",
+        "atlas",
+        "hindi",
+      ]),
     );
     for (const name of FLAG_NAMES) {
       expect(Object.keys(FLAG_DEFINITIONS[name].defaults).sort()).toEqual([...APP_ENVS].sort());
@@ -68,7 +78,9 @@ describe("parsing", () => {
   });
 
   it("validates Setting overrides", () => {
-    expect(parseFlagOverrides({ viewingRoom: true, smoothScroll: "yes", unknown: true })).toEqual({ viewingRoom: true });
+    expect(parseFlagOverrides({ viewingRoom: true, smoothScroll: "yes", unknown: true })).toEqual({
+      viewingRoom: true,
+    });
     expect(parseFlagOverrides(null)).toEqual({});
     expect(parseFlagOverrides([true])).toEqual({});
     expect(parseFlagOverrides("x")).toEqual({});

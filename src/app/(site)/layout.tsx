@@ -4,7 +4,7 @@ import { ConsentPanel } from "@/components/layout/consent-panel";
 import { RouteEffects } from "@/components/layout/route-effects";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
-import { defaultNavigation } from "@/messages/en/navigation";
+import { contentNavigation } from "@/components/layout/content-nav";
 import "@/components/layout/shell.css";
 
 /**
@@ -12,7 +12,7 @@ import "@/components/layout/shell.css";
  * Navigation data: defaults until the navigation module supplies curated data (§4.2).
  */
 export default function SiteLayout({ children }: Readonly<{ children: ReactNode }>) {
-  const nav = defaultNavigation({ viewingRoomOpen: false });
+  const nav = contentNavigation({ viewingRoomOpen: true });
   return (
     <>
       <SkipLink />

@@ -270,7 +270,12 @@ describe("GST", () => {
       for (const rate of [0, 300, 500, 1200, 1800, 2800]) {
         for (const supply of ["INTRA_STATE", "INTER_STATE"] as const) {
           const r = extractInclusiveGst(inr(gross), rate, supply, rate === 2800 ? 1200 : 0);
-          const sum = r.taxable.amountMinor + r.cgst.amountMinor + r.sgst.amountMinor + r.igst.amountMinor + r.cess.amountMinor;
+          const sum =
+            r.taxable.amountMinor +
+            r.cgst.amountMinor +
+            r.sgst.amountMinor +
+            r.igst.amountMinor +
+            r.cess.amountMinor;
           expect(sum).toBe(gross);
           expect(r.cgst.amountMinor).toBe(r.sgst.amountMinor);
         }
@@ -319,7 +324,9 @@ describe("FX", () => {
     expect(fxRateFromDecimal(" 1 ").scaled).toBe(100000000n);
     expect(fxRateToDecimal(fxRateFromDecimal("83.5"))).toBe("83.50000000");
     expect(fxRateToDecimal(fxRateFromDecimal("0.00000001"))).toBe("0.00000001");
-    expect(fxRateFromDecimal({ toFixed: (digits: number) => (0.0119).toFixed(digits) }).scaled).toBe(1190000n);
+    expect(fxRateFromDecimal({ toFixed: (digits: number) => (0.0119).toFixed(digits) }).scaled).toBe(
+      1190000n,
+    );
   });
 
   it("rejects floats in disguise and bad rates", () => {
@@ -352,7 +359,12 @@ describe("FX", () => {
     // +2 % buffer → 1526.94637... → 152695
     expect(convertMoney(inr(12500000), "USD", rate, { bufferBps: 200 }).amountMinor).toBe(152695);
     // round up to whole dollars
-    expect(convertMoney(inr(12500000), "USD", rate, { bufferBps: 200, rounding: { mode: "UP", incrementMinor: 100 } }).amountMinor).toBe(152700);
+    expect(
+      convertMoney(inr(12500000), "USD", rate, {
+        bufferBps: 200,
+        rounding: { mode: "UP", incrementMinor: 100 },
+      }).amountMinor,
+    ).toBe(152700);
     expect(DEFAULT_FX_ROUNDING_RULE).toEqual({ mode: "HALF_UP", incrementMinor: 1 });
   });
 
@@ -377,7 +389,9 @@ describe("FX", () => {
     expect(() => convertMoney(inr(100), "INR", fxRateFromDecimal("2"))).toThrow(/identity rate/);
     expect(() => convertMoney(inr(100), "USD", FX_RATE_ONE, { bufferBps: -1 })).toThrow(/bufferBps/);
     expect(() => convertMoney(inr(100), "XYZ" as CurrencyCode, FX_RATE_ONE)).toThrow(/Unsupported/);
-    expect(() => convertMoney(inr(100), "USD", FX_RATE_ONE, { rounding: { mode: "UP", incrementMinor: 0 } })).toThrow(/incrementMinor/);
+    expect(() =>
+      convertMoney(inr(100), "USD", FX_RATE_ONE, { rounding: { mode: "UP", incrementMinor: 0 } }),
+    ).toThrow(/incrementMinor/);
   });
 });
 

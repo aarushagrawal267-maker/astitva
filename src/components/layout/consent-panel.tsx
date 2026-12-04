@@ -28,7 +28,12 @@ export function serializeConsent(choice: ConsentChoice): string {
   return `v1.a${choice.analytics ? "1" : "0"}`;
 }
 
+/** Frontend-only mode: the choice lives in localStorage (cookie read as a fallback). */
 function readCookie(): string | null {
+  try {
+    const stored = window.localStorage.getItem(CONSENT_COOKIE);
+    if (stored) return stored;
+  } catch {}
   const m = document.cookie.match(new RegExp(`(?:^|; )${CONSENT_COOKIE}=([^;]*)`));
   return m?.[1] ?? null;
 }
@@ -53,8 +58,10 @@ export function ConsentPanel({ onRecord }: { onRecord?: (choice: ConsentChoice) 
   }, []);
 
   const decide = (choice: ConsentChoice) => {
-    const secure = window.location.protocol === "https:" ? "; Secure" : "";
-    document.cookie = `${CONSENT_COOKIE}=${serializeConsent(choice)}; Max-Age=31536000; Path=/; SameSite=Lax${secure}`;
+    try {
+      window.localStorage.setItem(CONSENT_COOKIE, serializeConsent(choice));
+      window.localStorage.setItem(`${CONSENT_COOKIE}_at`, new Date().toISOString());
+    } catch {}
     window.dispatchEvent(new CustomEvent(SHELL_EVENTS.consent, { detail: choice }));
     void onRecord?.(choice);
     setVisible(false);
@@ -76,15 +83,15 @@ export function ConsentPanel({ onRecord }: { onRecord?: (choice: ConsentChoice) 
       {choosing ? (
         <fieldset className="mt-4 border-0 p-0">
           <legend className="sr-only">{consentCopy.choose}</legend>
-          <label className="checkbox">
-            <input type="checkbox" checked disabled />
+          <label className="checkbox" htmlFor={`${titleId}-n`}>
+            <input id={`${titleId}-n`} type="checkbox" checked disabled aria-label={consentCopy.necessaryLabel} />
             <span>
               <span className="block font-medium">{consentCopy.necessaryLabel}</span>
               <span className="type-small block text-teak">{consentCopy.necessaryHint}</span>
             </span>
           </label>
-          <label className="checkbox">
-            <input type="checkbox" checked={analytics} onChange={(e) => setAnalytics(e.target.checked)} />
+          <label className="checkbox" htmlFor={`${titleId}-a`}>
+            <input id={`${titleId}-a`} aria-label={consentCopy.analyticsLabel} type="checkbox" checked={analytics} onChange={(e) => setAnalytics(e.target.checked)} />
             <span>
               <span className="block font-medium">{consentCopy.analyticsLabel}</span>
               <span className="type-small block text-teak">{consentCopy.analyticsHint}</span>

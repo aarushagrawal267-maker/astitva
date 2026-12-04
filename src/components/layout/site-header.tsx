@@ -7,6 +7,9 @@
  */
 import NextLink from "next/link";
 import { shellCopy } from "@/messages/en/shell";
+import { BagTrigger } from "./bag-trigger";
+import { SearchOverlay } from "./search-overlay";
+import { ShipToSelector } from "./ship-to";
 import { AccountMenu } from "./account-menu";
 import { AnnouncementBar } from "./announcement-bar";
 import { Monogram, Wordmark } from "./brand";
@@ -66,10 +69,10 @@ export function SiteHeader({ items, mobileSecondary, utilities = {}, announcemen
             <Wordmark />
           </NextLink>
           <div className="site-header__end">
-            {utilities.search ?? <SearchControl />}
-            {utilities.shipTo ? <span className="hdr-desktop">{utilities.shipTo}</span> : null}
+            {utilities.search ?? <SearchOverlay />}
+            <span className="hdr-desktop">{utilities.shipTo ?? <ShipToSelector />}</span>
             <AccountMenu account={utilities.account} />
-            <BagControl count={utilities.bagCount} />
+            <BagTrigger />
           </div>
         </div>
         <DesktopNav
@@ -83,7 +86,7 @@ export function SiteHeader({ items, mobileSecondary, utilities = {}, announcemen
           lintelEnd={
             <>
               <SearchControl compact />
-              <BagControl count={utilities.bagCount} compact />
+              <BagTrigger compact />
             </>
           }
         />

@@ -80,8 +80,14 @@ export function formatTime(input: DateInput, options: Omit<DateFormatOptions, "s
 }
 
 /** Short zone name at that instant, e.g. "IST", "GMT", "GMT+4". */
-export function formatTimeZoneName(input: DateInput, timeZone: string = HOUSE_TIME_ZONE, locale: string = DEFAULT_LOCALE): string {
-  const parts = new Intl.DateTimeFormat(locale, { timeZoneName: "short", timeZone }).formatToParts(toDate(input));
+export function formatTimeZoneName(
+  input: DateInput,
+  timeZone: string = HOUSE_TIME_ZONE,
+  locale: string = DEFAULT_LOCALE,
+): string {
+  const parts = new Intl.DateTimeFormat(locale, { timeZoneName: "short", timeZone }).formatToParts(
+    toDate(input),
+  );
   return parts.find((part) => part.type === "timeZoneName")?.value ?? timeZone;
 }
 
@@ -101,10 +107,14 @@ export function formatDateTime(
 
 /** Calendar date in a zone as "YYYY-MM-DD" (for `<input type="date">`, ISO date fields). */
 export function formatIsoDate(input: DateInput, timeZone: string = HOUSE_TIME_ZONE): string {
-  const parts = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone }).formatToParts(
-    toDate(input),
-  );
-  const get = (type: Intl.DateTimeFormatPartTypes): string => parts.find((part) => part.type === type)?.value ?? "";
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    timeZone,
+  }).formatToParts(toDate(input));
+  const get = (type: Intl.DateTimeFormatPartTypes): string =>
+    parts.find((part) => part.type === type)?.value ?? "";
   return `${get("year")}-${get("month")}-${get("day")}`;
 }
 
@@ -116,7 +126,8 @@ export type LengthUnit = "cm" | "in";
 export type WeightSystem = "metric" | "imperial";
 
 function assertNonNegativeInteger(value: number, label: string): void {
-  if (!Number.isSafeInteger(value) || value < 0) throw new RangeError(`${label} must be a non-negative integer, got ${value}`);
+  if (!Number.isSafeInteger(value) || value < 0)
+    throw new RangeError(`${label} must be a non-negative integer, got ${value}`);
 }
 
 /** Integer division rounding half up (non-negative operands). */
@@ -203,7 +214,8 @@ export function formatWeight(grams: number, system: WeightSystem = "metric"): st
  * (Commission Letter). Numbers pad to the width of the edition size, minimum 2.
  */
 export function formatEdition(number: number, of: number, style: "label" | "fraction" = "label"): string {
-  if (!Number.isSafeInteger(of) || of < 1) throw new RangeError(`Edition size must be a positive integer, got ${of}`);
+  if (!Number.isSafeInteger(of) || of < 1)
+    throw new RangeError(`Edition size must be a positive integer, got ${of}`);
   if (!Number.isSafeInteger(number) || number < 1 || number > of) {
     throw new RangeError(`Edition number must be between 1 and ${of}, got ${number}`);
   }
