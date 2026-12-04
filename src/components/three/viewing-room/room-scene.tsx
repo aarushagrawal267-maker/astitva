@@ -443,6 +443,18 @@ function ProgressReporter({ onProgress }: { onProgress: (p: { active: boolean; p
 function Ready({ onReady }: { onReady: () => void }) {
   const frames = useRef(0);
   const done = useRef(false);
+  // The room renders on demand, so ask for frames until the readiness check has seen its three.
+  const invalidate = useThree((s) => s.invalidate);
+  useEffect(() => {
+    let raf = 0;
+    const tick = () => {
+      if (done.current) return;
+      invalidate();
+      raf = requestAnimationFrame(tick);
+    };
+    tick();
+    return () => cancelAnimationFrame(raf);
+  }, [invalidate]);
   useFrame(() => {
     if (done.current) return;
     frames.current += 1;

@@ -262,10 +262,11 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
 
   // a stuck load falls back rather than spinning (no retry loop)
   useEffect(() => {
-    if (phase !== "room" || ready) return;
-    const t = window.setTimeout(() => fail("The 3D room could not load on this device — here are the same pieces."), 60000);
+    if (phase !== "room" || ready || progress.active) return;
+    // Only give up when nothing is still downloading and the room has not drawn for 45 s.
+    const t = window.setTimeout(() => fail("The 3D room could not load on this device — here are the same pieces."), 45000);
     return () => window.clearTimeout(t);
-  }, [phase, ready, fail]);
+  }, [phase, ready, fail, progress.active]);
 
   const onReady = useCallback(() => {
     setReady(true);
