@@ -12,7 +12,7 @@
  * - a hand-cut, irregular jaali in the left wall: the late sun (28°) lays its pool in front of the
  *   chowki, never on an anchor; a brass deepak burns steadily on its sill at about 1900 K;
  * - a carved, oiled teak chowki (turned legs, lotus-and-bead apron with a cusped lower edge, brass
- *   corner plates) and a matching low bajot.
+ *   leg collars) and a matching low bajot.
  * Every surface is painted procedurally into canvas textures, so nothing is downloaded. No text, logos,
  * deity imagery, garlands, bells, smoke or dust are drawn in the scene.
  */
@@ -104,10 +104,10 @@ function plasterWall(widthM: number, seed: number, wear: { sootX?: number[]; war
   const w = Math.round(widthM * PX_PER_M);
   const h = Math.round((H - DADO) * PX_PER_M);
   return makeCanvas(w, h, (g) => {
-    g.fillStyle = "#ece1cc";
+    g.fillStyle = "#f1e4d4";
     g.fillRect(0, 0, w, h);
-    mottle(g, w, h, seed, ["#f6eddc", "#e2d3b8", "#efe4cf", "#dccaa9", "#f2e6cf"], Math.round(widthM * 60), 20, 120, 0.4);
-    mottle(g, w, h, seed + 3, ["#cdb895"], Math.round(widthM * 30), 3, 10, 0.25); // trowel pits
+    mottle(g, w, h, seed, ["#f8efe4", "#e8d9c6", "#f3e6d6", "#ecdccb"], Math.round(widthM * 26), 60, 220, 0.22);
+    mottle(g, w, h, seed + 3, ["#d6c4a6"], Math.round(widthM * 40), 2, 6, 0.12); // trowel pits
     // burnished araish: faint horizontal trowel sweeps
     const r = rng(seed + 7);
     for (let i = 0; i < widthM * 18; i++) {
@@ -118,11 +118,11 @@ function plasterWall(widthM: number, seed: number, wear: { sootX?: number[]; war
     }
     g.globalAlpha = 1;
     // occlusion under the cornice and into the corners
-    band(g, 0, 0, w, h * 0.22, "rgba(70,44,24,0.42)", "rgba(70,44,24,0)");
-    band(g, 0, h, w, h * 0.9, "rgba(90,60,34,0.18)", "rgba(90,60,34,0)");
+    band(g, 0, 0, w, h * 0.2, "rgba(70,44,24,0.3)", "rgba(70,44,24,0)");
+    band(g, 0, h, w, h * 0.92, "rgba(90,60,34,0.1)", "rgba(90,60,34,0)");
     for (const [x0, dir] of [[0, 1], [w, -1]] as const) {
       const grad = g.createLinearGradient(x0, 0, x0 + dir * w * 0.12, 0);
-      grad.addColorStop(0, "rgba(64,40,22,0.38)");
+      grad.addColorStop(0, "rgba(64,40,22,0.26)");
       grad.addColorStop(1, "rgba(64,40,22,0)");
       g.fillStyle = grad;
       g.fillRect(0, 0, w, h);
@@ -131,7 +131,7 @@ function plasterWall(widthM: number, seed: number, wear: { sootX?: number[]; war
     for (const sx of wear.sootX ?? []) {
       const x = sx * w;
       const grad = g.createRadialGradient(x, h * 0.45, 4, x, h * 0.3, h * 0.42);
-      grad.addColorStop(0, "rgba(60,36,20,0.22)");
+      grad.addColorStop(0, "rgba(60,36,20,0.14)");
       grad.addColorStop(1, "rgba(60,36,20,0)");
       g.fillStyle = grad;
       g.fillRect(x - h * 0.45, 0, h * 0.9, h);
@@ -165,7 +165,7 @@ function usePlasterBump() {
 function useSandstone() {
   return useMemo(() => {
     const paint: Paint = (g, w, h) => {
-      g.fillStyle = "#cfa772";
+      g.fillStyle = "#d6b48a";
       g.fillRect(0, 0, w, h);
       const r = rng(3);
       for (let y = 0; y < h; y += 2) {
@@ -174,9 +174,14 @@ function useSandstone() {
         g.fillRect(0, y, w, 2);
       }
       mottle(g, w, h, 11, ["#b98a52", "#e2bb86", "#c4955c"], 70, 10, 60, 0.28);
+      const sp = rng(77);
+      for (let i = 0; i < 3000; i++) {
+        g.fillStyle = sp() > 0.5 ? "rgba(110,72,40,0.22)" : "rgba(250,228,190,0.28)";
+        g.fillRect(sp() * w, sp() * h, 1 + sp(), 1 + sp());
+      }
       // ashlar courses: two per tile, staggered joints
-      g.strokeStyle = "rgba(92,60,32,0.55)";
-      g.lineWidth = 2;
+      g.strokeStyle = "rgba(92,60,32,0.32)";
+      g.lineWidth = 1.5;
       g.beginPath();
       g.moveTo(0, 1);
       g.lineTo(w, 1);
@@ -213,7 +218,21 @@ function useSandstone() {
       }),
       { repeat: [1 / 1.2, 1 / 0.5], colour: false },
     );
-    return { map, bump };
+    const fine = texture(
+      makeCanvas(256, 256, (g, w, h) => {
+        g.fillStyle = "#d3ad7a";
+        g.fillRect(0, 0, w, h);
+        mottle(g, w, h, 13, ["#c39a64", "#e2c08e", "#cfa673"], 40, 8, 40, 0.3);
+        const r = rng(9);
+        for (let i = 0; i < 2600; i++) {
+          g.fillStyle = r() > 0.5 ? "rgba(120,80,44,0.25)" : "rgba(246,222,180,0.3)";
+          g.fillRect(r() * w, r() * h, 1 + r() * 1.5, 1 + r() * 1.5);
+        }
+      }),
+      { repeat: [1, 1] },
+    );
+    const fineBump = texture(makeCanvas(256, 256, (g, w, h) => grain(g, w, h, 27, 50, 2)), { repeat: [2, 2], colour: false });
+    return { map, bump, fine, fineBump };
   }, []);
 }
 
@@ -333,7 +352,7 @@ function useFloor() {
       for (let i = 0; i < n; i++)
         for (let j = 0; j < n; j++) {
           const l = 172 + Math.floor(r() * 22);
-          g.fillStyle = colour ? `rgb(${l + 26},${l + 2},${l - 30})` : `rgb(150,150,150)`;
+          g.fillStyle = colour ? `rgb(${l + 30},${l + 6},${l - 18})` : `rgb(150,150,150)`;
           g.fillRect(i * c, j * c, c, c);
         }
       g.strokeStyle = colour ? "rgba(110,80,50,0.55)" : "#303030";
@@ -497,7 +516,12 @@ function legGeometry(h: number, scale = 1) {
 }
 
 /** Cusped arch outline (plaster), for the niche heads and the jaali frame. Origin at the sill centre. */
-function cuspedArch(w: number, h: number, springAt: number, cusps: number): THREE.Shape {
+function cuspedArch(w: number, h: number, springAt: number, cusps: number, x0 = 0, y0 = 0): THREE.Shape {
+  const pts = archPoints(w, h, springAt, cusps).map((p) => new THREE.Vector2(p.x + x0, p.y + y0));
+  return new THREE.Shape(pts);
+}
+
+function archPoints(w: number, h: number, springAt: number, cusps: number): THREE.Vector2[] {
   const s = new THREE.Shape();
   s.moveTo(-w / 2, 0);
   s.lineTo(w / 2, 0);
@@ -521,7 +545,7 @@ function cuspedArch(w: number, h: number, springAt: number, cusps: number): THRE
   if (mid) mid.y += rise * 0.06;
   for (const pt of pts) s.lineTo(pt.x, pt.y);
   s.lineTo(-w / 2, 0);
-  return s;
+  return s.getPoints(4);
 }
 
 /** The jaali: a sandstone screen of hand-cut, slightly irregular eight-pointed stars in a lattice. */
@@ -577,11 +601,12 @@ interface Mats {
   stone: THREE.Material;
   stoneLight: THREE.Material;
   plaster: THREE.Material;
+  plasterFrame: THREE.Material;
 }
 
 /**
  * The carved chowki: about 90 × 60 cm and 35 cm high, new oiled teak (§5A.3.1a), turned kumbha legs,
- * a lotus-and-bead apron with a cusped lower edge, a thumb-moulded top and small brass corner plates.
+ * a lotus-and-bead apron with a cusped lower edge, and a thumb-moulded top.
  */
 function Chowki({ m, position }: { m: Mats; position: [number, number, number] }) {
   const top = useMemo(() => slabGeometry(0.9, 0.6, 0.045, 0.03, 0.01), []);
@@ -610,10 +635,6 @@ function Chowki({ m, position }: { m: Mats; position: [number, number, number] }
             <boxGeometry args={[0.064, 0.075, 0.064]} />
           </mesh>
           <mesh geometry={leg} material={m.teak} castShadow receiveShadow />
-          {/* brass corner plate on the top's edge */}
-          <mesh material={m.brass} position={[x > 0 ? 0.052 : -0.052, 0.333, z > 0 ? 0.052 : -0.052]}>
-            <boxGeometry args={[0.03, 0.03, 0.03]} />
-          </mesh>
         </group>
       ))}
     </group>
@@ -652,19 +673,19 @@ function Bajot({ m, position }: { m: Mats; position: [number, number, number] })
 function Plinth({ m, position }: { m: Mats; position: [number, number, number] }) {
   return (
     <group position={position}>
-      <mesh material={m.stone} position={[0, 0.03, 0]} castShadow receiveShadow>
+      <mesh material={m.stoneLight} position={[0, 0.03, 0]} castShadow receiveShadow>
         <boxGeometry args={[0.5, 0.06, 0.44]} />
       </mesh>
-      <mesh material={m.stone} position={[0, 0.07, 0]} castShadow receiveShadow>
+      <mesh material={m.stoneLight} position={[0, 0.07, 0]} castShadow receiveShadow>
         <boxGeometry args={[0.46, 0.03, 0.4]} />
       </mesh>
-      <mesh material={m.stone} position={[0, 0.235, 0]} castShadow receiveShadow>
+      <mesh material={m.stoneLight} position={[0, 0.235, 0]} castShadow receiveShadow>
         <boxGeometry args={[0.4, 0.3, 0.34]} />
       </mesh>
-      <mesh material={m.stone} position={[0, 0.4, 0]} castShadow receiveShadow>
+      <mesh material={m.stoneLight} position={[0, 0.4, 0]} castShadow receiveShadow>
         <boxGeometry args={[0.44, 0.03, 0.38]} />
       </mesh>
-      <mesh material={m.stone} position={[0, 0.435, 0]} castShadow receiveShadow>
+      <mesh material={m.stoneLight} position={[0, 0.435, 0]} castShadow receiveShadow>
         <boxGeometry args={[0.48, 0.03, 0.42]} />
       </mesh>
     </group>
@@ -808,9 +829,9 @@ function SunShaft({ from, size, dir, length, mix }: { from: THREE.Vector3; size:
 function NicheLamp({ x, mix }: { x: number; mix: Mix }) {
   const ref = useRef<THREE.PointLight>(null);
   useFrame(() => {
-    if (ref.current) ref.current.intensity = 0.6 * (0.35 + (1 - mix.current) * 0.65);
+    if (ref.current) ref.current.intensity = 0.22 * (0.35 + (1 - mix.current) * 0.65);
   });
-  return <pointLight ref={ref} position={[x, 1.55, BACK + 0.5]} color="#ffbf80" intensity={0.6} distance={1.5} decay={2} />;
+  return <pointLight ref={ref} position={[x, NICHE_SILL + 0.5, BACK + 0.25]} color="#ffbf80" intensity={0.6} distance={1.4} decay={2} />;
 }
 
 /* ================================================================ the room */
@@ -826,9 +847,12 @@ export interface HaveliAlcoveProps {
 }
 
 /** Sun: 28° elevation from the west wall, angled a little towards the opening (§5B.8 greybox options). */
-export const SUN_DIR = new THREE.Vector3(1, -Math.tan((28 * Math.PI) / 180), 0.18).normalize();
-const JAALI_Z = 0.45;
+export const SUN_DIR = new THREE.Vector3(1, -Math.tan((28 * Math.PI) / 180), 0.3).normalize();
+const JAALI_Z = -0.3;
 const DWAR_W = 1.0;
+const NICHE_X = [-2.35, 2.35];
+const NICHE_SILL = 1.1;
+const NICHE = { w: 0.52, h: 0.7, spring: 0.44, cusps: 5, depth: 0.3 };
 const DWAR_H = 2.2;
 const JAALI_SILL = 1.05;
 
@@ -854,17 +878,20 @@ export function HaveliAlcove({ daylight, calm, occupied }: HaveliAlcoveProps) {
     return { back, left, right };
   }, []);
 
-  const m = useMemo<Mats & { wallBack: THREE.MeshStandardMaterial; wallLeft: THREE.MeshStandardMaterial; wallRight: THREE.MeshStandardMaterial; floor: THREE.MeshStandardMaterial; outer: THREE.MeshStandardMaterial }>(() => {
-    const plasterOpts = { bumpMap: plasterBump, bumpScale: 0.6, roughness: 0.74, color: "#ffffff" };
+  const m = useMemo<Mats & { stoneShade: THREE.MeshStandardMaterial; plasterShade: THREE.MeshStandardMaterial; wallBack: THREE.MeshStandardMaterial; wallLeft: THREE.MeshStandardMaterial; wallRight: THREE.MeshStandardMaterial; floor: THREE.MeshStandardMaterial; outer: THREE.MeshStandardMaterial }>(() => {
+    const plasterOpts = { bumpMap: plasterBump, bumpScale: 0.35, roughness: 0.86, color: "#ffffff" };
     return {
       wallBack: new THREE.MeshStandardMaterial({ map: walls.back, ...plasterOpts }),
       wallLeft: new THREE.MeshStandardMaterial({ map: walls.left, ...plasterOpts }),
       wallRight: new THREE.MeshStandardMaterial({ map: walls.right, ...plasterOpts }),
-      plaster: new THREE.MeshStandardMaterial({ color: "#e6d8bd", bumpMap: plasterBump, bumpScale: 0.6, roughness: 0.78 }),
+      plaster: new THREE.MeshStandardMaterial({ color: "#eadfcb", bumpMap: plasterBump, bumpScale: 0.35, roughness: 0.86 }),
+      plasterFrame: new THREE.MeshStandardMaterial({ color: "#c9b59c", bumpMap: plasterBump, bumpScale: 0.35, roughness: 0.9 }),
       stone: new THREE.MeshStandardMaterial({ map: sand.map, bumpMap: sand.bump, bumpScale: 1.2, roughness: 0.82 }),
-      stoneLight: new THREE.MeshStandardMaterial({ map: sand.map, bumpMap: sand.bump, bumpScale: 1.2, roughness: 0.8, color: "#f3e2c6" }),
-      floor: new THREE.MeshStandardMaterial({ map: floor.map, bumpMap: floor.bump, bumpScale: 0.8, roughness: 0.58, color: "#efe2cc" }),
-      outer: new THREE.MeshStandardMaterial({ map: floor.map, roughness: 0.8, color: "#6a5440" }),
+      stoneLight: new THREE.MeshStandardMaterial({ map: sand.fine, bumpMap: sand.fineBump, bumpScale: 0.8, roughness: 0.78, color: "#f6e8d0" }),
+      stoneShade: new THREE.MeshStandardMaterial({ map: sand.fine, bumpMap: sand.fineBump, bumpScale: 0.8, roughness: 0.85, color: "#8a6e54" }),
+      plasterShade: new THREE.MeshStandardMaterial({ color: "#6e5c4a", bumpMap: plasterBump, bumpScale: 0.4, roughness: 0.9 }),
+      floor: new THREE.MeshStandardMaterial({ map: floor.map, bumpMap: floor.bump, bumpScale: 0.8, roughness: 0.55, color: "#f4e4d4" }),
+      outer: new THREE.MeshStandardMaterial({ map: floor.map, roughness: 0.85, color: "#3e3026" }),
       teak: new THREE.MeshPhysicalMaterial({ map: teak.map, bumpMap: teak.bump, bumpScale: 0.3, roughness: 0.52, clearcoat: 0.35, clearcoatRoughness: 0.35, color: "#d49a68" }),
       teakDark: new THREE.MeshStandardMaterial({ map: teak.dark, bumpMap: teak.bump, bumpScale: 0.3, roughness: 0.6, color: "#a8775a" }),
       apron: new THREE.MeshPhysicalMaterial({ map: carve.map, bumpMap: carve.bump, bumpScale: 3, roughness: 0.55, clearcoat: 0.25, clearcoatRoughness: 0.4, color: "#d6a070" }),
@@ -913,7 +940,8 @@ export function HaveliAlcove({ daylight, calm, occupied }: HaveliAlcoveProps) {
     s.lineTo(W / 2, H);
     s.lineTo(-W / 2, H);
     s.closePath();
-    return new THREE.ShapeGeometry(s);
+    for (const x of NICHE_X) s.holes.push(new THREE.Path(archPoints(NICHE.w, NICHE.h, NICHE.spring, NICHE.cusps).map((p) => new THREE.Vector2(p.x + x, p.y + NICHE_SILL))));
+    return new THREE.ShapeGeometry(s, 8);
   }, []);
 
   /** 0 = lamp-light, 1 = daylight; eased in the frame loop, never through React state. */
@@ -922,6 +950,8 @@ export function HaveliAlcove({ daylight, calm, occupied }: HaveliAlcoveProps) {
 
   const sunTarget = useMemo(() => new THREE.Object3D(), []);
   const washTarget = useMemo(() => new THREE.Object3D(), []);
+  const poolTarget = useMemo(() => new THREE.Object3D(), []);
+  const pool = useRef<THREE.SpotLight>(null);
   const sunRef = useRef<THREE.DirectionalLight>(null);
   const hemi = useRef<THREE.HemisphereLight>(null);
   const wash = useRef<THREE.SpotLight>(null);
@@ -932,11 +962,14 @@ export function HaveliAlcove({ daylight, calm, occupied }: HaveliAlcoveProps) {
     mix.current = calm ? (daylight ? 1 : 0) : THREE.MathUtils.damp(mix.current, daylight ? 1 : 0, 6, dt);
     const lamp = 1 - mix.current;
     const day = mix.current;
-    if (sunRef.current) sunRef.current.intensity = 3.4 * (0.45 + lamp * 0.55);
-    if (hemi.current) hemi.current.intensity = 0.55 + day * 0.55;
-    if (wash.current) wash.current.intensity = 5 * (0.3 + lamp * 0.7);
-    if (bounce.current) bounce.current.intensity = 0.7 * (0.4 + lamp * 0.6);
-    if (dayLight.current) dayLight.current.intensity = day * 1.1;
+    // "See in daylight" drops the room to 0.3 (§5B.8); the piece gets its own daylight from PieceLamp
+    const room = 0.3 + lamp * 0.7;
+    if (sunRef.current) sunRef.current.intensity = 8.5 * room;
+    if (hemi.current) hemi.current.intensity = 0.85 * room + day * 0.25;
+    if (wash.current) wash.current.intensity = 8 * room;
+    if (pool.current) pool.current.intensity = 4 * room;
+    if (bounce.current) bounce.current.intensity = 0.8 * room;
+    if (dayLight.current) dayLight.current.intensity = day * 0.5;
   });
 
   const shaftFrom = useMemo(() => new THREE.Vector3(-W / 2 + 0.2, JAALI_SILL + jaali.h / 2, JAALI_Z), [jaali]);
@@ -945,14 +978,14 @@ export function HaveliAlcove({ daylight, calm, occupied }: HaveliAlcoveProps) {
   return (
     <group>
       {/* ---------------- light ---------------- */}
-      <hemisphereLight ref={hemi} args={["#f6dcb8", "#5a3a22", 0.55]} />
+      <hemisphereLight ref={hemi} args={["#f6dcc6", "#4a2e22", 0.85]} />
       <primitive object={sunTarget} position={jaaliCentre.clone().addScaledVector(SUN_DIR, 5)} />
       <directionalLight
         ref={sunRef}
         position={jaaliCentre.clone().addScaledVector(SUN_DIR, -6)}
         target={sunTarget}
-        color="#ffc98c"
-        intensity={3.4}
+        color="#ffc690"
+        intensity={6}
         castShadow
         shadow-mapSize={[2048, 2048]}
         shadow-camera-left={-4.6}
@@ -965,20 +998,36 @@ export function HaveliAlcove({ daylight, calm, occupied }: HaveliAlcoveProps) {
         shadow-normalBias={0.02}
       />
       {/* a warm wash across the back wall from the room's own lamps, high and to the right */}
-      <primitive object={washTarget} position={[-0.3, 1.5, BACK]} />
+      <primitive object={washTarget} position={[-0.2, 1.3, BACK]} />
       <spotLight
         ref={wash}
         target={washTarget}
-        position={[1.6, 3.1, 1.4]}
-        color="#ffb877"
-        intensity={5}
-        angle={0.9}
+        position={[0, 2.7, 1.7]}
+        color="#ffb98a"
+        intensity={8}
+        angle={0.78}
         penumbra={1}
         distance={9}
-        decay={1.6}
+        decay={1.3}
+      />
+      {/* the chowki's own lamp-pool, from a lamp hung high in the room */}
+      <primitive object={poolTarget} position={[0, 0.35, -0.55]} />
+      <spotLight
+        ref={pool}
+        target={poolTarget}
+        position={[0.35, 3.2, 0.35]}
+        color="#ffbe86"
+        intensity={4}
+        angle={0.32}
+        penumbra={1}
+        distance={6}
+        decay={2}
+        castShadow
+        shadow-mapSize={[512, 512]}
+        shadow-bias={-0.0005}
       />
       {/* the sun's pool bouncing back up off the floor */}
-      <pointLight ref={bounce} position={[-0.6, 0.25, 0.7]} color="#ffb47a" intensity={0.7} distance={4.5} decay={1.5} />
+      <pointLight ref={bounce} position={[-0.4, 0.25, 0.45]} color="#ffb47a" intensity={0.7} distance={4.5} decay={1.5} />
       {/* daylight from the opening, only under "See in daylight" */}
       <directionalLight ref={dayLight} position={[0.5, 3, 7]} color="#fff8ee" intensity={0} />
       {/* empty niches stay unlit; an occupied one gets its own small lamp-pool */}
@@ -1053,8 +1102,14 @@ export function HaveliAlcove({ daylight, calm, occupied }: HaveliAlcoveProps) {
       ))}
 
       {/* ---------------- ceiling: teak joists on a main beam ---------------- */}
-      <mesh position={[0, H, 0]} rotation={[Math.PI / 2, 0, 0]} material={m.teakDark} castShadow>
-        <planeGeometry args={[W + 0.6, D + 0.6]} />
+      {/* shadow-only shell behind the back wall: the sun reaches the room only through the jaali */}
+      <mesh position={[0, 2, BACK - 0.5]} castShadow>
+        <boxGeometry args={[12, 6, 0.1]} />
+        <meshBasicMaterial colorWrite={false} depthWrite={false} />
+      </mesh>
+      {/* a solid roof slab */}
+      <mesh position={[0, H + 0.12, 0]} material={m.teakDark} castShadow receiveShadow>
+        <boxGeometry args={[W + 1.4, 0.24, D + 0.8]} />
       </mesh>
       <mesh position={[0, H - 0.13, -0.2]} material={m.teakDark} castShadow>
         <boxGeometry args={[W, 0.26, 0.24]} />
@@ -1068,7 +1123,7 @@ export function HaveliAlcove({ daylight, calm, occupied }: HaveliAlcoveProps) {
       {/* ---------------- the dwar: a dark central door in a stepped, carved teak frame ---------------- */}
       <group position={[0, 0, BACK]}>
         {/* the passage beyond: a deep, dark reveal with a little light far back */}
-        <mesh position={[0, DWAR_H / 2, -0.9]}>
+        <mesh position={[0, DWAR_H / 2, -0.9]} castShadow>
           <boxGeometry args={[DWAR_W + 0.02, DWAR_H + 0.02, 1.8]} />
           <meshStandardMaterial color="#3a2618" roughness={1} side={THREE.BackSide} />
         </mesh>
@@ -1128,14 +1183,14 @@ export function HaveliAlcove({ daylight, calm, occupied }: HaveliAlcoveProps) {
           </mesh>
           {[-0.22, 0.22].map((tx) => (
             <group key={tx} position={[tx, -0.02, 0.02]}>
-              <Toda m={m.stone} scale={0.6} />
+              <Toda m={m.stoneLight} scale={0.6} />
             </group>
           ))}
         </group>
       ))}
 
       {/* ---------------- raised niches (sill 1.10 m) with cusped plaster heads ---------------- */}
-      {[-2.35, 2.35].map((x) => (
+      {NICHE_X.map((x) => (
         <Niche key={x} x={x} m={m} lit={occupied.has(x < 0 ? "niche-left" : "niche-right")} />
       ))}
 
@@ -1172,31 +1227,31 @@ export function HaveliAlcove({ daylight, calm, occupied }: HaveliAlcoveProps) {
         {[-2.2, 2.2].map((x) => (
           <group key={x} position={[x, 0, 0]}>
             {/* pillar: base, shaft, capital */}
-            <mesh position={[0, 0.08, 0]} material={m.stone} castShadow receiveShadow>
+            <mesh position={[0, 0.08, 0]} material={m.stoneShade} castShadow receiveShadow>
               <boxGeometry args={[0.38, 0.16, 0.38]} />
             </mesh>
-            <mesh position={[0, 1.35, 0]} material={m.stone} castShadow receiveShadow>
+            <mesh position={[0, 1.35, 0]} material={m.stoneShade} castShadow receiveShadow>
               <boxGeometry args={[0.28, 2.5, 0.28]} />
             </mesh>
-            <mesh position={[0, 2.62, 0]} material={m.stoneLight} castShadow>
+            <mesh position={[0, 2.62, 0]} material={m.stoneShade} castShadow>
               <boxGeometry args={[0.36, 0.08, 0.36]} />
             </mesh>
             {/* toda bracket reaching into the opening */}
             <group position={[x < 0 ? 0.2 : -0.2, 2.86, 0]} rotation={[0, x < 0 ? Math.PI / 2 : -Math.PI / 2, 0]}>
-              <Toda m={m.stone} />
+              <Toda m={m.stoneShade} />
             </group>
           </group>
         ))}
-        <mesh position={[0, 2.92, 0]} material={m.stone} castShadow receiveShadow>
+        <mesh position={[0, 2.92, 0]} material={m.stoneShade} castShadow receiveShadow>
           <boxGeometry args={[4.9, 0.22, 0.34]} />
         </mesh>
         {/* front wall returns and the wall over the lintel (dark from outside) */}
         {[-1, 1].map((s) => (
-          <mesh key={s} position={[s * 2.82, H / 2, 0]} material={m.plaster} castShadow>
+          <mesh key={s} position={[s * 2.82, H / 2, 0]} material={m.plasterShade} castShadow>
             <boxGeometry args={[1.0, H + 0.4, 0.34]} />
           </mesh>
         ))}
-        <mesh position={[0, 3.27, 0]} material={m.plaster} castShadow>
+        <mesh position={[0, 3.27, 0]} material={m.plasterShade} castShadow>
           <boxGeometry args={[W, 0.5, 0.34]} />
         </mesh>
       </group>
@@ -1205,41 +1260,40 @@ export function HaveliAlcove({ daylight, calm, occupied }: HaveliAlcoveProps) {
 }
 
 function Niche({ x, m, lit }: { x: number; m: Mats; lit: boolean }) {
+  // a moulded plaster surround following the cusped arch, standing 3 cm proud of the wall
   const frame = useMemo(() => {
-    const outer = new THREE.Shape();
-    outer.moveTo(-0.36, -0.05);
-    outer.lineTo(0.36, -0.05);
-    outer.lineTo(0.36, 0.78);
-    outer.lineTo(-0.36, 0.78);
-    outer.closePath();
-    const arch = cuspedArch(0.5, 0.66, 0.42, 5);
-    outer.holes.push(new THREE.Path(arch.getPoints(6)));
-    return new THREE.ExtrudeGeometry(outer, { depth: 0.07, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 2, curveSegments: 6 });
+    const outer = new THREE.Shape(archPoints(NICHE.w + 0.14, NICHE.h + 0.1, NICHE.spring + 0.02, NICHE.cusps).map((p) => new THREE.Vector2(p.x, p.y - 0.05)));
+    outer.holes.push(new THREE.Path(archPoints(NICHE.w, NICHE.h, NICHE.spring, NICHE.cusps)));
+    return new THREE.ExtrudeGeometry(outer, { depth: 0.03, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 2, curveSegments: 6 });
   }, []);
-  const back = useMemo(() => new THREE.ShapeGeometry(cuspedArch(0.5, 0.66, 0.42, 5), 6), []);
-  const sootTex = useMemo(
+  const soot = useMemo(
     () =>
       texture(
-        makeCanvas(128, 160, (g, w, h) => {
-          g.fillStyle = "#cdb898";
+        makeCanvas(128, 256, (g, w, h) => {
+          g.fillStyle = "#e4d6bf";
           g.fillRect(0, 0, w, h);
-          band(g, 0, 0, w, h * 0.7, "rgba(70,46,26,0.65)", "rgba(70,46,26,0)");
-          band(g, 0, h, w, h * 0.75, "rgba(255,220,170,0.25)", "rgba(255,220,170,0)");
+          band(g, 0, 0, w, h * 0.55, "rgba(70,46,26,0.5)", "rgba(70,46,26,0)");
+          mottle(g, w, h, 51, ["#cdb898", "#efe3cf"], 30, 6, 30, 0.3);
         }),
         { wrap: false },
       ),
     [],
   );
+  const recess = useMemo(
+    () => new THREE.MeshStandardMaterial({ map: soot, roughness: 0.95, side: THREE.BackSide, color: lit ? "#d9c9b4" : "#a89580" }),
+    [soot, lit],
+  );
+  useEffect(() => () => recess.dispose(), [recess]);
   return (
-    <group position={[x, 1.1, BACK]}>
-      {/* recess back, slightly sooted from lamps of the past */}
-      <mesh geometry={back} position={[0, 0, 0.006]}>
-        <meshStandardMaterial map={sootTex} roughness={0.9} color={lit ? "#ffffff" : "#bba98c"} />
+    <group position={[x, NICHE_SILL, BACK]}>
+      {/* the recess behind the cut in the wall: a box seen from inside */}
+      <mesh position={[0, NICHE.h / 2, -NICHE.depth / 2]} material={recess} castShadow receiveShadow>
+        <boxGeometry args={[NICHE.w, NICHE.h, NICHE.depth]} />
       </mesh>
-      <mesh geometry={frame} material={m.plaster} position={[0, 0, 0]} castShadow receiveShadow />
-      {/* sill */}
-      <mesh position={[0, -0.025, 0.11]} material={m.stoneLight} castShadow receiveShadow>
-        <boxGeometry args={[0.7, 0.05, 0.24]} />
+      <mesh geometry={frame} material={m.plasterFrame} castShadow receiveShadow />
+      {/* sill, projecting a little into the room */}
+      <mesh position={[0, -0.025, -0.09]} material={m.stoneLight} castShadow receiveShadow>
+        <boxGeometry args={[NICHE.w + 0.16, 0.05, NICHE.depth + 0.12]} />
       </mesh>
     </group>
   );

@@ -452,7 +452,7 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
         onPointerCancel={onPointerUp}
       >
         {poster ? (
-          <picture className="vr-still" aria-hidden="true">
+          <picture className="vr-still">
             <source media="(max-aspect-ratio: 1/1)" srcSet={poster.tall} />
             <img src={poster.wide} alt="" decoding="async" />
           </picture>

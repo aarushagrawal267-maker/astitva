@@ -46,9 +46,9 @@ interface Shot {
 /** The establishing view: seated, through the opening, 30 mm-equivalent on landscape (§5A.3.1a). */
 function establishing(aspect: number, closing: boolean): Shot {
   const portrait = aspect < 1;
-  const z = portrait ? 3.3 : closing ? 6.2 : 5.7;
+  const z = portrait ? 3.3 : closing ? 5.4 : 4.9;
   const pos = new THREE.Vector3(portrait ? -0.15 : 0, 1.15, z);
-  const look = new THREE.Vector3(portrait ? -0.1 : 0, portrait ? 1.0 : 1.32, -2);
+  const look = new THREE.Vector3(portrait ? -0.1 : 0, portrait ? 1.0 : 1.18, -2);
   // keep a fixed horizontal field where possible; never wider than 62° vertical
   const hfov = (portrait ? 64 : 80) * DEG;
   const fov = Math.min(62, Math.max(34, (2 * Math.atan(Math.tan(hfov / 2) / aspect)) / DEG));
@@ -61,7 +61,10 @@ export function framing(stop: RoomStop, aspect: number): Shot {
   const [x, y, z] = a.position;
   const h = stop.heightM;
   const wall = a.kind === "wall";
-  const look = new THREE.Vector3(x, wall ? y : y + h * (stop.flat ? 0.5 : 0.42), z);
+  const portrait = aspect < 1;
+  // on a tall, narrow frame the piece sits nearer the centre and fills a little less
+  const lift = stop.flat ? 0.5 : portrait ? Math.max(0.36, a.view.lift ?? 0.42) : (a.view.lift ?? 0.42);
+  const look = new THREE.Vector3(x, wall ? y : y + h * lift, z);
   const az = a.view.azimuthDeg * DEG;
   const rise = Math.max(0.05, a.view.eye - look.y);
   const horiz = wall ? 2.3 : THREE.MathUtils.clamp(rise / Math.tan(Math.max(2, a.view.downDeg) * DEG), 1.3, 3.1);
@@ -70,7 +73,7 @@ export function framing(stop: RoomStop, aspect: number): Shot {
   // lens: the piece fills `fill` of the frame height, and its turning width fits in 55% of the width
   const tall = h * 1.04;
   const wide = stop.flat ? stop.widthM : Math.max(stop.widthM, stop.depthM) * 1.08;
-  const fill = a.view.fill;
+  const fill = a.view.fill * (portrait ? 0.86 : 1);
   const vfovH = 2 * Math.atan(tall / fill / 2 / dist);
   const hfovW = 2 * Math.atan(wide / 0.55 / 2 / dist);
   const vfovW = 2 * Math.atan(Math.tan(hfovW / 2) / aspect);
@@ -316,7 +319,8 @@ function PieceLamp({ stop, rake, daylight, calm }: { stop: RoomStop | undefined;
     if (!l || !f) return;
     l.target = aim;
     const k = calm ? 60 : 5;
-    const want = target ? (daylight ? 12 : 9) : 0;
+    const scale = stop?.anchor.key.startsWith("niche") ? 0.5 : 1;
+    const want = target ? (daylight ? 13 : 9) * scale : 0;
     l.intensity = THREE.MathUtils.damp(l.intensity, want, k, dt);
     f.intensity = THREE.MathUtils.damp(f.intensity, target ? (daylight ? 0.9 : 0.35) : 0, k, dt);
     const col = daylight ? LAMP_DAY : LAMP_WARM;

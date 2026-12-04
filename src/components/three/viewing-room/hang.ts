@@ -25,6 +25,8 @@ export interface AnchorView {
   azimuthDeg: number;
   /** Share of the free frame height the piece fills (0.55 ± 10%). */
   fill: number;
+  /** Where the gaze meets the piece, as a share of its height (lower shows more of what it stands on). */
+  lift?: number;
 }
 
 export interface AnchorDef {
@@ -46,14 +48,14 @@ const floorView = (azimuthDeg: number, eye = 1.15, downDeg = 17): AnchorView => 
 
 /** Nine anchors composed for seven pieces; empty anchors stay unlit and unnumbered. */
 export const ANCHORS: Record<AnchorKey, AnchorDef> = {
-  "chowki-centre": { key: "chowki-centre", place: "on the chowki", position: [0, 0.35, -0.55], surface: "chowki", surfaceCm: 35, kind: "floor", seat: "Seen seated, at the chowki", view: floorView(-8) },
+  "chowki-centre": { key: "chowki-centre", place: "on the chowki", position: [0, 0.35, -0.55], surface: "chowki", surfaceCm: 35, kind: "floor", seat: "Seen seated, at the chowki", view: { ...floorView(-10), fill: 0.4, lift: 0.18 } },
   "chowki-drape": { key: "chowki-drape", place: "on the chowki, at its edge", position: [0.28, 0.35, -0.4], surface: "chowki", surfaceCm: 35, kind: "floor", seat: "Seen seated, at the chowki", view: floorView(6) },
   "bajot-right": { key: "bajot-right", place: "on the bajot, right", position: [1.45, 0.3, -0.85], surface: "bajot", surfaceCm: 30, kind: "floor", seat: "Seen seated, at the bajot", view: { ...floorView(-14, 1.12, 15), fill: 0.56 } },
   "plinth-left": { key: "plinth-left", place: "on the sandstone plinth, left", position: [-1.45, 0.45, -0.85], surface: "sandstone plinth", surfaceCm: 45, kind: "floor", seat: "Seen seated, by the plinth", view: floorView(16, 1.2, 14) },
   "ledge-left": { key: "ledge-left", place: "on the ledge left of the door", position: [-1.0, 0.95, -1.85], surface: "ledge", surfaceCm: 95, kind: "raised", seat: "Seen kneeling, at the ledge", view: { eye: 1.35, downDeg: 6, azimuthDeg: 10, fill: 0.52 } },
   "ledge-right": { key: "ledge-right", place: "on the ledge right of the door", position: [1.0, 0.95, -1.85], surface: "ledge", surfaceCm: 95, kind: "raised", seat: "Seen kneeling, at the ledge", view: { eye: 1.35, downDeg: 6, azimuthDeg: -10, fill: 0.52 } },
-  "niche-left": { key: "niche-left", place: "in the left niche", position: [-2.35, 1.1, -1.89], surface: "niche sill", surfaceCm: 110, kind: "raised", seat: "Seen kneeling, at the niche", view: { eye: 1.35, downDeg: 4, azimuthDeg: 18, fill: 0.5 } },
-  "niche-right": { key: "niche-right", place: "in the right niche", position: [2.35, 1.1, -1.89], surface: "niche sill", surfaceCm: 110, kind: "raised", seat: "Seen kneeling, at the niche", view: { eye: 1.35, downDeg: 4, azimuthDeg: -18, fill: 0.5 } },
+  "niche-left": { key: "niche-left", place: "in the left niche", position: [-2.35, 1.1, -2.08], surface: "niche sill", surfaceCm: 110, kind: "raised", seat: "Seen kneeling, at the niche", view: { eye: 1.35, downDeg: 4, azimuthDeg: 18, fill: 0.5 } },
+  "niche-right": { key: "niche-right", place: "in the right niche", position: [2.35, 1.1, -2.08], surface: "niche sill", surfaceCm: 110, kind: "raised", seat: "Seen kneeling, at the niche", view: { eye: 1.35, downDeg: 4, azimuthDeg: -18, fill: 0.5 } },
   "wall-right": { key: "wall-right", place: "on the right wall", position: [3.16, 1.55, -0.35], surface: "wall", surfaceCm: 155, kind: "wall", seat: "Seen standing, facing the wall", view: { eye: 1.55, downDeg: 0, azimuthDeg: -90, fill: 0.62 } },
 };
 

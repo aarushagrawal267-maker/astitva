@@ -23,7 +23,7 @@ export function AlcovePoster() {
           decoding="async"
         />
       </picture>
-      <figcaption className="vr-poster-label">The Haveli Alcove · demonstration environment, rendered live in your browser</figcaption>
+      <figcaption className="vr-poster-label">The Haveli Alcove · demonstration environment</figcaption>
     </figure>
   );
 }
