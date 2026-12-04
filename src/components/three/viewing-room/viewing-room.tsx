@@ -313,10 +313,10 @@ export function ViewingRoom({ stops, makers, totalMB }: ViewingRoomProps) {
       ) : (
         <div className="vr-launch-row">
           <button ref={enterRef} type="button" className="vr-btn vr-btn-ivory" onClick={enter} disabled={capability === "unknown"} aria-describedby="vr-how">
-            {visited ? `Return to the Viewing Room, piece ${Math.max(1, view.stop)} of ${n}` : "Enter"}
+            {visited ? `Return to the Viewing Room, piece ${Math.max(1, view.stop)} of ${n}` : "Enter the room"}
           </button>
           <a className="vr-link" href="#room-sheet">
-            List view
+            View as list
           </a>
         </div>
       )}
@@ -361,7 +361,7 @@ export function ViewingRoom({ stops, makers, totalMB }: ViewingRoomProps) {
               </p>
               <nav className="vr-top-actions" aria-label="Viewing Room">
                 <button type="button" className="vr-chip" onClick={toList}>
-                  List view
+                  View as list
                 </button>
                 <button type="button" className="vr-chip vr-desk" aria-expanded={controlsOpen} onClick={() => setControlsOpen((o) => !o)}>
                   Controls

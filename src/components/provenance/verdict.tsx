@@ -1,6 +1,11 @@
-/** Verdict band (§5B.12): server-rendered, full opacity, never animated. */
+/**
+ * Verdict band (§5B.12): server-rendered, full opacity, never animated. It is the page's PageHeader
+ * (RESTRUCTURE_PLAN §3): breadcrumb, the toned Register label with its glyph, the verdict as the H1,
+ * the one-line explanation as the standfirst, and the code and check time under it.
+ */
 import type { ReactNode } from "react";
-import { DemoBadge } from "@/components/ui";
+import { DemoLabel } from "@/components/system/demo";
+import { PageHeader } from "@/components/system/page-header";
 import type { VerifyState } from "./model";
 
 export const VERDICT: Record<VerifyState, { h1: string; line: string; tone: string; glyph: string }> = {
@@ -29,15 +34,27 @@ function Glyph({ kind }: { kind: string }) {
 export function VerdictBand({ state, code, checkedAt, demo }: { state: VerifyState; code: string; checkedAt: ReactNode; demo: boolean }) {
   const v = VERDICT[state];
   return (
-    <header className="verdict" data-state={state} data-tone={v.tone} data-testid="verdict">
-      <Glyph kind={v.glyph} />
-      {(demo || state === "DEMO") && <DemoBadge label="Demonstration" />}
-      <h1 className="verdict-h1">{v.h1}</h1>
-      <p className="verdict-line">{v.line}</p>
-      <dl className="verdict-meta">
-        <div><dt>Code</dt><dd className="tabular" data-testid="verdict-code">{code || "—"}</dd></div>
-        <div><dt>Checked</dt><dd className="tabular">{checkedAt}</dd></div>
-      </dl>
-    </header>
+    <div className="verdict" data-state={state} data-tone={v.tone} data-testid="verdict">
+      <PageHeader
+        breadcrumb={[{ label: "Verify a piece", href: "/verify" }]}
+        label={
+          <>
+            <Glyph kind={v.glyph} />
+            <span>The Register</span>
+          </>
+        }
+        title={v.h1}
+        // The DEMO verdict already says so in its title; a demonstration record in any other state
+        // carries the one quiet label beside the title.
+        titleAside={demo && state !== "DEMO" ? <DemoLabel /> : undefined}
+        standfirst={v.line}
+        actions={
+          <dl className="verdict-meta">
+            <div><dt>Code</dt><dd className="tabular" data-testid="verdict-code">{code || "—"}</dd></div>
+            <div><dt>Checked</dt><dd className="tabular">{checkedAt}</dd></div>
+          </dl>
+        }
+      />
+    </div>
   );
 }
