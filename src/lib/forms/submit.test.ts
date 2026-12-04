@@ -179,7 +179,7 @@ describe("submitToHouse", () => {
   });
 
   it("falls back to a plain form post when the JSON request is refused", async () => {
-    fetchMock.mockRejectedValueOnce(new TypeError("Failed to fetch")).mockResolvedValueOnce(new Response(null, { status: 0 }));
+    fetchMock.mockRejectedValueOnce(new TypeError("Failed to fetch")).mockResolvedValueOnce(new Response(null, { status: 200 }));
     const result = await submitToHouse({ form: "contact", subject: "Contact", fields: { name: "A" } });
     expect(result.ok).toBe(true);
     const [, init] = fetchMock.mock.calls[1] as [string, RequestInit];
