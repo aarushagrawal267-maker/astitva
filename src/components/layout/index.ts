@@ -1,4 +1,5 @@
 export * from "./types";
+export { SiteChrome } from "./site-chrome";
 export { SiteHeader, type SiteHeaderProps } from "./site-header";
 export { SiteFooter, type SiteFooterProps } from "./site-footer";
 export { ConsentPanel, CONSENT_COOKIE, parseConsent, serializeConsent, type ConsentChoice } from "./consent-panel";

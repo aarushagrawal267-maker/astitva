@@ -50,17 +50,17 @@ export function AccountMenu({ account, signOut }: { account?: AccountMenuData | 
   };
 
   return (
-    <div ref={rootRef} className="account-menu hdr-desktop" onBlur={onBlur}>
+    <div ref={rootRef} className="account-menu" onBlur={onBlur}>
       <button
         ref={triggerRef}
         type="button"
-        className="hdr-control link-nav"
+        className="hdr-util"
         aria-expanded={open}
         aria-controls={`${id}-panel`}
         aria-label={unread > 0 ? shellCopy.accountUnread(unread) : undefined}
         onClick={() => setOpen((v) => !v)}
       >
-        <span className={unread > 0 ? "link-label hdr-unread" : "link-label"}>{shellCopy.account}</span>
+        <span className={unread > 0 ? "hdr-util__word hdr-unread" : "hdr-util__word"}>{shellCopy.account}</span>
       </button>
       <div id={`${id}-panel`} className="account-menu__panel" hidden={!open}>
         <ul aria-label={shellCopy.accountMenuLabel}>

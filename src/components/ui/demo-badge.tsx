@@ -1,41 +1,40 @@
 /**
- * Honesty labels for demonstration content (§4.10, §5.8). Quiet but never hidden: a small
- * hairline tag with a marigold dot in both lights, never hidden by a theme, always announced as "Demonstration content".
- * Every UI component that renders a content entity must accept `isDemo` and render <DemoBadge>.
+ * Demonstration labelling, restyled for the one rule in RESTRUCTURE_PLAN §2 (see
+ * src/components/system/demo.tsx, which holds the policy and the components new code should use).
+ *
+ * - DemoBadge `inline`: a quiet "Demonstration" word in caption type, no pill. New code uses it only
+ *   next to a piece or maker title (prefer <DemoLabel /> from the system).
+ * - DemoBadge `overlay`: renders nothing. No pill sits on an image; plates carry a caption instead.
+ * - DemoRibbon and PreviewEnvironmentStrip: render nothing. The site chrome shows the single preview
+ *   notice under the header on every page. Kept as no-ops so existing imports keep compiling until the
+ *   pages are refactored.
  */
 import { cn } from "@/lib/cn";
 
 export interface DemoBadgeProps {
-  /** inline: beside the name. overlay: inside the image or viewer corner (parent must be positioned). */
+  /** inline: beside a title. overlay: no longer rendered (no pills on images). */
   placement?: "inline" | "overlay";
-  /** Visible text. "Demo" by default; "Demonstration" where space allows. */
+  /** Accepted for compatibility; the visible word is always "Demonstration". */
   label?: "Demo" | "Demonstration";
   className?: string;
 }
 
-export function DemoBadge({ placement = "inline", label = "Demo", className }: DemoBadgeProps) {
+export function DemoBadge({ placement = "inline", className }: DemoBadgeProps) {
+  if (placement === "overlay") return null;
   return (
-    <span className={cn("badge badge-demo", className)} data-placement={placement} data-demo-badge="">
-      <span aria-hidden="true">{label}</span>
-      <span className="sr-only">Demonstration content</span>
+    <span className={cn("badge-demo", className)} data-placement={placement} data-demo-badge="">
+      Demonstration
     </span>
   );
 }
 
-/** Page-level strip, rendered whenever any demo entity is on the page (§4.10). */
-export function DemoRibbon({ className }: { className?: string }) {
-  return (
-    <p className={cn("demo-strip", className)} role="note" data-demo-ribbon="">
-      This page includes demonstration content
-    </p>
-  );
+/** Retired: the site-wide preview notice replaces per-page ribbons. */
+export function DemoRibbon(_props: { className?: string }) {
+  void _props;
+  return null;
 }
 
-/** Permanent strip in every non-production environment (§4.10). Rendered by the root layout. */
+/** Retired: the site-wide preview notice under the header replaces the environment bar. */
 export function PreviewEnvironmentStrip() {
-  return (
-    <p className="preview-strip" role="note" data-preview-strip="">
-      Preview environment
-    </p>
-  );
+  return null;
 }

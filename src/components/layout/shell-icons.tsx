@@ -70,3 +70,13 @@ export function ChevronDownGlyph(props: GlyphProps) {
     </Glyph>
   );
 }
+
+/** Expand / collapse mark for the mobile menu rows: a plus that loses its vertical stroke when open. */
+export function PlusMinusGlyph({ open, ...props }: GlyphProps & { open: boolean }) {
+  return (
+    <Glyph width={20} height={20} {...props}>
+      <path d="M5 12h14" />
+      {open ? null : <path d="M12 5v14" />}
+    </Glyph>
+  );
+}

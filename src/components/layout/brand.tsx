@@ -13,20 +13,20 @@ export interface MarkProps {
   className?: string;
 }
 
-/** Wordmark: 148 × 24 at desktop masthead size; scales with its box (height drives width). */
+/** Wordmark: set from x = 0 so its first letter sits on the page margin; scales with its box. */
 export function Wordmark({ className }: MarkProps) {
   return (
     <svg
-      viewBox="0 0 148 24"
-      className={cn("block h-auto", className)}
+      viewBox="0 0 118 24"
+      className={cn("block h-auto overflow-visible", className)}
       aria-hidden="true"
       focusable="false"
       data-mark="wordmark"
     >
       <text
-        x="74"
+        x="0"
         y="19"
-        textAnchor="middle"
+        textAnchor="start"
         fill="currentColor"
         style={{ fontFamily: "var(--font-serif)", fontSize: "22px", letterSpacing: "0.16em", fontWeight: 400 }}
       >
