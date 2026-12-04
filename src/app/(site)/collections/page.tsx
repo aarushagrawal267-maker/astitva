@@ -4,6 +4,7 @@ import { getCollections, getPieces } from "@/content";
 import { Container, DemoBadge, DemoRibbon } from "@/components/ui";
 import "@/components/catalogue/catalogue.css";
 
+import { DemoImage } from "@/components/ui/demo-image";
 export const metadata: Metadata = {
   title: "Collections",
   description: "Curated groupings of pieces made to order by verified Indian master artisans.",
@@ -32,8 +33,7 @@ export default async function CollectionsIndex() {
                 <li key={c.slug} className="cat-coll-card">
                   <div className="cat-coll-cover">
                     {cover ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={cover.images.hero} alt="" loading={i < 3 ? "eager" : "lazy"} />
+                      <DemoImage src={cover.images.hero} alt="" loading={i < 3 ? "eager" : "lazy"} />
                     ) : null}
                     {c.isDemo ? <DemoBadge placement="overlay" className="cat-card-demo" /> : null}
                   </div>

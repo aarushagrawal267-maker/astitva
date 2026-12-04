@@ -17,6 +17,11 @@ export const legalDocs: Record<string, LegalDoc> = {
     { heading: "Your rights", body: ["You may access, correct or erase your data, subject to law (DPDP Act 2023)."] },
     { heading: "Contact", body: ["Grievance officer details to be confirmed."] },
   ] },
+  "returns-and-cancellations": { title: "Returns and cancellations", version: "0.1-draft", updated: u, sections: [
+    { heading: "Cancelling a commission", body: ["You can cancel free of charge until the maker accepts the commission. We confirm acceptance by email."] },
+    { heading: "After the maker accepts", body: ["Any deduction once making has begun is to be confirmed by counsel, within the limits of the Consumer Protection (E-Commerce) Rules 2020."] },
+    { heading: "Returns and refunds", body: ["Terms to be confirmed by counsel."] },
+  ] },
   cookies: { title: "Cookie notice", version: "0.1-draft", updated: u, sections: [
     { heading: "Essential cookies", body: ["Used for your session, basket and viewing preferences."] },
     { heading: "Optional cookies", body: ["None are set without your consent."] },

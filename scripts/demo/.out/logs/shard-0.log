@@ -1,0 +1,23 @@
+static server on 127.0.0.1:4402
+  [page] [.WebGL-0x1a9c0036e800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+• bell-metal-lota
+  [page] [.WebGL-0x1a9c0036e800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+  hero 1600×2000 ×128 in 119.1 s
+  [page] [.WebGL-0x1a9c0036e800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+  [page] [.WebGL-0x1a9c0036e800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+  detail 1 in 98.8 s
+  detail 2 in 83.7 s
+  36 turntable frames in 330 s
+  craft hero (bell-metal) in 102.0 s
+  done in 774 s
+• bidri-vase
+  hero 1600×2000 ×128 in 122.8 s
+  detail 1 in 82.8 s
+  detail 2 in 88.5 s
+  36 turntable frames in 350 s
+  craft hero (bidriware) in 123.2 s
+  done in 806 s
+• channapatna-spinning-top
+  hero 1600×2000 ×128 in 129.8 s
+  detail 1 in 91.8 s
+  detail 2 in 89.0 s

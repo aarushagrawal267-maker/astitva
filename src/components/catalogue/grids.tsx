@@ -4,6 +4,7 @@ import { Button } from "@/components/ui";
 import { PieceCard } from "./piece-card";
 import type { HangSet } from "./listing";
 
+import { DemoImage } from "@/components/ui/demo-image";
 export type Lookups = { crafts: Map<string, Craft>; makers: Map<string, Maker> };
 
 /** Compare mode (§5B.6): a uniform grid of 4, 3 or 2 columns. */
@@ -55,8 +56,7 @@ export function MakerInterlude({ maker }: { maker: Maker }) {
     <aside className="cat-interlude" aria-label={`In the maker's words: ${maker.label}`}>
       <div className="cat-interlude-portrait">
         {maker.image ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={maker.image} alt={`${maker.label} in the workshop, ${maker.district}`} loading="lazy" />
+          <DemoImage src={maker.image} alt={`${maker.label} in the workshop, ${maker.district}`} loading="lazy" />
         ) : (
           <div className="cat-interlude-blank" aria-hidden="true" />
         )}

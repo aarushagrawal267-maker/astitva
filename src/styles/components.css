@@ -442,7 +442,7 @@
   .overlay {
     position: fixed;
     inset: 0;
-    z-index: 50;
+    z-index: 56; /* above the consent panel (55): a modal covers everything but toasts */
     background-color: color-mix(in srgb, var(--ink) 48%, transparent);
   }
 
@@ -458,7 +458,7 @@
     position: fixed;
     inset-block-start: 50%;
     inset-inline-start: 50%;
-    z-index: 51;
+    z-index: 57;
     box-sizing: border-box;
     inline-size: min(36rem, calc(100vw - 2 * var(--grid-margin)));
     max-block-size: calc(100svh - 4rem);
@@ -481,7 +481,7 @@
 
   .sheet {
     position: fixed;
-    z-index: 51;
+    z-index: 57;
     box-sizing: border-box;
     display: flex;
     flex-direction: column;

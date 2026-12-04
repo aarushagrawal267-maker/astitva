@@ -3,6 +3,7 @@ import { Link } from "@/components/ui/link";
 import type { HomeModel } from "./home-data";
 import { leadLabel } from "./home-data";
 
+import { DemoImage } from "@/components/ui/demo-image";
 /**
  * Chapter 1, the threshold (§3.2, §5B.2): the exhibit with its label. House mode: the still of the
  * finished piece, captioned with craft and region only, no MakerMark, no maker named in alt text.
@@ -18,8 +19,7 @@ export function HomeHero({ model }: { model: HomeModel }) {
     <section className="home-hero" aria-labelledby="home-h1" data-chapter="threshold">
       <div className="home-hero-media">
         {piece ? (
-          // eslint-disable-next-line @next/next/no-img-element -- the LCP poster is a fixed, preloaded still
-          <img
+          <DemoImage
             src={piece.images.hero}
             alt={`${piece.title}, ${craft?.name ?? "handmade"}, resting on a teak plinth in daylight.`}
             fetchPriority="high"

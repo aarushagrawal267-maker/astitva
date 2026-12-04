@@ -54,6 +54,7 @@ import {
   type ModelLabelKind,
 } from "./viewer-logic";
 
+import { DemoImage } from "@/components/ui/demo-image";
 export interface PieceModel3D {
   /** Display GLB (piece merged with its stand), content-hashed CDN URL. */
   src: string;
@@ -763,8 +764,7 @@ export function PieceViewer3D({ model, active = true, fallback, fallbackName = "
               {...(showAr ? { ar: true, "ar-modes": "webxr scene-viewer quick-look", "ar-scale": "fixed" as const, "ar-placement": model.ar?.placement ?? "floor" } : {})}
             />
           ) : null}
-          {/* eslint-disable-next-line @next/next/no-img-element -- the poster must stay a plain element under model-viewer for a zero-shift swap */}
-          <img className={styles.poster} src={model.poster} alt="" data-hidden={posterHidden ? "" : undefined} decoding="async" fetchPriority="low" draggable={false} />
+          <DemoImage className={styles.poster} src={model.poster} alt="" data-hidden={posterHidden ? "" : undefined} decoding="async" fetchPriority="low" draggable={false} />
           {dims}
           <span className={styles.chip}>{honestyChip(model.label)}</span>
           {model.isDemo ? <DemoBadge placement="overlay" className={styles.demo ?? ""} /> : null}

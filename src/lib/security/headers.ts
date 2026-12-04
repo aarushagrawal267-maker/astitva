@@ -23,8 +23,13 @@ export function hstsHeader(config: SecurityConfig): string | null {
  * - fullscreen=(self): Viewing Room and gallery full-screen views.
  * - payment: our origin, plus the payment provider frames when a provider is enabled (wallet
  *   buttons inside Stripe/Razorpay frames use the Payment Request API).
- * - web-share=(self), clipboard-write=(self): share and copy-link for pieces and certificates.
+ * - clipboard-write=(self): copy-link for pieces and certificates. Web Share needs no entry: its
+ *   default allowlist is already 'self'.
  * - publickey-credentials-get=(self): passkeys for staff and customers, if adopted later.
+ *
+ * Only features browsers recognise are listed: Chromium logs a console warning on every page for an
+ * unknown name (ambient-light-sensor, bluetooth and web-share were dropped for that reason; they had
+ * no effect there anyway).
  */
 export function permissionsPolicy(config: SecurityConfig): string {
   const paymentOrigins = [
@@ -33,9 +38,7 @@ export function permissionsPolicy(config: SecurityConfig): string {
   ];
   const directives: Array<[string, string]> = [
     ["accelerometer", "()"],
-    ["ambient-light-sensor", "()"],
     ["autoplay", "(self)"],
-    ["bluetooth", "()"],
     ["browsing-topics", "()"],
     ["camera", "()"],
     ["clipboard-read", "()"],
@@ -62,7 +65,6 @@ export function permissionsPolicy(config: SecurityConfig): string {
     ["serial", "()"],
     ["storage-access", "()"],
     ["usb", "()"],
-    ["web-share", "(self)"],
     ["window-management", "()"],
     ["xr-spatial-tracking", "(self)"],
   ];

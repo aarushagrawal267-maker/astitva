@@ -10,6 +10,7 @@ import { MakingLine } from "@/components/piece/making-line";
 import { PriceLedger } from "@/components/piece/price-ledger";
 import { cmToIn, editionLabel, formatMoney, isCommissioned, isSoldOut } from "@/components/piece/format";
 
+import { DemoImage } from "@/components/ui/demo-image";
 type Params = { slug: string };
 
 export async function generateStaticParams(): Promise<Params[]> {
@@ -95,7 +96,7 @@ export default async function PiecePage({ params }: { params: Promise<Params> })
 
       <nav aria-label="Breadcrumb" className="container-content pt-6 text-[length:var(--text-caption)] text-[var(--color-text-muted)]">
         <ol className="flex gap-2">
-          <li><a className="link" href="/shop">Pieces</a> <span aria-hidden="true">/</span></li>
+          <li><Link className="link" href="/collections/all">Pieces</Link> <span aria-hidden="true">/</span></li>
           {craft && <li><a className="link" href={`/crafts/${craft.slug}`}>{craft.name}</a> <span aria-hidden="true">/</span></li>}
           <li aria-current="page">{piece.title}</li>
         </ol>
@@ -135,7 +136,7 @@ export default async function PiecePage({ params }: { params: Promise<Params> })
 
             <section id="maker" aria-labelledby="maker-heading" className="flex gap-4 border-y border-[var(--color-line)] py-5">
               {maker?.image ? (
-                <img src={maker.image} alt={`Portrait of ${maker.label}`} width={72} height={90} className="h-[90px] w-[72px] shrink-0 object-cover" loading="lazy" />
+                <DemoImage src={maker.image} alt={`Portrait of ${maker.label}`} width={72} height={90} className="h-[90px] w-[72px] shrink-0 object-cover" loading="lazy" />
               ) : (
                 <span aria-hidden="true" className="h-[90px] w-[72px] shrink-0 bg-[var(--color-sandstone-tint)]" />
               )}
@@ -240,7 +241,7 @@ export default async function PiecePage({ params }: { params: Promise<Params> })
                 <li key={p.slug}>
                   <a href={`/piece/${p.slug}`} className="group block">
                     <span className="relative block bg-[var(--color-paper)]">
-                      <img src={p.images.hero} alt="" loading="lazy" width={600} height={750} className="aspect-[4/5] w-full object-contain" />
+                      <DemoImage src={p.images.hero} alt="" loading="lazy" width={600} height={750} className="aspect-[4/5] w-full object-contain" />
                       {p.isDemo && <DemoBadge placement="overlay" className="absolute left-2 top-2" />}
                     </span>
                     <span className="mt-3 block font-[family-name:var(--font-serif)] group-hover:underline">{p.title}</span>

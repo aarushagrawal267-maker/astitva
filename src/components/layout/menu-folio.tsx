@@ -9,6 +9,7 @@ import { IntentLink } from "./intent-link";
 import { linkIsCurrent } from "./route-state";
 import type { NavFeatureCard, NavGroup, NavLink, NavMenu, NavPlate } from "./types";
 
+import { DemoImage } from "@/components/ui/demo-image";
 interface FolioProps {
   menu: NavMenu;
   pathname: string | null;
@@ -77,8 +78,7 @@ export function FolioPlate({ plate }: { plate: NavPlate }) {
     <figure className="folio__plate">
       <div className="folio__plate-frame" style={plate.dominantColor ? { backgroundColor: plate.dominantColor } : undefined}>
         {/* Plates load at low priority, only when the menu is opened (§4.2.1). */}
-        {/* eslint-disable-next-line @next/next/no-img-element -- CMS media with its own variants; next/image would eagerly add sizes */}
-        <img src={plate.src} alt={plate.alt} width={plate.width} height={plate.height} loading="lazy" decoding="async" fetchPriority="low" />
+        <DemoImage src={plate.src} alt={plate.alt} width={plate.width} height={plate.height} loading="lazy" decoding="async" fetchPriority="low" />
         {plate.isDemo ? <DemoBadge placement="overlay" /> : null}
       </div>
       <figcaption className="type-caption">

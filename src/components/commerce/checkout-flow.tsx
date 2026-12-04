@@ -66,7 +66,7 @@ export function CheckoutFlow() {
         <h2 className="mb-4 text-xl">{STEPS[step]}</h2>
         {step === 0 && (
           <form onSubmit={next} className="grid gap-4">
-            <p className="text-sm">Checking out as a guest. <Link href="/sign-in?next=/checkout" className="underline">Sign in</Link> to use a saved address.</p>
+            <p className="text-sm">Checking out as a guest. <Link href="/login?next=/checkout" className="underline">Sign in</Link> to use a saved address.</p>
             <Field label="Email" name="email" type="email" autoComplete="email" value={d.email} onChange={set} />
             <Field label="Full name" name="name" autoComplete="name" value={d.name} onChange={set} />
             <Field label="Phone" name="phone" type="tel" autoComplete="tel" value={d.phone} onChange={set} />

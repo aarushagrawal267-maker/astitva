@@ -6,6 +6,7 @@ import { Container, DemoBadge, DemoRibbon } from "@/components/ui";
 import { PieceCard } from "@/components/catalogue/piece-card";
 import { NotifyForm } from "@/components/atlas";
 
+import { DemoImage } from "@/components/ui/demo-image";
 type Params = Promise<{ slug: string }>;
 
 export async function generateStaticParams() {
@@ -36,8 +37,7 @@ export default async function CraftPage({ params }: { params: Params }) {
     <article>
       <DemoRibbon />
       <figure className="relative m-0">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={craft.image} alt={`${craft.name}: the craft's own mark, in close detail`} className="w-full aspect-[4/5] sm:aspect-[21/9] object-cover" />
+        <DemoImage src={craft.image} alt={`${craft.name}: the craft's own mark, in close detail`} className="w-full aspect-[4/5] sm:aspect-[21/9] object-cover" />
         <DemoBadge placement="overlay" />
         <figcaption className="sr-only">Photograph for demonstration.</figcaption>
       </figure>

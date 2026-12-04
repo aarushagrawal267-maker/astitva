@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import type { Piece } from "@/content/types";
 import { estimatedWeekOf } from "./format";
@@ -19,7 +20,7 @@ export function MakingLine({ piece }: { piece: Piece }) {
         <span>Estimated delivery, week of <span className="inline-block min-w-[9ch]">{week ?? "…"}</span></span>
       </p>
       <p className="mt-1 text-[length:var(--text-caption)] text-[var(--color-text-muted)]">
-        Made by hand over {a}–{b} weeks, then checked and shipped. <a className="link" href="/house/model">How made to order works</a>
+        Made by hand over {a}–{b} weeks, then checked and shipped. <Link className="link" href="/house/model">How made to order works</Link>
       </p>
     </div>
   );

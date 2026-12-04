@@ -8,6 +8,7 @@ import { Button, Container, DemoBadge, DemoRibbon } from "@/components/ui";
 import { ListingView } from "@/components/catalogue";
 import "@/components/catalogue/catalogue.css";
 
+import { DemoImage } from "@/components/ui/demo-image";
 type Params = Promise<{ slug: string }>;
 type SP = Promise<Record<string, string | string[] | undefined>>;
 
@@ -62,8 +63,7 @@ export default async function CollectionPage({ params, searchParams }: { params:
           </div>
           {hero && !isAll ? (
             <div className="cat-hero-image">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={hero.images.hero} alt={`${hero.title}, from ${collection.title}`} />
+              <DemoImage src={hero.images.hero} alt={`${hero.title}, from ${collection.title}`} />
             </div>
           ) : null}
         </header>

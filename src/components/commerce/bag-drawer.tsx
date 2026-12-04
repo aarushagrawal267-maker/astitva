@@ -6,33 +6,42 @@ import { setBagOpen, useBag } from "./bag-store";
 import { BagLines } from "./bag-lines";
 import { formatInr } from "./format";
 
-/** Bag drawer (§4.6): slides from the right with a CSS transition; Escape closes. */
-export function BagDrawer(props: { open?: boolean; onOpenChange?: (open: boolean) => void } = {}) {
+/**
+ * Bag drawer (§4.6): slides from the right with a CSS transition; Escape closes and focus returns to
+ * whatever opened it. One instance per page (mounted by the site header, outside the transformed
+ * <header>), driven by the bag store: the header triggers and "Add to bag" open it with setBagOpen.
+ * The fixed, clipped frame keeps the off-screen panel from widening the page.
+ */
+export function BagDrawer() {
   const bag = useBag();
-  const isOpen = props.open || bag.open;
-  const close = () => { props.onOpenChange?.(false); if (bag.open) setBagOpen(false); };
+  const isOpen = bag.open;
+  const close = () => setBagOpen(false);
   const panel = useRef<HTMLDivElement>(null);
 
   const onEscape = useEffectEvent(() => close());
 
   useEffect(() => {
     if (!isOpen) return;
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     panel.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onEscape();
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      if (opener?.isConnected) opener.focus();
+    };
   }, [isOpen]);
 
   return (
-    <div aria-hidden={!isOpen} className={isOpen ? "" : "pointer-events-none"}>
+    <div aria-hidden={!isOpen} className={`fixed inset-0 z-[56] overflow-hidden ${isOpen ? "" : "pointer-events-none"}`}>
       {/* Pointer-only scrim: keyboard users close with Escape or the Close button. */}
       <button
         type="button"
         tabIndex={-1}
         aria-hidden="true"
-        className={`fixed inset-0 z-40 cursor-default bg-black/40 transition-opacity duration-200 motion-reduce:transition-none ${isOpen ? "opacity-100" : "opacity-0"}`}
+        className={`absolute inset-0 cursor-default bg-black/40 transition-opacity duration-200 motion-reduce:transition-none ${isOpen ? "opacity-100" : "opacity-0"}`}
         onClick={() => close()}
       />
       <div
@@ -42,7 +51,7 @@ export function BagDrawer(props: { open?: boolean; onOpenChange?: (open: boolean
         aria-label="Your bag"
         tabIndex={-1}
         inert={!isOpen}
-        className={`fixed right-0 top-0 z-50 flex h-full w-full max-w-md flex-col bg-[var(--color-surface,#faf7f0)] p-6 shadow-xl transition-transform duration-300 motion-reduce:transition-none ${isOpen ? "translate-x-0" : "translate-x-full"}`}
+        className={`absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-[var(--color-surface,#faf7f0)] p-6 shadow-xl transition-transform duration-300 motion-reduce:transition-none ${isOpen ? "translate-x-0" : "translate-x-full"}`}
       >
         <div className="flex items-center justify-between">
           <h2 className="text-xl">Your bag</h2>

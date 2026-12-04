@@ -1,0 +1,26 @@
+{
+  "dominantColour": "#524F4A",
+  "lqip": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAAAQBACdASoQABQAPtFWpUwoJKOiMAgBABoJaQC/7YtU321D7xbigVqoAAD+9MufIcQ169Q7ggOTO2K3904m0fZ86kMYQMyPdYkGcwvRmthftPp//zYowDONa9h5661x6xh+rUAA",
+  "hero": {
+    "width": 1600,
+    "height": 2000
+  },
+  "details": [
+    {
+      "label": "Poppy flower inlay",
+      "width": 1200,
+      "height": 1500
+    },
+    {
+      "label": "Neck and lip",
+      "width": 1200,
+      "height": 1500
+    }
+  ],
+  "spin": {
+    "kind": "TURNTABLE",
+    "frames": 36,
+    "width": 800,
+    "height": 1000
+  }
+}

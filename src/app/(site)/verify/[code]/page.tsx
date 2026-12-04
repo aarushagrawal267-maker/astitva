@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { io } from "next/cache";
 import { Link } from "@/components/ui";
 import {
   lookup, VerdictBand, CertificateFolio, RestrictedRecord, SupersededRecord, NotFoundHelp, CheckItYourself, RegisterLine,
@@ -17,6 +18,8 @@ export const metadata: Metadata = {
 async function Result({ params }: { params: Params }) {
   const { code } = await params;
   const c = lookup(decodeURIComponent(code));
+  // "Checked at" is the time of this request, never a prerendered one (Cache Components: io() first).
+  await io();
   const checkedAt = new Date().toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }) + " IST";
   const known = c.state !== "NOT_FOUND" && c.state !== "MALFORMED";
   return (

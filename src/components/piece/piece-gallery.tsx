@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { DemoBadge } from "@/components/ui";
 
+import { DemoImage } from "@/components/ui/demo-image";
 const PieceViewer = dynamic(() => import("@/components/three/piece-viewer").then((m) => m.PieceViewer), {
   ssr: false,
   loading: () => null,
@@ -114,7 +115,7 @@ export function PieceGallery({ title, plates, model, spin, heightCm, isDemo }: P
             {mode === "photos" && hero && (
               <button type="button" className="block size-full cursor-zoom-in" onClick={() => setLightbox(0)} aria-label={`Enlarge: ${hero.alt}`}>
                 {/* LCP image: server-rendered, never JS-gated. */}
-                <img src={hero.src} alt={hero.alt} fetchPriority="high" className="size-full object-contain" width={1200} height={1500} />
+                <DemoImage src={hero.src} alt={hero.alt} fetchPriority="high" className="size-full object-contain" width={1200} height={1500} />
               </button>
             )}
             {mode === "3d" && model && (
@@ -134,7 +135,7 @@ export function PieceGallery({ title, plates, model, spin, heightCm, isDemo }: P
             <li key={p.src + i}>
               <figure>
                 <button type="button" className="block w-full cursor-zoom-in bg-[var(--color-paper)] p-6" onClick={() => setLightbox(i + 1)} aria-label={`Enlarge plate ${i + 2}: ${p.alt}`}>
-                  <img src={p.src} alt={p.alt} loading="lazy" className="aspect-[4/5] w-full object-contain" width={1200} height={1500} />
+                  <DemoImage src={p.src} alt={p.alt} loading="lazy" className="aspect-[4/5] w-full object-contain" width={1200} height={1500} />
                 </button>
                 <figcaption className="mt-2 flex gap-3 text-[length:var(--text-caption)] text-[var(--color-text-muted)]">
                   <span className="font-[family-name:var(--font-mono)]" aria-hidden="true">{String(i + 2).padStart(2, "0")}</span>
@@ -151,7 +152,7 @@ export function PieceGallery({ title, plates, model, spin, heightCm, isDemo }: P
             <div ref={stripRef} onScroll={onStripScroll} className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none]" aria-label="More photographs">
               {plates.map((p, i) => (
                 <figure key={p.src + i} className="w-full shrink-0 snap-center">
-                  <img src={p.src} alt={p.alt} loading="lazy" className="aspect-[4/5] max-h-[70vh] w-full bg-[var(--color-paper)] object-contain" width={800} height={1000} />
+                  <DemoImage src={p.src} alt={p.alt} loading="lazy" className="aspect-[4/5] max-h-[70vh] w-full bg-[var(--color-paper)] object-contain" width={800} height={1000} />
                   <figcaption className="mt-2 text-[length:var(--text-caption)] text-[var(--color-text-muted)]">{p.caption}</figcaption>
                 </figure>
               ))}
@@ -182,7 +183,7 @@ export function PieceGallery({ title, plates, model, spin, heightCm, isDemo }: P
               <span className="font-[family-name:var(--font-mono)]">{lightbox + 1} / {plates.length}</span>
               <button type="button" className="btn btn-quiet" onClick={() => setLightbox(null)}>Close</button>
             </div>
-            <img src={plates[lightbox].src} alt={plates[lightbox].alt} className="min-h-0 flex-1 object-contain" />
+            <DemoImage src={plates[lightbox].src} alt={plates[lightbox].alt} className="min-h-0 flex-1 object-contain" />
             <div className="flex items-center justify-between gap-4">
               <button type="button" className="btn btn-text" disabled={lightbox === 0} onClick={() => setLightbox(lightbox - 1)}>Previous</button>
               <p className="text-center text-[length:var(--text-caption)]">{plates[lightbox].caption}</p>

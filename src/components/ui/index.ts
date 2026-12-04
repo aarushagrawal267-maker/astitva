@@ -17,3 +17,4 @@ export * from "./prose";
 export * from "./reveal";
 export * from "./viewing-preferences";
 export * from "./icons";
+export * from "./demo-image";

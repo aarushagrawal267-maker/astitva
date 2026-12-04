@@ -1,0 +1,26 @@
+{
+  "dominantColour": "#AA9678",
+  "lqip": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAADQAwCdASoQABQAPtFWo0uoJKMhsAgBABoJYwAD4tIOAKdY8H1H6YwA/vTLnk72nVl7oniDJLFif6nRNNfA3gn1kXAKByOVsbpY1SLFBAU1fTVGaHqAAA==",
+  "hero": {
+    "width": 1600,
+    "height": 2000
+  },
+  "details": [
+    {
+      "label": "Lip and polished neck",
+      "width": 1200,
+      "height": 1500
+    },
+    {
+      "label": "Hammer marks on the belly",
+      "width": 1200,
+      "height": 1500
+    }
+  ],
+  "spin": {
+    "kind": "TURNTABLE",
+    "frames": 36,
+    "width": 800,
+    "height": 1000
+  }
+}

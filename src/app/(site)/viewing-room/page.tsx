@@ -8,6 +8,7 @@ import { getRoomHang, ROOM_CREDIT } from "@/components/three/viewing-room/hang";
 import { ViewingRoom } from "@/components/three/viewing-room/viewing-room";
 import "@/components/three/viewing-room/viewing-room.css";
 
+import { DemoImage } from "@/components/ui/demo-image";
 export const metadata: Metadata = {
   title: "The Viewing Room",
   description: "Look slowly at selected pieces, from every side, in an original room in the tradition of western Rajasthan's merchant havelis.",
@@ -84,8 +85,7 @@ export default function ViewingRoomPage() {
                   {String(s.index).padStart(2, "0")}
                 </span>
                 <div className="vr-entry-img">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={s.model?.poster ?? s.image} alt="" loading="lazy" width={440} height={550} />
+                  <DemoImage src={s.model?.poster ?? s.image} alt="" loading="lazy" width={440} height={550} />
                   <DemoBadge placement="overlay" />
                 </div>
                 <div>

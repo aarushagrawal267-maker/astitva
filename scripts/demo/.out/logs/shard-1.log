@@ -1,0 +1,23 @@
+static server on 127.0.0.1:4400
+  [page] [.WebGL-0x1f7c003c1c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+• dhokra-horse
+  [page] [.WebGL-0x1f7c003c1c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+  hero 1600×2000 ×128 in 110.5 s
+  [page] [.WebGL-0x1f7c003c1c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+  [page] [.WebGL-0x1f7c003c1c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+  detail 1 in 71.9 s
+  detail 2 in 84.9 s
+  36 turntable frames in 280 s
+  craft hero (dhokra) in 96.1 s
+  done in 687 s
+• blue-pottery-bowl
+  hero 1600×2000 ×128 in 115.5 s
+  detail 1 in 118.9 s
+  detail 2 in 100.6 s
+  36 turntable frames in 320 s
+  craft hero (blue-pottery) in 118.8 s
+  done in 827 s
+• pattachitra-panel
+  hero 1600×2000 ×128 in 154.9 s
+  detail 1 in 76.0 s
+  detail 2 in 77.2 s

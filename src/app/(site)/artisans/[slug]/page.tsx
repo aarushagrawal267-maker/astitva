@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import { MakerPlate } from "@/components/artisans/maker-plate";
 import { Colophon } from "@/components/heritage/colophon";
 import { Container } from "@/components/ui/container";
 import { DemoBadge, DemoRibbon } from "@/components/ui/demo-badge";
+import { DemoImage } from "@/components/ui/demo-image";
 import { Link } from "@/components/ui/link";
 import { getCraft, getMaker, getMakers, getPieces } from "@/content";
 
@@ -102,9 +102,9 @@ export default async function MakerFolioPage({ params }: Params) {
           <ul className="mt-8 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
             {fromBench.map((p) => (
               <li key={p.slug}>
-                <Link href={`/pieces/${p.slug}`} variant="plain" className="group block">
+                <Link href={`/piece/${p.slug}`} variant="plain" className="group block">
                   <div className="relative aspect-[4/5] overflow-hidden bg-sandstone-tint">
-                    <Image src={p.images.hero} alt={p.title} fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />
+                    <DemoImage src={p.images.hero} alt={p.title} loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" />
                     {p.isDemo ? <DemoBadge placement="overlay" className="absolute top-3 left-3" /> : null}
                   </div>
                   <h3 className="mt-4 type-card-title text-ink group-hover:underline">{p.title}</h3>

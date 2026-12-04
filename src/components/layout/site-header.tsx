@@ -7,6 +7,7 @@
  */
 import NextLink from "next/link";
 import { shellCopy } from "@/messages/en/shell";
+import { BagDrawer } from "@/components/commerce";
 import { BagTrigger } from "./bag-trigger";
 import { SearchOverlay } from "./search-overlay";
 import { ShipToSelector } from "./ship-to";
@@ -72,6 +73,7 @@ export function SiteHeader({ items, mobileSecondary, utilities = {}, announcemen
         />
       </header>
       <div className="folio-backdrop" aria-hidden="true" />
+      <BagDrawer />
       <HeaderController />
     </>
   );

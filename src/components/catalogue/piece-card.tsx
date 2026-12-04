@@ -12,6 +12,7 @@ import { Price } from "./price";
 import { SaveButton } from "./save-button";
 import { isInPrivateCollection, media3d } from "./listing";
 
+import { DemoImage } from "@/components/ui/demo-image";
 export interface PieceCardProps {
   piece: Piece;
   craft?: Craft | null | undefined;
@@ -42,11 +43,9 @@ export function PieceCard({ piece, craft, maker, variant = "standard", priority 
   return (
     <article className={cn("cat-card", variant === "feature" && "cat-card-feature", className)} aria-labelledby={titleId} data-piece={piece.slug}>
       <div className="cat-card-media">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={piece.images.hero} alt={piece.title} loading={priority ? "eager" : "lazy"} decoding="async" className="cat-img-primary" />
+        <DemoImage src={piece.images.hero} alt={piece.title} loading={priority ? "eager" : "lazy"} decoding="async" className="cat-img-primary" />
         {second ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={second} alt="" aria-hidden="true" loading="lazy" decoding="async" className="cat-img-second" />
+          <DemoImage src={second} alt="" aria-hidden="true" loading="lazy" decoding="async" className="cat-img-second" />
         ) : null}
         {piece.isDemo ? <DemoBadge placement="overlay" className="cat-card-demo" /> : null}
         <SaveButton slug={piece.slug} title={piece.title} />

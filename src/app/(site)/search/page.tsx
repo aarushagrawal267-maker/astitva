@@ -6,6 +6,7 @@ import { Container, DemoBadge, DemoRibbon } from "@/components/ui";
 import { ListingView } from "@/components/catalogue";
 import "@/components/catalogue/catalogue.css";
 
+import { DemoImage } from "@/components/ui/demo-image";
 export const metadata: Metadata = {
   title: "Search",
   description: "Find pieces, crafts, makers and journal stories.",
@@ -135,8 +136,7 @@ function Result({ type, href, title, sub, image }: { type: string; href: string;
   return (
     <li className="cat-result">
       {image ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={image} alt="" loading="lazy" />
+        <DemoImage src={image} alt="" loading="lazy" />
       ) : (
         <span className="cat-result-blank" aria-hidden="true" />
       )}

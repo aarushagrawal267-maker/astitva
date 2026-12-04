@@ -7,6 +7,7 @@ import type { HomeCard, SutraRecord } from "./home-data";
 import { PiecesRail } from "./pieces-rail";
 import { VerifyField } from "./verify-field";
 
+import { DemoImage } from "@/components/ui/demo-image";
 /* Chapter 2 — the promise (§5B.3). Four evidence cells divided by brass lines, no reveal. */
 export function PromiseChapter({ anchor, mode }: { anchor: SutraRecord | null; mode: "house" | "biography" }) {
   const house = mode === "house";
@@ -72,8 +73,7 @@ function PieceCard({ card, shape }: { card: HomeCard; shape: "portrait" | "squar
     <li className="home-card" data-shape={shape}>
       <Link href={`/piece/${card.slug}`} variant="plain" className="home-card-link">
         <span className="home-card-media">
-          {/* eslint-disable-next-line @next/next/no-img-element -- static demo stills */}
-          <img src={card.image} alt={card.imageAlt} loading="lazy" decoding="async" />
+          <DemoImage src={card.image} alt={card.imageAlt} loading="lazy" decoding="async" />
           <DemoBadge placement="overlay" />
         </span>
         <span className="home-card-text">
@@ -131,8 +131,7 @@ export function ViewingRoomBand({ open, sizeMB, poster }: { open: boolean; sizeM
       <div className="home-room-stage">
         <div className="home-room-still">
           {poster ? (
-            // eslint-disable-next-line @next/next/no-img-element -- same URL as the room threshold poster
-            <img src={poster} alt="The Viewing Room in lamp-light, pieces on carved stands. A render from the 3D room." loading="lazy" decoding="async" />
+            <DemoImage src={poster} alt="The Viewing Room in lamp-light, pieces on carved stands. A render from the 3D room." loading="lazy" decoding="async" />
           ) : null}
           <span className="home-jaali" aria-hidden="true" />
           <span className="home-room-render type-small">Render</span>
@@ -192,8 +191,7 @@ export function CraftsChapter({ crafts }: { crafts: Craft[] }) {
           {crafts.slice(0, 8).map((c) => (
             <li key={c.slug}>
               <Link href={`/crafts/${c.slug}`} variant="plain" className="home-craft-item">
-                {/* eslint-disable-next-line @next/next/no-img-element -- static demo stills */}
-                <img src={c.image} alt="" loading="lazy" decoding="async" />
+                <DemoImage src={c.image} alt="" loading="lazy" decoding="async" />
                 <span>
                   <span className="type-card-title">{c.name}</span>
                   <span className="type-small home-craft-region">
@@ -286,8 +284,7 @@ export function JournalChapter({ posts }: { posts: JournalPost[] }) {
           <article className="home-journal-lead">
             <Link href={`/journal/${lead.slug}`} variant="plain" className="home-journal-link">
               <span className="home-journal-media">
-                {/* eslint-disable-next-line @next/next/no-img-element -- static demo stills */}
-                <img src={lead.image} alt="" loading="lazy" decoding="async" />
+                <DemoImage src={lead.image} alt="" loading="lazy" decoding="async" />
                 <DemoBadge placement="overlay" />
               </span>
               <span className="type-small">

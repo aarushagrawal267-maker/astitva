@@ -6,6 +6,7 @@ import { demoCertificateCodes } from "@/content";
 import type { SutraRecord } from "./home-data";
 import { VerifyField } from "./verify-field";
 
+import { DemoImage } from "@/components/ui/demo-image";
 /**
  * Chapter 3, the Sutra (§5B.4): one flat 1 px brass line from the maker's mark, through five ticks
  * (Maker, Craft, Region, Story, Piece), ending under the serial of one finished Creation.
@@ -26,8 +27,7 @@ function Photo({ src, alt, ratio }: { src: string | null | undefined; alt: strin
   return (
     <div className="sutra-photo" style={{ aspectRatio: ratio }}>
       {src ? (
-        // eslint-disable-next-line @next/next/no-img-element -- static demo stills
-        <img src={src} alt={alt} loading="lazy" decoding="async" />
+        <DemoImage src={src} alt={alt} loading="lazy" decoding="async" />
       ) : (
         <p className="sutra-photo-absent type-small">Photograph to be commissioned with the maker&rsquo;s consent.</p>
       )}

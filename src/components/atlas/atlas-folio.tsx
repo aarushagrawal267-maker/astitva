@@ -4,6 +4,7 @@ import { DemoBadge } from "@/components/ui";
 import { PieceCard } from "@/components/catalogue/piece-card";
 import "./atlas.css";
 
+import { DemoImage } from "@/components/ui/demo-image";
 /** Arrival folio (§3.5 item 3): server-rendered from ?craft=. */
 export function AtlasFolio({ craft, pieces, makers, prev, next, family }: { craft: Craft; pieces: Piece[]; makers: Maker[]; prev?: Craft | undefined; next?: Craft | undefined; family?: string | undefined }) {
   const href = (c: Craft) => `/crafts?${new URLSearchParams({ craft: c.slug, ...(family ? { family } : {}) })}#folio`;
@@ -12,8 +13,7 @@ export function AtlasFolio({ craft, pieces, makers, prev, next, family }: { craf
     <section id="folio" aria-labelledby="folio-title" className="atlas-folio p-6 sm:p-10 scroll-mt-24">
       <div className="flex flex-col gap-6 md:flex-row md:items-start">
         <div className="relative w-32 h-32 shrink-0 overflow-hidden rounded-full bg-[var(--sandstone)]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={craft.image} alt={`${craft.name}, in close detail`} className="w-full h-full object-cover" />
+          <DemoImage src={craft.image} alt={`${craft.name}, in close detail`} className="w-full h-full object-cover" />
           <DemoBadge placement="overlay" />
         </div>
         <div>
