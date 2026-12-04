@@ -56,7 +56,7 @@ export function Lab3D() {
 function Tabs<T extends string>({ label, value, onChange, items, idPrefix = "lab" }: { label: string; value: T; onChange: (v: T) => void; items: { value: T; label: string }[]; idPrefix?: string }) {
   const [focus, setFocus] = useState(value);
   // Manual activation: arrow keys move focus only, so focus alone never starts a download (§4.11).
-  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+  const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
     const i = items.findIndex((it) => it.value === focus);
     let next = i;
     if (e.key === "ArrowRight") next = (i + 1) % items.length;
@@ -71,7 +71,7 @@ function Tabs<T extends string>({ label, value, onChange, items, idPrefix = "lab
     document.getElementById(`${idPrefix}-tab-${it.value}`)?.focus();
   };
   return (
-    <div role="tablist" aria-label={label} className="flex gap-6 hairline-bottom" onKeyDown={onKeyDown}>
+    <div role="tablist" aria-label={label} className="flex gap-6 hairline-bottom">
       {items.map((it) => (
         <button
           key={it.value}
@@ -82,6 +82,7 @@ function Tabs<T extends string>({ label, value, onChange, items, idPrefix = "lab
           aria-controls={`${idPrefix}-panel-${it.value}`}
           tabIndex={focus === it.value ? 0 : -1}
           onFocus={() => setFocus(it.value)}
+          onKeyDown={onKeyDown}
           onClick={() => onChange(it.value)}
           className={`min-h-11 border-b-2 pb-2 text-[0.9375rem] text-ink ${value === it.value ? "border-wine" : "border-transparent"} focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus`}
         >

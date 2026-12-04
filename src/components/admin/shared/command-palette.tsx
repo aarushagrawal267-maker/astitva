@@ -117,6 +117,7 @@ export function CommandPalette({ nav }: { nav: readonly AdminNavGroup[] }) {
               </li>
             ) : (
               options.map((option, index) => (
+                // eslint-disable-next-line jsx-a11y/click-events-have-key-events -- keyboard selection is handled by the combobox input above (aria-activedescendant); the click is the pointer path.
                 <li
                   key={option.key}
                   id={`${listId}-${option.key}`}

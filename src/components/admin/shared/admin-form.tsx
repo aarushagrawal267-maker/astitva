@@ -74,12 +74,17 @@ export function AdminForm<R>({
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [stepUpOpen, setStepUpOpen] = useState(false);
   const confirmedRef = useRef(false);
-  const lastHandled = useRef<AdminFormState<R> | null>(null);
-
-  useEffect(() => {
-    if (state === lastHandled.current) return;
-    lastHandled.current = state;
+  // Open the step-up dialog once per new action result (adjusting state during render, not in an effect).
+  const [stepUpHandled, setStepUpHandled] = useState(state);
+  if (state !== stepUpHandled) {
+    setStepUpHandled(state);
     if (state.status === "error" && state.code === "STEP_UP_REQUIRED") setStepUpOpen(true);
+  }
+  // Resetting the form touches the DOM, so it stays an effect.
+  const lastReset = useRef(state);
+  useEffect(() => {
+    if (state === lastReset.current) return;
+    lastReset.current = state;
     if (state.status === "success" && resetOnSuccess) formRef.current?.reset();
   }, [state, resetOnSuccess]);
 

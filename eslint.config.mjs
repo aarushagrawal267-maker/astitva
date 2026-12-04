@@ -157,5 +157,8 @@ export default defineConfig([
     "test-results/**",
     ".storage/**",
     "public/vendor/**",
+    // Backend-dependent admin code parked until the backend exists; excluded from tsconfig too
+    // (docs/build/INTEGRATION_NOTES.md, "Admin in frontend-only mode").
+    "quarantine/**",
   ]),
 ]);

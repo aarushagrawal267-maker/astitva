@@ -2,7 +2,7 @@
 
 import NextLink from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
 import type { AdminNavGroup } from "./nav";
 
 function isCurrent(pathname: string, href: string): boolean {
@@ -13,11 +13,10 @@ function isCurrent(pathname: string, href: string): boolean {
 /** Module navigation (permission-filtered on the server). Collapses behind a button below 1024 px. */
 export function AdminSidebar({ nav }: { nav: readonly AdminNavGroup[] }) {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
+  // The menu is open for the page it was opened on, so navigating closes it without an effect.
+  const [openOn, setOpenOn] = useState<string | null>(null);
+  const open = openOn === pathname;
   const navId = useId();
-
-  // Close the mobile menu after navigating.
-  useEffect(() => setOpen(false), [pathname]);
 
   return (
     <div className="admin-sidebar-wrap">
@@ -26,7 +25,7 @@ export function AdminSidebar({ nav }: { nav: readonly AdminNavGroup[] }) {
         className="admin-menu-toggle btn btn-secondary"
         aria-expanded={open}
         aria-controls={navId}
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => setOpenOn(open ? null : pathname)}
       >
         {open ? "Close menu" : "Menu"}
       </button>

@@ -1,4 +1,5 @@
 import "server-only";
+import type { Ratelimit } from "@upstash/ratelimit";
 import { env } from "@/server/core/env";
 import { AppError } from "@/server/core/errors";
 import { logger } from "@/server/core/logger";
@@ -89,7 +90,7 @@ export function createMemoryRateLimiter(now: () => number = Date.now): RateLimit
 // ── Upstash adapter ────────────────────────────────────────────────────────────────────────
 
 export function createUpstashRateLimiter(config: { url: string; token: string }): RateLimiter {
-  type UpstashLimiter = import("@upstash/ratelimit").Ratelimit;
+  type UpstashLimiter = Ratelimit;
   const limiters = new Map<string, Promise<UpstashLimiter>>();
 
   const limiterFor = (policy: RateLimitPolicy): Promise<UpstashLimiter> => {

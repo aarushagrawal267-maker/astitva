@@ -112,8 +112,9 @@ describe("camera limits", () => {
 
   it("chooses the nearest volume of the union", () => {
     const p = clampCameraPosition([0, 1.2, 0.3], [room, hall]);
-    // Closer to the room's front clearance (z ≤ -0.35) or the hall's (z ≥ 0.8): the room wins.
-    expect(p[2]).toBeCloseTo(-0.35);
+    // The room's front clearance (z ≤ -0.35) is 0.65 m away; the hall's (z ≥ 0.8) 0.5 m: the hall wins.
+    expect(p[2]).toBeCloseTo(0.8);
+    expect(clampCameraPosition([0, 1.2, 0.1], [room, hall])[2]).toBeCloseTo(-0.35);
   });
 });
 

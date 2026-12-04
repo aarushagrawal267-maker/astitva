@@ -14,8 +14,8 @@
   },
   "dhokra-horse": {
     "file": "/demo/models/dhokra-horse.glb",
-    "fileSizeBytes": 3181544,
-    "sha256": "81c98268c43f344c88192fa625dd5a3bae0ee0252397a541fce8cc9a6131c04d",
+    "fileSizeBytes": 2368748,
+    "sha256": "e5f90e5ccf5438964fac68cfc24183bc4ea77ab7b847ef18a628e2a57afb32c9",
     "triangleCount": 152064,
     "maxTextureSize": 1024,
     "boundingBoxMm": {
@@ -23,6 +23,110 @@
       "heightMm": 220,
       "depthMm": 61
     },
-    "baseY": -0.000012507242900028359
+    "baseY": -5.063422463535971e-7
+  },
+  "dhokra-lamp": {
+    "file": "/demo/models/dhokra-lamp.glb",
+    "fileSizeBytes": 1820808,
+    "sha256": "93c7f2963532e92d91cfd52971c0dd6a04cf6079e4d6fc311d66a94ef7d68670",
+    "triangleCount": 131712,
+    "maxTextureSize": 1024,
+    "boundingBoxMm": {
+      "widthMm": 120,
+      "heightMm": 301,
+      "depthMm": 121
+    },
+    "baseY": 0.000005297241386870155
+  },
+  "bidri-vase": {
+    "file": "/demo/models/bidri-vase.glb",
+    "fileSizeBytes": 1630444,
+    "sha256": "1d4a45999f91e1004e5184e6ea026d9fa63f66eae0523c76665f525354708b77",
+    "triangleCount": 153600,
+    "maxTextureSize": 2048,
+    "boundingBoxMm": {
+      "widthMm": 101,
+      "heightMm": 200,
+      "depthMm": 101
+    },
+    "baseY": -0.0001093167084036395
+  },
+  "blue-pottery-bowl": {
+    "file": "/demo/models/blue-pottery-bowl.glb",
+    "fileSizeBytes": 1542724,
+    "sha256": "46e1739840d0939cac81016e88771d227542f057a0104fae7a44573ec675729d",
+    "triangleCount": 133120,
+    "maxTextureSize": 2048,
+    "boundingBoxMm": {
+      "widthMm": 220,
+      "heightMm": 81,
+      "depthMm": 220
+    },
+    "baseY": -0.00011119079863419756
+  },
+  "longpi-kettle": {
+    "file": "/demo/models/longpi-kettle.glb",
+    "fileSizeBytes": 1502248,
+    "sha256": "150dcb745a042e4f1349ee3b5755d7ed2548acdc7bccb1e98a198960966910d7",
+    "triangleCount": 158208,
+    "maxTextureSize": 2048,
+    "boundingBoxMm": {
+      "widthMm": 199,
+      "heightMm": 185,
+      "depthMm": 162
+    },
+    "baseY": -0.00001603988312126603
+  },
+  "channapatna-spinning-top": {
+    "file": "/demo/models/channapatna-spinning-top.glb",
+    "fileSizeBytes": 1390024,
+    "sha256": "b82663f5906997ebfdbee4eb6c55e2b3b764a090c55f769a65964be9b24ecc74",
+    "triangleCount": 163200,
+    "maxTextureSize": 1024,
+    "boundingBoxMm": {
+      "widthMm": 76,
+      "heightMm": 45,
+      "depthMm": 128
+    },
+    "baseY": -1.853138229535034e-7
+  },
+  "pattachitra-panel": {
+    "file": "/demo/models/pattachitra-panel.glb",
+    "fileSizeBytes": 1714820,
+    "sha256": "38ad52624fd395831227e4ed83881085e73b388bc08e95b7f00e7782fdafdbd2",
+    "triangleCount": 14856,
+    "maxTextureSize": 2048,
+    "boundingBoxMm": {
+      "widthMm": 600,
+      "heightMm": 450,
+      "depthMm": 10
+    },
+    "baseY": 0
+  },
+  "kalamkari-wall-hanging": {
+    "file": "/demo/models/kalamkari-wall-hanging.glb",
+    "fileSizeBytes": 1497084,
+    "sha256": "8a3ee932771ad2a482d0ad63616ab93cfea5e264f338eaa556e2ce6b7376b43e",
+    "triangleCount": 44232,
+    "maxTextureSize": 2304,
+    "boundingBoxMm": {
+      "widthMm": 600,
+      "heightMm": 900,
+      "depthMm": 11
+    },
+    "baseY": 0
+  },
+  "bankura-horse": {
+    "file": "/demo/models/bankura-horse.glb",
+    "fileSizeBytes": 1738696,
+    "sha256": "01cbc095615cb63e0b64c2fdf1c11dc0c5a00bf09df225df83f838ce11b53c45",
+    "triangleCount": 218624,
+    "maxTextureSize": 1536,
+    "boundingBoxMm": {
+      "widthMm": 280,
+      "heightMm": 350,
+      "depthMm": 97
+    },
+    "baseY": -0.000009583050086803269
   }
 }

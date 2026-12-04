@@ -179,11 +179,11 @@ export function planCameraMove(from: CameraPose, to: CameraPose, ctx: MoveContex
   if (ctx.indexJump >= CAMERA_RULES.jumpAnchors) {
     return { kind: "dissolve", durationMs: motion.dissolve.ms, settle: settle() };
   }
-  const control = arcControlPoint(from, to);
-  const len = arcLength(from.position, control, to.position);
-  if (len < 1e-4 && angleBetween(sub(from.target, from.position), sub(to.target, to.position)) < 0.01) {
+  if (distance(from.position, to.position) < 1e-4 && distance(from.target, to.target) < 1e-4 && Math.abs(from.fov - to.fov) < 1e-3) {
     return { kind: "cut", durationMs: 0 };
   }
+  const control = arcControlPoint(from, to);
+  const len = arcLength(from.position, control, to.position);
   const ms = travelDurationMs(distance(from.position, to.position), ctx.policy);
   const seconds = ms / 1000;
   const turn = angleBetween(sub(from.target, from.position), sub(to.target, to.position));

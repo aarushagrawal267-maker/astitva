@@ -13,7 +13,11 @@ import { redirect } from "next/navigation";
 import sharp from "sharp";
 import { z } from "zod";
 import { createHash } from "node:crypto";
+// Admin Server Actions are part of the console: they are reachable only from src/components/admin
+// forms, so sharing the console's action helpers keeps no admin code out of a public bundle.
+// eslint-disable-next-line astitva/module-boundaries -- see above; admin-only Server Action module.
 import type { AdminFormState } from "@/components/admin/shared/form-state";
+// eslint-disable-next-line astitva/module-boundaries -- see above; admin-only Server Action module.
 import { actionFailure, formText, runAdminAction, validationFailure } from "@/components/admin/shared/server-action";
 import type { RequestContext } from "@/server/core/context";
 import { withTransaction } from "@/server/core/tx";

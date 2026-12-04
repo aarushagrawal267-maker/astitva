@@ -17,7 +17,7 @@
  *   under Save-Data, 2G or deviceMemory < 2 the gate asks first: "Load the 3D model · [size]".
  * - Memory: rendering pauses when inactive; the model is released 60 s after leaving and on pagehide.
  */
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { DemoBadge } from "@/components/ui/demo-badge";
 import { durationMs } from "@/lib/motion/policy";
 import { usePreferences } from "@/lib/preferences/use-preferences";
@@ -142,7 +142,7 @@ export function PieceViewer3D({ model, active = true, fallback, fallbackName = "
   const [slowTurning, setSlowTurning] = useState(false);
   const [interacted, setInteracted] = useState(false);
   const [announcement, setAnnouncement] = useState("");
-  const [arPlatform, setArPlatform] = useState<ArPlatform>("none");
+  const arPlatform = useSyncExternalStore(noopSubscribe, clientArPlatform, serverArPlatform);
   const [copied, setCopied] = useState(false);
 
   const yawRef = useRef(0);
@@ -152,8 +152,7 @@ export function PieceViewer3D({ model, active = true, fallback, fallbackName = "
   const intentAt = useRef<number | null>(null);
   const recorder = useRef(new FrameTimeRecorder());
   const firstFrameMs = useRef<number | null>(null);
-  const dimsTick = useRef(0);
-  const [, forceDimsRender] = useState(0);
+  const [dimPoints, setDimPoints] = useState<DimPoints | null>(null);
 
   const limits = orbitLimits(model.displayType, isSacred);
   const framing = useMemo(
@@ -279,11 +278,13 @@ export function PieceViewer3D({ model, active = true, fallback, fallbackName = "
   // Automatic start when the tab is open and the gate allows it.
   useEffect(() => {
     if (cap.status !== "ready" || !active) return;
-    if (cap.gate === "none") {
-      if (phase !== "fallback") goFallback("no-webgl");
-      return;
-    }
-    if (cap.gate === "load" && phase === "poster") begin();
+    // Deferred one frame: the switch happens after this commit, never as a cascading render.
+    let frame: number | null = null;
+    if (cap.gate === "none" && phase !== "fallback") frame = requestAnimationFrame(() => goFallback("no-webgl"));
+    else if (cap.gate === "load" && phase === "poster") frame = requestAnimationFrame(() => begin());
+    return () => {
+      if (frame !== null) cancelAnimationFrame(frame);
+    };
   }, [cap.status, cap.gate, active, phase, begin, goFallback]);
 
   // Ticking clock for the progress line, the stall rule and the slow hint while loading.
@@ -326,7 +327,7 @@ export function PieceViewer3D({ model, active = true, fallback, fallbackName = "
       goFallback(type === "webglcontextlost" ? "context-lost" : "load-failed");
     };
     const onCamera = () => {
-      if (dimensionsOn) forceDimsRender(++dimsTick.current);
+      if (dimensionsOn) setDimPoints(projectDimensionPoints(el, model));
     };
     el.addEventListener("progress", onProgress);
     el.addEventListener("load", onLoad);
@@ -338,7 +339,20 @@ export function PieceViewer3D({ model, active = true, fallback, fallbackName = "
       el.removeEventListener("error", onError);
       el.removeEventListener("camera-change", onCamera);
     };
-  }, [mounted, applyYaw, announce, goFallback, onMetrics, dimensionsOn]);
+  }, [mounted, applyYaw, announce, goFallback, onMetrics, dimensionsOn, model]);
+
+  // Dimension lines follow the projected points while shown (recomputed after the turn settles).
+  useEffect(() => {
+    if (!dimensionsOn || phase !== "live") return;
+    let frame = 0;
+    const tick = () => {
+      const el = viewerRef.current;
+      if (el) setDimPoints(projectDimensionPoints(el, model));
+      if (animRef.current !== null) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [dimensionsOn, phase, model]);
 
   // Release: 60 s after leaving the tab, and on pagehide. A bfcache restore shows the poster again.
   useEffect(() => {
@@ -365,22 +379,6 @@ export function PieceViewer3D({ model, active = true, fallback, fallbackName = "
 
   useEffect(() => () => cancelAnimation(), [cancelAnimation]);
 
-  // AR platform (client only).
-  useEffect(() => {
-    let quickLook = false;
-    try {
-      quickLook = document.createElement("a").relList.supports("ar");
-    } catch {
-      quickLook = false;
-    }
-    let coarse = false;
-    try {
-      coarse = window.matchMedia("(pointer: coarse)").matches;
-    } catch {
-      coarse = false;
-    }
-    setArPlatform(detectArPlatform({ userAgent: navigator.userAgent, maxTouchPoints: navigator.maxTouchPoints, quickLook, coarsePointer: coarse }));
-  }, []);
 
   /* ----------------------------------------------------------- slow turn */
 
@@ -699,7 +697,7 @@ export function PieceViewer3D({ model, active = true, fallback, fallbackName = "
   }
 
   const stageStyle = { "--stage-aspect": `${aspect}` } as CSSProperties;
-  const dims = dimensionsOn && live ? dimensionOverlay(viewerRef.current, model, framing.targetY) : null;
+  const dims = dimensionsOn && live && dimPoints ? dimensionOverlay(dimPoints, model) : null;
 
   return (
     <figure className={`${styles.figure} ${className ?? ""}`} data-piece-viewer={phase}>
@@ -711,12 +709,14 @@ export function PieceViewer3D({ model, active = true, fallback, fallbackName = "
         aria-modal={expanded ? true : undefined}
         aria-label={expanded ? `${model.alt}, expanded 3D view` : undefined}
       >
+        {/* eslint-disable jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex -- the stage is a labelled, focusable custom widget (role="application"): drag and arrow keys turn the piece (§6.9.1, §4.11). */}
         <div
           ref={stageRef}
           className={styles.stage}
           style={stageStyle}
-          role="img"
-          aria-label={`${model.alt}, 3D view`}
+          role="application"
+          aria-roledescription="3D viewer"
+          aria-label={`${model.alt}, 3D view. Drag or use the arrow keys to turn.`}
           aria-describedby={[model.descriptionId, honestyId].filter(Boolean).join(" ") || undefined}
           tabIndex={0}
           data-dragging={dragging ? "" : undefined}
@@ -734,6 +734,7 @@ export function PieceViewer3D({ model, active = true, fallback, fallbackName = "
           onDoubleClick={() => applyZoom(zoom >= maxZoom ? 1 : maxZoom)}
           onKeyDown={onStageKeyDown}
         >
+          {/* eslint-enable jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex */}
           {scriptReady && mounted ? (
             <model-viewer
               ref={viewerRef}
@@ -753,7 +754,7 @@ export function PieceViewer3D({ model, active = true, fallback, fallbackName = "
               min-field-of-view={`${framing.fovDeg}deg`}
               max-field-of-view={`${framing.fovDeg}deg`}
               interpolation-decay={reduced ? "1" : "120"}
-              orientation={orientation(yawRef.current)}
+              orientation={orientation(0)}
               environment-image={model.environmentImage ?? "neutral"}
               tone-mapping="neutral"
               exposure="1"
@@ -766,7 +767,7 @@ export function PieceViewer3D({ model, active = true, fallback, fallbackName = "
           <img className={styles.poster} src={model.poster} alt="" data-hidden={posterHidden ? "" : undefined} decoding="async" fetchPriority="low" draggable={false} />
           {dims}
           <span className={styles.chip}>{honestyChip(model.label)}</span>
-          {model.isDemo ? <DemoBadge placement="overlay" className={styles.demo} /> : null}
+          {model.isDemo ? <DemoBadge placement="overlay" className={styles.demo ?? ""} /> : null}
           {showProgress ? (
             <div className={styles.progress} aria-hidden="true">
               <div className={styles.progressBar} style={{ transform: `scaleX(${Math.max(0.02, progress)})` }} />
@@ -915,6 +916,24 @@ export function PieceViewer3D({ model, active = true, fallback, fallbackName = "
 
 /* -------------------------------------------------------------- helpers */
 
+let arPlatformMemo: ArPlatform | null = null;
+const noopSubscribe = () => () => {};
+const serverArPlatform = (): ArPlatform => "none";
+/** The AR path for this device, detected once on the client (never during server render). */
+function clientArPlatform(): ArPlatform {
+  if (arPlatformMemo) return arPlatformMemo;
+  let quickLook = false;
+  let coarse = false;
+  try {
+    quickLook = document.createElement("a").relList.supports("ar");
+    coarse = window.matchMedia("(pointer: coarse)").matches;
+  } catch {
+    /* unsupported APIs mean no AR path */
+  }
+  arPlatformMemo = detectArPlatform({ userAgent: navigator.userAgent, maxTouchPoints: navigator.maxTouchPoints, quickLook, coarsePointer: coarse });
+  return arPlatformMemo;
+}
+
 function fallbackNote(reason: PieceViewerFallbackReason | null, name: string): string {
   switch (reason) {
     case "no-webgl":
@@ -960,23 +979,21 @@ function inertOutside(el: HTMLElement): () => void {
   };
 }
 
-/**
- * Width and height lines drawn as positioned HTML over the canvas from projected points (1 px --ink
- * on a --paper casing), values in cm and in. Positions come from model-viewer's hotspot projection.
- */
-function dimensionOverlay(el: ModelViewerElement | null, model: PieceModel3D, _targetY: number): ReactNode {
-  if (!el) return null;
+type DimPoints = Record<"base" | "peak" | "left" | "right", { x: number; y: number }>;
+
+/** Projects the dimension end points through model-viewer's hotspot positioning (positions only). */
+function projectDimensionPoints(el: ModelViewerElement, model: PieceModel3D): DimPoints | null {
   const top = model.stand?.topM ?? 0;
   const h = model.piece.heightMm / 1000;
   const r = model.piece.widthMm / 2000;
-  const points: Record<string, string> = {
+  const points: Record<keyof DimPoints, string> = {
     base: `${r * 1.25}m ${top}m 0m`,
     peak: `${r * 1.25}m ${top + h}m 0m`,
     left: `${-r}m ${top - 0.012}m ${r * 1.1}m`,
     right: `${r}m ${top - 0.012}m ${r * 1.1}m`,
   };
-  const pos: Record<string, { x: number; y: number }> = {};
-  for (const [name, position] of Object.entries(points)) {
+  const out: Partial<DimPoints> = {};
+  for (const [name, position] of Object.entries(points) as [keyof DimPoints, string][]) {
     const slot = `hotspot-dim-${name}`;
     if (!el.querySelector(`[slot="${slot}"]`)) {
       const s = document.createElement("span");
@@ -987,10 +1004,13 @@ function dimensionOverlay(el: ModelViewerElement | null, model: PieceModel3D, _t
     }
     const q = el.queryHotspot(slot);
     if (!q) return null;
-    pos[name] = { x: q.canvasPosition.x, y: q.canvasPosition.y };
+    out[name] = { x: q.canvasPosition.x, y: q.canvasPosition.y };
   }
-  const { base, peak, left, right } = pos;
-  if (!base || !peak || !left || !right) return null;
+  return out.base && out.peak && out.left && out.right ? (out as DimPoints) : null;
+}
+
+/** Width and height lines as positioned HTML over the canvas: 1 px --ink on a --paper casing, cm and in. */
+function dimensionOverlay(p: DimPoints, model: PieceModel3D): ReactNode {
   const line = (a: { x: number; y: number }, b: { x: number; y: number }, key: string) => (
     <g key={key}>
       <line className={styles.casing} x1={a.x} y1={a.y} x2={b.x} y2={b.y} />
@@ -1000,13 +1020,13 @@ function dimensionOverlay(el: ModelViewerElement | null, model: PieceModel3D, _t
   return (
     <div className={styles.dimensions} aria-hidden="true">
       <svg width="100%" height="100%">
-        {line(base, peak, "h")}
-        {line(left, right, "w")}
+        {line(p.base, p.peak, "h")}
+        {line(p.left, p.right, "w")}
       </svg>
-      <span className={styles.dimensionLabel} style={{ left: peak.x + 8, top: (base.y + peak.y) / 2 - 10 }}>
+      <span className={styles.dimensionLabel} style={{ left: p.peak.x + 8, top: (p.base.y + p.peak.y) / 2 - 10 }}>
         {formatDimension("H", model.piece.heightMm)}
       </span>
-      <span className={styles.dimensionLabel} style={{ left: (left.x + right.x) / 2 - 60, top: left.y + 10 }}>
+      <span className={styles.dimensionLabel} style={{ left: (p.left.x + p.right.x) / 2 - 60, top: p.left.y + 10 }}>
         {formatDimension("W", model.piece.widthMm)}
       </span>
     </div>
