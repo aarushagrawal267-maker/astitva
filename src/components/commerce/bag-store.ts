@@ -109,6 +109,9 @@ export function clearBag(): void {
 }
 
 export function setBagOpen(next: boolean): void {
+  // Load first: committing before the bag was read would overwrite the stored pieces with nothing.
+  load();
+  if (open === next) return;
   open = next;
   commit();
 }

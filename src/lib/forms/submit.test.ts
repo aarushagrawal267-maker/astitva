@@ -13,13 +13,36 @@ function okResponse(body: unknown = { success: "true" }) {
 }
 
 describe("isForbiddenKey", () => {
-  it.each(["password", "Password", "confirmPassword", "new_password", "pass", "passwd", "pwd", "cardNumber", "card_number", "creditCard", "cvv", "CVC", "otp", "pin", "secret", "token", "apiKey"])(
-    "drops %s",
-    (key) => expect(isForbiddenKey(key)).toBe(true),
-  );
-  it.each(["name", "email", "pincode", "shipping", "passport", "message", "company", "Phone or WhatsApp", "Your brief"])("keeps %s", (key) =>
-    expect(isForbiddenKey(key)).toBe(false),
-  );
+  it.each([
+    "password",
+    "Password",
+    "confirmPassword",
+    "new_password",
+    "pass",
+    "passwd",
+    "pwd",
+    "cardNumber",
+    "card_number",
+    "creditCard",
+    "cvv",
+    "CVC",
+    "otp",
+    "pin",
+    "secret",
+    "token",
+    "apiKey",
+  ])("drops %s", (key) => expect(isForbiddenKey(key)).toBe(true));
+  it.each([
+    "name",
+    "email",
+    "pincode",
+    "shipping",
+    "passport",
+    "message",
+    "company",
+    "Phone or WhatsApp",
+    "Your brief",
+  ])("keeps %s", (key) => expect(isForbiddenKey(key)).toBe(false));
 });
 
 describe("redactCardNumbers", () => {
@@ -163,7 +186,12 @@ describe("submitToHouse", () => {
   });
 
   it("sends nothing when the honeypot is filled", async () => {
-    const result = await submitToHouse({ form: "contact", subject: "Contact", fields: { name: "Bot" }, honeypot: "http://spam" });
+    const result = await submitToHouse({
+      form: "contact",
+      subject: "Contact",
+      fields: { name: "Bot" },
+      honeypot: "http://spam",
+    });
     expect(result).toEqual({ ok: true });
     expect(fetchMock).not.toHaveBeenCalled();
   });

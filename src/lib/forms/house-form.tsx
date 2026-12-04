@@ -50,7 +50,15 @@ function useNextUrl(form: HouseFormName, anchor: string | undefined): string | u
  * Hidden fields for the no-JavaScript post: subject, return address, captcha off, table layout, the form
  * name and a honeypot. Render inside the <form>; the JavaScript path ignores all of them.
  */
-export function FallbackFields({ form, subject, anchor }: { form: HouseFormName; subject: string; anchor?: string }) {
+export function FallbackFields({
+  form,
+  subject,
+  anchor,
+}: {
+  form: HouseFormName;
+  subject: string;
+  anchor?: string;
+}) {
   const next = useNextUrl(form, anchor);
   return (
     <>

@@ -31,6 +31,16 @@ What this means in practice:
   no accounts. The deploy workflow (Vercel, Neon) needs the founders' accounts
   and fails, honestly, until they are added.
 
+### Website forms
+
+Every form on the static site (contact, service enquiries, newsletter, craft
+interest, account requests, email preferences) is emailed to
+astitva.india23@gmail.com through [FormSubmit](https://formsubmit.co), via
+`src/lib/forms/submit.ts`. **The first submission triggers an activation email
+from FormSubmit to astitva.india23@gmail.com; someone must click "Activate
+form" in it once**, after which every submission arrives as an email. Passwords
+and card data are never sent. See `docs/build/HANDOFF.md`.
+
 ## Quick start
 
 Requires Node.js 22 (`.nvmrc`), pnpm via corepack, and PostgreSQL 16.
