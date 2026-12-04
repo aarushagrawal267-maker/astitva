@@ -1,0 +1,6 @@
+- Shop uses its own demo price list (src/components/commerce/catalog.ts) → rewire to src/content getPiece/getPieces; remove duplicate data.
+- Certificate check character mismatch: src/lib/ids.ts uses Luhn mod 32; verify area (src/components/provenance/model.ts) uses Crockford mod-37; src/content demo codes "AST1-DEMO-0001-7". Unify on src/lib/ids parsePublicCode/generatePublicCode; regenerate demo codes so they validate; move the superseded/suspended/revoked demo codes into src/content.
+- Navigation: search-overlay result shape guessed; bag-trigger BagDrawer props cast — verify against commerce/index.ts.
+- NEXT_PUBLIC_APP_ENV needed for client flags (.env.example + env).
+- Demo asset paths: content expects /demo/images/<slug>/{hero,detail-1,detail-2}.webp, /demo/models/<slug>.glb; craft heroes /demo/images/<craftSlug>/hero.webp — check against what demo-renders produced; fix content to match real files.
+- Crafts: no map (typographic index) by design.

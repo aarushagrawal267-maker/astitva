@@ -7,6 +7,7 @@ import type { Craft, Maker, Piece } from "@/content/types";
 import { DemoBadge } from "@/components/ui";
 import { SealGlyph } from "@/components/heritage";
 import { cn } from "@/lib/cn";
+import "./catalogue.css";
 import { Price } from "./price";
 import { SaveButton } from "./save-button";
 import { isInPrivateCollection, media3d } from "./listing";

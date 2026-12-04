@@ -19,7 +19,7 @@ function buildSchema(fields: readonly EnquiryField[]) {
   for (const f of fields) {
     if (f.kind === "file") continue;
     const required = "required" in f && f.required;
-    let s: z.ZodType;
+    let s: z.ZodType<string, string>;
     if (f.kind === "email") s = z.string().trim().email("Enter an email address in the form name@example.com.");
     else if (f.kind === "tel") s = z.string().trim().regex(/^[+\d][\d\s-]{6,}$/, "Enter a phone number with country code, for example +91 98200 00000.");
     else if (f.kind === "date")
@@ -28,7 +28,7 @@ function buildSchema(fields: readonly EnquiryField[]) {
       s = z.string().trim().min(f.minLength, `Write at least ${f.minLength} characters so we can reply properly.`);
     else s = z.string().trim();
     shape[f.name] = required
-      ? z.string().trim().min(1, `Enter ${f.label.toLowerCase()}.`).pipe(s as z.ZodType<string>)
+      ? z.string().trim().min(1, `Enter ${f.label.toLowerCase()}.`).pipe(s)
       : z.union([z.literal(""), s]);
   }
   shape.consent = z.literal("on", { message: "Confirm that we may contact you about this enquiry." });
@@ -109,7 +109,7 @@ export function EnquiryForm({ kind, fields, submitLabel, responseTime }: { kind:
           const required = "required" in f && !!f.required;
           const wide = f.kind === "textarea" || f.kind === "file";
           return (
-            <Field key={f.name} id={id} label={f.label} hint={f.hint} error={errors[f.name]} required={required} optional={!required} className={wide ? "md:col-span-2" : undefined}>
+            <Field key={f.name} id={id} label={f.label} {...(f.hint ? { hint: f.hint } : {})} {...(wide ? { className: "md:col-span-2" } : {})} error={errors[f.name]} required={required} optional={!required}>
               {f.kind === "textarea" ? (
                 <Textarea name={f.name} rows={5} required={required} />
               ) : f.kind === "select" ? (

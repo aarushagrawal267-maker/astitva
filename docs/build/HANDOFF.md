@@ -1,0 +1,32 @@
+# ASTITVA — handoff prompt for continuing the frontend build
+
+Paste the prompt below into a new Claude Code session that has access to this GitHub repository.
+
+---
+
+You are continuing the ASTITVA website build in this repository, on branch `claude/eager-wright-ubpyve` (check it out, pull the latest).
+
+**What ASTITVA is:** an Indian luxury handicraft heritage house ("Har Hunar Ka Apna Astitva"). The approved specification is `ASTITVA_Final_Architecture_Specification.md` at the repo root. §5 (UI), §5A (3D Viewing Room) and §5B (Experience Design Masterplan) define the look and feel; §2 the routes; §3 page content.
+
+**Current founder instruction: FRONTEND ONLY.** Build and finish the complete frontend of the public website. No backend (no payments, orders, database access in pages). All data comes from the static demo content layer `src/content/` (`types.ts`, `index.ts`). Everything is demonstration content, shown with the DEMO badge. Interactive flows are client-side previews: the bag is stored in localStorage, the checkout ends with "Test mode — no payment was taken", forms show preview success states, and verify works against demo certificate codes.
+
+**Read first:** `docs/build/BUILD_BRIEF.md` (rules, stack, honesty rules; the FRONTEND-ONLY MODE section at the end overrides earlier sections), `docs/build/INTEGRATION_NOTES.md` (known mismatches to fix), `AGENTS.md`, `docs/engineering.md`.
+
+**Stack:** Next.js 16.5 App Router (newer than your training data: read `node_modules/next/dist/docs/` before writing Next code; `cacheComponents` is on), React 19, TypeScript strict, Tailwind 4, three.js + React Three Fiber + drei, @google/model-viewer, pnpm. Run `pnpm install` first.
+
+**What exists:**
+- Design system: `src/styles`, `src/components/ui`, `src/components/heritage`.
+- Site shell: `src/components/layout`, error pages.
+- Content layer: `src/content`.
+- Pages: editorial (house, impact, journal, authenticity, care, faq, contact, legal), crafts (`/crafts`, `/crafts/[slug]`), artisans (`/artisans`, `/artisans/[slug]`), shop (`/bag`, `/checkout`, `/track`, `/quote/[token]`), verify (`/verify`, `/verify/[code]`), navigation (menus, search overlay, bag drawer).
+- In progress when this handoff was written (check what landed): Home (9 chapters), collections and search, the piece page with 3D, the Viewing Room, account and Making Journal, services (bespoke, gifting, trade, partners), demo 3D renders in `public/demo/`, login pages, security headers.
+
+**Your job, in order:**
+1. Finish any of the in-progress areas above that are missing or incomplete, following the spec sections named in `docs/build/BUILD_BRIEF.md`.
+2. Fix everything in `docs/build/INTEGRATION_NOTES.md`.
+3. Make the gate green: `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`. For a frontend-only build, pages must not import `src/server/**`; backend modules that do not compile may be excluded from the build only if no page uses them (say so in your report).
+4. Start the app (`pnpm build && pnpm start`). Visit every route at 1440 px and 390 px with Playwright, fix console errors, broken images (make `src/content` match the real files in `public/demo/`), layout bugs and accessibility issues (axe).
+5. Visual quality pass against §5 and §5B: it must look like a world-class maison website. Use the palette tokens exactly, keep the type scale and generous whitespace, and use hairline rules. Make the 3D piece viewer and the Viewing Room beautiful.
+6. Commit with clear messages and push to `claude/eager-wright-ubpyve`.
+
+**Honesty rules (non-negotiable):** never invent real-sounding artisan names, villages, certifications, GI claims, impact statistics, prices presented as real, or payment records. Demo content is always labelled. The founder's reference images are never used.

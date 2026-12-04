@@ -27,7 +27,7 @@ test("entry form validates and redirects", async ({ page }) => {
   await field.fill("AST-BLP-2027-00042");
   await page.getByRole("button", { name: "Verify" }).click();
   await expect(page.getByRole("alert")).toContainText("piece's serial");
-  await page.getByRole("link", { name: /Not in the register/ }).or(page.locator(".demo-codes a").nth(4)).first().click();
+  await page.locator(".demo-codes li", { hasText: "Not in the register" }).locator("a").click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(/We cannot find this code/);
 });
 
