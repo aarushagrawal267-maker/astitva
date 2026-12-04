@@ -22,16 +22,23 @@ export function readingMinutes(paragraphs: readonly string[]): number {
   return Math.max(1, Math.round(words / 220));
 }
 
+const SIZES = {
+  h2: "type-h2 max-w-[24ch]",
+  h3: "type-h3 max-w-[30ch]",
+  /** Set in a narrow margin column beside running text. */
+  margin: "font-serif text-[clamp(1.25rem,1.125rem+0.55vw,1.5rem)] leading-[1.32]",
+} as const;
+
 /**
  * A pull quote: a short --marker rule, then the line in the serif at display size. On a lamp section the
  * rule and text follow the lamp tokens.
  */
-export function PullQuote({ children, cite, size = "h2", className }: { children: ReactNode; cite?: ReactNode; size?: "h2" | "h3"; className?: string }) {
+export function PullQuote({ children, cite, size = "h2", className }: { children: ReactNode; cite?: ReactNode; size?: "h2" | "h3" | "margin"; className?: string }) {
   return (
     <figure className={cn("m-0", className)}>
       <span aria-hidden="true" className="mb-6 block h-px w-12 bg-[var(--marker)]" />
       <blockquote className="m-0">
-        <p className={cn("m-0 text-text [text-wrap:balance]", size === "h2" ? "type-h2 max-w-[24ch]" : "type-h3 max-w-[30ch]")}>
+        <p className={cn("m-0 text-text [text-wrap:balance]", SIZES[size])}>
           <span aria-hidden="true">“</span>
           {children}
           <span aria-hidden="true">”</span>
@@ -155,7 +162,7 @@ export function Article({
       </div>
       {quote ? (
         <div className="max-lg:mt-4 lg:col-span-3 lg:row-start-2">
-          <PullQuote size="h3">{quote}</PullQuote>
+          <PullQuote size="margin">{quote}</PullQuote>
         </div>
       ) : null}
     </div>

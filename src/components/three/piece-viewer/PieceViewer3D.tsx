@@ -18,7 +18,6 @@
  * - Memory: rendering pauses when inactive; the model is released 60 s after leaving and on pagehide.
  */
 import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
-import { DemoBadge } from "@/components/ui/demo-badge";
 import { durationMs } from "@/lib/motion/policy";
 import { usePreferences } from "@/lib/preferences/use-preferences";
 import { use3DCapability } from "../capability/use3DCapability";
@@ -37,7 +36,6 @@ import {
   clampYaw,
   clampZoom,
   dragDegrees,
-  honestyChip,
   honestyLabel,
   LOADING,
   lockAxis,
@@ -766,8 +764,6 @@ export function PieceViewer3D({ model, active = true, fallback, fallbackName = "
           ) : null}
           <DemoImage className={styles.poster} src={model.poster} alt="" data-hidden={posterHidden ? "" : undefined} decoding="async" fetchPriority="low" draggable={false} />
           {dims}
-          <span className={styles.chip}>{honestyChip(model.label)}</span>
-          {model.isDemo ? <DemoBadge placement="overlay" className={styles.demo ?? ""} /> : null}
           {showProgress ? (
             <div className={styles.progress} aria-hidden="true">
               <div className={styles.progressBar} style={{ transform: `scaleX(${Math.max(0.02, progress)})` }} />
@@ -797,11 +793,11 @@ export function PieceViewer3D({ model, active = true, fallback, fallbackName = "
 
         {live ? (
           <>
-            <button type="button" className={`${styles.control} ${styles.turn} ${styles.turnLeft}`} onClick={() => turnBy(-TURN.buttonStepDeg)}>
-              Turn left
+            <button type="button" className={`${styles.control} ${styles.iconOnly} ${styles.turn} ${styles.turnLeft}`} onClick={() => turnBy(-TURN.buttonStepDeg)} aria-label="Turn left">
+              <Glyph name="left" />
             </button>
-            <button type="button" className={`${styles.control} ${styles.turn} ${styles.turnRight}`} onClick={() => turnBy(TURN.buttonStepDeg)}>
-              Turn right
+            <button type="button" className={`${styles.control} ${styles.iconOnly} ${styles.turn} ${styles.turnRight}`} onClick={() => turnBy(TURN.buttonStepDeg)} aria-label="Turn right">
+              <Glyph name="right" />
             </button>
             <div className={styles.bar} role="toolbar" aria-label="3D view controls">
               {slowTurning ? (
@@ -809,25 +805,28 @@ export function PieceViewer3D({ model, active = true, fallback, fallbackName = "
                   Pause
                 </button>
               ) : null}
-              <button type="button" className={styles.control} onClick={() => applyZoom(zoom - ZOOM.step)} disabled={zoom <= ZOOM.min} aria-keyshortcuts="-">
-                Zoom out
+              <button type="button" className={`${styles.control} ${styles.iconOnly}`} onClick={() => applyZoom(zoom - ZOOM.step)} disabled={zoom <= ZOOM.min} aria-keyshortcuts="-" aria-label="Zoom out">
+                <Glyph name="minus" />
               </button>
-              <button type="button" className={styles.control} onClick={() => applyZoom(zoom + ZOOM.step)} disabled={zoom >= maxZoom} aria-keyshortcuts="+">
-                Zoom in
+              <button type="button" className={`${styles.control} ${styles.iconOnly}`} onClick={() => applyZoom(zoom + ZOOM.step)} disabled={zoom >= maxZoom} aria-keyshortcuts="+" aria-label="Zoom in">
+                <Glyph name="plus" />
               </button>
-              <button type="button" className={styles.control} onClick={reset} aria-keyshortcuts="R">
-                Reset
+              <button type="button" className={styles.control} onClick={reset} aria-keyshortcuts="R" aria-label="Reset">
+                <Glyph name="reset" />
+                <span className={styles.wide} aria-hidden="true">Reset</span>
               </button>
               <button type="button" className={styles.control} aria-pressed={dimensionsOn} onClick={toggleDimensions}>
                 Dimensions
               </button>
               {expanded ? (
-                <button type="button" className={styles.control} onClick={() => closeExpand()}>
-                  Close
+                <button type="button" className={styles.control} onClick={() => closeExpand()} aria-label="Close">
+                  <Glyph name="close" />
+                  <span className={styles.wide} aria-hidden="true">Close</span>
                 </button>
               ) : (
-                <button ref={expandButtonRef} type="button" className={styles.control} onClick={openExpand}>
-                  Expand
+                <button ref={expandButtonRef} type="button" className={styles.control} onClick={openExpand} aria-label="Expand">
+                  <Glyph name="expand" />
+                  <span className={styles.wide} aria-hidden="true">Expand</span>
                 </button>
               )}
             </div>
@@ -865,18 +864,21 @@ export function PieceViewer3D({ model, active = true, fallback, fallbackName = "
             <span>Right</span>
             <span>Front</span>
           </div>
-          {!interacted ? <p className={styles.caption}>Drag or use the slider to turn</p> : null}
+          <p className={styles.hint} aria-hidden={interacted || undefined} style={interacted ? { visibility: "hidden" } : undefined}>
+            Drag the piece or use the slider to turn it
+          </p>
         </div>
       ) : null}
 
-      <figcaption className={styles.figure}>
+      <figcaption className={styles.captions}>
         <p id={honestyId} className={styles.honesty}>
           {label}
         </p>
-        {model.stand ? <p className={styles.caption}>{model.stand.caption}</p> : null}
         <p className={styles.caption}>
+          {model.stand ? `${model.stand.caption} · ` : ""}
           {formatDimension("H", model.piece.heightMm)} · {formatDimension("W", model.piece.widthMm)}
         </p>
+        {model.isDemo ? <p className={styles.caption}>Demonstration render</p> : null}
         {showBytes ? (
           <p className={styles.caption} aria-hidden="true">
             {formatProgress(progress * model.fileSizeBytes, model.fileSizeBytes)}
@@ -1030,5 +1032,23 @@ function dimensionOverlay(p: DimPoints, model: PieceModel3D): ReactNode {
         {formatDimension("W", model.piece.widthMm)}
       </span>
     </div>
+  );
+}
+
+/** Line glyphs for the 3D controls: 16 px, 1.25 px stroke, currentColor. */
+function Glyph({ name }: { name: "left" | "right" | "minus" | "plus" | "reset" | "expand" | "close" }) {
+  const d: Record<typeof name, string> = {
+    left: "M10 3 5 8l5 5",
+    right: "M6 3l5 5-5 5",
+    minus: "M3 8h10",
+    plus: "M3 8h10M8 3v10",
+    reset: "M3.5 8a4.5 4.5 0 1 0 1.3-3.2M3.5 2.5v2.8h2.8",
+    expand: "M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9",
+    close: "M3.5 3.5l9 9M12.5 3.5l-9 9",
+  };
+  return (
+    <svg viewBox="0 0 16 16" width={16} height={16} aria-hidden="true">
+      <path d={d[name]} fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="square" />
+    </svg>
   );
 }

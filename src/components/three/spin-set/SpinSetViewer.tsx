@@ -8,7 +8,7 @@
  * Shift steps 90°, Home returns to the front. The stage is a `role="slider"` (0–359).
  */
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { DemoBadge } from "@/components/ui/demo-badge";
+import { DEMO_RENDER_CAPTION } from "@/components/system/demo";
 import { angleLabel, lockAxis, type AxisLock } from "../piece-viewer/viewer-logic";
 import { angleForFrame, dragToAngle, frameForAngle, loadOrder, nearestLoaded } from "./spin-logic";
 
@@ -125,16 +125,18 @@ export function SpinSetViewer({ frames, alt, eager = false, isDemo = false, capt
         onPointerUp={onPointerEnd}
         onPointerCancel={onPointerEnd}
         onKeyDown={onKeyDown}
-        className="relative w-full select-none border border-teak bg-paper outline-none focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-focus"
+        className="relative w-full select-none overflow-hidden bg-paper outline-none focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-focus"
         style={{ aspectRatio: `${aspect}`, touchAction: "pan-y", cursor: dragging ? "grabbing" : "grab" }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- frames swap per pointer move; next/image would re-request sizes */}
         <img src={shown} alt="" className="absolute inset-0 h-full w-full object-contain" draggable={false} decoding="async" />
-        {isDemo ? <DemoBadge placement="overlay" className="absolute top-3 right-3" /> : null}
       </div>
-      <figcaption className="mt-3 grid gap-1 type-caption text-teak">
-        <span>Drag or use the arrow keys to turn · {count} photographs</span>
+      <figcaption className="mt-3 grid gap-0.5 type-caption">
+        <span>
+          {angleLabel(deg).split(",")[0]} · Drag, or use the arrow keys, to turn · {count} photographs
+        </span>
         {caption ? <span>{caption}</span> : null}
+        {isDemo ? <span>{DEMO_RENDER_CAPTION}</span> : null}
       </figcaption>
     </figure>
   );
