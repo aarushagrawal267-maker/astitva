@@ -104,8 +104,14 @@ function useNormalised(object: THREE.Object3D, heightM: number) {
   }, [object, heightM]);
 }
 
+/** The room renders seven pieces at once, so it loads the lightweight room rendition (about 25k triangles,
+ *  1024px textures) built by scripts/demo/make-room-models.mjs, not the full piece-page model. */
+function roomRendition(url: string): string {
+  return url.replace(/\/demo\/models\/([^/]+\.glb)$/, "/demo/models/room/$1");
+}
+
 function GltfPiece({ url, heightM }: { url: string; heightM: number }) {
-  const gltf = useGLTF(asset(url));
+  const gltf = useGLTF(asset(roomRendition(url)));
   const obj = useNormalised(gltf.scene, heightM);
   return <primitive object={obj} />;
 }
@@ -485,14 +491,15 @@ export default function RoomScene({ stops, view, turns, calm, label, onSelect, o
     <Canvas
       role="img"
       aria-label={label}
-      shadows="soft"
-      dpr={[1, 1.75]}
+      shadows
+      dpr={[1, 1.5]}
       camera={{ fov: 45, near: 0.05, far: 40, position: [0, 1.15, 5.7] }}
       gl={{ antialias: true, powerPreference: "high-performance" }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.NeutralToneMapping;
         gl.toneMappingExposure = 0.9;
         gl.outputColorSpace = THREE.SRGBColorSpace;
+        gl.shadowMap.type = THREE.PCFSoftShadowMap;
         gl.domElement.addEventListener("webglcontextlost", (e) => {
           e.preventDefault();
           onContextLost();

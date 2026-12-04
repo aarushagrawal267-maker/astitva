@@ -984,7 +984,7 @@ export function HaveliAlcove({ daylight, calm, occupied }: HaveliAlcoveProps) {
         color="#ffc690"
         intensity={6}
         castShadow
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={[1024, 1024]}
         shadow-camera-left={-4.6}
         shadow-camera-right={4.6}
         shadow-camera-top={4.6}

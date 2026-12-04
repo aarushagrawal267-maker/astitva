@@ -103,6 +103,17 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
   const [failed, setFailed] = useState<string | null>(null);
   const [contextLost, setContextLost] = useState(false);
   const [sceneKey, setSceneKey] = useState(0);
+  // A GPU reset is usually transient: rebuild the room once automatically, and ask the visitor only if it happens again.
+  const autoRestores = useRef(0);
+  const handleContextLost = useCallback(() => {
+    if (autoRestores.current < 1) {
+      autoRestores.current += 1;
+      setReady(false);
+      setSceneKey((k) => k + 1);
+      return;
+    }
+    setContextLost(true);
+  }, []);
   const [dissolve, setDissolve] = useState({ on: false, ms: 120 });
   const [copied, setCopied] = useState(false);
   const regionRef = useRef<HTMLDivElement>(null);
@@ -469,7 +480,7 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
                 onSelect={go}
                 onArrive={onArrive}
                 onProgress={setProgress}
-                onContextLost={() => setContextLost(true)}
+                onContextLost={handleContextLost}
                 onReady={onReady}
               />
             </SceneBoundary>
@@ -477,7 +488,7 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
         ) : null}
         {contextLost ? (
           <div className="vr-lost">
-            <p>The room paused to save this device&apos;s memory.</p>
+            <p>This device&apos;s graphics needed a moment. The room has paused.</p>
             <div className="vr-launch-row">
               <button type="button" className="vr-btn vr-btn-ivory" onClick={() => { setContextLost(false); setReady(false); setSceneKey((k) => k + 1); }}>
                 Restore the room
