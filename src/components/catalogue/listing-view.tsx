@@ -23,7 +23,7 @@ export interface ListingViewProps {
 }
 
 export async function ListingView({ pieces, searchParams, path, allowHang = false, extendedFilters = false, hidden }: ListingViewProps) {
-  const [crafts, makers] = await Promise.all([getCrafts(), getMakers()]);
+  const [crafts, makers] = [getCrafts(), getMakers()];
   const lookups: Lookups = { crafts: new Map(crafts.map((c) => [c.slug, c])), makers: new Map(makers.map((m) => [m.slug, m])) };
   const q = parseListingQuery(searchParams);
   const refined = isRefined(q);

@@ -3,7 +3,7 @@
 // make-pieces.mjs and the render stats written by render-stills.mjs. Only files that exist are listed.
 //
 //   node scripts/demo/write-manifest.mjs
-import { readFile, writeFile, stat } from "node:fs/promises";
+import { readFile, writeFile, stat, readdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { PIECES, CRAFT_HEROES } from "./pieces/index.mjs";
@@ -12,7 +12,8 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "../..");
 const pub = path.join(root, "public");
 const models = JSON.parse(await readFile(path.join(here, ".out/model-stats.json"), "utf8"));
-const renders = JSON.parse(await readFile(path.join(here, ".out/render-stats.json"), "utf8"));
+const renders = {};
+for (const f of await readdir(path.join(here, ".out/render"))) renders[f.replace(/\.json$/, "").replace(/^craft-/, "craft:")] = JSON.parse(await readFile(path.join(here, ".out/render", f), "utf8"));
 const exists = async (p) => { try { await stat(path.join(pub, p)); return true; } catch { return false; } };
 const must = async (p) => { if (!(await exists(p))) throw new Error(`missing public${p}`); return p; };
 

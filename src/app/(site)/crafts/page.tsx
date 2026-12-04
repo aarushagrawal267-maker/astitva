@@ -30,7 +30,7 @@ export default function CraftsPage({ searchParams }: { searchParams: Search }) {
 
 async function AtlasBody({ searchParams }: { searchParams: Search }) {
   const { craft: active, family } = await searchParams;
-  const [all, makers, pieces] = await Promise.all([getCrafts(), getMakers(), getPieces()]);
+  const [all, makers, pieces] = [getCrafts(), getMakers(), getPieces()];
   const families = [...new Set(all.map((c) => c.family))];
   const crafts = family ? all.filter((c) => c.family === family) : all;
   const stops = buildStops(crafts);

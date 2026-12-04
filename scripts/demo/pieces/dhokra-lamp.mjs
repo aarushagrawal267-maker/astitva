@@ -37,28 +37,39 @@ export default {
 
     // Dish (lathe), 12 cm across, 3.6 cm deep, with a foot ring.
     const prof = profile(cm([
-      [0, 0.25], [1.5, 0.22], [2.4, 0.05], [2.6, 0.0], [2.8, 0.2], [3.0, 0.5], [4.4, 1.1], [5.5, 2.1], [5.95, 3.1],
-      [6.0, 3.55], [5.8, 3.62], [5.55, 3.35], [5.1, 2.4], [4.0, 1.55], [2.2, 1.05], [0, 0.95],
+      [0, 0.25], [1.5, 0.22], [2.4, 0.05], [2.6, 0.0], [2.8, 0.2], [3.0, 0.6], [4.3, 1.4], [5.1, 2.6], [5.35, 3.6],
+      [5.4, 4.05], [5.2, 4.12], [4.95, 3.85], [4.6, 2.8], [3.8, 1.9], [2.2, 1.25], [0, 1.15],
     ]), 2048);
     const sRim = prof.ctrlS[10];
     parts.push({
       name: "dish", segU: 192, segV: 160, wrapU: true, orient: 1,
-      P: lathe(prof, { disp: (th, v, r, y) => 0.0004 * N.noise3(Math.cos(th) * 4, y * 50, Math.sin(th) * 4) }),
+      P: lathe(prof, {
+        disp: (th, v, r, y) => {
+          // five pinched wick lips on the rim, set between the hanger lugs
+          let lip = 0;
+          for (let k = 0; k < 5; k++) {
+            const a = Math.PI / 2 + Math.PI / 5 + (k / 5) * Math.PI * 2;
+            const d = Math.atan2(Math.sin(th - a), Math.cos(th - a));
+            lip += Math.exp(-((d / 0.13) ** 2));
+          }
+          return 0.0004 * N.noise3(Math.cos(th) * 4, y * 50, Math.sin(th) * 4) + 0.0085 * lip * smooth(0.022, 0.036, y);
+        },
+      }),
       tex: { w: 1024, h: 1024 },
       shade: (c) => {
         const y = c.y * 100, th = Math.atan2(-c.z, c.x);
         let rel = 0, rec = 0;
         if (c.v < sRim) {
           // three thread rings, a band of coils, two more rings
-          for (const y0 of [0.75, 0.95, 1.15, 2.85, 3.05]) { const t = thread((y - y0) / 0.18 + 0.5, 0.8) * (Math.abs(y - y0) < 0.09 ? 1 : 0); rel = Math.max(rel, t); }
-          if (y > 1.4 && y < 2.6) {
+          for (const y0 of [0.85, 1.05, 1.25, 3.25, 3.45]) { const t = thread((y - y0) / 0.18 + 0.5, 0.8) * (Math.abs(y - y0) < 0.09 ? 1 : 0); rel = Math.max(rel, t); }
+          if (y > 1.55 && y < 2.95) {
             const k = 22, a = ((th / (Math.PI * 2)) * k + 10) % 1;
-            const dx = (a - 0.5) * ((2 * Math.PI * 5.0) / k), dy = y - 2.0;
+            const dx = (a - 0.5) * ((2 * Math.PI * 4.8) / k), dy = y - 2.25;
             const cc = coil(dx, dy, 0.52, 0.13);
             rel = Math.max(rel, cc);
             rec = Math.hypot(dx, dy) < 0.52 ? smooth(0.3, 0.05, cc) : 0.15;
           }
-        } else rec = 0.25 * smooth(3.4, 1.0, y); // inside: soot-dark and dull towards the floor
+        } else rec = 0.25 * smooth(3.8, 1.2, y); // inside: soot-dark and dull towards the floor
         return dhokra(N, c, rel, rec);
       },
       material: mat,
@@ -67,7 +78,7 @@ export default {
     for (let k = 0; k < 3; k++) {
       const a = (k / 3) * Math.PI * 2 + Math.PI / 2;
       const p = (r, y) => [r * Math.cos(a), y, -r * Math.sin(a)];
-      const t = tube([p(5.75, 3.4), p(5.6, 6), p(4.3, 12), p(2.2, 19), p(0.6, 23.6), p(0.25, 24.6)].map(v3), (v) => (0.32 / 100) * (v > 0.985 ? 0.3 : 1) * (v < 0.01 ? 0.5 : 1));
+      const t = tube([p(5.15, 3.9), p(5.0, 6), p(4.3, 12), p(2.2, 19), p(0.6, 23.6), p(0.25, 24.6)].map(v3), (v) => (0.32 / 100) * (v > 0.985 ? 0.3 : 1) * (v < 0.01 ? 0.5 : 1));
       const len = t.length;
       parts.push({
         name: `hanger-${k + 1}`, segU: 24, segV: 200, wrapU: true, orient: t.orient, P: t.P, tex: { w: 128, h: 1024 },
@@ -110,7 +121,7 @@ export default {
     });
     // Suspension ring on the bird's back.
     const ring = [];
-    for (let k = 0; k <= 24; k++) { const a = (k / 24) * Math.PI * 2; ring.push([0.1 + 0.62 * Math.sin(a), 28.62 + 0.62 * (1 - Math.cos(a)) + 0.12, 0]); }
+    for (let k = 0; k <= 24; k++) { const a = (k / 24) * Math.PI * 2; ring.push([0.3 + 0.62 * Math.sin(a), 28.3 + 0.62 * (1 - Math.cos(a)), 0]); }
     const rt = tube(ring.map(v3), () => 0.17 / 100);
     parts.push({
       name: "ring", segU: 24, segV: 96, wrapU: true, orient: rt.orient, P: rt.P, tex: { w: 128, h: 256 },

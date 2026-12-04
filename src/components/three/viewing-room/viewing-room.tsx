@@ -7,10 +7,10 @@
  * browser 12° invitation turn, and every fallback (no WebGL 2, constrained device, load failure, lost context).
  */
 import dynamic from "next/dynamic";
-import { Component, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Component, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { DemoBadge } from "@/components/ui/demo-badge";
 import type { RoomStop } from "./hang";
-import { detectRoomCapability, prefersCalm, type RoomCapability } from "./room-capability";
+import { usePrefersCalm, useRoomCapability } from "./room-capability";
 import type { ViewState } from "./room-scene";
 import "./viewing-room.css";
 
@@ -20,6 +20,10 @@ const STEP = Math.PI / 12; // 15°
 const INVITE_KEY = "astitva.vr.invited";
 
 type Phase = "threshold" | "lampdown" | "room";
+
+const noopSubscribe = () => () => undefined;
+/** The page's own query string at load, for the ?piece= deep link; null on the server and while hydrating. */
+const searchSnapshot = () => window.location.search;
 
 class SceneBoundary extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
   override state = { failed: false };
@@ -50,7 +54,8 @@ function storage(): Storage | null {
 
 export function ViewingRoom({ stops, makers, totalMB }: ViewingRoomProps) {
   const n = stops.length;
-  const [capability, setCapability] = useState<RoomCapability | "unknown">("unknown");
+  const capability = useRoomCapability();
+  const calm = usePrefersCalm();
   const [optedIn, setOptedIn] = useState(false);
   const [phase, setPhase] = useState<Phase>("threshold");
   const [view, setView] = useState<ViewState>({ stop: 0, turn: 0, pitch: 0, zoom: 1, glance: 0, daylight: false });
@@ -66,19 +71,20 @@ export function ViewingRoom({ stops, makers, totalMB }: ViewingRoomProps) {
   const [failed, setFailed] = useState<string | null>(null);
   const [contextLost, setContextLost] = useState(false);
   const [sceneKey, setSceneKey] = useState(0);
-  const [calm, setCalm] = useState(true);
   const [dissolve, setDissolve] = useState(false);
   const [copied, setCopied] = useState(false);
   const regionRef = useRef<HTMLDivElement>(null);
   const enterRef = useRef<HTMLButtonElement>(null);
   const drag = useRef<{ x: number; y: number; id: number } | null>(null);
-  const visited = useRef(false);
+  const [visited, setVisited] = useState(false);
 
-  useEffect(() => {
-    setCapability(detectRoomCapability());
-    setCalm(prefersCalm());
-    // ?piece= deep link: open straight into the room at that stop
-    const params = new URLSearchParams(window.location.search);
+  // ?piece= deep link: once the URL can be read (after hydration), open at that stop. Applied once,
+  // while rendering (the "adjust state when an input changes" pattern), so no effect re-renders.
+  const initialSearch = useSyncExternalStore(noopSubscribe, searchSnapshot, () => null);
+  const [deepLinkRead, setDeepLinkRead] = useState(false);
+  if (initialSearch !== null && !deepLinkRead) {
+    setDeepLinkRead(true);
+    const params = new URLSearchParams(initialSearch);
     const slug = params.get("piece");
     if (slug) {
       const i = stops.findIndex((s) => s.slug === slug);
@@ -91,7 +97,7 @@ export function ViewingRoom({ stops, makers, totalMB }: ViewingRoomProps) {
         setNotice("That piece is no longer in the room.");
       }
     }
-  }, [stops]);
+  }
 
   const current = view.stop >= 1 && view.stop <= n ? stops[view.stop - 1] : undefined;
   const isClosing = view.stop === n + 1;
@@ -108,16 +114,17 @@ export function ViewingRoom({ stops, makers, totalMB }: ViewingRoomProps) {
       setView((v) => ({ ...v, stop: s, pitch: 0, zoom: 1, glance: 0 }));
       setStory(false);
       if (s >= 1 && s <= n) {
-        const st = stops[s - 1]!;
-        visited.current = true;
-        setAnnounce(`Piece ${s} of ${n}. ${st.title}, by ${st.makerLabel}, ${st.anchor.place}.`);
+        const st = stops[s - 1];
+        setVisited(true);
+        if (st) setAnnounce(`Piece ${s} of ${n}. ${st.title}, by ${st.makerLabel}, ${st.anchor.place}.`);
       } else if (s === 0) {
         setAnnounce("The room. Choose a piece, then drag to turn it.");
       } else {
         setAnnounce("You have seen the room.");
       }
       const url = new URL(window.location.href);
-      if (s >= 1 && s <= n) url.searchParams.set("piece", stops[s - 1]!.slug);
+      const stopSlug = s >= 1 && s <= n ? stops[s - 1]?.slug : undefined;
+      if (stopSlug) url.searchParams.set("piece", stopSlug);
       else url.searchParams.delete("piece");
       url.searchParams.delete("turn");
       window.history.replaceState(window.history.state, "", url);
@@ -180,7 +187,7 @@ export function ViewingRoom({ stops, makers, totalMB }: ViewingRoomProps) {
     setPanel(false);
     const last = view.stop >= 1 && view.stop <= n ? stops[view.stop - 1] : undefined;
     requestAnimationFrame(() => {
-      const target = last && visited.current ? document.getElementById(`sheet-${last.slug}`) : null;
+      const target = last && visited ? document.getElementById(`sheet-${last.slug}`) : null;
       if (target) {
         target.focus();
         target.scrollIntoView({ block: "center" });
@@ -305,7 +312,7 @@ export function ViewingRoom({ stops, makers, totalMB }: ViewingRoomProps) {
       ) : (
         <div className="vr-launch-row">
           <button ref={enterRef} type="button" className="vr-btn vr-btn-ivory" onClick={enter} disabled={capability === "unknown"} aria-describedby="vr-how">
-            {visited.current ? `Return to the Viewing Room, piece ${Math.max(1, view.stop)} of ${n}` : "Enter"}
+            {visited ? `Return to the Viewing Room, piece ${Math.max(1, view.stop)} of ${n}` : "Enter"}
           </button>
           <a className="vr-link" href="#room-sheet">
             List view
@@ -380,12 +387,16 @@ export function ViewingRoom({ stops, makers, totalMB }: ViewingRoomProps) {
               ) : null}
             </header>
 
+            {/* A custom keyboard surface (arrows turn, +/- zoom, R resets): ARIA "application" is the right
+                role, but jsx-a11y does not count it as interactive, so these two checks are off for it alone. */}
+            {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- role="application" (see above) */}
             <div
               ref={regionRef}
               className="vr-region"
-              role="region"
+              role="application"
               aria-roledescription="3D room"
               aria-label="The Viewing Room. Arrow keys turn the piece, plus and minus zoom, R resets."
+              // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- role="application" (see above)
               tabIndex={0}
               onKeyDown={onKeyDown}
               onPointerDown={onPointerDown}

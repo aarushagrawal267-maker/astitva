@@ -1,4 +1,6 @@
 /** Room-specific capability probes (§5A.6). See src/components/three/capability for the shared layer. */
+import { useSyncExternalStore } from "react";
+
 export type RoomCapability = "full" | "constrained" | "none";
 
 interface NetworkInfo {
@@ -31,4 +33,31 @@ export function prefersCalm(): boolean {
   if (typeof window === "undefined") return true;
   if (document.documentElement.dataset["motion"] === "reduced") return true;
   return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+}
+
+/* ----- hydration-safe hooks: "unknown" / calm on the server, the real answer after hydration ----- */
+
+const noopSubscribe = () => () => undefined;
+let detected: RoomCapability | undefined;
+/** Probed once per page load (it creates and loses a WebGL context), then cached. */
+const capabilitySnapshot = (): RoomCapability => (detected ??= detectRoomCapability());
+
+export function useRoomCapability(): RoomCapability | "unknown" {
+  return useSyncExternalStore(noopSubscribe, capabilitySnapshot, () => "unknown");
+}
+
+function subscribeCalm(listener: () => void): () => void {
+  const media = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+  media?.addEventListener("change", listener);
+  const observer = new MutationObserver(listener);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-motion"] });
+  return () => {
+    media?.removeEventListener("change", listener);
+    observer.disconnect();
+  };
+}
+
+/** Calm (reduced motion) follows the OS setting and the house preference live; calm until hydrated. */
+export function usePrefersCalm(): boolean {
+  return useSyncExternalStore(subscribeCalm, prefersCalm, () => true);
 }

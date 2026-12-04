@@ -21,7 +21,7 @@ export default {
     hero: { azimuth: -28, elevation: 16, fill: 0.56 },
     details: [
       { label: "Lip and polished neck", target: [0, 0.135, 0.02], azimuth: -18, elevation: 26, height: 0.085 },
-      { label: "Hammer marks on the belly", target: [0.01, 0.07, 0.05], azimuth: -40, elevation: 10, height: 0.09 },
+      { label: "Hammer marks on the belly", target: [0.0, 0.07, 0.04], azimuth: -40, elevation: 10, height: 0.11 },
     ],
   },
   surfaces() {

@@ -101,7 +101,7 @@ export function CheckItYourself({ c }: { c: CertView }) {
     <details className="check-yourself" data-testid="check-yourself">
       <summary>Check it yourself</summary>
       <ol>
-        <li>Fetch this certificate's record and the published key file at <code>/.well-known/astitva-certificate-keys.json</code>.</li>
+        <li>Fetch this certificate&rsquo;s record and the published key file at <code>/.well-known/astitva-certificate-keys.json</code>.</li>
         <li>Find key <code>{c.keyId}</code>. A signature by a withdrawn (compromised) key proves nothing on its own; rely on the re-signed current version.</li>
         <li>Canonicalise the payload (RFC 8785) and verify the Ed25519 signature.</li>
         <li>For each maker, normalise the name on the card to Unicode NFC, trim it, and compare SHA-256 of <code>nameSalt|name</code> with <code>nameDigest</code>.</li>
@@ -110,7 +110,7 @@ export function CheckItYourself({ c }: { c: CertView }) {
       {c.payload !== undefined && (
         <>
           <p className="muted">Signed payload (demonstration):</p>
-          <pre className="payload" tabIndex={0}>{JSON.stringify(c.payload, null, 2)}</pre>
+          <pre className="payload">{JSON.stringify(c.payload, null, 2)}</pre>
         </>
       )}
       <p><Link href="/authenticity">How authenticity works</Link></p>

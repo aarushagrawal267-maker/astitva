@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 export default async function CollectionsIndex() {
-  const [collections, pieces] = await Promise.all([getCollections(), getPieces()]);
+  const [collections, pieces] = [getCollections(), getPieces()];
   const bySlug = new Map(pieces.map((p) => [p.slug, p]));
   return (
     <>
@@ -25,7 +25,7 @@ export default async function CollectionsIndex() {
         </header>
         <section aria-labelledby="collections-list">
           <h2 id="collections-list" className="sr-only">All collections</h2>
-          <ul className="cat-index" role="list">
+          <ul className="cat-index">
             {collections.map((c, i) => {
               const cover = c.pieceSlugs.map((s) => bySlug.get(s)).find(Boolean);
               return (

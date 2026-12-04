@@ -303,7 +303,7 @@ function placeCamera(view, w, h) {
       const want = view.fill ?? 0.55, maxW = view.maxWidth ?? 0.8;
       const k = Math.max(fillH / want, fillW / maxW);
       dist *= k;
-      shift = [(x0 + x1) / 2, (y0 + y1) / 2 - (view.centreY ?? -0.04)];
+      shift = [(x0 + x1) / 2, (y0 + y1) / 2 - (view.centreY ?? -0.08)];
     }
   }
   return { shift, dist };

@@ -9,7 +9,7 @@ export type Lookups = { crafts: Map<string, Craft>; makers: Map<string, Maker> }
 /** Compare mode (§5B.6): a uniform grid of 4, 3 or 2 columns. */
 export function CompareGrid({ pieces, lookups }: { pieces: Piece[]; lookups: Lookups }) {
   return (
-    <ul className="cat-compare" role="list">
+    <ul className="cat-compare">
       {pieces.map((p, i) => (
         <li key={p.slug}>
           <PieceCard piece={p} craft={lookups.crafts.get(p.craftSlug)} maker={lookups.makers.get(p.makerSlug)} priority={i < 4} />
@@ -28,7 +28,7 @@ export function HangGrid({ sets, lookups }: { sets: HangSet[]; lookups: Lookups 
         return (
           <div key={si} className="cat-hang-set">
             {set.rows.map((row, ri) => (
-              <ul key={ri} role="list" className={`cat-row cat-row-${row.kind}`}>
+              <ul key={ri} className={`cat-row cat-row-${row.kind}`}>
                 {row.pieces.map((p, pi) => (
                   <li key={p.slug} className={row.kind === "B" && pi === 0 ? "cat-row-feature" : undefined}>
                     <PieceCard

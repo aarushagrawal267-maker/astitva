@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCraft, getMaker, getPiece, getPieces } from "@/content";
 import type { Piece } from "@/content/types";
@@ -12,15 +13,15 @@ import { cmToIn, editionLabel, formatMoney, isCommissioned, isSoldOut } from "@/
 type Params = { slug: string };
 
 export async function generateStaticParams(): Promise<Params[]> {
-  const pieces = await getPieces();
+  const pieces = getPieces();
   return pieces.map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { slug } = await params;
-  const piece = await getPiece(slug);
+  const piece = getPiece(slug);
   if (!piece) return { title: "Piece not found" };
-  const craft = await getCraft(piece.craftSlug);
+  const craft = getCraft(piece.craftSlug);
   const description = `${piece.title} — ${craft?.name ?? "handmade"}, ${editionLabel(piece.edition).toLowerCase()}, made by hand in ${craft?.region ?? "India"}.`;
   return {
     title: piece.title,
@@ -55,9 +56,9 @@ function jsonLd(piece: Piece, craftName: string, makerLabel: string, offered: bo
 
 export default async function PiecePage({ params }: { params: Promise<Params> }) {
   const { slug } = await params;
-  const piece = await getPiece(slug);
+  const piece = getPiece(slug);
   if (!piece) notFound();
-  const [craft, maker, all] = await Promise.all([getCraft(piece.craftSlug), getMaker(piece.makerSlug), getPieces()]);
+  const [craft, maker, all] = [getCraft(piece.craftSlug), getMaker(piece.makerSlug), getPieces()];
 
   const commissioned = isCommissioned(piece);
   const soldOut = isSoldOut(piece);
@@ -228,7 +229,7 @@ export default async function PiecePage({ params }: { params: Promise<Params> })
         <section aria-labelledby="ship-heading" className="lg:col-span-8">
           <h2 id="ship-heading" className="font-[family-name:var(--font-serif)] text-[length:var(--text-h2)]">Shipping and cancellation</h2>
           <p className="mt-6 max-w-[60ch]">Insured, fragile-packed and tracked; delivery cost is calculated at checkout. Outside India, shipped DAP: import duties and taxes are charged by your country&rsquo;s customs and paid by you on delivery.</p>
-          <p className="mt-4 max-w-[60ch]">You can cancel free of charge until the maker accepts the commission. <a className="link" href="/legal/returns-and-cancellations">Returns and cancellations</a></p>
+          <p className="mt-4 max-w-[60ch]">You can cancel free of charge until the maker accepts the commission. <Link className="link" href="/legal/returns-and-cancellations">Returns and cancellations</Link></p>
         </section>
 
         {related.length > 0 && (

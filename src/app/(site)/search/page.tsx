@@ -56,7 +56,7 @@ function tabOf(sp: Record<string, string | string[] | undefined>): Tab {
 }
 
 async function SearchForm({ q, tab }: { q: string; tab: Tab }) {
-  const crafts = await getCrafts();
+  const crafts = getCrafts();
   return (
     <form action="/search" method="get" role="search" className="cat-search-form">
       <label>
@@ -76,7 +76,7 @@ async function SearchForm({ q, tab }: { q: string; tab: Tab }) {
 async function Results({ sp }: { sp: Record<string, string | string[] | undefined> }) {
   const q = first(sp.q);
   const tab = tabOf(sp);
-  const [pieces, crafts, makers, journal] = await Promise.all([getPieces(), getCrafts(), getMakers(), getJournal()]);
+  const [pieces, crafts, makers, journal] = [getPieces(), getCrafts(), getMakers(), getJournal()];
   const craftOf = new Map(crafts.map((c) => [c.slug, c]));
   const makerOf = new Map(makers.map((m) => [m.slug, m]));
   if (!q) return <EmptySuggest crafts={crafts.slice(0, 6)} heading="Begin with a craft" />;
@@ -95,7 +95,7 @@ async function Results({ sp }: { sp: Record<string, string | string[] | undefine
     <section aria-labelledby="results-heading" className="flex flex-col gap-8">
       <h2 id="results-heading" className="sr-only">Results for {q}</h2>
       <nav aria-label="Result types">
-        <ul role="list" className="cat-tabs list-none m-0 p-0">
+        <ul className="cat-tabs list-none m-0 p-0">
           {TABS.map((t) => (
             <li key={t.key}>
               <Link href={href(t.key)} aria-current={t.key === tab ? "page" : undefined}>
@@ -114,7 +114,7 @@ async function Results({ sp }: { sp: Record<string, string | string[] | undefine
           <p>No pieces match. Try the other tabs, or <Link href="/bespoke" className="link">ask a master to make it to your brief</Link>.</p>
         )
       ) : (
-        <ul role="list" className="cat-results">
+        <ul className="cat-results">
           {tab === "crafts" && hits.crafts.map((c) => (
             <Result key={c.slug} type="Craft" href={`/crafts/${c.slug}`} title={c.name} sub={`${c.region}, ${c.state}`} image={c.image} />
           ))}
@@ -153,7 +153,7 @@ function EmptySuggest({ crafts, heading }: { crafts: { slug: string; name: strin
   return (
     <section className="cat-empty" aria-labelledby="search-empty">
       <h2 id="search-empty">{heading}</h2>
-      <ul role="list">
+      <ul>
         {crafts.map((c) => (
           <li key={c.slug}><Link href={`/crafts/${c.slug}`} className="link">{c.name}</Link> <span className="cat-opt-hint">{c.region}</span></li>
         ))}

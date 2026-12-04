@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
 import { setBagOpen, useBag } from "./bag-store";
 import { BagLines } from "./bag-lines";
 import { formatInr } from "./format";
@@ -13,18 +13,26 @@ export function BagDrawer(props: { open?: boolean; onOpenChange?: (open: boolean
   const close = () => { props.onOpenChange?.(false); if (bag.open) setBagOpen(false); };
   const panel = useRef<HTMLDivElement>(null);
 
+  const onEscape = useEffectEvent(() => close());
+
   useEffect(() => {
     if (!isOpen) return;
     panel.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onEscape();
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [isOpen]);
 
   return (
     <div aria-hidden={!isOpen} className={isOpen ? "" : "pointer-events-none"}>
-      <div
-        className={`fixed inset-0 z-40 bg-black/40 transition-opacity duration-200 motion-reduce:transition-none ${isOpen ? "opacity-100" : "opacity-0"}`}
+      {/* Pointer-only scrim: keyboard users close with Escape or the Close button. */}
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-hidden="true"
+        className={`fixed inset-0 z-40 cursor-default bg-black/40 transition-opacity duration-200 motion-reduce:transition-none ${isOpen ? "opacity-100" : "opacity-0"}`}
         onClick={() => close()}
       />
       <div

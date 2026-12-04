@@ -128,7 +128,7 @@ export default {
   camera: {
     hero: { azimuth: -8, elevation: 3, fill: 0.5, maxWidth: 0.86, centreY: 0 },
     details: [
-      { label: "Fish medallion", target: [0.035, 0.225, 0.01], azimuth: -6, elevation: 2, height: 0.12 },
+      { label: "Fish medallion", target: [0.0, 0.225, 0.01], azimuth: -6, elevation: 2, height: 0.17 },
       { label: "Creeper border and corner", target: [-0.25, 0.39, 0.01], azimuth: -10, elevation: 2, height: 0.1 },
     ],
   },

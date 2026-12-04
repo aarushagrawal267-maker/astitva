@@ -47,18 +47,26 @@ function design() {
       a += j(0.18) + Math.sin(depth * 1.7 + s) * 0.05;
       px += Math.cos(a) * (len / segs); py += Math.sin(a) * (len / segs);
       pts.push([px, py]);
-      if (depth >= 2 && s >= 1) leaves.push([px, py, a + (s % 2 ? 1.0 : -1.0) + j(0.3), 1.4 + rnd() * 0.9 - depth * 0.08]);
+      if (depth >= 1 && s >= 1) leaves.push([px, py, a + (s % 2 ? 1.0 : -1.0) + j(0.3), 1.4 + rnd() * 0.9 - depth * 0.08]);
     }
     branches.push({ pts, w });
-    if (depth >= 5 || len < 3) { flowers.push([px, py, 1.4 + rnd() * 0.5]); return; }
-    const n = depth < 2 ? 3 : 2;
+    if (depth >= 6 || len < 2.2) { flowers.push([px, py, 1.5 + rnd() * 0.6]); return; }
+    const n = depth < 3 ? 3 : 2;
     for (let b = 0; b < n; b++) {
       const spread = n === 3 ? [-0.62, 0.05, 0.62][b] : b ? 0.48 : -0.48;
-      grow(px, py, a + spread + j(0.2), len * (0.7 + rnd() * 0.12), w * 0.62, depth + 1);
+      grow(px, py, a + spread + j(0.2), len * (0.74 + rnd() * 0.1), w * 0.64, depth + 1);
     }
     if (depth >= 1 && rnd() > 0.35) flowers.push([pts[3][0], pts[3][1], 1.1 + rnd() * 0.4]);
   };
-  grow(mx, my - 4, -Math.PI / 2, 25, 3.2, 0);
+  grow(mx, my - 4, -Math.PI / 2, 17, 3.0, 0);
+  // small dot flowers scattered over the open ground, kept clear of the tree
+  const occupied = (x, y) => branches.some((b) => b.pts.some((p) => Math.hypot(p[0] - x, p[1] - y) < 3.2)) || flowers.some((f) => Math.hypot(f[0] - x, f[1] - y) < 3) || leaves.some((l) => Math.hypot(l[0] - x, l[1] - y) < 2.4) || (y > my - 12 && Math.abs(x - mx) < 18);
+  for (let y = 9; y < H - 8; y += 3.4)
+    for (let x = 9 + ((Math.round(y / 3.4) % 2) * 1.7); x < W - 8; x += 3.4) {
+      if (occupied(x, y)) continue;
+      for (let p = 0; p < 4; p++) { const a = (p / 4) * Math.PI * 2 + 0.4; g += `<circle cx="${(x + Math.cos(a) * 0.35) * k}" cy="${(y + Math.sin(a) * 0.35) * k}" r="${0.22 * k}" fill="${RED}"/>`; }
+      g += `<circle cx="${x * k}" cy="${y * k}" r="${0.14 * k}" fill="${BLACK}"/>`;
+    }
   const path = (pts) => pts.map((p, i) => `${i ? "L" : "M"}${(p[0] * k).toFixed(1)} ${(p[1] * k).toFixed(1)}`).join(" ");
   for (const b of branches) g += `<path d="${path(b.pts)}" fill="none" stroke="${BLACK}" stroke-width="${(b.w + 0.25) * k}" stroke-linecap="round" stroke-linejoin="round"/>`;
   for (const b of branches) g += `<path d="${path(b.pts)}" fill="none" stroke="${RED}" stroke-width="${b.w * k}" stroke-linecap="round" stroke-linejoin="round"/>`;

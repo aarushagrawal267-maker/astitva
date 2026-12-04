@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 /** /artisans (§3.7): how makers are chosen and verified, filters, the grid. */
 export default async function ArtisansPage() {
-  const [makers, crafts] = await Promise.all([getMakers(), getCrafts()]);
+  const [makers, crafts] = [getMakers(), getCrafts()];
   const craftName = new Map(crafts.map((c) => [c.slug, c.name]));
   const cards = makers.map((m) => ({
     slug: m.slug, label: m.label, craftSlug: m.craftSlug, craftName: craftName.get(m.craftSlug) ?? "",

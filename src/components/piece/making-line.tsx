@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import type { Piece } from "@/content/types";
 import { estimatedWeekOf } from "./format";
 
+const noopSubscribe = () => () => undefined;
+
 /** The delivery week depends on today, so it is computed on the client (keeps the page static). */
 export function MakingLine({ piece }: { piece: Piece }) {
-  const [week, setWeek] = useState<string | null>(null);
-  useEffect(() => setWeek(estimatedWeekOf(piece)), [piece]);
+  const week = useSyncExternalStore(noopSubscribe, () => estimatedWeekOf(piece), () => null);
   const [a, b] = piece.leadWeeks;
   return (
     <div className="border-y border-[var(--color-line)] py-4">

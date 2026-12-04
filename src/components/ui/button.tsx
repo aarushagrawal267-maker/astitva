@@ -60,15 +60,18 @@ export function Button({
       </Slot>
     );
   }
+  // While pending the button stays focusable (aria-disabled) but inert: it becomes a plain button with
+  // no handler, so it cannot submit its form again. No function is created here, so a pending Button
+  // can also be rendered by a Server Component.
   return (
     <button
       {...shared}
       {...rest}
-      type={type ?? "button"}
+      type={pending ? "button" : (type ?? "button")}
       disabled={disabled}
       aria-busy={pending || undefined}
       aria-disabled={pending || undefined}
-      onClick={pending ? (e) => e.preventDefault() : onClick}
+      onClick={pending ? undefined : onClick}
     >
       {pending && pendingLabel ? pendingLabel : children}
     </button>

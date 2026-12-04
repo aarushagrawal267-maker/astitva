@@ -6,7 +6,7 @@ export function NoMatches({ suggestions, hrefWithout, clearHref, craftSlug }: { 
   return (
     <section className="cat-empty" aria-labelledby="no-matches">
       <h2 id="no-matches">No pieces match all of these choices.</h2>
-      <ul role="list">
+      <ul>
         {suggestions.filter((s) => s.count > 0).map((s) => (
           <li key={s.key}>
             <Link href={hrefWithout(s.key)}>Remove &lsquo;{s.label}&rsquo; to see {s.count} {s.count === 1 ? "piece" : "pieces"}</Link>

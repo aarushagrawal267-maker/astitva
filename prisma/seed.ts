@@ -20,7 +20,7 @@
  */
 import { hash } from "@node-rs/argon2";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { Prisma, PrismaClient, type StaffRole } from "../src/generated/prisma/client";
+import { PrismaClient, type Prisma, type StaffRole } from "../src/generated/prisma/client";
 
 // Development-only fallback when SEED_STAFF_PASSWORD is unset (printed on use). Demo accounts
 // exist only in local, preview and staging, never in production.

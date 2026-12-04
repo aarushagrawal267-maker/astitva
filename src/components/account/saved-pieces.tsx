@@ -1,53 +1,30 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Link } from "@/components/ui/link";
 import { DemoBadge } from "@/components/ui/demo-badge";
+import { useSavedSlugs, writeSavedSlugs } from "@/components/catalogue/saved-store";
 import { getPiece } from "@/content";
-import { SAVED_STORAGE_KEY } from "./demo-data";
 
 interface SavedPiece {
   slug: string;
-  title?: string;
+  title: string;
 }
 
-function readSaved(): SavedPiece[] {
-  try {
-    const raw = window.localStorage.getItem(SAVED_STORAGE_KEY);
-    const parsed: unknown = raw ? JSON.parse(raw) : [];
-    if (!Array.isArray(parsed)) return [];
-    return parsed
-      .map((item): SavedPiece | null =>
-        typeof item === "string"
-          ? { slug: item }
-          : item && typeof item === "object" && typeof (item as SavedPiece).slug === "string"
-            ? { slug: (item as SavedPiece).slug, ...(typeof (item as SavedPiece).title === "string" ? { title: (item as SavedPiece).title } : {}) }
-            : null,
-      )
-      .filter((p): p is SavedPiece => p !== null)
-      // Titles always come from the content layer; slugs it does not know are not shown.
-      .flatMap((p) => {
-        const piece = getPiece(p.slug);
-        return piece ? [{ slug: piece.slug, title: piece.title }] : [];
-      });
-  } catch {
-    return [];
-  }
+/** Titles always come from the content layer; slugs it does not know are not shown. */
+function resolve(slugs: readonly string[]): SavedPiece[] {
+  return slugs.flatMap((slug) => {
+    const piece = getPiece(slug);
+    return piece ? [{ slug: piece.slug, title: piece.title }] : [];
+  });
 }
 
 /** Saved pieces live in this browser (localStorage) in the preview. */
 export function SavedPieces() {
-  const [pieces, setPieces] = useState<SavedPiece[] | null>(null);
-  useEffect(() => setPieces(readSaved()), []);
+  const slugs = useSavedSlugs();
+  const pieces = slugs === null ? null : resolve(slugs);
 
   function remove(slug: string) {
-    const next = (pieces ?? []).filter((p) => p.slug !== slug);
-    setPieces(next);
-    try {
-      window.localStorage.setItem(SAVED_STORAGE_KEY, JSON.stringify(next.map((p) => p.slug)));
-    } catch {
-      /* storage unavailable: the list still updates on screen */
-    }
+    writeSavedSlugs((pieces ?? []).filter((p) => p.slug !== slug).map((p) => p.slug));
   }
 
   if (pieces === null) return <p className="type-body text-text-muted">Reading what you kept…</p>;
@@ -70,7 +47,7 @@ export function SavedPieces() {
           <div aria-hidden="true" className="aspect-[4/5] w-full bg-sandstone-tint" />
           <p className="type-card-title text-ink">
             <Link href={`/piece/${p.slug}`} variant="plain">
-              {p.title ?? p.slug}
+              {p.title}
             </Link>{" "}
             <DemoBadge />
           </p>

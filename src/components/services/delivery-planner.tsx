@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useId } from "react";
+import { useId, useSyncExternalStore } from "react";
 import { Button, DemoBadge, Field, Input, Select } from "@/components/ui";
 import { getMaker, getPieces } from "@/content";
 
@@ -23,12 +23,19 @@ const BUFFER_DAYS = 4;
 const SHIPPING: Record<string, number> = { India: 6, "United Kingdom": 9, "United States": 10, "United Arab Emirates": 8, Singapore: 9 };
 
 const fmt = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short" });
+const DAY_MS = 864e5;
+
+const noopSubscribe = () => () => undefined;
+/** Start of today (UTC day), stable for the whole day so the snapshot does not change on every render. */
+const todaySnapshot = () => Math.floor(Date.now() / DAY_MS) * DAY_MS;
 
 export function DeliveryPlanner() {
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
   const statusId = useId();
+  // Delivery windows depend on today, so they are computed in the browser only (null on the server).
+  const today = useSyncExternalStore(noopSubscribe, todaySnapshot, () => null);
   const to = params.get("to") ?? "";
   const arrive = params.get("arrive") ?? "";
   const shipping = SHIPPING[to];
@@ -46,10 +53,9 @@ export function DeliveryPlanner() {
   }
 
   const rows = PIECES.filter((p) => !p.overCapacity).map((p) => {
-    if (shipping === undefined) return { ...p, window: null as null | [Date, Date], fits: true };
-    const now = Date.now();
-    const min = new Date(now + (Math.round(p.makingMaxDays * 0.7) + QC_DAYS + 2) * 864e5);
-    const max = new Date(now + (p.makingMaxDays + QC_DAYS + shipping + BUFFER_DAYS) * 864e5);
+    if (shipping === undefined || today === null) return { ...p, window: null as null | [Date, Date], fits: true };
+    const min = new Date(today + (Math.round(p.makingMaxDays * 0.7) + QC_DAYS + 2) * DAY_MS);
+    const max = new Date(today + (p.makingMaxDays + QC_DAYS + shipping + BUFFER_DAYS) * DAY_MS);
     return { ...p, window: [min, max] as [Date, Date], fits: target ? max <= target : true };
   });
   const shown = rows.filter((r) => r.fits); // filter, never re-sort (§3.15.1)

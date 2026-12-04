@@ -50,7 +50,7 @@ export default function TradePage() {
         ]} />
       </ServiceSection>
       <ServiceSection id="pricing" band title="Trade pricing" intro="Shown only to approved trade accounts.">
-        <p className="max-w-[60ch] text-body text-text">Once approved, you see trade prices across the collection when signed in. Makers are paid the same either way; the difference comes from the house's margin.</p>
+        <p className="max-w-[60ch] text-body text-text">Once approved, you see trade prices across the collection when signed in. Makers are paid the same either way; the difference comes from the house&rsquo;s margin.</p>
       </ServiceSection>
       <ServiceSection id="apply" title="Apply for trade" intro="We review applications within three working days.">
         <EnquiryForm kind="TRADE" fields={FIELDS} submitLabel="Apply for trade" responseTime="Within 3 working days" />

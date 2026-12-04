@@ -16,7 +16,7 @@ import { Monogram, Wordmark } from "./brand";
 import { DesktopNav } from "./desktop-nav";
 import { HeaderController } from "./header-controller";
 import { MobileMenu } from "./mobile-menu";
-import { BagGlyph, SearchGlyph } from "./shell-icons";
+import { SearchGlyph } from "./shell-icons";
 import type { Announcement, HeaderUtilities, NavItem, NavLink } from "./types";
 
 export interface SiteHeaderProps {

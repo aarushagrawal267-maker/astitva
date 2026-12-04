@@ -23,7 +23,7 @@ export default {
     hero: { azimuth: -32, elevation: 16, fill: 0.56 },
     details: [
       { label: "Cane-wrapped handle", target: [0, 0.165, 0.025], azimuth: -38, elevation: 14, height: 0.075 },
-      { label: "Spout and burnished body", target: [0.085, 0.085, 0.01], azimuth: 40, elevation: 10, height: 0.085 },
+      { label: "Spout and burnished body", target: [0.08, 0.085, 0.0], azimuth: 40, elevation: 10, height: 0.11 },
     ],
   },
   surfaces() {
@@ -32,7 +32,7 @@ export default {
     const black = (c, sheenBias = 0) => {
       const n = N.fbm(c.x * 45, c.y * 45, c.z * 45, 4), f = N.noise3(c.x * 700, c.y * 700, c.z * 700);
       const rubbed = smooth(-0.15, 0.3, N.fbm(c.x * 18 + 5, c.y * 18, c.z * 18, 3));
-      const g = 0.125 + 0.025 * n + 0.012 * f;
+      const g = 0.145 + 0.03 * n + 0.012 * f;
       const warm = 0.01 * smooth(0.2, 0.6, N.fbm(c.x * 25, c.y * 25 + 9, c.z * 25, 2));
       return { c: [g + warm, g + warm * 0.6, g - 0.004], r: mix(0.62, 0.36, rubbed) + sheenBias + 0.04 * f, m: 0, h: 0.03 * n + 0.012 * f + 0.02 * N.noise3(c.x * 160, c.y * 40, c.z * 160) };
     };
@@ -80,13 +80,13 @@ export default {
       name: "handle", segU: 40, segV: 320, wrapU: true, orient: hd.orient, P: hd.P, tex: { w: 256, h: 2048 },
       shade: (c) => {
         const s = c.v * L * 1000;
-        const strip = thread(c.u + s / 5.2, 0.35); // helical strips, 5.2 mm lead
-        const gap = smooth(0.08, 0.0, strip);
+        const strip = thread(c.u + s / 4.0, 0.3); // helical strips, 4 mm lead
+        const gap = smooth(0.22, 0.12, strip);
         const n = N.fbm(c.x * 300, c.y * 300, c.z * 300, 3), fib = N.noise3(c.u * 40, s * 0.9, 1);
         const tone = 0.06 * n + 0.03 * fib + 0.04 * N.noise3(Math.floor(s / 5.2 + c.u), 3, 7);
         const ends = smooth(0.03, 0.0, Math.min(c.v, 1 - c.v));
         const col = gap > 0.5 ? [0.32, 0.22, 0.12] : [0.74 + tone, 0.57 + tone * 0.9, 0.33 + tone * 0.6];
-        return { c: ends > 0.5 ? [0.2, 0.15, 0.1] : col, r: gap > 0.5 ? 0.85 : 0.5 + 0.08 * fib, m: 0, h: 0.12 * strip + 0.01 * fib - 0.08 * gap };
+        return { c: ends > 0.5 ? [0.2, 0.15, 0.1] : col, r: gap > 0.5 ? 0.85 : 0.5 + 0.08 * fib, m: 0, h: 0.3 * strip + 0.02 * fib - 0.15 * gap };
       },
       material: { cavity: 0.6 },
     });

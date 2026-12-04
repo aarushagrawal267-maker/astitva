@@ -11,13 +11,13 @@ import { getCraft, getMaker, getMakers, getPieces } from "@/content";
 type Params = { params: Promise<{ slug: string }> };
 
 export async function generateStaticParams() {
-  return (await getMakers()).map((m) => ({ slug: m.slug }));
+  return getMakers().map((m) => ({ slug: m.slug }));
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  const maker = await getMaker((await params).slug);
+  const maker = getMaker((await params).slug);
   if (!maker) return { title: "Maker not found" };
-  const craft = await getCraft(maker.craftSlug);
+  const craft = getCraft(maker.craftSlug);
   return {
     title: maker.label,
     description: `${maker.label} — ${craft?.name ?? "craft"}, ${maker.district}, ${maker.state}. A verified maker working with the house.`,
@@ -29,9 +29,9 @@ const inr = (minor: number) => new Intl.NumberFormat("en-IN", { style: "currency
 /** /artisans/[slug] — the Maker's Folio (§3.8.1, §5B.9). Blocks without consented content drop out silently. */
 export default async function MakerFolioPage({ params }: Params) {
   const { slug } = await params;
-  const maker = await getMaker(slug);
+  const maker = getMaker(slug);
   if (!maker) notFound();
-  const [craft, pieces] = await Promise.all([getCraft(maker.craftSlug), getPieces()]);
+  const [craft, pieces] = [getCraft(maker.craftSlug), getPieces()];
   const craftName = craft?.name ?? "";
   const fromBench = pieces.filter((p) => p.makerSlug === maker.slug);
   const sinceYear = maker.since;
@@ -99,7 +99,7 @@ export default async function MakerFolioPage({ params }: Params) {
       {fromBench.length ? (
         <Container as="section" aria-labelledby="bench-heading" className="border-t border-line py-16">
           <h2 id="bench-heading" className="type-h3">From this bench</h2>
-          <ul role="list" className="mt-8 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-8 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
             {fromBench.map((p) => (
               <li key={p.slug}>
                 <Link href={`/pieces/${p.slug}`} variant="plain" className="group block">

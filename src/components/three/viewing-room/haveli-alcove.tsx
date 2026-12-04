@@ -27,8 +27,8 @@ function rng(seed: number) {
 function canvasTexture(size: number, paint: (g: CanvasRenderingContext2D, s: number) => void, repeat: [number, number] = [1, 1]) {
   const c = document.createElement("canvas");
   c.width = c.height = size;
-  const g = c.getContext("2d")!;
-  paint(g, size);
+  const g = c.getContext("2d");
+  if (g) paint(g, size);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
@@ -44,7 +44,7 @@ function mottle(g: CanvasRenderingContext2D, s: number, seed: number, colours: s
     const y = r() * s;
     const rad = rMin + r() * (rMax - rMin);
     const grad = g.createRadialGradient(x, y, 0, x, y, rad);
-    const col = colours[Math.floor(r() * colours.length)]!;
+    const col = colours[Math.floor(r() * colours.length)] ?? "#000";
     grad.addColorStop(0, col);
     grad.addColorStop(1, "rgba(0,0,0,0)");
     g.globalAlpha = alpha * (0.4 + r() * 0.6);
@@ -252,8 +252,8 @@ function Bajot({ teak }: { teak: THREE.Texture }) {
       <mesh material={mat} position={[0, 0.285, 0]} castShadow receiveShadow>
         <boxGeometry args={[0.55, 0.03, 0.4]} />
       </mesh>
-      {[[-0.24, -0.16], [0.24, -0.16], [-0.24, 0.16], [0.24, 0.16]].map(([x, z]) => (
-        <mesh key={`${x}${z}`} material={mat} position={[x!, 0.135, z!]} castShadow>
+      {([[-0.24, -0.16], [0.24, -0.16], [-0.24, 0.16], [0.24, 0.16]] as const).map(([x, z]) => (
+        <mesh key={`${x}${z}`} material={mat} position={[x, 0.135, z]} castShadow>
           <boxGeometry args={[0.04, 0.27, 0.04]} />
         </mesh>
       ))}

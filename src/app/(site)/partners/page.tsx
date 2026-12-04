@@ -20,7 +20,7 @@ const FIELDS: readonly EnquiryField[] = [
 export default function PartnersPage() {
   return (
     <>
-      <ServiceHero eyebrow="Partners" title="Work with the house" lede={<p>For artisans and craft clusters. The form is short and can be filled in by a coordinator or family member on the maker's behalf.</p>} />
+      <ServiceHero eyebrow="Partners" title="Work with the house" lede={<p>For artisans and craft clusters. The form is short and can be filled in by a coordinator or family member on the maker&rsquo;s behalf.</p>} />
       <ServiceSection id="charter" title="What partnership means" intro="Our charter, in four lines.">
         <RuledSteps steps={[
           { title: "Your name on your work", body: "Every piece carries the maker's name, place and words." },

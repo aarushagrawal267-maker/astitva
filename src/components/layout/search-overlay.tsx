@@ -4,13 +4,13 @@
  * searchAll(q), groups results by kind, keyboard-first, Esc closes and focus returns to the trigger.
  */
 import NextLink from "next/link";
-import { useDeferredValue, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from "react";
 import { searchAll } from "@/content";
 import { DemoBadge } from "@/components/ui/demo-badge";
 import { SearchGlyph } from "./shell-icons";
 
 type Hit = { kind: string; title: string; href: string; meta?: string };
-const ROUTES: Record<string, string> = { crafts: "/crafts", makers: "/artisans", pieces: "/pieces", collections: "/collections", journal: "/journal", posts: "/journal" };
+const ROUTES: Record<string, string> = { crafts: "/crafts", makers: "/artisans", pieces: "/piece", collections: "/collections", journal: "/journal", posts: "/journal" };
 
 function toHit(kind: string, r: Record<string, unknown>): Hit | null {
   const title = (r.title ?? r.name ?? r.label) as string | undefined;
@@ -40,6 +40,7 @@ function normalise(raw: unknown): Hit[] {
 
 export function SearchOverlay({ compact = false }: { compact?: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const input = useRef<HTMLInputElement>(null);
   const [q, setQ] = useState("");
   const dq = useDeferredValue(q.trim());
   const titleId = useId();
@@ -50,23 +51,29 @@ export function SearchOverlay({ compact = false }: { compact?: boolean }) {
     return [...m.entries()];
   }, [hits]);
 
+  /** Opens the dialog and moves focus straight to the query field. */
+  const open = useCallback(() => {
+    dialog.current?.showModal();
+    input.current?.focus();
+  }, []);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
       if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(t.tagName) && !t.isContentEditable) {
         e.preventDefault();
-        dialog.current?.showModal();
+        open();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [open]);
 
   const close = () => dialog.current?.close();
 
   return (
     <>
-      <button type="button" className="hdr-control" aria-haspopup="dialog" aria-label={compact ? "Search" : undefined} onClick={() => dialog.current?.showModal()} data-search-trigger="">
+      <button type="button" className="hdr-control" aria-haspopup="dialog" aria-label={compact ? "Search" : undefined} onClick={open} data-search-trigger="">
         <SearchGlyph />
         {compact ? null : <span className="hdr-desktop">Search</span>}
       </button>
@@ -81,8 +88,8 @@ export function SearchOverlay({ compact = false }: { compact?: boolean }) {
             <input
               id={`${titleId}-q`}
               name="q"
+              ref={input}
               type="search"
-              autoFocus
               autoComplete="off"
               className="search-overlay__input"
               placeholder="Search crafts, makers, pieces"

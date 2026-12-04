@@ -26,12 +26,12 @@ export default {
   description:
     "Three lathe-turned spinning tops, each about 6 cm tall and 5.5 cm across, shown lying at rest. Each has a pointed wooden tip, a broad shoulder and a short stem for spinning, banded in glossy lac: one mostly red, one yellow and one green, with thin black, red and yellow rings. The tips are left as bare pale wood.",
   camera: {
-    hero: { azimuth: -18, elevation: 24, fill: 0.36, maxWidth: 0.78 },
+    hero: { azimuth: -18, elevation: 24, fill: 0.5, maxWidth: 0.8 },
     details: [
       { label: "Lac bands and burnish", target: [-0.035, 0.026, 0.01], azimuth: -24, elevation: 18, height: 0.06 },
       { label: "Wooden tip and stem", target: [0.03, 0.022, -0.01], azimuth: 10, elevation: 22, height: 0.06 },
     ],
-    craft: { azimuth: -8, elevation: 40, fill: 0.34, maxWidth: 0.78 },
+    craft: { azimuth: -8, elevation: 40, fill: 0.5, maxWidth: 0.8 },
   },
   surfaces() {
     const N = makeNoise(71);
@@ -42,9 +42,9 @@ export default {
     const base = lathe(prof);
     const tilt = -Math.atan2(3.05, 2.75);
     const place = [
-      { yaw: 0.45, at: [-3.6, 0.6] },
-      { yaw: 2.6, at: [3.4, -1.2] },
-      { yaw: -1.2, at: [0.4, 3.3] },
+      { yaw: 0.35, at: [-5.6, -0.8] },
+      { yaw: 2.75, at: [4.2, -2.6] },
+      { yaw: -1.35, at: [0.6, 4.6] },
     ];
     return place.map((pl, k) => {
       const ct = Math.cos(tilt), st = Math.sin(tilt), cy = Math.cos(pl.yaw), sy = Math.sin(pl.yaw);

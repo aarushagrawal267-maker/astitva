@@ -9,20 +9,20 @@ import { NotifyForm } from "@/components/atlas";
 type Params = Promise<{ slug: string }>;
 
 export async function generateStaticParams() {
-  return (await getCrafts()).map((c) => ({ slug: c.slug }));
+  return getCrafts().map((c) => ({ slug: c.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const craft = await getCraft((await params).slug);
+  const craft = getCraft((await params).slug);
   if (!craft) return { title: "Craft not found" };
   return { title: craft.name, description: craft.summary, alternates: { canonical: `/crafts/${craft.slug}` } };
 }
 
 export default async function CraftPage({ params }: { params: Params }) {
   const { slug } = await params;
-  const craft = await getCraft(slug);
+  const craft = getCraft(slug);
   if (!craft) notFound();
-  const [allCrafts, makers, pieces, journal] = await Promise.all([getCrafts(), getMakers(), getPieces(), getJournal()]);
+  const [allCrafts, makers, pieces, journal] = [getCrafts(), getMakers(), getPieces(), getJournal()];
   const masters = makers.filter((m) => m.craftSlug === slug);
   const craftPieces = pieces.filter((p) => p.craftSlug === slug);
   const related = allCrafts.filter((c) => c.slug !== slug && c.family === craft.family).slice(0, 3);

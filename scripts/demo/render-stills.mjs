@@ -19,11 +19,12 @@ import { startOnFreePort } from "./lib/static-server.mjs";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "../..");
 const imagesDir = path.join(root, "public/demo/images");
-const statsFile = path.join(here, ".out/render-stats.json");
+const statsDir = path.join(here, ".out/render");
 
 const args = process.argv.slice(2);
 const flag = (name) => args.find((a) => a.startsWith(`--${name}`))?.split("=")[1] ?? (args.includes(`--${name}`) ? "1" : undefined);
 const filters = args.filter((a) => !a.startsWith("--"));
+const shard = flag("shard")?.split("/").map(Number); // e.g. --shard=0/3 renders every third piece
 const only = flag("only")?.split(",");
 const preview = flag("preview");
 const want = (k) => !only || only.includes(k);
@@ -83,8 +84,9 @@ const server = await startOnFreePort({
 });
 console.log(`static server on 127.0.0.1:${server.port}`);
 const browser = await launch();
-let stats = {};
-try { stats = JSON.parse(await readFile(statsFile, "utf8")); } catch { /* first run */ }
+await mkdir(statsDir, { recursive: true });
+const readStats = async (key) => { try { return JSON.parse(await readFile(path.join(statsDir, `${key}.json`), "utf8")); } catch { return {}; } };
+const saveStats = (key, v) => writeFile(path.join(statsDir, `${key}.json`), JSON.stringify(v, null, 2));
 
 try {
   const page = await browser.newPage({ viewport: { width: 400, height: 400 } });
@@ -98,15 +100,16 @@ try {
     return { png: Buffer.from(r.png.split(",")[1], "base64"), ms: r.ms };
   };
 
-  for (const piece of PIECES) {
+  for (const [index, piece] of PIECES.entries()) {
     if (filters.length && !filters.some((f) => piece.slug.includes(f))) continue;
+    if (shard && index % shard[1] !== shard[0]) continue;
     const t0 = Date.now();
     console.log(`• ${piece.slug}`);
     const studio = piece.studio ?? {};
     await page.evaluate(async ([url, o]) => window.studio.load(url, o), [`/models/${piece.slug}.glb?v=${Date.now()}`, { ...studio, flat: piece.displayType === "FLAT" }]);
     const dir = preview ? preview : path.join(imagesDir, piece.slug);
     await mkdir(dir, { recursive: true });
-    const entry = (stats[piece.slug] ??= {});
+    const entry = await readStats(piece.slug);
     const hero = { ...piece.camera.hero };
     const flat = piece.displayType === "FLAT";
 
@@ -172,15 +175,12 @@ try {
           const cdir = path.join(imagesDir, craftSlug);
           await mkdir(cdir, { recursive: true });
           await encodeSet(r.png, path.join(cdir, "hero"), { sizes: [800] });
-          stats[`craft:${craftSlug}`] = { pieceSlug, width: Q.hero.width, height: Q.hero.height, dominantColour: await dominantColour(r.png) };
+          await saveStats(`craft-${craftSlug}`, { pieceSlug, width: Q.hero.width, height: Q.hero.height, dominantColour: await dominantColour(r.png) });
         }
       }
     }
     console.log(`  done in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
-    if (!preview) {
-      await mkdir(path.dirname(statsFile), { recursive: true });
-      await writeFile(statsFile, JSON.stringify(stats, null, 2));
-    }
+    if (!preview) await saveStats(piece.slug, entry);
   }
 } finally {
   await browser.close();

@@ -25,8 +25,8 @@ export function contentNavigation(options: { viewingRoomOpen?: boolean } = {}): 
 
   const primary: NavItem[] = base.primary.map((item) => {
     if (item.kind !== "menu") return item;
-    if (item.id === "crafts" && crafts.length) {
-      const first = crafts[0]!;
+    const first = crafts[0];
+    if (item.id === "crafts" && first) {
       const { emptyText: _unused, ...rest } = item;
       void _unused;
       const menu: NavMenu = {

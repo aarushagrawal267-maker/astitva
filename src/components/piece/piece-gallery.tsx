@@ -148,7 +148,7 @@ export function PieceGallery({ title, plates, model, spin, heightCm, isDemo }: P
         {/* Mobile: capped 4:5 scroll-snap strip with counter and buttons. */}
         {plates.length > 1 && (
           <div className="mt-6 lg:hidden">
-            <div ref={stripRef} onScroll={onStripScroll} className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none]" aria-label="More photographs" tabIndex={0}>
+            <div ref={stripRef} onScroll={onStripScroll} className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none]" aria-label="More photographs">
               {plates.map((p, i) => (
                 <figure key={p.src + i} className="w-full shrink-0 snap-center">
                   <img src={p.src} alt={p.alt} loading="lazy" className="aspect-[4/5] max-h-[70vh] w-full bg-[var(--color-paper)] object-contain" width={800} height={1000} />
@@ -180,7 +180,7 @@ export function PieceGallery({ title, plates, model, spin, heightCm, isDemo }: P
           <div className="flex h-full flex-col">
             <div className="flex justify-between">
               <span className="font-[family-name:var(--font-mono)]">{lightbox + 1} / {plates.length}</span>
-              <button type="button" className="btn btn-quiet" onClick={() => setLightbox(null)} autoFocus>Close</button>
+              <button type="button" className="btn btn-quiet" onClick={() => setLightbox(null)}>Close</button>
             </div>
             <img src={plates[lightbox].src} alt={plates[lightbox].alt} className="min-h-0 flex-1 object-contain" />
             <div className="flex items-center justify-between gap-4">

@@ -227,4 +227,3 @@ export function formatDate(iso: string): string {
   );
 }
 
-export const SAVED_STORAGE_KEY = "astitva.saved";

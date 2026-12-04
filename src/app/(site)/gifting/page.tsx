@@ -52,7 +52,7 @@ export default function GiftingPage() {
         </div>
       </ServiceSection>
       <ServiceSection id="corporate" title="Corporate gifting" intro="For twenty gifts or more.">
-        <p className="max-w-[60ch] text-body text-text">Volume orders are planned around each maker's capacity, not a warehouse. Allow ten to sixteen weeks and tell us early; we will say plainly what can and cannot be made in time.</p>
+        <p className="max-w-[60ch] text-body text-text">Volume orders are planned around each maker&rsquo;s capacity, not a warehouse. Allow ten to sixteen weeks and tell us early; we will say plainly what can and cannot be made in time.</p>
       </ServiceSection>
       <ServiceSection id="enquire" band title="Ask for help with a gift" intro="A person from the house replies within one working day.">
         <EnquiryForm kind="GIFTING" fields={FIELDS} submitLabel="Send gifting request" responseTime="Within 1 working day" />

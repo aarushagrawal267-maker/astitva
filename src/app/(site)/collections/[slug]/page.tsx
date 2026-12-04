@@ -14,12 +14,12 @@ type SP = Promise<Record<string, string | string[] | undefined>>;
 const ALL: Collection = { pieceSlugs: [], slug: "all", title: "Every piece", summary: "Every piece the house can commission today, from every master and every region.", isDemo: true };
 
 export async function generateStaticParams() {
-  return [{ slug: "all" }, ...(await getCollections()).map((c) => ({ slug: c.slug }))];
+  return [{ slug: "all" }, ...getCollections().map((c) => ({ slug: c.slug }))];
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { slug } = await params;
-  const c = slug === "all" ? ALL : await getCollection(slug);
+  const c = slug === "all" ? ALL : getCollection(slug);
   if (!c) return { title: "Collection not found" };
   return { title: c.title, description: c.summary, alternates: { canonical: `/collections/${c.slug}` } };
 }
@@ -27,9 +27,9 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 export default async function CollectionPage({ params, searchParams }: { params: Params; searchParams: SP }) {
   const { slug } = await params;
   const isAll = slug === "all";
-  const collection: Collection | null = isAll ? ALL : await getCollection(slug);
+  const collection: Collection | null = isAll ? ALL : getCollection(slug);
   if (!collection) notFound();
-  const [all, crafts, makers, journal] = await Promise.all([getPieces(), getCrafts(), getMakers(), getJournal()]);
+  const [all, crafts, makers, journal] = [getPieces(), getCrafts(), getMakers(), getJournal()];
   const bySlug = new Map(all.map((p) => [p.slug, p]));
   const pieces: Piece[] = isAll ? all : collection.pieceSlugs.map((s) => bySlug.get(s)).filter((p): p is Piece => Boolean(p));
   const hero = pieces[0];
@@ -106,7 +106,7 @@ export default async function CollectionPage({ params, searchParams }: { params:
         {related.length > 0 ? (
           <section aria-labelledby="related-journal" className="flex flex-col gap-6">
             <h2 id="related-journal" className="cat-eyebrow">From the journal</h2>
-            <ul role="list" className="cat-related list-none p-0 m-0">
+            <ul className="cat-related list-none p-0 m-0">
               {related.map((j) => (
                 <li key={j.slug} className="cat-coll-card">
                   <h3><Link href={`/journal/${j.slug}`} className="cat-stretch">{j.title}</Link> {j.isDemo ? <DemoBadge /> : null}</h3>

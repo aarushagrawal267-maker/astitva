@@ -187,13 +187,13 @@ function PieceLamp({ target, on }: { target: THREE.Vector3 | null; on: boolean }
 /* ---------- camera ---------- */
 
 function CameraRig({ stops, view, calm, onArrive }: { stops: RoomStop[]; view: ViewState; calm: boolean; onArrive: () => void }) {
-  const { camera } = useThree();
   const look = useRef(ESTABLISH.look.clone());
   const first = useRef(true);
   const arrived = useRef(true);
   const lastStop = useRef(view.stop);
 
-  useFrame((_, dt) => {
+  // The camera is moved through the frame state (R3F's per-frame mutable store), never a render value.
+  useFrame(({ camera }, dt) => {
     const n = stops.length;
     const kind = view.stop === 0 ? "establish" : view.stop > n ? "closing" : "piece";
     const f = framing(stops[view.stop - 1], kind);

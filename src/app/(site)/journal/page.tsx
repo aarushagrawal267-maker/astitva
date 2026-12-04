@@ -3,7 +3,7 @@ import { Container, DemoBadge, Link } from "@/components/ui";
 import { getJournal } from "@/content";
 export const metadata: Metadata = { title: "Journal", description: "Long reads on crafts, makers and materials." };
 export default async function Page() {
-  const posts = await getJournal();
+  const posts = getJournal();
   return (
     <Container className="py-16 md:py-24">
       <h1 className="type-h1">Journal</h1>
