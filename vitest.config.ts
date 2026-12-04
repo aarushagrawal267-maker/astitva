@@ -2,6 +2,7 @@ import { defineConfig } from "vitest/config";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { parseEnv } from "node:util";
+import { createRequire } from "node:module";
 
 // Unit and integration tests (spec §19.1). Integration tests use the real
 // PostgreSQL 16 test database (DATABASE_URL_TEST, see test/setup.ts); files run
@@ -10,12 +11,27 @@ import { parseEnv } from "node:util";
 // the process environment (CI) win. test/setup.ts then points DATABASE_URL at
 // DATABASE_URL_TEST.
 const envFile = path.resolve(__dirname, ".env");
-const fileEnv: Record<string, string> = existsSync(envFile) ? (parseEnv(readFileSync(envFile, "utf8")) as Record<string, string>) : {};
+const fileEnv: Record<string, string> = existsSync(envFile)
+  ? (parseEnv(readFileSync(envFile, "utf8")) as Record<string, string>)
+  : {};
 const env = Object.fromEntries(Object.entries(fileEnv).filter(([key]) => process.env[key] === undefined));
+
+// test/setup.ts imports "dotenv/config", but dotenv is not a direct
+// dependency, so Vite cannot resolve it from test/. Point it at the copy
+// dotenv-cli depends on. (The variables are already loaded above.)
+function dotenvAlias(): Record<string, string> {
+  try {
+    const fromCli = createRequire(createRequire(__filename).resolve("dotenv-cli/package.json"));
+    return { "dotenv/config": fromCli.resolve("dotenv/config") };
+  } catch {
+    return {};
+  }
+}
 
 export default defineConfig({
   resolve: {
     alias: {
+      ...dotenvAlias(),
       "@": path.resolve(__dirname, "src"),
       "server-only": path.resolve(__dirname, "test/server-only-stub.ts"),
     },

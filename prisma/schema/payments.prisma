@@ -1,0 +1,346 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// payments (§8.10, §11) — owned by src/server/modules/payments
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Payment / PaymentDispute / Refund / PaymentSettlement provider (§8.10). TEST is the built-in
+/// sandbox gateway (TestModeProvider; "Test mode — no real money moves"), never used in production.
+enum PaymentProvider {
+  RAZORPAY
+  STRIPE
+  PAYPAL
+  BANK_TRANSFER
+  TEST
+}
+
+/// Payment.type (§8.10).
+enum PaymentType {
+  FULL
+  DEPOSIT
+  BALANCE
+}
+
+/// Payment.status (§8.10).
+enum PaymentStatus {
+  CREATED
+  PENDING
+  SUCCEEDED
+  FAILED
+  REFUNDED
+  PARTIALLY_REFUNDED
+}
+
+/// PaymentDispute.status (§8.10). ACCEPTED = the house chose not to contest.
+enum PaymentDisputeStatus {
+  OPEN
+  EVIDENCE_SUBMITTED
+  WON
+  LOST
+  ACCEPTED
+}
+
+/// Refund.status (§8.10).
+enum RefundStatus {
+  REQUESTED
+  PENDING_APPROVAL
+  PROCESSING
+  SUCCEEDED
+  FAILED
+}
+
+/// Refund.method (§8.10, §11.6).
+enum RefundMethod {
+  ORIGINAL_METHOD
+  BANK_TRANSFER
+}
+
+/// WebhookEvent.provider (§8.10, §9.7): every provider that calls /api/webhooks/*.
+enum WebhookProvider {
+  RAZORPAY
+  STRIPE
+  PAYPAL
+  TEST
+  POSTMARK
+  RESEND
+  CARRIER
+}
+
+/// WebhookEvent.status (§8.10).
+enum WebhookEventStatus {
+  RECEIVED
+  PROCESSED
+  FAILED
+  IGNORED
+}
+
+/// ArtisanPayout.status (§8.10). Immutable once PAID.
+enum ArtisanPayoutStatus {
+  DRAFT
+  APPROVED
+  PAID
+  FAILED
+  CANCELLED
+}
+
+/// ArtisanPayout.method (§8.10).
+enum ArtisanPayoutMethod {
+  BANK_TRANSFER
+  UPI
+}
+
+/// ArtisanPayoutLine.type (§8.10).
+enum ArtisanPayoutLineType {
+  ADVANCE
+  BALANCE
+  ADJUSTMENT
+  CANCELLATION_COMPENSATION
+}
+
+/// ArtisanPayoutLine.lineStatus (§8.10): lines on a FAILED / CANCELLED payout are voided and
+/// re-added to a new one.
+enum ArtisanPayoutLineStatus {
+  ACTIVE
+  VOID
+}
+
+/// One provider payment attempt (deposits, balances and retries coexist).
+/// CHECKs (migration): amountMinor > 0; feeMinor ≥ 0; currency code.
+model Payment {
+  id                    String          @id @default(uuid(7)) @db.Uuid
+  orderId               String          @db.Uuid
+  provider              PaymentProvider
+  type                  PaymentType
+  status                PaymentStatus   @default(CREATED)
+  amountMinor           BigInt
+  currency              String          @db.Char(3)
+  /// generated per checkout attempt and sent to the provider
+  idempotencyKey        String          @unique
+  providerOrderId       String?
+  providerPaymentId     String?
+  providerPaymentLinkId String?
+  method                String?
+  failureCode           String?
+  capturedAt            DateTime?       @db.Timestamptz(3)
+  /// filled by reconciliation
+  feeMinor              BigInt?
+  settlementId          String?         @db.Uuid
+  createdAt             DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime        @updatedAt @db.Timestamptz(3)
+
+  order      Order              @relation("PaymentOrder", fields: [orderId], references: [id], onDelete: Restrict)
+  settlement PaymentSettlement? @relation("PaymentSettlement", fields: [settlementId], references: [id], onDelete: Restrict)
+
+  // <back-relations>
+  // </back-relations>
+
+  @@unique([provider, providerPaymentId])
+  @@index([orderId, type])
+  @@index([provider, providerOrderId])
+  @@index([provider, providerPaymentLinkId])
+  @@index([status, createdAt])
+  @@index([settlementId])
+}
+
+/// A chargeback or dispute raised against a Payment (§11.9). Created or updated only from the
+/// provider's dispute webhooks and FINANCE actions; never changes a certificate.
+/// CHECKs (migration): amountMinor > 0; currency code.
+model PaymentDispute {
+  id                  String               @id @default(uuid(7)) @db.Uuid
+  paymentId           String               @db.Uuid
+  orderId             String               @db.Uuid
+  provider            PaymentProvider
+  providerDisputeId   String
+  providerReasonCode  String?
+  amountMinor         BigInt
+  currency            String               @db.Char(3)
+  status              PaymentDisputeStatus @default(OPEN)
+  /// provider deadline; drives the FINANCE and OWNER alert
+  respondBy           DateTime?            @db.Timestamptz(3)
+  /// PRIVATE; the auto-assembled evidence pack
+  evidencePackMediaId String?              @db.Uuid
+  handledById         String?              @db.Uuid
+  submittedAt         DateTime?            @db.Timestamptz(3)
+  closedAt            DateTime?            @db.Timestamptz(3)
+  outcomeNote         String?
+  createdAt           DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt           DateTime             @updatedAt @db.Timestamptz(3)
+
+  payment           Payment     @relation("PaymentDisputePayment", fields: [paymentId], references: [id], onDelete: Restrict)
+  order             Order       @relation("PaymentDisputeOrder", fields: [orderId], references: [id], onDelete: Restrict)
+  evidencePackMedia MediaAsset? @relation("PaymentDisputeEvidencePackMedia", fields: [evidencePackMediaId], references: [id], onDelete: Restrict)
+  handledBy         User?       @relation("PaymentDisputeHandledBy", fields: [handledById], references: [id], onDelete: Restrict)
+
+  @@unique([provider, providerDisputeId])
+  @@index([paymentId])
+  @@index([orderId])
+  @@index([status, respondBy])
+  @@index([evidencePackMediaId])
+  @@index([handledById])
+}
+
+/// A refund. Successful refunds never exceed the payment (enforced under a Payment row lock).
+/// `provider` is copied from the Payment so that providerRefundId is unique per provider.
+/// CHECKs (migration): amountMinor > 0; approver ≠ requester; BANK_TRANSFER carries proof when
+/// SUCCEEDED.
+model Refund {
+  id               String          @id @default(uuid(7)) @db.Uuid
+  paymentId        String          @db.Uuid
+  provider         PaymentProvider
+  amountMinor      BigInt
+  currency         String          @db.Char(3)
+  reason           String
+  status           RefundStatus    @default(REQUESTED)
+  idempotencyKey   String          @unique
+  providerRefundId String?
+  requestedById    String?         @db.Uuid
+  /// required at or above Setting refund.approvalThresholdMinor; ≠ requester (§10.8)
+  approvedById     String?         @db.Uuid
+  approvedAt       DateTime?       @db.Timestamptz(3)
+  method           RefundMethod    @default(ORIGINAL_METHOD)
+  /// PRIVATE; bank-transfer proof
+  proofMediaId     String?         @db.Uuid
+  creditNoteId     String?         @unique @db.Uuid
+  createdAt        DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime        @updatedAt @db.Timestamptz(3)
+
+  payment     Payment     @relation("RefundPayment", fields: [paymentId], references: [id], onDelete: Restrict)
+  requestedBy User?       @relation("RefundRequestedBy", fields: [requestedById], references: [id], onDelete: Restrict)
+  approvedBy  User?       @relation("RefundApprovedBy", fields: [approvedById], references: [id], onDelete: Restrict)
+  proofMedia  MediaAsset? @relation("RefundProofMedia", fields: [proofMediaId], references: [id], onDelete: Restrict)
+  creditNote  CreditNote? @relation("RefundCreditNote", fields: [creditNoteId], references: [id], onDelete: Restrict)
+
+  // <back-relations>
+  // </back-relations>
+
+  @@unique([provider, providerRefundId])
+  @@index([paymentId])
+  @@index([status, createdAt])
+  @@index([requestedById])
+  @@index([approvedById])
+  @@index([proofMediaId])
+}
+
+/// An inbound provider webhook; each takes effect exactly once.
+/// Migration: provider, eventId, eventType, signatureVerified, receivedAt and payload are immutable
+/// (payload may be replaced only by the retention purge, `astitva.retention_purge = 'on'`, §8.16);
+/// only status fields change; never deleted except by that purge. CHECK: attempts ≥ 0.
+/// CARRIER event ids are prefixed with the carrier (e.g. `DHL_EXPRESS:<id>`).
+model WebhookEvent {
+  id                String             @id @default(uuid(7)) @db.Uuid
+  provider          WebhookProvider
+  eventId           String
+  eventType         String
+  signatureVerified Boolean
+  payload           Json
+  receivedAt        DateTime           @default(now()) @db.Timestamptz(3)
+  processedAt       DateTime?          @db.Timestamptz(3)
+  status            WebhookEventStatus @default(RECEIVED)
+  attempts          Int                @default(0)
+  lastError         String?
+  createdAt         DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime           @updatedAt @db.Timestamptz(3)
+
+  @@unique([provider, eventId])
+  @@index([status, receivedAt])
+  @@index([eventType, receivedAt])
+}
+
+/// One bank or UPI transfer to an artisan (INR).
+/// CHECKs (migration): approver ≠ preparer; totalMinor ≥ 0 and tdsMinor ≥ 0; currency = INR;
+/// APPROVED / PAID carry the approver; PAID carries paidAt and utrReference.
+/// Migration: a deferred constraint trigger requires totalMinor = sum of ACTIVE lines for APPROVED
+/// and PAID payouts; immutable once PAID (the payout and its lines; no DELETE).
+model ArtisanPayout {
+  id             String              @id @default(uuid(7)) @db.Uuid
+  artisanId      String              @db.Uuid
+  payoutNumber   String              @unique
+  status         ArtisanPayoutStatus @default(DRAFT)
+  /// INR; equals the sum of ACTIVE lines
+  totalMinor     BigInt              @default(0)
+  /// always INR (added for the §8.1 money rule)
+  currency       String              @default("INR") @db.Char(3)
+  method         ArtisanPayoutMethod
+  bankMaskedRef  String?
+  /// only if applicable; confirm with CA
+  tdsMinor       BigInt?
+  preparedById   String              @db.Uuid
+  /// FINANCE; must differ from the preparer
+  approvedById   String?             @db.Uuid
+  approvedAt     DateTime?           @db.Timestamptz(3)
+  paidAt         DateTime?           @db.Timestamptz(3)
+  utrReference   String?
+  /// PRIVATE
+  proofMediaId   String?             @db.Uuid
+  failureReason  String?
+  idempotencyKey String              @unique
+  createdAt      DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime            @updatedAt @db.Timestamptz(3)
+
+  artisan    Artisan     @relation("ArtisanPayoutArtisan", fields: [artisanId], references: [id], onDelete: Restrict)
+  preparedBy User        @relation("ArtisanPayoutPreparedBy", fields: [preparedById], references: [id], onDelete: Restrict)
+  approvedBy User?       @relation("ArtisanPayoutApprovedBy", fields: [approvedById], references: [id], onDelete: Restrict)
+  proofMedia MediaAsset? @relation("ArtisanPayoutProofMedia", fields: [proofMediaId], references: [id], onDelete: Restrict)
+
+  // <back-relations>
+  // </back-relations>
+
+  @@index([artisanId, status])
+  @@index([status, createdAt])
+  @@index([preparedById])
+  @@index([approvedById])
+  @@index([proofMediaId])
+}
+
+/// One line of an artisan payout (INR).
+/// Partial uniques (migration): (commissionAssignmentId, type) WHERE type IN ('ADVANCE', 'BALANCE')
+/// AND lineStatus = 'ACTIVE' (no double advances); (sourceEventId, commissionAssignmentId, type)
+/// WHERE sourceEventId IS NOT NULL.
+/// CHECKs (migration): commissionAssignmentId required unless ADJUSTMENT; ADJUSTMENT requires a
+/// note; apprenticeshipId only on ADJUSTMENT; amountMinor > 0 except ADJUSTMENT lines, which may
+/// be negative (a recovery or correction).
+model ArtisanPayoutLine {
+  id                     String                  @id @default(uuid(7)) @db.Uuid
+  payoutId               String                  @db.Uuid
+  type                   ArtisanPayoutLineType
+  commissionAssignmentId String?                 @db.Uuid
+  /// stipend adjustments only
+  apprenticeshipId       String?                 @db.Uuid
+  /// INR
+  amountMinor            BigInt
+  note                   String?
+  lineStatus             ArtisanPayoutLineStatus @default(ACTIVE)
+  /// the OutboxEvent whose consumer drafted the line (no FK: outbox rows are purged); not copied
+  /// when a line is re-added to a new payout
+  sourceEventId          String?                 @db.Uuid
+  createdAt              DateTime                @default(now()) @db.Timestamptz(3)
+  updatedAt              DateTime                @updatedAt @db.Timestamptz(3)
+
+  payout               ArtisanPayout         @relation("ArtisanPayoutLinePayout", fields: [payoutId], references: [id], onDelete: Restrict)
+  commissionAssignment CommissionAssignment? @relation("ArtisanPayoutLineCommissionAssignment", fields: [commissionAssignmentId], references: [id], onDelete: Restrict)
+  apprenticeship       Apprenticeship?       @relation("ArtisanPayoutLineApprenticeship", fields: [apprenticeshipId], references: [id], onDelete: Restrict)
+
+  @@index([payoutId, lineStatus])
+  @@index([commissionAssignmentId])
+  @@index([apprenticeshipId])
+}
+
+/// A provider settlement (v1.x import). Payments link to it through settlementId.
+model PaymentSettlement {
+  id                   String          @id @default(uuid(7)) @db.Uuid
+  provider             PaymentProvider
+  providerSettlementId String          @unique
+  settledAt            DateTime        @db.Timestamptz(3)
+  grossMinor           BigInt
+  feesMinor            BigInt
+  taxOnFeesMinor       BigInt          @default(0)
+  netMinor             BigInt
+  currency             String          @db.Char(3)
+  utr                  String?
+  reconciledAt         DateTime?       @db.Timestamptz(3)
+  createdAt            DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime        @updatedAt @db.Timestamptz(3)
+
+  // <back-relations>
+  // </back-relations>
+
+  @@index([provider, settledAt])
+}

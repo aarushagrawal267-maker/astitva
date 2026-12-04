@@ -1,0 +1,331 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// artisans (§8.6) — owned by src/server/modules/artisans
+// Names are never invented: rows exist only after real onboarding; demo rows are isDemo and
+// display "Demo Artisan — <Craft>".
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Artisan.status (§8.6, §13.1). Activation needs an approved ApprovalRequest ARTISAN_ACTIVATION.
+enum ArtisanStatus {
+  PROSPECT
+  ONBOARDING
+  ACTIVE
+  PAUSED
+  EXITED
+}
+
+/// Artisan.makerMarkKind (5B.16): the maker's own choice, with no ranking.
+enum MakerMarkKind {
+  WORK_SIGNATURE
+  TOOL_STAMP
+  NAME_IN_SCRIPT
+}
+
+/// Artisan.folioApprovedVia (§3.8.1, 5B.9).
+enum FolioApprovalMethod {
+  IN_PERSON
+  PHONE
+  WHATSAPP
+}
+
+/// ArtisanVerification.type (§8.6, §13.3).
+enum ArtisanVerificationType {
+  IDENTITY
+  WORKSHOP_VISIT
+  CRAFT_SKILL
+  GI_AUTHORISED_USER
+  BANK_ACCOUNT
+}
+
+/// ArtisanVerification.status (§8.6).
+enum ArtisanVerificationStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+  EXPIRED
+}
+
+/// ArtisanAgreement.status (§8.6). Partial unique: one ACTIVE per artisan.
+enum ArtisanAgreementStatus {
+  DRAFT
+  ACTIVE
+  SUPERSEDED
+  TERMINATED
+}
+
+/// ArtisanAgreement.signedMethod (§8.6, §13.5).
+enum AgreementSignedMethod {
+  E_SIGN
+  WET_INK_SCANNED
+}
+
+/// ArtisanConsent.scope (§8.6; WORK_3D, VOICE, FILM, MARK per §3.8 consent map).
+enum ArtisanConsentScope {
+  PROFILE
+  PHOTOS
+  STORY
+  NAME
+  WORK_3D
+  VOICE
+  FILM
+  MARK
+}
+
+/// ArtisanConsent.method (§8.6: "written or recorded verbal").
+enum ArtisanConsentMethod {
+  WRITTEN
+  RECORDED_VERBAL
+}
+
+/// Apprenticeship.status (§8.6).
+enum ApprenticeshipStatus {
+  ACTIVE
+  COMPLETED
+  WITHDRAWN
+}
+
+/// A maker. Profile visibility is computed, never toggled (status ACTIVE or PAUSED + PROFILE and
+/// NAME consents active + IDENTITY VERIFIED). The maker's name in their own script is a NativeText
+/// row (ownerType ARTISAN, field `name`).
+/// P2 columns (legalName, bank*, upiHandleEncrypted) are envelope-encrypted; FINANCE-only decryption;
+/// bank changes apply only through an approved ApprovalRequest ARTISAN_BANK_CHANGE.
+/// CHECKs (migration): yearsOfPractice ≥ 0; EXITED carries exitedAt.
+model Artisan {
+  id                        String               @id @default(uuid(7)) @db.Uuid
+  /// short and stable, e.g. ART-7K2M; appears in certificate payloads
+  publicRef                 String               @unique
+  /// a public URL exists only while the profile is public
+  slug                      String?              @unique
+  /// the name used publicly, with consent
+  displayName               String
+  /// P2, encrypted; for agreements and payouts only
+  legalName                 String?
+  /// P1
+  phone                     String?
+  /// P1
+  email                     String?              @db.Citext
+  /// P1
+  preferredLanguage         String?
+  primaryCraftId            String?              @db.Uuid
+  regionId                  String?              @db.Uuid
+  workshopId                String?              @db.Uuid
+  status                    ArtisanStatus        @default(PROSPECT)
+  /// who referred or found the artisan (§13.1)
+  introducedBy              String?
+  /// reason category for PAUSED or EXITED
+  statusReason              String?
+  expectedReturnAt          DateTime?            @db.Date
+  activatedAt               DateTime?            @db.Timestamptz(3)
+  exitedAt                  DateTime?            @db.Timestamptz(3)
+  needsInterpreterOrWitness Boolean              @default(false)
+  /// declared pieces per month per product type and off-seasons (§13.2)
+  capacity                  Json?
+  /// rich text; published only with STORY consent
+  bio                       Json?
+  yearsOfPractice           Int?
+  /// how the maker asks to be addressed; defaults to displayName in copy
+  addressAs                 String?
+  /// PUBLIC IMAGE raster at 2×; shown only while MARK consent is active
+  makerMarkMediaId          String?              @db.Uuid
+  makerMarkKind             MakerMarkKind?
+  folioApprovedAt           DateTime?            @db.Date
+  folioApprovedVia          FolioApprovalMethod?
+  /// recorded only with the family's agreement
+  deceasedOn                DateTime?            @db.Date
+  /// P2
+  bankAccountEncrypted      String?
+  /// P2
+  bankIfsc                  String?
+  bankMaskedRef             String?
+  bankName                  String?
+  /// P2
+  upiHandleEncrypted        String?
+  isDemo                    Boolean              @default(false)
+  version                   Int                  @default(1)
+  createdAt                 DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt                 DateTime             @updatedAt @db.Timestamptz(3)
+
+  primaryCraft   Craft?      @relation("ArtisanPrimaryCraft", fields: [primaryCraftId], references: [id], onDelete: Restrict)
+  region         Region?     @relation("ArtisanRegion", fields: [regionId], references: [id], onDelete: Restrict)
+  workshop       Workshop?   @relation("ArtisanWorkshop", fields: [workshopId], references: [id], onDelete: Restrict)
+  makerMarkMedia MediaAsset? @relation("ArtisanMakerMarkMedia", fields: [makerMarkMediaId], references: [id], onDelete: Restrict)
+
+  // <back-relations>
+  // </back-relations>
+
+  @@index([status])
+  @@index([primaryCraftId, status])
+  @@index([regionId])
+  @@index([workshopId])
+  @@index([makerMarkMediaId])
+  @@index([displayName(ops: raw("gin_trgm_ops"))], type: Gin, map: "Artisan_displayName_trgm_idx")
+}
+
+/// A workshop. Closed (closedAt), never deleted: Creations and certificates name it.
+/// publicDistrict / publicState are the only location ever shown publicly.
+model Workshop {
+  id               String    @id @default(uuid(7)) @db.Uuid
+  name             String
+  regionId         String    @db.Uuid
+  leadArtisanId    String?   @db.Uuid
+  /// P2, envelope-encrypted
+  addressEncrypted String?
+  /// P2, envelope-encrypted decimal degrees; PRIVATE use only
+  exactLat         String?
+  /// P2, envelope-encrypted decimal degrees; PRIVATE use only
+  exactLng         String?
+  publicDistrict   String?
+  publicState      String?
+  /// e.g. kiln, loom, bench
+  facilities       String[]  @default([])
+  safetyNotes      String?
+  lastVisitAt      DateTime? @db.Timestamptz(3)
+  isDemo           Boolean   @default(false)
+  closedAt         DateTime? @db.Timestamptz(3)
+  createdAt        DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime  @updatedAt @db.Timestamptz(3)
+
+  region      Region   @relation("WorkshopRegion", fields: [regionId], references: [id], onDelete: Restrict)
+  leadArtisan Artisan? @relation("WorkshopLeadArtisan", fields: [leadArtisanId], references: [id], onDelete: Restrict)
+
+  // <back-relations>
+  // </back-relations>
+
+  @@index([regionId])
+  @@index([leadArtisanId])
+}
+
+/// A dated, attributable verification claim. The Verified Maker badge is computed (VERIFIED,
+/// unexpired IDENTITY + CRAFT_SKILL + WORKSHOP_VISIT), never stored.
+/// CHECK (migration): VERIFIED carries verifiedById and verifiedAt.
+model ArtisanVerification {
+  id               String                    @id @default(uuid(7)) @db.Uuid
+  artisanId        String                    @db.Uuid
+  type             ArtisanVerificationType
+  status           ArtisanVerificationStatus @default(PENDING)
+  /// e.g. the ID type (§13.3)
+  documentType     String?
+  /// P2, encrypted
+  nameOnDocument   String?
+  /// e.g. last 4 digits (never a full Aadhaar number); GI certificate number; test-credit UTR
+  maskedReference  String?
+  /// PRIVATE MediaAsset ids
+  evidenceMediaIds String[]                  @default([]) @db.Uuid
+  verifiedById     String?                   @db.Uuid
+  verifiedAt       DateTime?                 @db.Timestamptz(3)
+  expiresAt        DateTime?                 @db.Timestamptz(3)
+  notes            String?
+  createdAt        DateTime                  @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime                  @updatedAt @db.Timestamptz(3)
+
+  artisan    Artisan @relation("ArtisanVerificationArtisan", fields: [artisanId], references: [id], onDelete: Restrict)
+  verifiedBy User?   @relation("ArtisanVerificationVerifiedBy", fields: [verifiedById], references: [id], onDelete: Restrict)
+
+  @@index([artisanId, type, status])
+  @@index([verifiedById])
+}
+
+/// A producible contract. Partial unique (migration): one ACTIVE per artisan.
+/// CHECK (migration): advanceBps 0–10000; version ≥ 1.
+model ArtisanAgreement {
+  id                  String                 @id @default(uuid(7)) @db.Uuid
+  artisanId           String                 @db.Uuid
+  version             Int
+  /// the LegalDocument (ARTISAN_AGREEMENT_TEMPLATE) version used
+  templateId          String?                @db.Uuid
+  payBasis            String?
+  /// 30–50% recommended (§13)
+  advanceBps          Int
+  designRightsClause  String?
+  status              ArtisanAgreementStatus @default(DRAFT)
+  signedAt            DateTime?              @db.Timestamptz(3)
+  signedMethod        AgreementSignedMethod?
+  witnessName         String?
+  explanationLanguage String?
+  /// the staff member who explained it (§13.5)
+  explainedById       String?                @db.Uuid
+  /// PRIVATE
+  documentMediaId     String?                @db.Uuid
+  effectiveFrom       DateTime?              @db.Date
+  effectiveTo         DateTime?              @db.Date
+  createdAt           DateTime               @default(now()) @db.Timestamptz(3)
+  updatedAt           DateTime               @updatedAt @db.Timestamptz(3)
+
+  artisan       Artisan        @relation("ArtisanAgreementArtisan", fields: [artisanId], references: [id], onDelete: Restrict)
+  template      LegalDocument? @relation("ArtisanAgreementTemplate", fields: [templateId], references: [id], onDelete: Restrict)
+  explainedBy   User?          @relation("ArtisanAgreementExplainedBy", fields: [explainedById], references: [id], onDelete: Restrict)
+  documentMedia MediaAsset?    @relation("ArtisanAgreementDocumentMedia", fields: [documentMediaId], references: [id], onDelete: Restrict)
+
+  // <back-relations>
+  // </back-relations>
+
+  @@unique([artisanId, version])
+  @@index([templateId])
+  @@index([explainedById])
+  @@index([documentMediaId])
+}
+
+/// A consent scope. Revocation (revokedAt) hides affected public content within the
+/// consent-revocation service level (§17.11). Partial unique (migration): one active
+/// (revokedAt null) row per (artisanId, scope).
+model ArtisanConsent {
+  id              String                @id @default(uuid(7)) @db.Uuid
+  artisanId       String                @db.Uuid
+  scope           ArtisanConsentScope
+  grantedAt       DateTime              @db.Timestamptz(3)
+  revokedAt       DateTime?             @db.Timestamptz(3)
+  language        String?
+  method          ArtisanConsentMethod?
+  /// the ArtisanAgreement version in force when recorded (§13.5)
+  agreementId     String?               @db.Uuid
+  evidenceMediaId String?               @db.Uuid
+  recordedById    String?               @db.Uuid
+  createdAt       DateTime              @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime              @updatedAt @db.Timestamptz(3)
+
+  artisan       Artisan           @relation("ArtisanConsentArtisan", fields: [artisanId], references: [id], onDelete: Restrict)
+  agreement     ArtisanAgreement? @relation("ArtisanConsentAgreement", fields: [agreementId], references: [id], onDelete: Restrict)
+  evidenceMedia MediaAsset?       @relation("ArtisanConsentEvidenceMedia", fields: [evidenceMediaId], references: [id], onDelete: Restrict)
+  recordedBy    User?             @relation("ArtisanConsentRecordedBy", fields: [recordedById], references: [id], onDelete: Restrict)
+
+  // <back-relations>
+  // </back-relations>
+
+  @@index([artisanId, scope, revokedAt])
+  @@index([agreementId])
+  @@index([evidenceMediaId])
+  @@index([recordedById])
+}
+
+/// Atelier apprenticeship (a training record, not charity). Stipends are paid as ADJUSTMENT payout
+/// lines referencing it; amounts are INR.
+/// CHECKs (migration): apprentice ≠ mentor; endDate ≥ startDate; stipendMinor ≥ 0.
+model Apprenticeship {
+  id                  String               @id @default(uuid(7)) @db.Uuid
+  apprenticeArtisanId String               @db.Uuid
+  mentorArtisanId     String               @db.Uuid
+  craftId             String               @db.Uuid
+  workshopId          String?              @db.Uuid
+  startDate           DateTime             @db.Date
+  endDate             DateTime?            @db.Date
+  status              ApprenticeshipStatus @default(ACTIVE)
+  /// INR minor units
+  stipendMinor        BigInt?
+  /// always INR (added for the §8.1 money rule)
+  currency            String               @default("INR") @db.Char(3)
+  milestones          Json?
+  createdAt           DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt           DateTime             @updatedAt @db.Timestamptz(3)
+
+  apprentice Artisan   @relation("ApprenticeshipApprentice", fields: [apprenticeArtisanId], references: [id], onDelete: Restrict)
+  mentor     Artisan   @relation("ApprenticeshipMentor", fields: [mentorArtisanId], references: [id], onDelete: Restrict)
+  craft      Craft     @relation("ApprenticeshipCraft", fields: [craftId], references: [id], onDelete: Restrict)
+  workshop   Workshop? @relation("ApprenticeshipWorkshop", fields: [workshopId], references: [id], onDelete: Restrict)
+
+  // <back-relations>
+  // </back-relations>
+
+  @@index([apprenticeArtisanId])
+  @@index([mentorArtisanId])
+  @@index([craftId])
+  @@index([workshopId])
+}

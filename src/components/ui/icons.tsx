@@ -2,13 +2,13 @@
  * House icon subset (§5.7): 24 px grid, 1.5 px stroke, round joins, currentColor. Decorative by
  * default (aria-hidden); pass `title` when an icon carries meaning on its own.
  */
-import type { SVGProps } from "react";
+import type { ReactNode, SVGProps } from "react";
 
 export interface IconProps extends Omit<SVGProps<SVGSVGElement>, "children"> {
   title?: string;
 }
 
-function Icon({ title, children, ...rest }: IconProps & { children: React.ReactNode }) {
+function Icon({ title, children, ...rest }: IconProps & { children: ReactNode }) {
   return (
     <svg
       viewBox="0 0 24 24"

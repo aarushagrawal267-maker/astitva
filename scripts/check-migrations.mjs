@@ -7,9 +7,12 @@
 //     SET NOT NULL, NOT NULL column without DEFAULT, RENAME, TRUNCATE, DELETE)
 //     and the PR is not approved as a "contract" change
 //     (MIGRATION_CONTRACT_APPROVED=true, set by CI from the `contract` label);
-//   - a new migration changes an append-only table (ProvenanceEvent, AuditLog,
-//     CertificateEvent) in any way other than adding a nullable or defaulted
-//     column. The contract label does not override this.
+//   - a new migration changes an append-only table (§8.1: ProvenanceEvent,
+//     CertificateEvent, OrderStatusHistory, ShipmentEvent, AuditLog,
+//     ConsentRecord, VerificationLookup) in any way other than adding a
+//     nullable or defaulted column, an index or a constraint. A table created
+//     in the same migration is exempt (Prisma adds its foreign keys with
+//     ALTER TABLE). The contract label does not override this.
 // Index creation without CONCURRENTLY is reported as a warning (fine on new or
 // small tables; large tables must use CONCURRENTLY, §20.4).
 //
@@ -23,14 +26,28 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const MIGRATIONS_DIR = "prisma/migrations";
-const APPEND_ONLY_TABLES = ["ProvenanceEvent", "AuditLog", "CertificateEvent"];
+export const APPEND_ONLY_TABLES = [
+  "ProvenanceEvent",
+  "CertificateEvent",
+  "OrderStatusHistory",
+  "ShipmentEvent",
+  "AuditLog",
+  "ConsentRecord",
+  "VerificationLookup",
+];
 
 /** Destructive patterns. Each needs the `contract` label and a second approval. */
 const DESTRUCTIVE = [
-  { re: /\bDROP\s+(TABLE|COLUMN|TYPE|SCHEMA|VIEW|MATERIALIZED\s+VIEW|FUNCTION|EXTENSION)\b/i, why: "drops an object" },
+  {
+    re: /\bDROP\s+(TABLE|COLUMN|TYPE|SCHEMA|VIEW|MATERIALIZED\s+VIEW|FUNCTION|EXTENSION)\b/i,
+    why: "drops an object",
+  },
   { re: /\bALTER\s+COLUMN\s+"?\w+"?\s+(SET\s+DATA\s+)?TYPE\b/i, why: "changes a column type" },
   { re: /\bSET\s+NOT\s+NULL\b/i, why: "adds NOT NULL to an existing column" },
-  { re: /\bRENAME\s+(COLUMN|TO|CONSTRAINT|VALUE)\b/i, why: "renames an object (old code still uses the old name)" },
+  {
+    re: /\bRENAME\s+(COLUMN|TO|CONSTRAINT|VALUE)\b/i,
+    why: "renames an object (old code still uses the old name)",
+  },
   { re: /\bTRUNCATE\b/i, why: "truncates a table" },
   { re: /\bDELETE\s+FROM\b/i, why: "deletes rows" },
   { re: /\bDROP\s+VALUE\b/i, why: "removes an enum value" },
@@ -58,7 +75,14 @@ export function analyseSql(sql) {
   const destructive = [];
   const appendOnly = [];
   const warnings = [];
-  for (const stmt of statements(sql)) {
+  const all = statements(sql);
+  const createdHere = new Set(
+    all.flatMap((stmt) => {
+      const m = stmt.match(/^CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(?:"?\w+"?\.)?"?(\w+)"?/i);
+      return m?.[1] ? [m[1]] : [];
+    }),
+  );
+  for (const stmt of all) {
     for (const d of DESTRUCTIVE) {
       if (d.re.test(stmt)) destructive.push(`${d.why}: ${stmt.slice(0, 160)}`);
     }
@@ -71,18 +95,32 @@ export function analyseSql(sql) {
       }
     }
     for (const table of APPEND_ONLY_TABLES) {
-      const touches = new RegExp(`(ALTER\\s+TABLE|DROP\\s+TABLE|TRUNCATE|DELETE\\s+FROM|UPDATE)\\s+(ONLY\\s+)?"?${table}"?\\b`, "i");
+      if (createdHere.has(table)) continue;
+      const touches = new RegExp(
+        `(ALTER\\s+TABLE|DROP\\s+TABLE|TRUNCATE|DELETE\\s+FROM|UPDATE)\\s+(ONLY\\s+)?"?${table}"?\\b`,
+        "i",
+      );
       if (!touches.test(stmt)) continue;
       const onlyAddsColumns =
         /^ALTER TABLE "?\w+"? /i.test(stmt) &&
         stmt
           .replace(/^ALTER TABLE "?\w+"? /i, "")
           .split(/,(?![^()]*\))/)
-          .every((part) => /^\s*ADD COLUMN/i.test(part) && !(/NOT NULL/i.test(part) && !/DEFAULT/i.test(part)));
+          .every(
+            (part) =>
+              /^\s*ADD CONSTRAINT/i.test(part) ||
+              (/^\s*ADD COLUMN/i.test(part) && !(/NOT NULL/i.test(part) && !/DEFAULT/i.test(part))),
+          );
       if (!onlyAddsColumns) appendOnly.push(`${table} is append-only (§20.4): ${stmt.slice(0, 160)}`);
     }
-    if (/\bCREATE\s+(UNIQUE\s+)?INDEX\b/i.test(stmt) && !/\bCONCURRENTLY\b/i.test(stmt) && !/\bCREATE\s+TABLE\b/i.test(stmt)) {
-      warnings.push(`index without CONCURRENTLY (use CONCURRENTLY on large existing tables): ${stmt.slice(0, 120)}`);
+    if (
+      /\bCREATE\s+(UNIQUE\s+)?INDEX\b/i.test(stmt) &&
+      !/\bCONCURRENTLY\b/i.test(stmt) &&
+      !/\bCREATE\s+TABLE\b/i.test(stmt)
+    ) {
+      warnings.push(
+        `index without CONCURRENTLY (use CONCURRENTLY on large existing tables): ${stmt.slice(0, 120)}`,
+      );
     }
   }
   return { destructive, appendOnly, warnings };
@@ -94,7 +132,8 @@ function git(args) {
 
 function main(argv) {
   const baseIdx = argv.indexOf("--base");
-  const base = (baseIdx !== -1 ? argv[baseIdx + 1] : undefined) ?? process.env["MIGRATION_BASE_REF"] ?? "origin/main";
+  const base =
+    (baseIdx !== -1 ? argv[baseIdx + 1] : undefined) ?? process.env["MIGRATION_BASE_REF"] ?? "origin/main";
   const contractApproved = process.env["MIGRATION_CONTRACT_APPROVED"] === "true";
 
   let diff;
@@ -102,7 +141,9 @@ function main(argv) {
     git(["rev-parse", "--verify", "--quiet", `${base}^{commit}`]);
     diff = git(["diff", "--name-status", "--no-renames", `${base}...HEAD`, "--", MIGRATIONS_DIR]);
   } catch (err) {
-    console.error(`check-migrations: cannot diff against "${base}". Fetch it first (git fetch origin <branch>).`);
+    console.error(
+      `check-migrations: cannot diff against "${base}". Fetch it first (git fetch origin <branch>).`,
+    );
     console.error(String(/** @type {Error} */ (err).message ?? err));
     return 2;
   }
@@ -122,7 +163,9 @@ function main(argv) {
     const [status, file] = line.split("\t");
     if (!file || !file.endsWith(".sql")) continue;
     if (status !== "A") {
-      errors.push(`${file}: an applied migration was ${status === "D" ? "deleted" : "modified"}. Never edit applied migrations (§8.17); add a new one.`);
+      errors.push(
+        `${file}: an applied migration was ${status === "D" ? "deleted" : "modified"}. Never edit applied migrations (§8.17); add a new one.`,
+      );
       continue;
     }
     if (!existsSync(file)) continue;

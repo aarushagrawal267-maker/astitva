@@ -6,8 +6,17 @@
 //
 //   Home ("/"), every (shop) route and /verify*:  no three.js, no React Three
 //     Fiber, no model-viewer, no Motion.
-//   Every other route except /viewing-room and /lab/*:  no three.js, no React
-//     Three Fiber, no model-viewer (3D loads lazily, on intent, §6.9).
+//   Every other route except /viewing-room, /lab/* and the admin 3D screens
+//     (/admin/media3d*, /admin/viewing-room*, which preview models):  no
+//     three.js, no React Three Fiber, no model-viewer (3D loads lazily, on
+//     intent, §6.9).
+//
+// It also enforces the route-group JavaScript budgets of §6.1:
+//   (shop)    first-load JavaScript at most 180 KB brotli (framework included;
+//             the payment provider's own script is external and not counted).
+//   /verify*  route JavaScript at most 60 KB gzip (first-load chunks minus the
+//             framework chunks every route shares).
+// BUNDLE_BUDGETS=warn reports budget overruns as warnings instead of failing.
 //
 // Lazily loaded chunks (next/dynamic, import()) are not first-load and are
 // allowed: that is how the piece-page viewer is meant to load.
@@ -31,6 +40,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
+import { brotliCompressSync, gzipSync, constants as zlibConstants } from "node:zlib";
 import { fileURLToPath } from "node:url";
 
 /** Libraries and how to recognise them. */
@@ -71,11 +81,44 @@ export const RULES = [
   { name: "verify", test: ({ route }) => route === "/verify" || route.startsWith("/verify/"), banned: ALL },
   {
     name: "3D allowed",
-    test: ({ route }) => route.startsWith("/viewing-room") || route.startsWith("/lab"),
+    test: ({ route }) =>
+      route.startsWith("/viewing-room") ||
+      route.startsWith("/lab") ||
+      route.startsWith("/admin/media3d") ||
+      route.startsWith("/admin/viewing-room"),
     banned: [],
   },
   { name: "other routes", test: () => true, banned: THREE_D },
 ];
+
+/**
+ * JavaScript budgets (§6.1), first match wins.
+ * scope "total": every first-load chunk; "route": minus the shared root chunks.
+ * @type {{ name: string; test: (r: { route: string; entry: string }) => boolean; scope: "total" | "route"; compression: "brotli" | "gzip"; limitKB: number }[]}
+ */
+export const BUDGETS = [
+  {
+    name: "(shop) route group",
+    test: ({ entry }) => entry.includes("/(shop)/"),
+    scope: "total",
+    compression: "brotli",
+    limitKB: 180,
+  },
+  {
+    name: "/verify",
+    test: ({ route }) => route === "/verify" || route.startsWith("/verify/"),
+    scope: "route",
+    compression: "gzip",
+    limitKB: 60,
+  },
+];
+
+/** Compressed size in bytes. */
+export function compressedSize(text, compression) {
+  const buf = Buffer.from(text, "utf8");
+  if (compression === "gzip") return gzipSync(buf, { level: 9 }).length;
+  return brotliCompressSync(buf, { params: { [zlibConstants.BROTLI_PARAM_QUALITY]: 11 } }).length;
+}
 
 /** "/(site)/piece/[slug]/page" -> "/piece/[slug]" */
 export function routeFromEntry(entry) {
@@ -117,18 +160,18 @@ export function loadManifest(file) {
 }
 
 /**
- * Check a build directory. Returns { status, violations, routes, warnings }.
+ * Check a build directory. Returns { status, violations, budgets, routes, warnings }.
  * status: "pass" | "fail" | "skipped" | "missing"
  */
-export function checkBuild(distDir) {
+export function checkBuild(distDir, { budgetsAsWarnings = false } = {}) {
   const warnings = [];
-  if (!existsSync(distDir)) return { status: "missing", violations: [], routes: [], warnings };
+  if (!existsSync(distDir)) return { status: "missing", violations: [], budgets: [], routes: [], warnings };
 
   const appDir = path.join(distDir, "server", "app");
   const manifestFiles = existsSync(appDir) ? walk(appDir) : [];
   if (manifestFiles.length === 0) {
     warnings.push(`No *_client-reference-manifest.js files under ${appDir}; unknown build layout.`);
-    return { status: "skipped", violations: [], routes: [], warnings };
+    return { status: "skipped", violations: [], budgets: [], routes: [], warnings };
   }
 
   let shared = [];
@@ -154,7 +197,18 @@ export function checkBuild(distDir) {
     return contentCache.get(rel);
   };
 
+  const sizeCache = new Map();
+  const size = (rel, compression) => {
+    const key = `${compression}:${rel}`;
+    if (!sizeCache.has(key)) {
+      const text = read(rel);
+      sizeCache.set(key, text === null ? 0 : compressedSize(text, compression));
+    }
+    return sizeCache.get(key);
+  };
+
   const violations = [];
+  const budgets = [];
   const routes = [];
   let parsed = 0;
 
@@ -175,7 +229,8 @@ export function checkBuild(distDir) {
       const route = routeFromEntry(entry);
       const rule = RULES.find((r) => r.test({ route, entry }));
       routes.push({ entry, route, rule: rule?.name ?? "none" });
-      if (!rule || rule.banned.length === 0) continue;
+      const budget = BUDGETS.find((b) => b.test({ route, entry }));
+      if (!budget && (!rule || rule.banned.length === 0)) continue;
 
       const chunks = new Set(sharedFiles);
       for (const list of Object.values(manifest.entryJSFiles ?? {})) {
@@ -184,10 +239,17 @@ export function checkBuild(distDir) {
           if (f) chunks.add(f);
         }
       }
+      const banned = rule?.banned ?? [];
       for (const [modulePath, node] of Object.entries(manifest.clientModules)) {
-        for (const lib of rule.banned) {
+        for (const lib of banned) {
           if (LIBRARIES[lib].modulePath.test(modulePath)) {
-            violations.push({ entry, route, rule: rule.name, library: LIBRARIES[lib].label, where: modulePath });
+            violations.push({
+              entry,
+              route,
+              rule: rule?.name ?? "none",
+              library: LIBRARIES[lib].label,
+              where: modulePath,
+            });
           }
         }
         for (const ref of node?.chunks ?? []) {
@@ -202,33 +264,64 @@ export function checkBuild(distDir) {
           warnings.push(`Chunk ${chunk} listed for ${entry} was not found on disk.`);
           continue;
         }
-        for (const lib of rule.banned) {
+        for (const lib of banned) {
           if (LIBRARIES[lib].fingerprints.some((re) => re.test(text))) {
             violations.push({
               entry,
               route,
-              rule: rule.name,
+              rule: rule?.name ?? "none",
               library: LIBRARIES[lib].label,
               where: sharedFiles.has(chunk) ? `${chunk} (shared by every route)` : chunk,
             });
           }
         }
       }
+      if (budget) {
+        let bytes = 0;
+        for (const chunk of chunks) {
+          if (budget.scope === "route" && sharedFiles.has(chunk)) continue;
+          bytes += size(chunk, budget.compression);
+        }
+        const kb = Math.round((bytes / 1024) * 10) / 10;
+        budgets.push({
+          entry,
+          route,
+          budget: budget.name,
+          compression: budget.compression,
+          kb,
+          limitKB: budget.limitKB,
+          over: kb > budget.limitKB,
+        });
+      }
     }
   }
 
   if (parsed === 0) {
     warnings.push("No client reference manifest could be read; unknown build layout.");
-    return { status: "skipped", violations, routes, warnings };
+    return { status: "skipped", violations, budgets, routes, warnings };
   }
   if (!routes.some((r) => r.route === "/")) warnings.push('No Home route ("/") found in the build.');
-  return { status: violations.length > 0 ? "fail" : "pass", violations, routes, warnings };
+  const overBudget = budgets.filter((b) => b.over);
+  const budgetsFail = overBudget.length > 0 && !budgetsAsWarnings;
+  if (overBudget.length > 0 && budgetsAsWarnings) {
+    for (const b of overBudget)
+      warnings.push(
+        `${b.route} is over the ${b.budget} budget: ${b.kb} KB ${b.compression} > ${b.limitKB} KB.`,
+      );
+  }
+  return {
+    status: violations.length > 0 || budgetsFail ? "fail" : "pass",
+    violations,
+    budgets,
+    routes,
+    warnings,
+  };
 }
 
 function main(argv) {
   const dirIdx = argv.indexOf("--dir");
   const distDir = path.resolve(dirIdx !== -1 && argv[dirIdx + 1] ? argv[dirIdx + 1] : ".next");
-  const result = checkBuild(distDir);
+  const result = checkBuild(distDir, { budgetsAsWarnings: process.env["BUNDLE_BUDGETS"] === "warn" });
 
   if (argv.includes("--json")) {
     console.log(JSON.stringify(result, null, 2));
@@ -242,11 +335,24 @@ function main(argv) {
       const checked = result.routes.filter((r) => r.rule !== "3D allowed");
       console.log(`check-bundles: ${checked.length} route(s) checked.`);
       for (const r of result.routes) console.log(`  ${r.route.padEnd(32)} ${r.rule}`);
+      for (const b of result.budgets) {
+        const flag = b.over ? "OVER" : "ok";
+        console.log(
+          `  budget ${b.route.padEnd(25)} ${String(b.kb).padStart(7)} KB ${b.compression} / ${b.limitKB} KB  ${flag}`,
+        );
+      }
+      const overBudget = result.budgets.filter((b) => b.over);
+      if (overBudget.length > 0 && result.status === "fail") {
+        console.error("\ncheck-bundles: FAILED. Route JavaScript over its §6.1 budget:");
+        for (const b of overBudget)
+          console.error(`  ${b.route} [${b.budget}]: ${b.kb} KB ${b.compression} > ${b.limitKB} KB`);
+      }
       if (result.violations.length > 0) {
         console.error("\ncheck-bundles: FAILED. First-load JavaScript includes banned libraries:");
-        for (const v of result.violations) console.error(`  ${v.route} [${v.rule}]: ${v.library} in ${v.where}`);
+        for (const v of result.violations)
+          console.error(`  ${v.route} [${v.rule}]: ${v.library} in ${v.where}`);
         console.error("\nLoad these lazily (next/dynamic or import() on intent), see docs/engineering.md.");
-      } else {
+      } else if (result.status === "pass") {
         console.log("check-bundles: OK");
       }
     }

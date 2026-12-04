@@ -18,6 +18,10 @@ const MODULES = "src/server/modules/";
 const SERVER_DB = "src/server/db/";
 const SERVER_ACTIONS = "src/server/actions/";
 const ADMIN_DIRS = ["src/app/admin/", "src/components/admin/"];
+// The job registry is the one place that may reach a module's consumers file
+// (src/server/modules/<m>/consumers.ts registers its job handlers).
+const JOBS = "src/server/jobs/";
+const CONSUMERS_RE = /^consumers(\.(ts|js|mjs))?$/;
 
 /** @param {string} p */
 const toPosix = (p) => p.split(path.sep).join("/");
@@ -69,7 +73,8 @@ export function checkImport({ importer, spec, target, isClient, typeOnly }) {
 
   // 1. Prisma and the generated client stay inside src/server.
   if (!importerInServer) {
-    const isPrismaPackage = target === null && (/^@prisma\//.test(spec) || spec === "prisma" || spec.startsWith("prisma/"));
+    const isPrismaPackage =
+      target === null && (/^@prisma\//.test(spec) || spec === "prisma" || spec.startsWith("prisma/"));
     const isGenerated = target !== null && isInside(target, GENERATED);
     if (isPrismaPackage || isGenerated) return "prismaOutsideServer";
     if (target !== null && isInside(target, SERVER_DB) && !typeOnly) return "dbOutsideServer";
@@ -81,7 +86,8 @@ export function checkImport({ importer, spec, target, isClient, typeOnly }) {
   const mod = moduleOf(target);
   if (mod && mod.inner !== "" && !INDEX_RE.test(mod.inner)) {
     const importerMod = moduleOf(importer);
-    if (!importerMod || importerMod.name !== mod.name) return "moduleDeepImport";
+    const registryImport = importer.startsWith(JOBS) && CONSUMERS_RE.test(mod.inner);
+    if ((!importerMod || importerMod.name !== mod.name) && !registryImport) return "moduleDeepImport";
   }
 
   // 3. Admin code is never imported from public routes or shared components.
@@ -114,8 +120,17 @@ function hasUseClient(program) {
 const moduleBoundaries = {
   meta: {
     type: "problem",
-    docs: { description: "Enforce ASTITVA module, Prisma, admin and client/server boundaries (§6.13, §7.1)." },
-    schema: [{ type: "object", properties: { root: { type: "string" } }, required: ["root"], additionalProperties: false }],
+    docs: {
+      description: "Enforce ASTITVA module, Prisma, admin and client/server boundaries (§6.13, §7.1).",
+    },
+    schema: [
+      {
+        type: "object",
+        properties: { root: { type: "string" } },
+        required: ["root"],
+        additionalProperties: false,
+      },
+    ],
     messages: {
       prismaOutsideServer:
         "Prisma (`{{spec}}`) may only be imported inside src/server. Call a module's public API (`@/server/modules/<module>`) instead.",
@@ -123,7 +138,8 @@ const moduleBoundaries = {
         "The database client (`{{spec}}`) may only be imported inside src/server. Call a module's public API instead.",
       moduleDeepImport:
         "`{{spec}}` reaches into another module's internals. Import only from the module index (`@/server/modules/<module>`), §7.1.",
-      adminFromPublic: "`{{spec}}` is admin code and must not be imported outside src/app/admin and src/components/admin.",
+      adminFromPublic:
+        "`{{spec}}` is admin code and must not be imported outside src/app/admin and src/components/admin.",
       serverFromClient:
         "Client components must not import server code (`{{spec}}`). Pass data from a Server Component, or call a Server Action from src/server/actions.",
     },

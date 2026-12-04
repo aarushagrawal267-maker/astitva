@@ -1,0 +1,298 @@
+# Deployments (spec §20.1, §20.3 steps 2 to 5, §20.5).
+#
+#   pull_request        -> Vercel PREVIEW + a Neon database branch for the PR,
+#                          migrated and seeded with demo data, then Playwright
+#                          E2E (desktop + mobile, axe) and smoke checks against
+#                          the preview URL. The branch is deleted on close.
+#   CI green on main    -> STAGING: expand-only migrations, deploy, smoke
+#                          checks, webhook ping.
+#   release published   -> PRODUCTION, behind the `production` GitHub
+#   (or manual run)        Environment (required reviewers: OWNER or the
+#                          engineering lead). Expand-only migrations first,
+#                          then deploy, then release smoke checks.
+# Rollback: docs/runbooks/rollback.md (Vercel instant rollback; migrations are
+# always backward compatible, §20.4).
+#
+# THIS WORKFLOW NEEDS THE FOUNDERS' ACCOUNTS. Until the secrets below exist the
+# `preflight` job fails with the list of what is missing; nothing is deployed
+# and nothing reports success. Set up: docs/engineering.md, "Deployments".
+#
+#   Repository secrets:   VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID,
+#                         VERCEL_AUTOMATION_BYPASS_SECRET (Deployment Protection)
+#                         NEON_API_KEY (preview database branches)
+#   Environment secrets:  staging:    STAGING_DATABASE_URL (direct, not pooled)
+#                         production: PRODUCTION_DATABASE_URL (direct, not pooled)
+#   Repository variables: NEON_PROJECT_ID, STAGING_URL, PRODUCTION_URL,
+#                         optional SMOKE_PIECE_PATH, SMOKE_WEBHOOK_PATHS,
+#                         SMOKE_ASSET_URLS (release), VERCEL_CLI_VERSION
+#   Runtime secrets (R2, Postmark, Inngest, Upstash, Sentry, Turnstile, payment
+#   provider keys, webhook secrets, KMS signing key) live in the Vercel project's
+#   environment settings, separately per environment (§20.5). Preview and
+#   staging use test keys and the test signing key, never production ones.
+name: Deploy
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Git ref (tag or SHA) to release to production"
+        required: true
+
+concurrency:
+  group: deploy-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.event_name == 'workflow_run' && 'staging' || 'production' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+  pull-requests: write
+  deployments: write
+
+env:
+  VERCEL_CLI_VERSION: ${{ vars.VERCEL_CLI_VERSION || '48' }}
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  preflight:
+    name: Deploy secrets present
+    if: >-
+      (github.event_name != 'pull_request' || github.event.action != 'closed') &&
+      (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check required secrets (fails, never pretends, when missing)
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
+          STAGING_URL: ${{ vars.STAGING_URL }}
+          PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          required="VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID VERCEL_AUTOMATION_BYPASS_SECRET"
+          case "$EVENT" in
+            pull_request) required="$required NEON_API_KEY NEON_PROJECT_ID" ;;
+            workflow_run) required="$required STAGING_URL" ;;
+            *) required="$required PRODUCTION_URL" ;;
+          esac
+          missing=""
+          for name in $required; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error title=Deploys not configured::Missing:$missing. Deployments need the founders' Vercel and Neon accounts; see docs/engineering.md (Deployments). Nothing was deployed."
+            {
+              echo "### Deploy not run"
+              echo "Missing secrets or variables:$missing"
+              echo "See docs/engineering.md, section Deployments. Nothing was deployed."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "All deploy secrets for $EVENT are present."
+
+  preview:
+    name: Preview (Vercel + Neon branch), E2E, smoke
+    needs: preflight
+    if: github.event_name == 'pull_request' && github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment:
+      name: preview
+      url: ${{ steps.deploy.outputs.url }}
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Neon database branch for this PR
+        id: db
+        uses: neondatabase/create-branch-action@v6
+        with:
+          project_id: ${{ vars.NEON_PROJECT_ID }}
+          branch_name: preview/pr-${{ github.event.pull_request.number }}
+          api_key: ${{ secrets.NEON_API_KEY }}
+      - name: Migrate and seed the preview database (demo data only, isDemo = true)
+        env:
+          DATABASE_URL: ${{ steps.db.outputs.db_url }}
+          APP_ENV: preview
+        run: |
+          echo "::add-mask::$DATABASE_URL"
+          pnpm exec prisma migrate deploy
+          pnpm db:seed
+      - run: npm install --global "vercel@${VERCEL_CLI_VERSION}"
+      - name: Build and deploy the preview
+        id: deploy
+        env:
+          DATABASE_URL: ${{ steps.db.outputs.db_url_pooled }}
+        run: |
+          echo "::add-mask::$DATABASE_URL"
+          vercel pull --yes --environment=preview --token="$VERCEL_TOKEN"
+          vercel build --token="$VERCEL_TOKEN"
+          url=$(vercel deploy --prebuilt --token="$VERCEL_TOKEN" --env DATABASE_URL="$DATABASE_URL" --env APP_ENV=preview)
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Preview: $url" >> "$GITHUB_STEP_SUMMARY"
+      - name: Smoke checks
+        env:
+          SMOKE_BASE_URL: ${{ steps.deploy.outputs.url }}
+          SMOKE_PIECE_PATH: ${{ vars.SMOKE_PIECE_PATH }}
+        run: node scripts/smoke.mjs
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: E2E against the preview (desktop and mobile, axe)
+        env:
+          E2E_BASE_URL: ${{ steps.deploy.outputs.url }}
+          CI: "true"
+        run: pnpm exec playwright test
+      # Lighthouse CI budgets (§18.1, §19.4 item 5) are not wired yet: the
+      # @lhci/cli package is not a dependency. See docs/engineering.md.
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview-playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+
+  preview-cleanup:
+    name: Delete the PR database branch
+    if: github.event_name == 'pull_request' && github.event.action == 'closed'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Skip when Neon is not configured
+        id: gate
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+        run: echo "configured=$([ -n "$NEON_API_KEY" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - if: steps.gate.outputs.configured == 'true'
+        uses: neondatabase/delete-branch-action@v3
+        with:
+          project_id: ${{ vars.NEON_PROJECT_ID }}
+          branch: preview/pr-${{ github.event.pull_request.number }}
+          api_key: ${{ secrets.NEON_API_KEY }}
+
+  staging:
+    name: Staging (expand-only migrations, deploy, smoke)
+    needs: preflight
+    if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: staging
+      url: ${{ vars.STAGING_URL }}
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Migrate staging (migrate deploy only; CI already checked expand/contract)
+        env:
+          DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+        run: |
+          test -n "$DATABASE_URL" || { echo "::error::STAGING_DATABASE_URL is not set on the staging environment"; exit 1; }
+          pnpm exec prisma migrate deploy
+      - run: npm install --global "vercel@${VERCEL_CLI_VERSION}"
+      # "staging" is a Vercel custom environment with its own variables (§20.1).
+      - name: Build and deploy to staging
+        id: deploy
+        run: |
+          vercel pull --yes --environment=staging --token="$VERCEL_TOKEN"
+          vercel build --target=staging --token="$VERCEL_TOKEN"
+          url=$(vercel deploy --prebuilt --target=staging --token="$VERCEL_TOKEN")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Staging deployment: $url" >> "$GITHUB_STEP_SUMMARY"
+      - name: Smoke checks and webhook ping
+        env:
+          SMOKE_BASE_URL: ${{ vars.STAGING_URL }}
+          SMOKE_PIECE_PATH: ${{ vars.SMOKE_PIECE_PATH }}
+          SMOKE_WEBHOOK_PATHS: ${{ vars.SMOKE_WEBHOOK_PATHS }}
+        run: node scripts/smoke.mjs
+
+  production:
+    name: Production (manual approval, expand-only migrations, promote, smoke)
+    needs: preflight
+    if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Required reviewers (OWNER or engineering lead) are configured on this
+    # GitHub Environment; the job waits for their approval (§20.3 step 4).
+    environment:
+      name: production
+      url: ${{ vars.PRODUCTION_URL }}
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event_name == 'release' && github.event.release.tag_name || inputs.ref }}
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Record the current production deployment (rollback target)
+        run: |
+          npm install --global "vercel@${VERCEL_CLI_VERSION}"
+          {
+            echo "### Rollback target"
+            echo "Before this release, production was:"
+            echo '```'
+            vercel ls --prod --token="$VERCEL_TOKEN" 2>&1 | head -n 8 || true
+            echo '```'
+            echo "Roll back with \`vercel rollback\` or the dashboard (docs/runbooks/rollback.md)."
+          } >> "$GITHUB_STEP_SUMMARY"
+      # The approver confirms the latest point-in-time-restore point before
+      # approving (§20.4); see docs/runbooks/rollback.md.
+      - name: Migrate production (expand-only, before the new build goes live)
+        env:
+          DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
+        run: |
+          test -n "$DATABASE_URL" || { echo "::error::PRODUCTION_DATABASE_URL is not set on the production environment"; exit 1; }
+          pnpm exec prisma migrate status || true
+          pnpm exec prisma migrate deploy
+      - name: Build and deploy to production
+        id: deploy
+        run: |
+          vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+          vercel build --prod --token="$VERCEL_TOKEN"
+          url=$(vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Production deployment: $url" >> "$GITHUB_STEP_SUMMARY"
+      - name: Release smoke checks (home, piece, bag, verify, admin login, webhooks, 3D assets)
+        env:
+          SMOKE_BASE_URL: ${{ vars.PRODUCTION_URL }}
+          SMOKE_PIECE_PATH: ${{ vars.SMOKE_PIECE_PATH }}
+          SMOKE_WEBHOOK_PATHS: ${{ vars.SMOKE_WEBHOOK_PATHS }}
+          SMOKE_ASSET_URLS: ${{ vars.SMOKE_ASSET_URLS }}
+        run: node scripts/smoke.mjs

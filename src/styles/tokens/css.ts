@@ -213,7 +213,11 @@ export function renderTokensCss(): string {
     ),
   );
 
-  /* One utility per type style: family, size, line height, tracking, weight and wrap together. */
+  /*
+   * One utility per type style: family, size, line height, tracking, weight and wrap together.
+   * `@source inline` always generates the base utilities, so class names built at runtime still work.
+   */
+  parts.push(`@source inline("type-{${Object.keys(typeScale).join(",")}}");`);
   for (const [name, st] of Object.entries(typeScale) as [string, TypeStyle][]) {
     const lines = [
       `font-family: var(--font-${st.family});`,

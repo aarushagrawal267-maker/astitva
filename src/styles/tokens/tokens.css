@@ -394,6 +394,8 @@ html[data-grid="1"] {
   }
 }
 
+@source inline("type-{threshold,display,h1,piece-title,h2,h3,card-title,h4,body-l,body,small,label,caption}");
+
 @utility type-threshold {
   font-family: var(--font-serif);
   font-size: var(--type-threshold-size);

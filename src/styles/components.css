@@ -671,3 +671,222 @@
     transform: translateY(calc(100% * var(--motion-scale)));
   }
 }
+
+@layer components {
+  /* ------------------------------------------------------ badges and chips */
+
+  .badge-verified {
+    border-color: var(--olive);
+    background-color: var(--paper);
+    color: var(--olive);
+  }
+
+  .badge-outline {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+
+  .badge-edition {
+    border-color: var(--teak);
+    color: var(--teak);
+  }
+
+  .badge-lamp {
+    border-color: var(--ivory-lime);
+    color: var(--ivory-lime);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    padding-inline: 1rem;
+    border: 1px solid var(--stone-strong);
+    border-radius: 0;
+    background-color: transparent;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: var(--type-small-size);
+    line-height: 1.2;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-micro) var(--ease-out),
+      color var(--dur-micro) var(--ease-out),
+      border-color var(--dur-micro) var(--ease-out);
+  }
+
+  .chip:hover {
+    border-color: var(--ink);
+  }
+
+  .chip[aria-pressed="true"] {
+    border-color: var(--wine);
+    background-color: var(--wine);
+    color: var(--ivory-lime);
+  }
+
+  /* -------------------------------------------------------------- skip link */
+
+  .skip-link {
+    position: absolute;
+    z-index: 70;
+    inset-block-start: 0.5rem;
+    inset-inline-start: 0.5rem;
+    padding: 0.75rem 1.25rem;
+    background-color: var(--paper);
+    color: var(--wine);
+    font-family: var(--font-sans);
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    translate: 0 -200%;
+  }
+
+  .skip-link:focus-visible,
+  .skip-link:focus {
+    translate: 0 0;
+  }
+
+  /* --------------------------------------------------------------- heritage */
+
+  /* Native names: the native hand for Devanagari name plates; other scripts take base.css :lang faces. */
+  .native-name-original:is(:lang(hi), :lang(mr), :lang(ne), :lang(sa), :lang(mai), :lang(bho), :lang(kok), :lang(doi), :lang(ks-Deva)) {
+    font-family: var(--font-devanagari);
+  }
+
+  .native-name[data-layout="stacked"] {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+  }
+
+  .native-name-latin {
+    font-style: normal;
+    hyphens: none;
+  }
+
+  .native-name-attribution {
+    display: block;
+    margin-block-start: 0.25rem;
+    font-family: var(--font-sans);
+    font-size: var(--type-caption-size);
+    line-height: var(--type-caption-lh);
+    letter-spacing: var(--type-caption-tracking);
+    color: var(--text-muted);
+  }
+
+  /* The signature thread: one colour, a hard 14 px band, never animated. */
+  .signature-thread {
+    display: block;
+    inline-size: 100%;
+    block-size: 14px;
+    overflow: hidden;
+    color: var(--wine);
+    pointer-events: none;
+  }
+
+  .signature-thread svg {
+    display: block;
+  }
+
+  .signature-thread[data-tone="sandstone"] {
+    color: var(--sandstone);
+  }
+
+  .signature-thread[data-tone="ink"] {
+    color: var(--ink);
+  }
+
+  .signature-thread[data-tone="ivory"] {
+    color: var(--ivory-lime);
+  }
+
+  .signature-thread-scan {
+    background-color: currentColor;
+    mask-image: var(--thread-src);
+    mask-repeat: repeat-x;
+    mask-size: var(--thread-w) 100%;
+    mask-position: left center;
+  }
+
+  @media (forced-colors: active) {
+    .signature-thread {
+      forced-color-adjust: auto;
+      color: CanvasText;
+    }
+  }
+
+  /* The seal: static, single ink line. */
+  .seal {
+    display: block;
+    flex: none;
+    color: var(--ink);
+    overflow: visible;
+  }
+
+  .seal[data-tone="wine"] {
+    color: var(--wine);
+  }
+
+  .seal[data-tone="olive"] {
+    color: var(--olive);
+  }
+
+  .seal[data-tone="ivory"] {
+    color: var(--ivory-lime);
+  }
+
+  .seal-monogram {
+    font-family: var(--font-devanagari);
+    font-weight: 400;
+  }
+
+  .seal-glyph {
+    display: inline-block;
+    flex: none;
+    inline-size: 14px;
+    block-size: 14px;
+    vertical-align: -0.125em;
+    color: var(--olive);
+  }
+
+  [data-light="lamp"] .seal-glyph,
+  [data-ground="teak"] .seal-glyph {
+    color: var(--ivory-lime);
+  }
+
+  /* The colophon: a typographic closing block, set like a manuscript's last page. */
+  .colophon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+    padding-block: var(--rhythm-2);
+    text-align: center;
+  }
+
+  .colophon-rule {
+    inline-size: 3rem;
+    border-block-start: var(--hairline) solid var(--line);
+  }
+
+  .colophon-text {
+    max-inline-size: 40ch;
+    font-family: var(--font-serif);
+    font-size: var(--type-body-l-size);
+    line-height: var(--type-body-l-lh);
+    font-variant-numeric: lining-nums tabular-nums;
+    text-wrap: balance;
+    color: var(--text);
+  }
+
+  .colophon-mark {
+    display: flex;
+    justify-content: center;
+  }
+
+  .colophon-footer {
+    inline-size: 100%;
+    max-inline-size: 28rem;
+  }
+}

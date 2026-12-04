@@ -1,0 +1,146 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// shipping (§8.11, §11.11, §12.6) — owned by src/server/modules/shipping
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Shipment.carrier and ShippingRate.carrier (§8.11).
+enum ShipmentCarrier {
+  DELHIVERY
+  BLUE_DART
+  DHL_EXPRESS
+  FEDEX
+  ARAMEX
+  SHIPROCKET_X
+  OTHER
+}
+
+/// Shipment.status and ShipmentEvent.status (§8.11).
+enum ShipmentStatus {
+  PENDING
+  LABEL_CREATED
+  PICKED_UP
+  IN_TRANSIT
+  CUSTOMS
+  OUT_FOR_DELIVERY
+  DELIVERED
+  EXCEPTION
+  RETURNED
+}
+
+/// ShipmentEvent.source (§8.11): manual entry at launch, CarrierAdapter later.
+enum ShipmentEventSource {
+  MANUAL
+  CARRIER_API
+}
+
+/// A shipment of one or more OrderItems (OrderItem.shipmentId).
+/// Unique (carrier, awb). CHECKs (migration): money non-negative; currency code.
+model Shipment {
+  id                        String          @id @default(uuid(7)) @db.Uuid
+  orderId                   String          @db.Uuid
+  carrier                   ShipmentCarrier
+  service                   String?
+  awb                       String?
+  trackingUrl               String?
+  status                    ShipmentStatus  @default(PENDING)
+  incoterm                  Incoterm?
+  insuredValueMinor         BigInt?
+  currency                  String          @db.Char(3)
+  /// per box: weight, dimensions, FRAGILE flag, tamper-evident seal number (§14.3)
+  packages                  Json            @default("[]")
+  customsDeclaredValueMinor BigInt?
+  /// the §12.6 dispatch checklist items, each with result, actor and time
+  dispatchChecklist         Json?
+  /// PRIVATE: packed piece and sealed carton (§12.6, §11.9)
+  packingPhotoMediaIds      String[]        @default([]) @db.Uuid
+  /// international: HS code, declared value, Incoterm and the new-work line (§11.7)
+  commercialInvoiceLines    Json?
+  /// PRIVATE PDF (§12.6)
+  commercialInvoiceMediaId  String?         @db.Uuid
+  shippedAt                 DateTime?       @db.Timestamptz(3)
+  deliveredAt               DateTime?       @db.Timestamptz(3)
+  createdAt                 DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt                 DateTime        @updatedAt @db.Timestamptz(3)
+
+  order                  Order       @relation("ShipmentOrder", fields: [orderId], references: [id], onDelete: Restrict)
+  commercialInvoiceMedia MediaAsset? @relation("ShipmentCommercialInvoiceMedia", fields: [commercialInvoiceMediaId], references: [id], onDelete: Restrict)
+
+  // <back-relations>
+  // </back-relations>
+
+  @@unique([carrier, awb])
+  @@index([orderId])
+  @@index([status])
+  @@index([commercialInvoiceMediaId])
+}
+
+/// Append-only tracking history (migration trigger).
+model ShipmentEvent {
+  id         String              @id @default(uuid(7)) @db.Uuid
+  shipmentId String              @db.Uuid
+  status     ShipmentStatus
+  location   String?
+  occurredAt DateTime            @db.Timestamptz(3)
+  source     ShipmentEventSource
+  rawPayload Json?
+  createdAt  DateTime            @default(now()) @db.Timestamptz(3)
+
+  shipment Shipment @relation("ShipmentEventShipment", fields: [shipmentId], references: [id], onDelete: Restrict)
+
+  @@index([shipmentId, occurredAt])
+}
+
+/// A shipping zone (countries are ISO 3166-1 alpha-2).
+model ShippingZone {
+  id              String   @id @default(uuid(7)) @db.Uuid
+  name            String   @unique
+  countries       String[] @default([])
+  isDomestic      Boolean  @default(false)
+  defaultIncoterm Incoterm @default(DAP)
+  active          Boolean  @default(true)
+  createdAt       DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime @updatedAt @db.Timestamptz(3)
+
+  // <back-relations>
+  // </back-relations>
+
+  @@index([countries], type: Gin)
+}
+
+/// A rate band (chargeable weight from volumetric size, §11.11); FINANCE edits these in admin.
+/// CHECKs (migration): 0 ≤ minWeightGrams < maxWeightGrams; volumetricDivisor > 0; money
+/// non-negative; insuranceBps 0–10000; etaDaysMin ≤ etaDaysMax; currency code.
+model ShippingRate {
+  id                      String          @id @default(uuid(7)) @db.Uuid
+  zoneId                  String          @db.Uuid
+  carrier                 ShipmentCarrier
+  method                  ShippingMethod
+  minWeightGrams          Int
+  maxWeightGrams          Int
+  /// cm³ per kg, carrier-specific, typically 5000
+  volumetricDivisor       Int             @default(5000)
+  maxLongestSideMm        Int?
+  /// OVERSIZE normally only on WHITE_GLOVE
+  acceptedShippingClasses ShippingClass[] @default([STANDARD, FRAGILE])
+  /// per package
+  fragileSurchargeMinor   BigInt          @default(0)
+  /// per package
+  oversizeSurchargeMinor  BigInt          @default(0)
+  /// used unless includesInsurance
+  insuranceBps            Int             @default(0)
+  maxDeclaredValueMinor   BigInt?
+  priceMinor              BigInt
+  currency                String          @db.Char(3)
+  etaDaysMin              Int
+  etaDaysMax              Int
+  includesInsurance       Boolean         @default(false)
+  active                  Boolean         @default(true)
+  createdAt               DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt               DateTime        @updatedAt @db.Timestamptz(3)
+
+  zone ShippingZone @relation("ShippingRateZone", fields: [zoneId], references: [id], onDelete: Restrict)
+
+  // <back-relations>
+  // </back-relations>
+
+  @@index([zoneId, method, minWeightGrams])
+}

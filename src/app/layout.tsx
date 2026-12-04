@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import type { ReactNode } from "react";
 import { PreviewEnvironmentStrip } from "@/components/ui/demo-badge";
 import { ToastProvider } from "@/components/ui/toast";
 import { PREFERENCES_HEAD_SCRIPT } from "@/lib/preferences/head-script";
@@ -29,7 +30,7 @@ export const viewport: Viewport = {
  * Root layout: <html lang="en">, the house fonts, tokens, and the viewing-preferences head script that
  * sets html data attributes before first paint (§4.14, §6.14). Providers here are consent-free only.
  */
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="en" className={fontVariables} suppressHydrationWarning>
       <head>

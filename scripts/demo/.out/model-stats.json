@@ -1,0 +1,15 @@
+{
+  "bell-metal-lota": {
+    "file": "/demo/models/bell-metal-lota.glb",
+    "fileSizeBytes": 1390612,
+    "sha256": "cca7796109afb42921f95cf4997afd1889d30afd2204d3d62fc726d5d10b4772",
+    "triangleCount": 207360,
+    "maxTextureSize": 2048,
+    "boundingBoxMm": {
+      "widthMm": 131,
+      "heightMm": 141,
+      "depthMm": 130
+    },
+    "baseY": -0.00013635330833494663
+  }
+}

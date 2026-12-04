@@ -31,7 +31,9 @@ describe("analyseSql", () => {
   });
 
   it("protects append-only tables beyond adding columns", () => {
-    const r = analyseSql(`ALTER TABLE "AuditLog" DROP COLUMN "before"; UPDATE "ProvenanceEvent" SET "x" = 1;`);
+    const r = analyseSql(
+      `ALTER TABLE "AuditLog" DROP COLUMN "before"; UPDATE "ProvenanceEvent" SET "x" = 1;`,
+    );
     expect(r.appendOnly).toHaveLength(2);
     expect(analyseSql(`ALTER TABLE "AuditLog" ADD COLUMN "x" TEXT NOT NULL;`).appendOnly).toHaveLength(1);
   });
@@ -39,5 +41,15 @@ describe("analyseSql", () => {
   it("warns about non-concurrent indexes", () => {
     expect(analyseSql(`CREATE INDEX "a_idx" ON "Piece"("slug");`).warnings).toHaveLength(1);
     expect(analyseSql(`CREATE INDEX CONCURRENTLY "a_idx" ON "Piece"("slug");`).warnings).toHaveLength(0);
+  });
+
+  it("exempts append-only tables created in the same migration", () => {
+    const sql = `
+      CREATE TABLE "ShipmentEvent" ("id" TEXT NOT NULL, "shipmentId" TEXT NOT NULL);
+      ALTER TABLE "ShipmentEvent" ADD CONSTRAINT "ShipmentEvent_shipmentId_fkey" FOREIGN KEY ("shipmentId") REFERENCES "Shipment"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+    `;
+    expect(analyseSql(sql).appendOnly).toEqual([]);
+    expect(analyseSql(`ALTER TABLE "ConsentRecord" DROP COLUMN "source";`).appendOnly).toHaveLength(1);
+    expect(analyseSql(`DELETE FROM "VerificationLookup";`).appendOnly).toHaveLength(1);
   });
 });

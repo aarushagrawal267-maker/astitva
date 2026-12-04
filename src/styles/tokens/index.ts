@@ -291,7 +291,7 @@ export function srgbToLinear(c: number): number {
 /** Linear-light RGB triplets for three.js (`new Color().setRGB(...colorLinear.wine)` in a linear working space). */
 export const colorLinear = Object.fromEntries(
   Object.entries(colorHex).map(([k, v]) => [k, hexToSrgb(v).map((c) => round(srgbToLinear(c), 6)) as [number, number, number]]),
-) as Record<ColorToken, readonly [number, number, number]>;
+) as unknown as Record<ColorToken, readonly [number, number, number]>;
 
 /** Resolves a semantic alias to its HEX value for a light. */
 export function semanticHex(alias: SemanticColor, light: Light): string {

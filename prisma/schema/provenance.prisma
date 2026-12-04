@@ -1,0 +1,201 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// provenance (§8.8, §14) — owned by src/server/modules/provenance
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Actor of an append-only history row (ProvenanceEvent, OrderStatusHistory; §8.8, §8.9).
+enum HistoryActorType {
+  SYSTEM
+  STAFF
+  CUSTOMER
+  WEBHOOK
+}
+
+/// ProvenanceEvent.type — the canonical list of §14.4, in the same order.
+enum ProvenanceEventType {
+  ALLOCATED
+  MAKER_ASSIGNED
+  MATERIALS_RECORDED
+  MAKING_STARTED
+  STAGE_COMPLETED
+  QC_PASSED
+  QC_FAILED
+  SCAN_RECORDED
+  MAKER_PAID
+  CERTIFICATE_ISSUED
+  CERTIFICATE_CORRECTED
+  CERTIFICATE_REVOKED
+  CERTIFICATE_REISSUED
+  DISPATCHED
+  DELIVERED
+  RETURNED_TO_HOUSE
+  REPAIRED
+  EDITION_RELEASED
+  DATA_CORRECTION
+  OWNERSHIP_TRANSFERRED
+}
+
+/// Certificate.status (§8.8, §14.10). SUSPENDED is the emergency hold pending a second person.
+enum CertificateStatus {
+  ACTIVE
+  SUSPENDED
+  SUPERSEDED
+  REVOKED
+}
+
+/// CertificateEvent.type (§8.8).
+enum CertificateEventType {
+  ISSUED
+  SUSPENDED
+  REINSTATED
+  REVOKED
+  REISSUED
+  CORRECTED
+}
+
+/// CertificateEvent.reasonCode — the §14.10 codes; null only for ISSUED.
+enum CertificateReasonCode {
+  DATA_ERROR
+  MAKER_ATTRIBUTION_UPDATE
+  CONSENT_CHANGE
+  KEY_ROTATION_RESIGN
+  ISSUED_IN_ERROR
+  PIECE_DESTROYED
+  LOST_OR_STOLEN
+  FRAUD_SUSPECTED
+  INVESTIGATION
+  REVOCATION_IN_ERROR
+  SUSPENSION_NOT_UPHELD
+}
+
+/// VerificationLookup.result — the verify states of §14.8.
+enum VerificationResult {
+  ACTIVE
+  SUSPENDED
+  SUPERSEDED
+  REVOKED
+  DEMO
+  NOT_FOUND
+  MALFORMED
+  RATE_LIMITED
+}
+
+/// Append-only, hash-chained history of a Creation (§14.5). Written under a Creation row lock.
+/// Migration: append-only trigger (no UPDATE / DELETE / TRUNCATE); an insert trigger requires
+/// sequence = previous + 1 and prevHash = previous hash (sequence 1: prevHash = SHA-256 of
+/// "ASTITVA-GENESIS|" || creationId); partial unique (sourceEventId, creationId, type) WHERE
+/// sourceEventId IS NOT NULL. CHECKs: sequence ≥ 1; hashes are 64 lowercase hex.
+/// `hash` = SHA-256 of the RFC 8785 canonical JSON of {creationId, sequence, type, payload,
+/// occurredAt, prevHash}, computed by the application.
+model ProvenanceEvent {
+  id            String              @id @default(uuid(7)) @db.Uuid
+  creationId    String              @db.Uuid
+  sequence      Int
+  type          ProvenanceEventType
+  /// references (ids, publicRef), never P1 or P2 data
+  payload       Json
+  /// the OutboxEvent whose consumer wrote this event (no FK: outbox rows are purged); not hashed
+  sourceEventId String?             @db.Uuid
+  actorType     HistoryActorType
+  actorId       String?             @db.Uuid
+  occurredAt    DateTime            @db.Timestamptz(3)
+  recordedAt    DateTime            @default(now()) @db.Timestamptz(3)
+  prevHash      String              @db.Char(64)
+  hash          String              @db.Char(64)
+
+  creation Creation @relation("ProvenanceEventCreation", fields: [creationId], references: [id], onDelete: Restrict)
+
+  @@unique([creationId, sequence])
+  @@index([type, occurredAt])
+}
+
+/// The signed record behind the paper certificate and QR (§14.7).
+/// Migration: payload, payloadHash, signature, keyId, publicCode, creationId, version, issuedAt,
+/// supersedesId and isDemo are immutable; rows are never deleted. Partial unique (creationId) WHERE
+/// status IN ('ACTIVE', 'SUSPENDED'). CHECKs: publicCode 13 Crockford base32 characters; payloadHash
+/// hex; version ≥ 1; REVOKED carries revokedAt; supersedesId ≠ id.
+model Certificate {
+  id           String            @id @default(uuid(7)) @db.Uuid
+  /// 12 Crockford base32 characters + 1 check character; displayed XXXX-XXXX-XXXX-X
+  publicCode   String            @unique @db.Char(13)
+  creationId   String            @db.Uuid
+  /// the certificate's issue version (not a lock)
+  version      Int
+  status       CertificateStatus @default(ACTIVE)
+  /// canonical JSON with exactly the "In signed payload" fields of §14.7; no owner or price data
+  payload      Json
+  /// SHA-256 of the canonical payload
+  payloadHash  String            @db.Char(64)
+  /// Ed25519
+  signature    String
+  /// resolves at /.well-known/astitva-certificate-keys.json
+  keyId        String
+  supersedesId String?           @unique @db.Uuid
+  issuedAt     DateTime          @db.Timestamptz(3)
+  revokedAt    DateTime?         @db.Timestamptz(3)
+  statusReason String?
+  /// the rendered PDF (PRIVATE; signed-URL download by the owner)
+  pdfMediaId   String?           @db.Uuid
+  isDemo       Boolean           @default(false)
+  createdAt    DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime          @updatedAt @db.Timestamptz(3)
+
+  creation     Creation     @relation("CertificateCreation", fields: [creationId], references: [id], onDelete: Restrict)
+  supersedes   Certificate? @relation("CertificateSupersedes", fields: [supersedesId], references: [id], onDelete: Restrict)
+  supersededBy Certificate? @relation("CertificateSupersedes")
+  pdfMedia     MediaAsset?  @relation("CertificatePdfMedia", fields: [pdfMediaId], references: [id], onDelete: Restrict)
+
+  // <back-relations>
+  // </back-relations>
+
+  @@unique([creationId, version])
+  @@index([status])
+  @@index([keyId])
+  @@index([pdfMediaId])
+}
+
+/// Append-only certificate history. Public responses show only the reason category.
+/// CHECKs (migration): reasonCode null only for ISSUED; REVOKED, CORRECTED, REISSUED and REINSTATED
+/// carry an actor and an approver who differ (maker-checker); SUSPENDED carries an actor.
+/// Migration: append-only trigger.
+model CertificateEvent {
+  id              String                 @id @default(uuid(7)) @db.Uuid
+  certificateId   String                 @db.Uuid
+  type            CertificateEventType
+  reasonCode      CertificateReasonCode?
+  /// internal, never public
+  note            String?
+  /// null only for system-issued ISSUED events
+  actorStaffId    String?                @db.Uuid
+  approverStaffId String?                @db.Uuid
+  createdAt       DateTime               @default(now()) @db.Timestamptz(3)
+
+  certificate   Certificate @relation("CertificateEventCertificate", fields: [certificateId], references: [id], onDelete: Restrict)
+  actorStaff    User?       @relation("CertificateEventActorStaff", fields: [actorStaffId], references: [id], onDelete: Restrict)
+  approverStaff User?       @relation("CertificateEventApproverStaff", fields: [approverStaffId], references: [id], onDelete: Restrict)
+
+  @@index([certificateId, createdAt])
+  @@index([actorStaffId])
+  @@index([approverStaffId])
+}
+
+/// One public verification query; reveals enumeration attempts and resale-market checks.
+/// Migration: append-only (UPDATE always rejected; DELETE only by the retention purge, which sets
+/// `astitva.retention_purge = 'on'` for its transaction, §8.16).
+model VerificationLookup {
+  id             String             @id @default(uuid(7)) @db.Uuid
+  /// normalised
+  codeQueried    String
+  certificateId  String?            @db.Uuid
+  result         VerificationResult
+  ipHash         String?
+  userAgentClass String?
+  /// ISO 3166-1 alpha-2, from the CDN header (§14.11)
+  country        String?            @db.Char(2)
+  createdAt      DateTime           @default(now()) @db.Timestamptz(3)
+
+  certificate Certificate? @relation("VerificationLookupCertificate", fields: [certificateId], references: [id], onDelete: Restrict)
+
+  @@index([ipHash, createdAt])
+  @@index([certificateId])
+  @@index([result, createdAt])
+}

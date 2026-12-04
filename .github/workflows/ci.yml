@@ -1,10 +1,16 @@
-# Quality gates (spec §19.4, §20.3 steps 1 and 2).
+# Quality gates for the whole site (spec §19.4, §20.3 steps 1 and 2).
 #
 # Runs on every pull request and on every push to main. Everything here runs
 # inside GitHub Actions with no third-party accounts: PostgreSQL 16 is a
 # service container and every external provider uses its local adapter
-# (storage on disk, in-process jobs, in-memory rate limit, email to files).
-# Preview deploys and E2E against a Vercel preview live in deploy.yml.
+# (storage on disk, in-process jobs, in-memory rate limit, email to files,
+# the built-in TestModeProvider for payments, a generated local signing key).
+# Preview, staging and production deploys live in deploy.yml.
+#
+# Jobs: static (typecheck, lint, format), test (vitest + coverage against
+# Postgres 16), migrations (§20.4 safety, fresh and upgrade paths, drift),
+# security (audit, secrets, licences), build-e2e (next build, bundle guard,
+# Playwright desktop + mobile against the production build with demo seed).
 name: CI
 
 on:
@@ -79,8 +85,11 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm db:generate
-      - name: Generate per-run secrets
+      # .env.example documents every variable with a local-adapter default;
+      # values set in this workflow (process environment) take precedence.
+      - name: Local environment and per-run secrets
         run: |
+          cp .env.example .env
           echo "SESSION_SECRET=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
           echo "TOTP_ENCRYPTION_KEY=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
       - name: Apply migrations to the test database
@@ -136,8 +145,11 @@ jobs:
         run: pnpm exec prisma migrate deploy
         env:
           DATABASE_URL: ${{ env.FRESH_DB }}
+      # Prisma schema is a folder (prisma/schema/*.prisma, one file per module).
+      # Hand-written SQL Prisma cannot model (partial indexes, CHECKs,
+      # generated tsvector columns) is recognised and not reported as drift.
       - name: Schema and migrations agree (no drift)
-        run: pnpm exec prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code
+        run: node scripts/check-schema-drift.mjs
         env:
           DATABASE_URL: ${{ env.FRESH_DB }}
       - name: Migrations apply on top of the base branch schema
@@ -190,7 +202,7 @@ jobs:
   build-e2e:
     name: Build, bundle guard, E2E
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     services:
       postgres:
         image: postgres:16
@@ -210,8 +222,11 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm db:generate
-      - name: Generate per-run secrets
+      # .env.example documents every variable with a local-adapter default;
+      # values set in this workflow (process environment) take precedence.
+      - name: Local environment and per-run secrets
         run: |
+          cp .env.example .env
           echo "SESSION_SECRET=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
           echo "TOTP_ENCRYPTION_KEY=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
       - name: Migrate and seed (demo data only, isDemo = true)
@@ -220,10 +235,12 @@ jobs:
           pnpm db:seed
       - name: Build
         run: pnpm build
-      - name: Bundle guard (no 3D or Motion in Home, (shop), /verify first load)
+      - name: Bundle guard (no 3D or Motion in Home, (shop), /verify first load; §6.1 budgets)
         run: node scripts/check-bundles.mjs
       - name: Install Playwright Chromium
         run: pnpm exec playwright install --with-deps chromium
+      # Specs live in e2e/<area>/ and include axe checks (zero serious or
+      # critical violations, §19.4 item 5). The app runs with `next start`.
       - name: E2E (desktop and mobile projects)
         run: pnpm exec playwright test
       - if: failure()
@@ -233,4 +250,5 @@ jobs:
           path: |
             playwright-report/
             test-results/
+            .storage/mail/
           retention-days: 14

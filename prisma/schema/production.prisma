@@ -1,0 +1,284 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// production (§8.7) — owned by src/server/modules/production
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Creation.status (§8.7, §12.1). The canonical set; no other names are used.
+enum CreationStatus {
+  ALLOCATED
+  IN_MAKING
+  IN_QC
+  FINISHED
+  DELIVERED
+  VOID
+}
+
+/// CreationMaker.role (§8.7).
+enum CreationMakerRole {
+  MASTER
+  ARTISAN
+  APPRENTICE
+}
+
+/// CommissionAssignment.status (§8.7, §12.1).
+enum CommissionAssignmentStatus {
+  OFFERED
+  ACCEPTED
+  DECLINED
+  IN_PRODUCTION
+  SUBMITTED_FOR_QC
+  REWORK
+  COMPLETED
+  CANCELLED
+}
+
+/// CommissionAssignment.responseMethod (§12.1, §13.6).
+enum CommissionResponseMethod {
+  PHONE
+  WHATSAPP
+  IN_PERSON
+}
+
+/// ProductionUpdate.stage (§8.7).
+enum ProductionStage {
+  MATERIALS_SOURCED
+  STARTED
+  IN_PROGRESS
+  FINISHING
+  SUBMITTED_FOR_QC
+  REWORK
+  FINISHED
+}
+
+/// ProductionUpdate.noteKind (§8.7, §3.24.1, 5B.11).
+enum ProductionNoteKind {
+  HOUSE
+  MAKER_VERBATIM
+}
+
+/// ProductionUpdate.noteTranslatedBy (§8.7).
+enum NoteTranslatedBy {
+  HOUSE
+  NAMED
+}
+
+/// ProductionUpdate.visibility (§8.7). A CUSTOMER update is shown only after review (§13.7).
+enum ProductionUpdateVisibility {
+  CUSTOMER
+  INTERNAL
+}
+
+/// QualityInspection.result (§8.7).
+enum QualityInspectionResult {
+  PASS
+  FAIL
+  REWORK
+}
+
+/// QualityInspection.failureCause (§8.7, §13.5, §13.8): decides whether rework is paid.
+enum QualityFailureCause {
+  WORKMANSHIP
+  SPECIFICATION_CHANGE
+  CUSTOMER_CHANGE
+  HOUSE_ERROR
+}
+
+/// One unique physical object; created when an OrderItem's payment succeeds (or earlier for an
+/// already-made ONE_OF_A_KIND).
+/// Partial uniques (migration): orderItemId WHERE status <> 'VOID' (a remake voids the old
+/// Creation); (productId, editionNumber) WHERE editionNumber IS NOT NULL.
+/// CHECKs (migration): serial = AST-{craftCode}-{serialYear}-{serialSeq, ≥5 digits}; craftCode 3–4
+/// capitals; serialSeq ≥ 1; editionNumber ≥ 1; VOID clears editionNumber; workbench withdrawal
+/// only after consent.
+model Creation {
+  id                         String         @id @default(uuid(7)) @db.Uuid
+  /// AST-{CRAFTCODE}-{YYYY}-{NNNNN}; engraved, printed or tagged on the object
+  serial                     String         @unique
+  craftCode                  String         @db.VarChar(4)
+  serialYear                 Int
+  serialSeq                  Int
+  productId                  String         @db.Uuid
+  variantId                  String?        @db.Uuid
+  /// null for pre-existing one-of-a-kind pieces
+  orderItemId                String?        @db.Uuid
+  /// null until the CommissionAssignment is ACCEPTED
+  workshopId                 String?        @db.Uuid
+  editionNumber              Int?
+  status                     CreationStatus @default(ALLOCATED)
+  /// final dimensions and weight from QC
+  measuredSpecs              Json?
+  workbenchBuyerConsentAt    DateTime?      @db.Timestamptz(3)
+  workbenchBuyerWithdrawnAt  DateTime?      @db.Timestamptz(3)
+  isDemo                     Boolean        @default(false)
+  createdAt                  DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt                  DateTime       @updatedAt @db.Timestamptz(3)
+
+  product   Product         @relation("CreationProduct", fields: [productId], references: [id], onDelete: Restrict)
+  variant   ProductVariant? @relation("CreationVariant", fields: [variantId], references: [id], onDelete: Restrict)
+  orderItem OrderItem?      @relation("CreationOrderItem", fields: [orderItemId], references: [id], onDelete: Restrict)
+  workshop  Workshop?       @relation("CreationWorkshop", fields: [workshopId], references: [id], onDelete: Restrict)
+
+  // <back-relations>
+  // </back-relations>
+
+  @@unique([craftCode, serialYear, serialSeq])
+  @@index([productId, status])
+  @@index([variantId])
+  @@index([orderItemId])
+  @@index([workshopId])
+  @@index([status])
+}
+
+/// A maker of a Creation; apprentices earn visible credit.
+model CreationMaker {
+  id           String            @id @default(uuid(7)) @db.Uuid
+  creationId   String            @db.Uuid
+  artisanId    String            @db.Uuid
+  role         CreationMakerRole
+  contribution String?
+  createdAt    DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime          @updatedAt @db.Timestamptz(3)
+
+  creation Creation @relation("CreationMakerCreation", fields: [creationId], references: [id], onDelete: Restrict)
+  artisan  Artisan  @relation("CreationMakerArtisan", fields: [artisanId], references: [id], onDelete: Restrict)
+
+  @@unique([creationId, artisanId, role])
+  @@index([artisanId])
+}
+
+/// The contract to make one OrderItem; the anchor every artisan rupee traces back to.
+/// Partial unique (migration): one assignment per orderItemId WHERE status NOT IN ('DECLINED',
+/// 'CANCELLED'); reassignments keep history.
+/// CHECKs (migration): 0 ≤ advanceAmountMinor ≤ agreedPayMinor; currency = INR.
+model CommissionAssignment {
+  id                 String                     @id @default(uuid(7)) @db.Uuid
+  orderItemId        String                     @db.Uuid
+  artisanId          String                     @db.Uuid
+  workshopId         String                     @db.Uuid
+  /// the ArtisanAgreement version in force
+  agreementId        String                     @db.Uuid
+  /// the CostSheet version the agreed pay came from
+  costSheetId        String                     @db.Uuid
+  /// INR
+  agreedPayMinor     BigInt
+  /// INR
+  advanceAmountMinor BigInt                     @default(0)
+  /// always INR (added for the §8.1 money rule)
+  currency           String                     @default("INR") @db.Char(3)
+  dueDate            DateTime?                  @db.Date
+  status             CommissionAssignmentStatus @default(OFFERED)
+  offeredAt          DateTime                   @default(now()) @db.Timestamptz(3)
+  acceptedAt         DateTime?                  @db.Timestamptz(3)
+  completedAt        DateTime?                  @db.Timestamptz(3)
+  cancelledReason    String?
+  /// an unanswered offer moves to DECLINED at expiry (§12.1)
+  offerExpiresAt     DateTime?                  @db.Timestamptz(3)
+  respondedAt        DateTime?                  @db.Timestamptz(3)
+  responseMethod     CommissionResponseMethod?
+  version            Int                        @default(1)
+  createdAt          DateTime                   @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime                   @updatedAt @db.Timestamptz(3)
+
+  orderItem OrderItem        @relation("CommissionAssignmentOrderItem", fields: [orderItemId], references: [id], onDelete: Restrict)
+  artisan   Artisan          @relation("CommissionAssignmentArtisan", fields: [artisanId], references: [id], onDelete: Restrict)
+  workshop  Workshop         @relation("CommissionAssignmentWorkshop", fields: [workshopId], references: [id], onDelete: Restrict)
+  agreement ArtisanAgreement @relation("CommissionAssignmentAgreement", fields: [agreementId], references: [id], onDelete: Restrict)
+  costSheet CostSheet        @relation("CommissionAssignmentCostSheet", fields: [costSheetId], references: [id], onDelete: Restrict)
+
+  // <back-relations>
+  // </back-relations>
+
+  @@index([orderItemId])
+  @@index([artisanId, status])
+  @@index([workshopId])
+  @@index([agreementId])
+  @@index([costSheetId])
+  @@index([status, offerExpiresAt])
+}
+
+/// A making-journal entry (§12, §13.7). MAKER_VERBATIM notes render as a quotation, original first.
+/// CHECKs (migration): MAKER_VERBATIM carries noteOriginal, noteLang and makerConsentedAt;
+/// noteOriginal only for MAKER_VERBATIM; NAMED translation carries noteTranslatorName;
+/// processStepPosition ≥ 1.
+model ProductionUpdate {
+  id                     String                     @id @default(uuid(7)) @db.Uuid
+  creationId             String                     @db.Uuid
+  commissionAssignmentId String?                    @db.Uuid
+  stage                  ProductionStage
+  /// the Craft processSteps position this update reached
+  processStepPosition    Int?
+  note                   String?
+  noteKind               ProductionNoteKind         @default(HOUSE)
+  /// MAKER_VERBATIM only: the maker's words as spoken or written
+  noteOriginal           String?
+  /// BCP 47; required with noteOriginal
+  noteLang               String?
+  /// English, shown after the original
+  noteTranslation        String?
+  noteTranslatedBy       NoteTranslatedBy?
+  noteTranslatorName     String?
+  /// required for MAKER_VERBATIM
+  makerConsentedAt       DateTime?                  @db.Timestamptz(3)
+  mediaAssetIds          String[]                   @default([]) @db.Uuid
+  visibility             ProductionUpdateVisibility @default(INTERNAL)
+  /// true appends a STAGE_COMPLETED ProvenanceEvent (§14.4)
+  completesStage         Boolean                    @default(false)
+  authorStaffId          String?                    @db.Uuid
+  reviewedById           String?                    @db.Uuid
+  reviewedAt             DateTime?                  @db.Timestamptz(3)
+  occurredAt             DateTime                   @db.Timestamptz(3)
+  createdAt              DateTime                   @default(now()) @db.Timestamptz(3)
+  updatedAt              DateTime                   @updatedAt @db.Timestamptz(3)
+
+  creation             Creation              @relation("ProductionUpdateCreation", fields: [creationId], references: [id], onDelete: Restrict)
+  commissionAssignment CommissionAssignment? @relation("ProductionUpdateCommissionAssignment", fields: [commissionAssignmentId], references: [id], onDelete: Restrict)
+  authorStaff          User?                 @relation("ProductionUpdateAuthorStaff", fields: [authorStaffId], references: [id], onDelete: Restrict)
+  reviewedBy           User?                 @relation("ProductionUpdateReviewedBy", fields: [reviewedById], references: [id], onDelete: Restrict)
+
+  @@index([creationId, occurredAt])
+  @@index([commissionAssignmentId])
+  @@index([visibility, reviewedAt])
+  @@index([authorStaffId])
+  @@index([reviewedById])
+}
+
+/// A QC record; the artisan balance and the certificate both depend on PASS.
+/// CHECKs (migration): attempt ≥ 1; FAIL / REWORK carry failureCause; second reviewer ≠ inspector.
+model QualityInspection {
+  id                           String                  @id @default(uuid(7)) @db.Uuid
+  creationId                   String                  @db.Uuid
+  commissionAssignmentId       String?                 @db.Uuid
+  attempt                      Int
+  /// checklist template version
+  checklistKey                 String
+  checklist                    Json
+  measurements                 Json?
+  /// PRIVATE MediaAsset ids
+  photoMediaIds                String[]                @default([]) @db.Uuid
+  /// PRIVATE; their MediaAsset sha256 values are the certificate fingerprint hashes (§14.7)
+  fingerprintMediaIds          String[]                @default([]) @db.Uuid
+  /// the one PUBLIC crop shown on the verify page
+  fingerprintPublicCropMediaId String?                 @db.Uuid
+  result                       QualityInspectionResult
+  failureCause                 QualityFailureCause?
+  failureCauseNote             String?
+  inspectorStaffId             String                  @db.Uuid
+  inspectedAt                  DateTime                @db.Timestamptz(3)
+  /// required when the inspector also posted the Creation's production updates (§14.6)
+  secondReviewById             String?                 @db.Uuid
+  secondReviewAt               DateTime?               @db.Timestamptz(3)
+  createdAt                    DateTime                @default(now()) @db.Timestamptz(3)
+  updatedAt                    DateTime                @updatedAt @db.Timestamptz(3)
+
+  creation                 Creation              @relation("QualityInspectionCreation", fields: [creationId], references: [id], onDelete: Restrict)
+  commissionAssignment     CommissionAssignment? @relation("QualityInspectionCommissionAssignment", fields: [commissionAssignmentId], references: [id], onDelete: Restrict)
+  fingerprintPublicCropMedia MediaAsset?         @relation("QualityInspectionFingerprintPublicCropMedia", fields: [fingerprintPublicCropMediaId], references: [id], onDelete: Restrict)
+  inspectorStaff           User                  @relation("QualityInspectionInspectorStaff", fields: [inspectorStaffId], references: [id], onDelete: Restrict)
+  secondReviewBy           User?                 @relation("QualityInspectionSecondReviewBy", fields: [secondReviewById], references: [id], onDelete: Restrict)
+
+  @@unique([creationId, attempt])
+  @@index([commissionAssignmentId])
+  @@index([fingerprintPublicCropMediaId])
+  @@index([inspectorStaffId])
+  @@index([secondReviewById])
+  @@index([result, inspectedAt])
+}

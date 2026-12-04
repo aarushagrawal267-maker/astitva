@@ -1,0 +1,597 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// catalogue (§8.5) — owned by src/server/modules/catalogue
+// MediaAsset is defined in platform.prisma (owned by `platform`, §7.3).
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Region.status (§8.5).
+enum RegionStatus {
+  DRAFT
+  PUBLISHED
+}
+
+/// Craft.status (§8.5). PUBLISHED requires at least one ACTIVE, verified, consenting Artisan
+/// (publishing service, §22).
+enum CraftStatus {
+  DRAFT
+  COMING_SOON
+  PUBLISHED
+}
+
+/// Craft.stagesSequenceMode (§3.6.2, 5B.9). REGISTERED only when every step image shows one piece
+/// photographed in place.
+enum CraftStagesSequenceMode {
+  REGISTERED
+  DISCRETE
+}
+
+/// GIRegistration.status (§8.5). Shown publicly only when VERIFIED.
+enum GIRegistrationStatus {
+  UNVERIFIED
+  VERIFIED
+  LAPSED
+}
+
+/// Collection.status (§8.5).
+enum CollectionStatus {
+  DRAFT
+  PUBLISHED
+}
+
+/// Product.productType (§8.5).
+enum ProductType {
+  MADE_TO_ORDER
+  LIMITED_EDITION
+  ONE_OF_A_KIND
+}
+
+/// Product.status (§8.5). RETIRED replaces delete.
+enum ProductStatus {
+  DRAFT
+  PUBLISHED
+  PAUSED
+  RETIRED
+}
+
+/// Product.depositPolicy (§8.5, §11): overrides the threshold rule.
+enum DepositPolicy {
+  DEFAULT
+  ALWAYS
+  NEVER
+}
+
+/// Product.imagingPlan (§8.5, §13.8A): the richest view planned for the design.
+enum ImagingPlan {
+  MODEL_3D
+  SPIN_SET
+  PHOTOS_ONLY
+}
+
+/// Product.shippingClass / ProductVariant.shippingClassOverride / ShippingRate.acceptedShippingClasses
+/// (§8.5, §11.11).
+enum ShippingClass {
+  STANDARD
+  FRAGILE
+  OVERSIZE
+}
+
+/// Product.displayType (§8.5): drives orbit (tilt) limits in every viewer. FLAT gets no
+/// turntable 3D in v1.
+enum DisplayType {
+  FIGURE
+  VESSEL
+  FLAT
+}
+
+/// Product.scaleClass (§8.5, §3.4.1a, 5B.7): the staging plate.
+enum ScaleClass {
+  XS
+  S
+  M
+  L
+  WALL
+}
+
+/// ProductVariant.status (§8.5).
+enum ProductVariantStatus {
+  ACTIVE
+  PAUSED
+  RETIRED
+}
+
+/// CostSheet.status (§8.5). APPROVED rows are immutable (migration trigger).
+enum CostSheetStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  SUPERSEDED
+  REJECTED
+}
+
+/// ProductMedia.role (§8.5, 5B.7).
+enum ProductMediaRole {
+  HERO
+  GALLERY
+  DETAIL
+  IN_SITU
+  PROCESS
+  SCALE
+  RAKING_FLAT
+  RAKING_MACRO
+  MAKER_HANDS
+  MAKER_MARK
+  FILM
+}
+
+/// ProductMedia.chapter (§3.4.2): the gallery chapters.
+enum ProductMediaChapter {
+  PIECE
+  MARKS
+  IN_HAND_AND_ROOM
+  BEING_MADE
+}
+
+/// MediaMark.kind (§8.5, 5B.7). The last mark is always SIGNATURE_OR_EDITION.
+enum MediaMarkKind {
+  TOOL_MARK
+  JOIN
+  SURFACE
+  SIGNATURE_OR_EDITION
+}
+
+/// A craft region (Craft Atlas pins are coarse only).
+model Region {
+  id          String       @id @default(uuid(7)) @db.Uuid
+  slug        String       @unique
+  name        String
+  state       String?
+  /// ISO 3166-1 alpha-2
+  country     String       @default("IN") @db.Char(2)
+  /// coarse centroid for the Craft Atlas pin
+  centroidLat Decimal?     @db.Decimal(8, 5)
+  centroidLng Decimal?     @db.Decimal(8, 5)
+  summary     String?
+  status      RegionStatus @default(DRAFT)
+  isDemo      Boolean      @default(false)
+  createdAt   DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime     @updatedAt @db.Timestamptz(3)
+
+  // <back-relations>
+  // </back-relations>
+
+  @@index([status])
+}
+
+/// A craft. `code` is immutable once used in a Creation serial (migration trigger). The craft's
+/// name in its own script is a NativeText row (ownerType CRAFT, field `name`).
+/// CHECK (migration): code is 3–4 capital letters.
+model Craft {
+  id                 String                  @id @default(uuid(7)) @db.Uuid
+  slug               String                  @unique
+  name               String
+  /// 3–4 letters, e.g. `WWC`; used in serials AST-{CODE}-{YYYY}-{NNNNN}
+  code               String                  @unique @db.VarChar(4)
+  /// rich text
+  technique          Json?
+  /// rich text that feeds /care/[craft]
+  careGuide          Json?
+  /// Zod-validated array of { position, title, body, mediaAssetId?, approxDuration?,
+  /// handsArtisanId?, reviewedAt? }; a step's native term is a NativeText row `step:<position>`
+  processSteps       Json                    @default("[]")
+  stagesSequenceMode CraftStagesSequenceMode @default(DISCRETE)
+  /// e.g. "Stages shown on three pieces in progress at the workshop of [Master]"
+  stagesCaption      String?
+  /// e.g. "cast", "carved", "inlaid"
+  makingVerbPast     String?
+  /// PUBLIC IMAGE, not isStock: the credited macro of the craft's own mark (5B.9)
+  markHeroMediaId    String?                 @db.Uuid
+  /// PUBLIC IMAGE: the craft name as the lead master writes it; shown only with MARK consent
+  nameInHandMediaId  String?                 @db.Uuid
+  status             CraftStatus             @default(DRAFT)
+  isDemo             Boolean                 @default(false)
+  createdAt          DateTime                @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime                @updatedAt @db.Timestamptz(3)
+
+  markHeroMedia   MediaAsset? @relation("CraftMarkHeroMedia", fields: [markHeroMediaId], references: [id], onDelete: Restrict)
+  nameInHandMedia MediaAsset? @relation("CraftNameInHandMedia", fields: [nameInHandMediaId], references: [id], onDelete: Restrict)
+
+  // <back-relations>
+  // </back-relations>
+
+  @@index([status])
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "Craft_name_trgm_idx")
+}
+
+/// Craft–Region many-to-many (Pattachitra: Odisha and West Bengal).
+model CraftRegion {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  craftId   String   @db.Uuid
+  regionId  String   @db.Uuid
+  isOrigin  Boolean  @default(false)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  craft  Craft  @relation("CraftRegionCraft", fields: [craftId], references: [id], onDelete: Restrict)
+  region Region @relation("CraftRegionRegion", fields: [regionId], references: [id], onDelete: Restrict)
+
+  @@unique([craftId, regionId])
+  @@index([regionId])
+}
+
+/// Geographical Indication record. Shown publicly only when VERIFIED.
+/// CHECK (migration): VERIFIED carries verifiedById and verifiedAt.
+model GIRegistration {
+  id                   String               @id @default(uuid(7)) @db.Uuid
+  craftId              String               @db.Uuid
+  regionId             String               @db.Uuid
+  applicationNumber    String               @unique
+  registeredName       String
+  goodsClass           String?
+  registeredProprietor String?
+  validUntil           DateTime?            @db.Date
+  /// GI Registry source
+  sourceUrl            String?
+  status               GIRegistrationStatus @default(UNVERIFIED)
+  verifiedById         String?              @db.Uuid
+  verifiedAt           DateTime?            @db.Timestamptz(3)
+  createdAt            DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime             @updatedAt @db.Timestamptz(3)
+
+  craft      Craft  @relation("GIRegistrationCraft", fields: [craftId], references: [id], onDelete: Restrict)
+  region     Region @relation("GIRegistrationRegion", fields: [regionId], references: [id], onDelete: Restrict)
+  verifiedBy User?  @relation("GIRegistrationVerifiedBy", fields: [verifiedById], references: [id], onDelete: Restrict)
+
+  @@index([craftId, status])
+  @@index([regionId])
+  @@index([verifiedById])
+}
+
+/// A material. Restrictions block checkout to affected destinations (§11); any isRestricted
+/// flag or export block is set only after legal review.
+model Material {
+  id                     String   @id @default(uuid(7)) @db.Uuid
+  slug                   String   @unique
+  name                   String
+  isRestricted           Boolean  @default(false)
+  restrictionNote        String?
+  /// ISO 3166-1 alpha-2 codes
+  exportBlockedCountries String[] @default([])
+  careNotes              String?
+  createdAt              DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt              DateTime @updatedAt @db.Timestamptz(3)
+
+  // <back-relations>
+  // </back-relations>
+}
+
+/// An editorial collection. Soft-deleted via deletedAt (§8.1).
+model Collection {
+  id          String           @id @default(uuid(7)) @db.Uuid
+  slug        String           @unique
+  name        String
+  /// rich text
+  story       Json?
+  heroMediaId String?          @db.Uuid
+  status      CollectionStatus @default(DRAFT)
+  sortOrder   Int              @default(0)
+  publishedAt DateTime?        @db.Timestamptz(3)
+  isDemo      Boolean          @default(false)
+  deletedAt   DateTime?        @db.Timestamptz(3)
+  createdAt   DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime         @updatedAt @db.Timestamptz(3)
+
+  heroMedia MediaAsset? @relation("CollectionHeroMedia", fields: [heroMediaId], references: [id], onDelete: Restrict)
+
+  // <back-relations>
+  // </back-relations>
+
+  @@index([status, sortOrder])
+  @@index([heroMediaId])
+}
+
+/// Collection membership; pure child (ON DELETE CASCADE, §8.1).
+model CollectionProduct {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  collectionId String   @db.Uuid
+  productId    String   @db.Uuid
+  position     Int      @default(0)
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @db.Timestamptz(3)
+
+  collection Collection @relation("CollectionProductCollection", fields: [collectionId], references: [id], onDelete: Cascade)
+  product    Product    @relation("CollectionProductProduct", fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([collectionId, productId])
+  @@index([productId])
+}
+
+/// The catalogue listing (the design), never the physical object (that is Creation). URL stays
+/// /piece/[slug].
+/// CHECKs (migration): editionSize per productType (LIMITED_EDITION required, ONE_OF_A_KIND = 1,
+/// MADE_TO_ORDER null); 0 ≤ editionsAllocated ≤ editionSize; makingDaysMin ≤ makingDaysMax;
+/// packed sizes positive; altShort ≤ 125 characters; allowFullRotation only for sacred figures with
+/// a named approver; PUBLISHED requires packed sizes, altShort, toleranceNote, making days and
+/// (for sacred figures) respectNote.
+/// `searchVector` is maintained by a trigger (name A; craft and region names B; story C, unaccented,
+/// PUBLISHED rows only) because a generated column cannot read the Craft and Region names.
+model Product {
+  id                         String          @id @default(uuid(7)) @db.Uuid
+  slug                       String          @unique
+  name                       String
+  craftId                    String          @db.Uuid
+  regionId                   String          @db.Uuid
+  productType                ProductType
+  /// required when LIMITED_EDITION; 1 when ONE_OF_A_KIND; null otherwise (CHECK)
+  editionSize                Int?
+  /// counter ≤ editionSize (CHECK); incremented under the Product row lock at payment
+  editionsAllocated          Int             @default(0)
+  makingDaysMin              Int?
+  makingDaysMax              Int?
+  /// confirm codes with CA
+  hsnCode                    String?
+  status                     ProductStatus   @default(DRAFT)
+  depositPolicy              DepositPolicy   @default(DEFAULT)
+  /// rich text
+  story                      Json?
+  /// dimensions and weight with their stated tolerance, as structured data
+  specs                      Json?
+  /// where the serial is marked on the piece
+  serialLocation             String?
+  imagingPlan                ImagingPlan     @default(PHOTOS_ONLY)
+  shippingClass              ShippingClass   @default(STANDARD)
+  /// the shipped carton or crate including packing; required to publish
+  packedLengthMm             Int?
+  packedWidthMm              Int?
+  packedHeightMm             Int?
+  packedWeightGrams          Int?
+  /// trigger-maintained; GIN index
+  searchVector               Unsupported("tsvector")?
+  isSacredFigure             Boolean         @default(false)
+  /// rich text; required to publish a sacred figure or its 3D assets
+  respectNote                Json?
+  displayType                DisplayType
+  scaleClass                 ScaleClass?
+  /// sacred figures only, with the named cultural advisor's approval
+  allowFullRotation          Boolean         @default(false)
+  /// the named cultural advisor (text)
+  allowFullRotationApprovedBy String?
+  allowFullRotationAt        DateTime?       @db.Timestamptz(3)
+  /// ≤ 125 characters; the accessible name of the piece and of its 3D stage; required to publish
+  altShort                   String?
+  /// the one-line "What can differ" text; required to publish
+  toleranceNote              String?
+  finishDescription          String?
+  isDemo                     Boolean         @default(false)
+  version                    Int             @default(1)
+  createdAt                  DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt                  DateTime        @updatedAt @db.Timestamptz(3)
+
+  craft  Craft  @relation("ProductCraft", fields: [craftId], references: [id], onDelete: Restrict)
+  region Region @relation("ProductRegion", fields: [regionId], references: [id], onDelete: Restrict)
+
+  // <back-relations>
+  // </back-relations>
+
+  @@index([craftId, status])
+  @@index([regionId, status])
+  @@index([status, productType])
+  @@index([searchVector], type: Gin, map: "Product_searchVector_idx")
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "Product_name_trgm_idx")
+}
+
+/// A size / finish variant. Partial unique (migration): one isDefault per product.
+/// Unique (id, productId) backs the composite FKs of Model3DAsset and SpinSet (§8.18).
+model ProductVariant {
+  id                    String               @id @default(uuid(7)) @db.Uuid
+  productId             String               @db.Uuid
+  sku                   String               @unique
+  label                 String
+  /// size, finish, wood
+  options               Json?
+  specs                 Json?
+  makingDaysOverride    Int?
+  shippingClassOverride ShippingClass?
+  packedLengthMm        Int?
+  packedWidthMm         Int?
+  packedHeightMm        Int?
+  packedWeightGrams     Int?
+  isDefault             Boolean              @default(false)
+  status                ProductVariantStatus @default(ACTIVE)
+  version               Int                  @default(1)
+  createdAt             DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime             @updatedAt @db.Timestamptz(3)
+
+  product Product @relation("ProductVariantProduct", fields: [productId], references: [id], onDelete: Restrict)
+
+  // <back-relations>
+  // </back-relations>
+
+  @@unique([id, productId])
+  @@index([productId, status])
+}
+
+/// Product–Material link; pure child (ON DELETE CASCADE, §8.1).
+model ProductMaterial {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  productId  String   @db.Uuid
+  materialId String   @db.Uuid
+  isPrimary  Boolean  @default(false)
+  note       String?
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(3)
+
+  product  Product  @relation("ProductMaterialProduct", fields: [productId], references: [id], onDelete: Cascade)
+  material Material @relation("ProductMaterialMaterial", fields: [materialId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, materialId])
+  @@index([materialId])
+}
+
+/// Which artisans can make a product. Only ACTIVE artisans with VERIFIED IDENTITY and CRAFT_SKILL
+/// may be linked (service rule). Partial unique (migration): one isPrimary per product.
+model ProductArtisan {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  productId String   @db.Uuid
+  artisanId String   @db.Uuid
+  isPrimary Boolean  @default(false)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  product Product @relation("ProductArtisanProduct", fields: [productId], references: [id], onDelete: Restrict)
+  artisan Artisan @relation("ProductArtisanArtisan", fields: [artisanId], references: [id], onDelete: Restrict)
+
+  @@unique([productId, artisanId])
+  @@index([artisanId, active])
+}
+
+/// Per-currency price override for a clean price point. Without one, display price = INR price ×
+/// latest CurrencyRate, rounded per Setting.
+/// Unique (migration, NULLS NOT DISTINCT): (productId, variantId, currency, effectiveFrom).
+model ProductPrice {
+  id            String   @id @default(uuid(7)) @db.Uuid
+  productId     String   @db.Uuid
+  variantId     String?  @db.Uuid
+  currency      String   @db.Char(3)
+  amountMinor   BigInt
+  effectiveFrom DateTime @db.Timestamptz(3)
+  setById       String?  @db.Uuid
+  createdAt     DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(3)
+
+  product Product         @relation("ProductPriceProduct", fields: [productId], references: [id], onDelete: Restrict)
+  variant ProductVariant? @relation("ProductPriceVariant", fields: [variantId], references: [id], onDelete: Restrict)
+  setBy   User?           @relation("ProductPriceSetBy", fields: [setById], references: [id], onDelete: Restrict)
+
+  @@index([productId, currency, effectiveFrom(sort: Desc)])
+  @@index([variantId])
+  @@index([setById])
+}
+
+/// Versioned price build-up; the single source of every price and of disclosed artisan pay.
+/// `version` is the business version; `rowVersion` is the optimistic lock (§8.1).
+/// CHECKs (migration): exactly one of productId (with optional variantId) or quoteItemId;
+/// currency = INR; amounts non-negative; approver ≠ preparer; APPROVED carries approver and time.
+/// Partial uniques (migration): version per (productId, variantId) NULLS NOT DISTINCT / per
+/// quoteItemId; one APPROVED row with effectiveTo null per (productId, variantId) and per quoteItemId.
+/// APPROVED rows are immutable except closing (status SUPERSEDED, effectiveTo) — migration trigger.
+/// Approver must hold FINANCE (service rule).
+model CostSheet {
+  id                      String          @id @default(uuid(7)) @db.Uuid
+  productId               String?         @db.Uuid
+  variantId               String?         @db.Uuid
+  quoteItemId             String?         @db.Uuid
+  version                 Int             @default(1)
+  status                  CostSheetStatus @default(DRAFT)
+  /// always INR (the base)
+  currency                String          @default("INR") @db.Char(3)
+  materialsMinor          BigInt          @default(0)
+  artisanPayMinor         BigInt          @default(0)
+  packagingMinor          BigInt          @default(0)
+  insuranceMinor          BigInt          @default(0)
+  overheadMinor           BigInt          @default(0)
+  marginMinor             BigInt          @default(0)
+  /// derived and stored for reporting
+  marginBps               Int             @default(0)
+  taxRateId               String?         @db.Uuid
+  taxMinor                BigInt          @default(0)
+  priceExTaxMinor         BigInt          @default(0)
+  /// the domestic display price is GST-inclusive
+  priceInclTaxMinor       BigInt          @default(0)
+  artisanConsultedAt      DateTime?       @db.Timestamptz(3)
+  artisanConsultationNote String?
+  effectiveFrom           DateTime?       @db.Timestamptz(3)
+  effectiveTo             DateTime?       @db.Timestamptz(3)
+  preparedById            String          @db.Uuid
+  approvedById            String?         @db.Uuid
+  approvedAt              DateTime?       @db.Timestamptz(3)
+  rowVersion              Int             @default(1)
+  createdAt               DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt               DateTime        @updatedAt @db.Timestamptz(3)
+
+  product    Product?        @relation("CostSheetProduct", fields: [productId], references: [id], onDelete: Restrict)
+  variant    ProductVariant? @relation("CostSheetVariant", fields: [variantId], references: [id], onDelete: Restrict)
+  quoteItem  QuoteItem?      @relation("CostSheetQuoteItem", fields: [quoteItemId], references: [id], onDelete: Restrict)
+  taxRate    TaxRate?        @relation("CostSheetTaxRate", fields: [taxRateId], references: [id], onDelete: Restrict)
+  preparedBy User            @relation("CostSheetPreparedBy", fields: [preparedById], references: [id], onDelete: Restrict)
+  approvedBy User?           @relation("CostSheetApprovedBy", fields: [approvedById], references: [id], onDelete: Restrict)
+
+  // <back-relations>
+  // </back-relations>
+
+  @@index([productId, variantId, status])
+  @@index([variantId])
+  @@index([quoteItemId])
+  @@index([status, createdAt])
+  @@index([taxRateId])
+  @@index([preparedById])
+  @@index([approvedById])
+}
+
+/// Product gallery membership; pure child (ON DELETE CASCADE, §8.1).
+/// CHECK (migration): a SCALE row carries a caption (it states the dimensions).
+model ProductMedia {
+  id           String              @id @default(uuid(7)) @db.Uuid
+  productId    String              @db.Uuid
+  variantId    String?             @db.Uuid
+  mediaAssetId String              @db.Uuid
+  position     Int                 @default(0)
+  role         ProductMediaRole
+  /// the flat-light or raking-light partner shot on the same locked camera (5B.7)
+  pairMediaId  String?             @db.Uuid
+  chapter      ProductMediaChapter @default(PIECE)
+  /// required for SCALE
+  caption      String?
+  createdAt    DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime            @updatedAt @db.Timestamptz(3)
+
+  product    Product         @relation("ProductMediaProduct", fields: [productId], references: [id], onDelete: Cascade)
+  variant    ProductVariant? @relation("ProductMediaVariant", fields: [variantId], references: [id], onDelete: Cascade)
+  mediaAsset MediaAsset      @relation("ProductMediaMediaAsset", fields: [mediaAssetId], references: [id], onDelete: Cascade)
+  pairMedia  MediaAsset?     @relation("ProductMediaPairMedia", fields: [pairMediaId], references: [id], onDelete: Restrict)
+
+  @@unique([productId, mediaAssetId])
+  @@index([productId, chapter, position])
+  @@index([variantId])
+  @@index([mediaAssetId])
+  @@index([pairMediaId])
+}
+
+/// One mark of the hand on a design (§3.4.2, 5B.7). Publishing a product requires 3 to 5 rows.
+/// CHECKs (migration): position 1–5. The mark's note in the maker's script is a NativeText row
+/// (ownerType MEDIA_MARK).
+model MediaMark {
+  id                    String        @id @default(uuid(7)) @db.Uuid
+  productId             String        @db.Uuid
+  /// 1–5; the last mark is always SIGNATURE_OR_EDITION
+  position              Int
+  kind                  MediaMarkKind
+  title                 String
+  note                  String?
+  photoMediaId          String?       @db.Uuid
+  /// the ring's { x, y } in 0–1 units
+  photoPoint            Json?
+  macroMediaId          String?       @db.Uuid
+  /// the piece the macro was photographed on
+  macroCreationId       String?       @db.Uuid
+  modelAzimuthDeg       Decimal?      @db.Decimal(6, 2)
+  modelPolarDeg         Decimal?      @db.Decimal(6, 2)
+  modelZoom             Decimal?      @db.Decimal(4, 2)
+  /// required to publish
+  verifiedWithArtisanAt DateTime?     @db.Timestamptz(3)
+  version               Int           @default(1)
+  createdAt             DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime      @updatedAt @db.Timestamptz(3)
+
+  product       Product     @relation("MediaMarkProduct", fields: [productId], references: [id], onDelete: Restrict)
+  photoMedia    MediaAsset? @relation("MediaMarkPhotoMedia", fields: [photoMediaId], references: [id], onDelete: Restrict)
+  macroMedia    MediaAsset? @relation("MediaMarkMacroMedia", fields: [macroMediaId], references: [id], onDelete: Restrict)
+  macroCreation Creation?   @relation("MediaMarkMacroCreation", fields: [macroCreationId], references: [id], onDelete: Restrict)
+
+  // <back-relations>
+  // </back-relations>
+
+  @@unique([productId, position])
+  @@index([photoMediaId])
+  @@index([macroMediaId])
+  @@index([macroCreationId])
+}

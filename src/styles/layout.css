@@ -3,6 +3,9 @@
  * Grid columns, gutters and margins are tokens that change at 640 / 1024 / 1536 px (tokens.css).
  */
 
+/* Always generate the house layout utilities, even when a class name is assembled at runtime. */
+@source inline("{container-content,container-wide,container-text,container-full,grid-house,col-text,col-sidenote,measure,type-numerals,script-text,hairline-top,hairline-bottom}");
+
 /* Page containers: margins honour the safe area (pages use viewport-fit=cover). */
 @utility container-content {
   box-sizing: border-box;

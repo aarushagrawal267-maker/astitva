@@ -22,27 +22,82 @@ describe("checkImport", () => {
       "prismaOutsideServer",
     );
     expect(
-      checkImport({ ...base, importer: "src/lib/x.ts", spec: "@/generated/prisma/client", target: "src/generated/prisma/client" }),
+      checkImport({
+        ...base,
+        importer: "src/lib/x.ts",
+        spec: "@/generated/prisma/client",
+        target: "src/generated/prisma/client",
+      }),
     ).toBe("prismaOutsideServer");
     expect(
-      checkImport({ ...base, importer: "src/server/db/client.ts", spec: "@/generated/prisma/client", target: "src/generated/prisma/client" }),
+      checkImport({
+        ...base,
+        importer: "src/server/db/client.ts",
+        spec: "@/generated/prisma/client",
+        target: "src/generated/prisma/client",
+      }),
     ).toBeNull();
     expect(
-      checkImport({ ...base, importer: "src/app/page.tsx", spec: "@/server/db/client", target: "src/server/db/client" }),
+      checkImport({
+        ...base,
+        importer: "src/app/page.tsx",
+        spec: "@/server/db/client",
+        target: "src/server/db/client",
+      }),
     ).toBe("dbOutsideServer");
   });
 
   it("allows only module indexes across modules", () => {
     const importer = "src/server/modules/identity/service.ts";
-    expect(checkImport({ ...base, importer, spec: "@/server/modules/platform", target: "src/server/modules/platform" })).toBeNull();
     expect(
-      checkImport({ ...base, importer, spec: "@/server/modules/platform/index", target: "src/server/modules/platform/index" }),
+      checkImport({
+        ...base,
+        importer,
+        spec: "@/server/modules/platform",
+        target: "src/server/modules/platform",
+      }),
     ).toBeNull();
     expect(
-      checkImport({ ...base, importer, spec: "../platform/audit-repo", target: "src/server/modules/platform/audit-repo" }),
+      checkImport({
+        ...base,
+        importer,
+        spec: "@/server/modules/platform/index",
+        target: "src/server/modules/platform/index",
+      }),
+    ).toBeNull();
+    expect(
+      checkImport({
+        ...base,
+        importer,
+        spec: "../platform/audit-repo",
+        target: "src/server/modules/platform/audit-repo",
+      }),
     ).toBe("moduleDeepImport");
     expect(
-      checkImport({ ...base, importer: "src/app/admin/page.tsx", spec: "@/server/modules/identity/repo", target: "src/server/modules/identity/repo" }),
+      checkImport({
+        ...base,
+        importer: "src/app/admin/page.tsx",
+        spec: "@/server/modules/identity/repo",
+        target: "src/server/modules/identity/repo",
+      }),
+    ).toBe("moduleDeepImport");
+    // The job registry may import a module's consumers file, and nothing else.
+    const registry = "src/server/jobs/registry.ts";
+    expect(
+      checkImport({
+        ...base,
+        importer: registry,
+        spec: "@/server/modules/commerce/consumers",
+        target: "src/server/modules/commerce/consumers",
+      }),
+    ).toBeNull();
+    expect(
+      checkImport({
+        ...base,
+        importer: registry,
+        spec: "@/server/modules/commerce/repo",
+        target: "src/server/modules/commerce/repo",
+      }),
     ).toBe("moduleDeepImport");
     // Inside the same module anything goes.
     expect(
@@ -57,23 +112,51 @@ describe("checkImport", () => {
 
   it("keeps admin code out of public routes", () => {
     expect(
-      checkImport({ ...base, importer: "src/app/(site)/page.tsx", spec: "@/components/admin/table", target: "src/components/admin/table" }),
+      checkImport({
+        ...base,
+        importer: "src/app/(site)/page.tsx",
+        spec: "@/components/admin/table",
+        target: "src/components/admin/table",
+      }),
     ).toBe("adminFromPublic");
     expect(
-      checkImport({ ...base, importer: "src/app/admin/page.tsx", spec: "@/components/admin/table", target: "src/components/admin/table" }),
+      checkImport({
+        ...base,
+        importer: "src/app/admin/page.tsx",
+        spec: "@/components/admin/table",
+        target: "src/components/admin/table",
+      }),
     ).toBeNull();
   });
 
   it("keeps server code out of client components, except Server Actions and types", () => {
     const importer = "src/components/ui/login-form.tsx";
     expect(
-      checkImport({ importer, spec: "@/server/modules/identity", target: "src/server/modules/identity", isClient: true, typeOnly: false }),
+      checkImport({
+        importer,
+        spec: "@/server/modules/identity",
+        target: "src/server/modules/identity",
+        isClient: true,
+        typeOnly: false,
+      }),
     ).toBe("serverFromClient");
     expect(
-      checkImport({ importer, spec: "@/server/actions/auth", target: "src/server/actions/auth", isClient: true, typeOnly: false }),
+      checkImport({
+        importer,
+        spec: "@/server/actions/auth",
+        target: "src/server/actions/auth",
+        isClient: true,
+        typeOnly: false,
+      }),
     ).toBeNull();
     expect(
-      checkImport({ importer, spec: "@/server/core/context", target: "src/server/core/context", isClient: true, typeOnly: true }),
+      checkImport({
+        importer,
+        spec: "@/server/core/context",
+        target: "src/server/core/context",
+        isClient: true,
+        typeOnly: true,
+      }),
     ).toBeNull();
   });
 });

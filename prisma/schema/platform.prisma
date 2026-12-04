@@ -1,0 +1,262 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// platform (§8.14; MediaAsset §8.5/§8.18) — owned by src/server/modules/platform
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// AuditLog.actorType (§8.14). Mirrors the request Actor kinds plus jobs and webhooks
+/// (same vocabulary as OrderStatusHistory.actorType, §8.9).
+enum AuditActorType {
+  ANONYMOUS
+  CUSTOMER
+  STAFF
+  SYSTEM
+  WEBHOOK
+}
+
+/// ApprovalRequest.kind (§8.14).
+enum ApprovalRequestKind {
+  CERTIFICATE_REVOKE
+  CERTIFICATE_REISSUE
+  CERTIFICATE_CORRECT
+  CERTIFICATE_LEGACY_ISSUE
+  STAFF_ROLE_CHANGE
+  ARTISAN_BANK_CHANGE
+  ARTISAN_ACTIVATION
+  SETTING_CHANGE
+}
+
+/// ApprovalRequest.status (§8.14).
+enum ApprovalRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  EXPIRED
+  CANCELLED
+}
+
+/// OutboxEvent.status (§8.14).
+enum OutboxEventStatus {
+  PENDING
+  PROCESSING
+  DONE
+  FAILED
+  DEAD
+}
+
+/// MediaAsset.bucket (§8.5). PRIVATE files are served only through short-lived signed URLs.
+enum MediaBucket {
+  PUBLIC
+  PRIVATE
+}
+
+/// MediaAsset.kind (§8.5, §8.18). Set at presign from the declared purpose, confirmed by
+/// magic-byte sniffing.
+enum MediaAssetKind {
+  IMAGE
+  VIDEO
+  DOCUMENT
+  MODEL_GLB
+  MODEL_USDZ
+  HDR_ENVIRONMENT
+  SPIN_FRAME
+  MODEL_SOURCE
+}
+
+/// MediaAsset.renditionKind (§8.5, §8.18). Viewers serve only OPTIMISED / MOBILE / LITE /
+/// LOW_DETAIL; ORIGINAL is the file as received.
+enum MediaRenditionKind {
+  ORIGINAL
+  OPTIMISED
+  MOBILE
+  LITE
+  LOW_DETAIL
+}
+
+/// MediaAsset.status (§8.5, §7.7). REJECTED carries rejectReason.
+enum MediaAssetStatus {
+  PENDING
+  PROCESSING
+  READY
+  REJECTED
+}
+
+/// Key/value settings; each value is validated by a Zod schema per key in the platform
+/// registry. Changes are audited. `version` is the optimistic lock (§8.1).
+model Setting {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  key         String   @unique
+  value       Json
+  updatedById String?  @db.Uuid
+  version     Int      @default(1)
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+
+  updatedBy User? @relation(fields: [updatedById], references: [id], onDelete: Restrict)
+
+  @@index([updatedById])
+}
+
+/// Append-only record of every staff write and security-relevant event. `before` / `after`
+/// are jsonb diffs with P2/P3 fields redacted. A migration-installed trigger rejects UPDATE,
+/// DELETE and TRUNCATE.
+model AuditLog {
+  id             String         @id @default(uuid(7)) @db.Uuid
+  occurredAt     DateTime       @default(now()) @db.Timestamptz(3)
+  recordedAt     DateTime       @default(now()) @db.Timestamptz(3)
+  actorType      AuditActorType
+  actorUserId    String?        @db.Uuid
+  actorRole      StaffRole?
+  /// e.g. `certificate.revoke`, `setting.update`, `access.denied`
+  action         String
+  entityType     String
+  /// Usually a uuid; text so that non-row subjects (a setting key, a permission) can be audited.
+  entityId       String
+  before         Json?
+  after          Json?
+  reason         String?
+  approverUserId String?        @db.Uuid
+  ipHash         String?
+  requestId      String?
+
+  actor    User? @relation("AuditLogActor", fields: [actorUserId], references: [id], onDelete: Restrict)
+  approver User? @relation("AuditLogApprover", fields: [approverUserId], references: [id], onDelete: Restrict)
+
+  @@index([entityType, entityId, occurredAt])
+  @@index([actorUserId, occurredAt])
+  @@index([approverUserId])
+  @@index([action, occurredAt])
+}
+
+/// A pending maker-checker request for actions whose own record has no approval state (§10.8).
+/// CHECKs (migration): decidedById ≠ requestedById; decided rows name a decider; suspendNow only
+/// on CERTIFICATE_REVOKE; expiresAt null exactly when suspendNow; note required for
+/// certificate kinds.
+model ApprovalRequest {
+  id            String                @id @default(uuid(7)) @db.Uuid
+  kind          ApprovalRequestKind
+  /// the Certificate, StaffMember, Artisan or Setting concerned
+  entityType    String
+  entityId      String                @db.Uuid
+  /// The proposed change. For ARTISAN_BANK_CHANGE the bank details are envelope-encrypted (P2)
+  /// and cleared once applied or rejected.
+  payload       Json
+  /// internal; required for certificate kinds
+  note          String?
+  /// CERTIFICATE_REVOKE only (FRAUD_SUSPECTED, LOST_OR_STOLEN, INVESTIGATION)
+  suspendNow    Boolean               @default(false)
+  status        ApprovalRequestStatus @default(PENDING)
+  requestedById String                @db.Uuid
+  decidedById   String?               @db.Uuid
+  decidedAt     DateTime?             @db.Timestamptz(3)
+  decisionNote  String?
+  /// createdAt + 72 h; null when suspendNow (a suspension never lapses)
+  expiresAt     DateTime?             @db.Timestamptz(3)
+  /// ARTISAN_BANK_CHANGE: approval + 24-hour hold before the next payout
+  effectiveAt   DateTime?             @db.Timestamptz(3)
+  createdAt     DateTime              @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime              @updatedAt @db.Timestamptz(3)
+
+  requestedBy User  @relation("ApprovalRequestRequestedBy", fields: [requestedById], references: [id], onDelete: Restrict)
+  decidedBy   User? @relation("ApprovalRequestDecidedBy", fields: [decidedById], references: [id], onDelete: Restrict)
+
+  @@index([status, kind, createdAt])
+  @@index([entityType, entityId])
+  @@index([requestedById])
+  @@index([decidedById])
+}
+
+/// Transactional outbox: inserted in the state change's transaction; the job runner delivers
+/// with backoff (§7.2).
+model OutboxEvent {
+  id            String            @id @default(uuid(7)) @db.Uuid
+  aggregateType String
+  /// Usually a uuid; text so any aggregate key can be carried.
+  aggregateId   String
+  /// event names of §7.4, e.g. `order.paid`
+  eventType     String
+  payload       Json
+  status        OutboxEventStatus @default(PENDING)
+  attempts      Int               @default(0)
+  nextRunAt     DateTime          @default(now()) @db.Timestamptz(3)
+  lockedUntil   DateTime?         @db.Timestamptz(3)
+  lastError     String?
+  processedAt   DateTime?         @db.Timestamptz(3)
+  /// Optional producer-side de-duplication key (platform `enqueueEvent({ dedupeKey })`):
+  /// enqueueing the same key twice is a no-op. Not listed in §8.14; added for the §7.2
+  /// "never fire twice" guarantee at the producer side.
+  dedupeKey     String?           @unique
+  createdAt     DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime          @updatedAt @db.Timestamptz(3)
+
+  @@index([status, nextRunAt])
+  @@index([aggregateType, aggregateId])
+}
+
+/// Every upload, public or private (§8.5, with §8.18 3D additions). Owned by `platform`;
+/// other modules use it only through platform media commands. Soft-deleted via deletedAt.
+/// CHECKs (migration): focal points and dimensions in range, dominantColor is #rrggbb,
+/// REJECTED carries rejectReason, MODEL_SOURCE and ORIGINAL GLB files are always PRIVATE.
+model MediaAsset {
+  id                      String             @id @default(uuid(7)) @db.Uuid
+  bucket                  MediaBucket
+  storageKey              String             @unique
+  mimeType                String
+  width                   Int?
+  height                  Int?
+  bytes                   BigInt?
+  /// hex SHA-256; de-duplicates and proves integrity
+  sha256                  String?
+  /// required for PUBLIC images (service rule at publish)
+  alt                     String?
+  /// names the photographer
+  credit                  String?
+  /// 0–1 focal point used for art direction
+  focalX                  Decimal?           @db.Decimal(5, 4)
+  focalY                  Decimal?           @db.Decimal(5, 4)
+  blurHash                String?
+  /// sRGB hex (#rrggbb) of the average colour, painted as the image's ground
+  dominantColor           String?            @db.Char(7)
+  /// { [cropKey]: { x, y, w, h } } in 0–1 units
+  cropRects               Json?
+  /// { [cropKey]: { x, y, w, h } } where text may sit; desktop + mobile required for heroes
+  textSafeZone            Json?
+  /// [{ x, y, w, h, reason: FACE | DEITY_FACE | HANDS | WHOLE_OBJECT }]
+  protectedRect           Json?
+  /// written only by the contrast job (Contrast Gate, 5B.2)
+  contrastReport          Json?
+  /// { [cropKey]: LIGHT | DARK | SOLID }, derived from contrastReport
+  headerTone              Json?
+  /// shows "Representative image — your piece will differ"
+  isRepresentative        Boolean            @default(false)
+  /// stock media can never be attached to an Artisan, Creation or ProductionUpdate
+  isStock                 Boolean            @default(false)
+  /// required if the image shows an artisan. FK to ArtisanConsent added in Phase 2 (artisans).
+  depictsArtisanConsentId String?            @db.Uuid
+  /// for private operational media (KYC, QC, agreements, invoices)
+  ownerType               String?
+  ownerId                 String?            @db.Uuid
+  kind                    MediaAssetKind
+  /// set on derived files; the original is kept
+  renditionOfId           String?            @db.Uuid
+  renditionKind           MediaRenditionKind @default(ORIGINAL)
+  /// written only by the processing job, validated per kind
+  techMeta                Json?
+  status                  MediaAssetStatus   @default(PENDING)
+  rejectReason            String?
+  uploadedById            String?            @db.Uuid
+  isDemo                  Boolean            @default(false)
+  deletedAt               DateTime?          @db.Timestamptz(3)
+  createdAt               DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt               DateTime           @updatedAt @db.Timestamptz(3)
+
+  renditionOf  MediaAsset?   @relation("MediaAssetRendition", fields: [renditionOfId], references: [id], onDelete: Restrict)
+  renditions   MediaAsset[]  @relation("MediaAssetRendition")
+  uploadedBy   User?         @relation(fields: [uploadedById], references: [id], onDelete: Restrict)
+  dataRequests DataRequest[]
+
+  @@index([ownerType, ownerId])
+  @@index([renditionOfId])
+  @@index([uploadedById])
+  @@index([sha256])
+  @@index([status, createdAt])
+  @@index([kind, status])
+}

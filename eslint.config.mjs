@@ -9,7 +9,8 @@
 //      Prisma only in src/server, other modules only through their index,
 //      no admin code in public routes, no server code in client components.
 //   5. Route bundle bans: no three / @react-three / model-viewer / motion in
-//      Home, (shop), /verify or the shared shell; no 3D in any layout. Lint
+//      Home, (shop), /verify, the shared shell or their component folders;
+//      no 3D in any layout. Lint
 //      sees direct imports only; scripts/check-bundles.mjs checks the built
 //      chunks, which also catches transitive imports.
 import path from "node:path";
@@ -24,7 +25,10 @@ import astitva from "./scripts/eslint/astitva-boundaries.mjs";
 const root = path.dirname(fileURLToPath(import.meta.url));
 
 const THREE_D_PATTERNS = [
-  { group: ["three", "three/*"], message: "three.js is only allowed on /viewing-room and lazily on piece pages (§6.9, §19.4)." },
+  {
+    group: ["three", "three/*"],
+    message: "three.js is only allowed on /viewing-room and lazily on piece pages (§6.9, §19.4).",
+  },
   { group: ["@react-three/*"], message: "React Three Fiber is only allowed on /viewing-room (§6.9, §19.4)." },
   {
     group: ["@google/model-viewer", "@google/model-viewer/*"],
@@ -114,6 +118,11 @@ export default defineConfig([
       "src/app/(site)/verify/**",
       "src/app/(shop)/**",
       "src/components/layout/**",
+      // Components owned by those routes: Home sections, bag and checkout,
+      // and the /verify certificate views.
+      "src/components/home/**",
+      "src/components/commerce/**",
+      "src/components/provenance/**",
     ],
     rules: {
       "no-restricted-imports": ["error", { patterns: [...THREE_D_PATTERNS, ...MOTION_PATTERNS] }],

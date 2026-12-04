@@ -1,0 +1,628 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// commerce (§8.9, §11, §12) — owned by src/server/modules/commerce
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Cart.status (§8.9).
+enum CartStatus {
+  ACTIVE
+  CONVERTED
+  ABANDONED
+}
+
+/// Reservation.status (§8.9).
+enum ReservationStatus {
+  ACTIVE
+  CONVERTED
+  RELEASED
+  EXPIRED
+}
+
+/// Reservation.releaseReason (§8.9).
+enum ReservationReleaseReason {
+  PAYMENT_FAILED
+  ORDER_CANCELLED
+  EXPIRED
+}
+
+/// Order.status (§8.9, §12): aggregate, derived from item statuses.
+enum OrderStatus {
+  PENDING_PAYMENT
+  CONFIRMED
+  IN_PRODUCTION
+  QUALITY_CHECK
+  READY_TO_DISPATCH
+  DISPATCHED
+  DELIVERED
+  COMPLETED
+  CANCELLED
+}
+
+/// Order.paymentStatus (§8.9).
+enum OrderPaymentStatus {
+  UNPAID
+  DEPOSIT_PAID
+  PAID
+  PARTIALLY_REFUNDED
+  REFUNDED
+}
+
+/// Order.source (§8.9).
+enum OrderSource {
+  WEB
+  QUOTE
+  ADMIN
+}
+
+/// Order.incoterm, Shipment.incoterm, ShippingZone.defaultIncoterm (§8.9, §8.11). DAP at launch.
+enum Incoterm {
+  DAP
+  DDP
+}
+
+/// Order.shippingMethod and ShippingRate.method (§8.9, §8.11, §11.1 step 4).
+enum ShippingMethod {
+  INSURED_STANDARD
+  EXPRESS
+  WHITE_GLOVE
+}
+
+/// Order.letterCadence (§3.25): still batched to at most one email a day (§7.8).
+enum LetterCadence {
+  EVERY_UPDATE
+  WEEKLY
+  MILESTONES
+}
+
+/// OrderItem.status (§8.9, §12).
+enum OrderItemStatus {
+  AWAITING_ASSIGNMENT
+  ASSIGNED
+  IN_PRODUCTION
+  QUALITY_CHECK
+  REWORK
+  READY
+  DISPATCHED
+  DELIVERED
+  CANCELLED
+  RETURNED
+}
+
+/// OrderItem.reviewHoldReasons (§8.9, §11.9).
+enum ReviewHoldReason {
+  HIGH_VALUE
+  COUNTRY_MISMATCH
+  PROVIDER_RISK_FLAG
+  FREIGHT_FORWARDER
+  NEW_ACCOUNT_EXPRESS_HIGH_VALUE
+  AMOUNT_MISMATCH
+}
+
+/// OrderStatusHistory.field (§8.9).
+enum OrderHistoryField {
+  ORDER_STATUS
+  PAYMENT_STATUS
+  ITEM_STATUS
+}
+
+/// Invoice.type (§8.9, §11.7). RECEIPT_VOUCHER only if the CA confirms it is needed.
+enum InvoiceType {
+  TAX_INVOICE
+  EXPORT_INVOICE
+  RECEIPT_VOUCHER
+}
+
+/// InvoiceSequence.series (§8.9, §11.7): gapless statutory numbering per series.
+enum InvoiceSeries {
+  DOMESTIC_TAX_INVOICE
+  EXPORT_INVOICE
+  RECEIPT_VOUCHER
+  CREDIT_NOTE
+}
+
+/// CancellationRequest.requestedByType (§8.9).
+enum CancellationRequesterType {
+  CUSTOMER
+  STAFF
+}
+
+/// CancellationRequest.status (§8.9).
+enum CancellationRequestStatus {
+  REQUESTED
+  APPROVED
+  REJECTED
+  COMPLETED
+}
+
+/// ReturnRequest.reason (§8.9).
+enum ReturnReason {
+  DAMAGED_IN_TRANSIT
+  DEFECT
+  NOT_AS_DESCRIBED
+  OTHER
+}
+
+/// ReturnRequest.status (§8.9).
+enum ReturnRequestStatus {
+  REQUESTED
+  APPROVED
+  REJECTED
+  RECEIVED
+  RESOLVED
+}
+
+/// ReturnRequest.resolution (§8.9).
+enum ReturnResolution {
+  REFUND
+  REPAIR
+  REPLACE
+  NONE
+}
+
+/// DiscountCode.scope (§8.9): only trade and gifting codes at launch.
+enum DiscountScope {
+  TRADE
+  GIFTING
+}
+
+/// DiscountCode.kind (§8.9).
+enum DiscountKind {
+  PERCENT
+  FIXED
+}
+
+/// A cart. Carts store no prices; they are recomputed on render and at checkout.
+/// CHECK (migration): userId or anonymousTokenHash is set.
+model Cart {
+  id                 String     @id @default(uuid(7)) @db.Uuid
+  userId             String?    @db.Uuid
+  /// P3. SHA-256 of the anonymous cart cookie token
+  anonymousTokenHash String?    @unique
+  currency           String     @db.Char(3)
+  status             CartStatus @default(ACTIVE)
+  expiresAt          DateTime?  @db.Timestamptz(3)
+  createdAt          DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime   @updatedAt @db.Timestamptz(3)
+
+  user User? @relation("CartUser", fields: [userId], references: [id], onDelete: Restrict)
+
+  // <back-relations>
+  // </back-relations>
+
+  @@index([userId, status])
+  @@index([status, expiresAt])
+}
+
+/// A cart line; pure child (ON DELETE CASCADE, §8.1).
+/// Unique (migration, NULLS NOT DISTINCT): (cartId, productId, variantId). CHECK: quantity ≥ 1.
+model CartItem {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  cartId    String   @db.Uuid
+  productId String   @db.Uuid
+  variantId String?  @db.Uuid
+  quantity  Int      @default(1)
+  giftNote  String?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  cart    Cart            @relation("CartItemCart", fields: [cartId], references: [id], onDelete: Cascade)
+  product Product         @relation("CartItemProduct", fields: [productId], references: [id], onDelete: Cascade)
+  variant ProductVariant? @relation("CartItemVariant", fields: [variantId], references: [id], onDelete: Cascade)
+
+  @@unique([cartId, productId, variantId])
+  @@index([productId])
+  @@index([variantId])
+}
+
+/// A checkout hold on a LIMITED_EDITION slot or a ONE_OF_A_KIND piece while its order is
+/// PENDING_PAYMENT (§7.6, §12.4). MADE_TO_ORDER lines get none.
+/// Partial unique (migration): (creationId) WHERE status = 'ACTIVE'.
+/// CHECKs (migration): extensionCount ≥ 0; RELEASED / EXPIRED carry releasedAt and releaseReason.
+model Reservation {
+  id             String                    @id @default(uuid(7)) @db.Uuid
+  orderId        String                    @db.Uuid
+  orderItemId    String                    @unique @db.Uuid
+  productId      String                    @db.Uuid
+  variantId      String?                   @db.Uuid
+  /// set when a ONE_OF_A_KIND Creation already exists
+  creationId     String?                   @db.Uuid
+  status         ReservationStatus         @default(ACTIVE)
+  expiresAt      DateTime                  @db.Timestamptz(3)
+  releasedAt     DateTime?                 @db.Timestamptz(3)
+  releaseReason  ReservationReleaseReason?
+  extensionCount Int                       @default(0)
+  createdAt      DateTime                  @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime                  @updatedAt @db.Timestamptz(3)
+
+  order     Order           @relation("ReservationOrder", fields: [orderId], references: [id], onDelete: Restrict)
+  orderItem OrderItem       @relation("ReservationOrderItem", fields: [orderItemId], references: [id], onDelete: Restrict)
+  product   Product         @relation("ReservationProduct", fields: [productId], references: [id], onDelete: Restrict)
+  variant   ProductVariant? @relation("ReservationVariant", fields: [variantId], references: [id], onDelete: Restrict)
+  creation  Creation?       @relation("ReservationCreation", fields: [creationId], references: [id], onDelete: Restrict)
+
+  @@index([productId, status])
+  @@index([status, expiresAt])
+  @@index([orderId])
+  @@index([variantId])
+  @@index([creationId])
+}
+
+/// The purchase, with snapshots so history never changes.
+/// Unique: (email, idempotencyKey) — the idempotency key is unique per actor (§7.5, §9.1).
+/// CHECKs (migration): currency codes; amounts non-negative; fxRateToInr > 0 and = 1 for INR;
+/// CANCELLED carries cancelledAt.
+model Order {
+  id                        String             @id @default(uuid(7)) @db.Uuid
+  /// AST- + 8 Crockford base32 characters, random
+  number                    String             @unique
+  /// null for guest checkout
+  userId                    String?            @db.Uuid
+  /// P1; for guest access and /track
+  email                     String             @db.Citext
+  status                    OrderStatus        @default(PENDING_PAYMENT)
+  paymentStatus             OrderPaymentStatus @default(UNPAID)
+  source                    OrderSource        @default(WEB)
+  quoteId                   String?            @db.Uuid
+  tradeAccountId            String?            @db.Uuid
+  discountCodeId            String?            @db.Uuid
+  /// the currency the buyer pays in
+  currency                  String             @db.Char(3)
+  /// locked at checkout; 1 for INR
+  fxRateToInr               Decimal            @db.Decimal(18, 8)
+  currencyRateId            String?            @db.Uuid
+  subtotalMinor             BigInt
+  discountMinor             BigInt             @default(0)
+  shippingMinor             BigInt             @default(0)
+  taxMinor                  BigInt             @default(0)
+  totalMinor                BigInt
+  /// base-currency equivalent for reporting
+  totalInrMinor             BigInt
+  /// 0 when paid in full
+  depositRequiredMinor      BigInt             @default(0)
+  incoterm                  Incoterm           @default(DAP)
+  shippingMethod            ShippingMethod?
+  shippingRateId            String?            @db.Uuid
+  /// international orders: the DAP duties acknowledgement (§9.6, §11.12)
+  dutiesAcknowledgedAt      DateTime?          @db.Timestamptz(3)
+  /// snapshot; P1
+  shippingAddress           Json?
+  /// snapshot; P1
+  billingAddress            Json?
+  placeOfSupplyState        String?
+  buyerGstin                String?
+  isGift                    Boolean            @default(false)
+  giftMessage               String?
+  /// P1
+  giftRecipientName         String?
+  /// P1
+  giftRecipientEmail        String?            @db.Citext
+  /// the LegalDocument TERMS_OF_SALE version accepted
+  termsDocumentId           String?            @db.Uuid
+  /// the checkout or quote-acceptance key; unique per actor (with email)
+  idempotencyKey            String?
+  /// set on the first view of the Commission Letter (§3.18.1)
+  confirmationFirstViewedAt DateTime?          @db.Timestamptz(3)
+  letterCadence             LetterCadence      @default(EVERY_UPDATE)
+  placedAt                  DateTime           @default(now()) @db.Timestamptz(3)
+  cancelledAt               DateTime?          @db.Timestamptz(3)
+  completedAt               DateTime?          @db.Timestamptz(3)
+  version                   Int                @default(1)
+  createdAt                 DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt                 DateTime           @updatedAt @db.Timestamptz(3)
+
+  user          User?          @relation("OrderUser", fields: [userId], references: [id], onDelete: Restrict)
+  quote         Quote?         @relation("OrderQuote", fields: [quoteId], references: [id], onDelete: Restrict)
+  tradeAccount  TradeAccount?  @relation("OrderTradeAccount", fields: [tradeAccountId], references: [id], onDelete: Restrict)
+  discountCode  DiscountCode?  @relation("OrderDiscountCode", fields: [discountCodeId], references: [id], onDelete: Restrict)
+  currencyRate  CurrencyRate?  @relation("OrderCurrencyRate", fields: [currencyRateId], references: [id], onDelete: Restrict)
+  shippingRate  ShippingRate?  @relation("OrderShippingRate", fields: [shippingRateId], references: [id], onDelete: Restrict)
+  termsDocument LegalDocument? @relation("OrderTermsDocument", fields: [termsDocumentId], references: [id], onDelete: Restrict)
+
+  // <back-relations>
+  // </back-relations>
+
+  @@unique([email, idempotencyKey])
+  @@index([userId, placedAt(sort: Desc)])
+  @@index([email])
+  @@index([status])
+  @@index([paymentStatus])
+  @@index([quoteId])
+  @@index([tradeAccountId])
+  @@index([discountCodeId])
+  @@index([currencyRateId])
+  @@index([shippingRateId])
+  @@index([termsDocumentId])
+}
+
+/// Exactly one physical piece; two of a design = two OrderItems.
+/// CHECKs (migration): amounts non-negative; noteForMaker ≤ 200 characters; making days min ≤ max;
+/// a cleared review hold names who cleared it.
+model OrderItem {
+  id                      String             @id @default(uuid(7)) @db.Uuid
+  orderId                 String             @db.Uuid
+  productId               String             @db.Uuid
+  variantId               String?            @db.Uuid
+  /// the APPROVED CostSheet version at checkout
+  costSheetId             String             @db.Uuid
+  productNameSnapshot     String
+  variantLabelSnapshot    String?
+  craftNameSnapshot       String?
+  /// only if NAME consent was active at checkout
+  artisanDisplaySnapshot  String?
+  /// materialsMinor, artisanPayMinor, packagingMinor, insuranceMinor, overheadMinor, marginMinor,
+  /// taxMinor from the CostSheet; feeds the price-transparency block
+  priceComponentsSnapshot Json
+  /// order currency
+  unitPriceMinor          BigInt
+  discountMinor           BigInt             @default(0)
+  taxMinor                BigInt             @default(0)
+  lineTotalMinor          BigInt
+  hsnCodeSnapshot         String?
+  taxRateBpsSnapshot      Int?
+  makingDaysMinSnapshot   Int?
+  makingDaysMaxSnapshot   Int?
+  promisedBy              DateTime?          @db.Date
+  status                  OrderItemStatus    @default(AWAITING_ASSIGNMENT)
+  /// allows split shipments
+  shipmentId              String?            @db.Uuid
+  /// while true no CommissionAssignment may be OFFERED (service rule, §11.9)
+  reviewHold              Boolean            @default(false)
+  reviewHoldReasons       ReviewHoldReason[] @default([])
+  reviewClearedById       String?            @db.Uuid
+  reviewClearedAt         DateTime?          @db.Timestamptz(3)
+  /// P1; printed on the certificate PDF only, never in the signed payload (§14.7)
+  certificateOwnerName    String?
+  /// P1; ≤ 200 characters; never shown publicly (§3.17.1)
+  noteForMaker            String?
+  version                 Int                @default(1)
+  createdAt               DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt               DateTime           @updatedAt @db.Timestamptz(3)
+
+  order           Order           @relation("OrderItemOrder", fields: [orderId], references: [id], onDelete: Restrict)
+  product         Product         @relation("OrderItemProduct", fields: [productId], references: [id], onDelete: Restrict)
+  variant         ProductVariant? @relation("OrderItemVariant", fields: [variantId], references: [id], onDelete: Restrict)
+  costSheet       CostSheet       @relation("OrderItemCostSheet", fields: [costSheetId], references: [id], onDelete: Restrict)
+  shipment        Shipment?       @relation("OrderItemShipment", fields: [shipmentId], references: [id], onDelete: Restrict)
+  reviewClearedBy User?           @relation("OrderItemReviewClearedBy", fields: [reviewClearedById], references: [id], onDelete: Restrict)
+
+  // <back-relations>
+  // </back-relations>
+
+  @@index([orderId])
+  @@index([productId])
+  @@index([variantId])
+  @@index([costSheetId])
+  @@index([shipmentId])
+  @@index([status])
+  @@index([reviewHold])
+  @@index([reviewClearedById])
+}
+
+/// Append-only order / item / payment status history (migration trigger).
+model OrderStatusHistory {
+  id          String            @id @default(uuid(7)) @db.Uuid
+  orderId     String            @db.Uuid
+  orderItemId String?           @db.Uuid
+  field       OrderHistoryField
+  fromValue   String?
+  toValue     String
+  actorType   HistoryActorType
+  actorId     String?           @db.Uuid
+  reason      String?
+  createdAt   DateTime          @default(now()) @db.Timestamptz(3)
+
+  order     Order      @relation("OrderStatusHistoryOrder", fields: [orderId], references: [id], onDelete: Restrict)
+  orderItem OrderItem? @relation("OrderStatusHistoryOrderItem", fields: [orderItemId], references: [id], onDelete: Restrict)
+
+  @@index([orderId, createdAt])
+  @@index([orderItemId])
+}
+
+/// A statutory invoice. Immutable (migration trigger): only pdfMediaId may be set, once, after the
+/// PDF is rendered; never deleted.
+model Invoice {
+  id             String      @id @default(uuid(7)) @db.Uuid
+  orderId        String      @db.Uuid
+  /// consecutive within a financial-year series (InvoiceSequence); confirm format with CA
+  number         String      @unique
+  type           InvoiceType
+  issuedAt       DateTime    @db.Timestamptz(3)
+  /// GSTIN, address
+  sellerSnapshot Json
+  buyerSnapshot  Json
+  placeOfSupply  String?
+  /// snapshot including HSN and tax
+  lines          Json
+  totalMinor     BigInt
+  currency       String      @db.Char(3)
+  /// exports under LUT (confirm with CA)
+  lutReference   String?
+  pdfMediaId     String?     @db.Uuid
+  createdAt      DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime    @updatedAt @db.Timestamptz(3)
+
+  order    Order       @relation("InvoiceOrder", fields: [orderId], references: [id], onDelete: Restrict)
+  pdfMedia MediaAsset? @relation("InvoicePdfMedia", fields: [pdfMediaId], references: [id], onDelete: Restrict)
+
+  // <back-relations>
+  // </back-relations>
+
+  @@index([orderId])
+  @@index([pdfMediaId])
+}
+
+/// A credit note (every refund produces one; confirm with CA). Immutable like Invoice.
+model CreditNote {
+  id         String      @id @default(uuid(7)) @db.Uuid
+  invoiceId  String      @db.Uuid
+  refundId   String?     @unique @db.Uuid
+  /// unique series (InvoiceSequence CREDIT_NOTE)
+  number     String      @unique
+  reason     String
+  lines      Json
+  totalMinor BigInt
+  currency   String      @db.Char(3)
+  issuedAt   DateTime    @db.Timestamptz(3)
+  pdfMediaId String?     @db.Uuid
+  createdAt  DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime    @updatedAt @db.Timestamptz(3)
+
+  invoice  Invoice     @relation("CreditNoteInvoice", fields: [invoiceId], references: [id], onDelete: Restrict)
+  refund   Refund?     @relation("CreditNoteRefund", fields: [refundId], references: [id], onDelete: Restrict)
+  pdfMedia MediaAsset? @relation("CreditNotePdfMedia", fields: [pdfMediaId], references: [id], onDelete: Restrict)
+
+  // <back-relations>
+  // </back-relations>
+
+  @@index([invoiceId])
+  @@index([pdfMediaId])
+}
+
+/// The counter row behind gapless document numbers (§11.7). Locked (SELECT … FOR UPDATE) and
+/// incremented in the transaction that issues the Invoice or CreditNote.
+/// CHECK (migration): nextNumber ≥ 1.
+model InvoiceSequence {
+  id            String        @id @default(uuid(7)) @db.Uuid
+  series        InvoiceSeries
+  /// e.g. 26-27
+  financialYear String
+  /// e.g. AST/26-27/D/
+  prefix        String
+  nextNumber    BigInt        @default(1)
+  createdAt     DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime      @updatedAt @db.Timestamptz(3)
+
+  @@unique([series, financialYear])
+}
+
+/// A cancellation request; made-to-order refunds depend on making progress and artisans are
+/// compensated for work done (§12, §13).
+/// CHECKs (migration): amounts non-negative; a refund amount carries its currency (the order
+/// currency); artisanCompensationMinor is INR.
+model CancellationRequest {
+  id                       String                    @id @default(uuid(7)) @db.Uuid
+  orderId                  String                    @db.Uuid
+  orderItemId              String?                   @db.Uuid
+  requestedByType          CancellationRequesterType
+  /// the requesting user, when signed in (guests via ORDER_ACCESS have none)
+  requestedById            String?                   @db.Uuid
+  reason                   String
+  /// the item (or order) status when requested
+  stageAtRequest           String
+  status                   CancellationRequestStatus @default(REQUESTED)
+  refundAmountMinor        BigInt?
+  /// currency of refundAmountMinor (the order currency)
+  currency                 String?                   @db.Char(3)
+  /// INR
+  artisanCompensationMinor BigInt?
+  decidedById              String?                   @db.Uuid
+  decidedAt                DateTime?                 @db.Timestamptz(3)
+  createdAt                DateTime                  @default(now()) @db.Timestamptz(3)
+  updatedAt                DateTime                  @updatedAt @db.Timestamptz(3)
+
+  order       Order      @relation("CancellationRequestOrder", fields: [orderId], references: [id], onDelete: Restrict)
+  orderItem   OrderItem? @relation("CancellationRequestOrderItem", fields: [orderItemId], references: [id], onDelete: Restrict)
+  requestedBy User?      @relation("CancellationRequestRequestedBy", fields: [requestedById], references: [id], onDelete: Restrict)
+  decidedBy   User?      @relation("CancellationRequestDecidedBy", fields: [decidedById], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@index([orderItemId])
+  @@index([status, createdAt])
+  @@index([requestedById])
+  @@index([decidedById])
+}
+
+/// A return request for one OrderItem (§12.9).
+model ReturnRequest {
+  id               String              @id @default(uuid(7)) @db.Uuid
+  orderItemId      String              @db.Uuid
+  reason           ReturnReason
+  /// the customer's description
+  details          String?
+  /// PRIVATE MediaAsset ids
+  evidenceMediaIds String[]            @default([]) @db.Uuid
+  status           ReturnRequestStatus @default(REQUESTED)
+  resolution       ReturnResolution?
+  decidedById      String?             @db.Uuid
+  decidedAt        DateTime?           @db.Timestamptz(3)
+  createdAt        DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime            @updatedAt @db.Timestamptz(3)
+
+  orderItem OrderItem @relation("ReturnRequestOrderItem", fields: [orderItemId], references: [id], onDelete: Restrict)
+  decidedBy User?     @relation("ReturnRequestDecidedBy", fields: [decidedById], references: [id], onDelete: Restrict)
+
+  @@index([orderItemId])
+  @@index([status, createdAt])
+  @@index([decidedById])
+}
+
+/// Trade and gifting codes only (public promo codes contradict the brand). Soft-deleted.
+/// CHECKs (migration): PERCENT carries valueBps (1–10000) and no valueMinor; FIXED carries
+/// valueMinor and currency; redemptionCount ≥ 0 and ≤ maxRedemptions; validTo > validFrom.
+model DiscountCode {
+  id              String        @id @default(uuid(7)) @db.Uuid
+  code            String        @unique @db.Citext
+  scope           DiscountScope
+  kind            DiscountKind
+  valueBps        Int?
+  valueMinor      BigInt?
+  currency        String?       @db.Char(3)
+  tradeAccountId  String?       @db.Uuid
+  validFrom       DateTime?     @db.Timestamptz(3)
+  validTo         DateTime?     @db.Timestamptz(3)
+  maxRedemptions  Int?
+  redemptionCount Int           @default(0)
+  deletedAt       DateTime?     @db.Timestamptz(3)
+  createdAt       DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime      @updatedAt @db.Timestamptz(3)
+
+  tradeAccount TradeAccount? @relation("DiscountCodeTradeAccount", fields: [tradeAccountId], references: [id], onDelete: Restrict)
+
+  // <back-relations>
+  // </back-relations>
+
+  @@index([tradeAccountId])
+}
+
+/// An FX rate (base INR). Rows are never updated (migration trigger rejects UPDATE).
+/// CHECKs (migration): rate > 0; currency codes.
+model CurrencyRate {
+  id            String   @id @default(uuid(7)) @db.Uuid
+  baseCurrency  String   @default("INR") @db.Char(3)
+  quoteCurrency String   @db.Char(3)
+  rate          Decimal  @db.Decimal(18, 8)
+  source        String
+  fetchedAt     DateTime @db.Timestamptz(3)
+  validFrom     DateTime @db.Timestamptz(3)
+  createdAt     DateTime @default(now()) @db.Timestamptz(3)
+
+  // <back-relations>
+  // </back-relations>
+
+  @@unique([quoteCurrency, validFrom])
+}
+
+/// A GST rate. No rate is seeded as fact; Finance enters each after CA confirmation
+/// (caConfirmedAt null shows "confirm with CA" in admin).
+/// CHECKs (migration): rateBps and cessBps 0–10000; effectiveTo > effectiveFrom.
+model TaxRate {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  /// HSN code or prefix
+  hsnCode       String
+  rateBps       Int
+  cessBps       Int       @default(0)
+  effectiveFrom DateTime  @db.Timestamptz(3)
+  effectiveTo   DateTime? @db.Timestamptz(3)
+  sourceNote    String?
+  caConfirmedAt DateTime? @db.Date
+  approvedById  String?   @db.Uuid
+  createdAt     DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime  @updatedAt @db.Timestamptz(3)
+
+  approvedBy User? @relation("TaxRateApprovedBy", fields: [approvedById], references: [id], onDelete: Restrict)
+
+  // <back-relations>
+  // </back-relations>
+
+  @@index([hsnCode, effectiveFrom(sort: Desc)])
+  @@index([approvedById])
+}

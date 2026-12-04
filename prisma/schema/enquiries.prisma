@@ -1,0 +1,177 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// enquiries (§8.12) — owned by src/server/modules/enquiries
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Enquiry.type (§8.12).
+enum EnquiryType {
+  BESPOKE
+  GIFTING
+  TRADE
+  CONTACT
+  PRESS
+  ARTISAN_PARTNERSHIP
+}
+
+/// Enquiry.status (§8.12).
+enum EnquiryStatus {
+  NEW
+  IN_REVIEW
+  AWAITING_CUSTOMER
+  QUOTED
+  WON
+  LOST
+  CLOSED
+}
+
+/// EnquiryMessage.authorType (§8.12).
+enum EnquiryMessageAuthorType {
+  CUSTOMER
+  STAFF
+}
+
+/// Quote.status (§8.12). Items are frozen once SENT.
+enum QuoteStatus {
+  DRAFT
+  SENT
+  ACCEPTED
+  DECLINED
+  EXPIRED
+  CONVERTED
+}
+
+/// One inbox for bespoke, gifting, trade, contact, press and partnership leads.
+model Enquiry {
+  id              String        @id @default(uuid(7)) @db.Uuid
+  type            EnquiryType
+  status          EnquiryStatus @default(NEW)
+  /// P1
+  name            String
+  /// P1
+  email           String        @db.Citext
+  /// P1
+  phone           String?
+  company         String?
+  /// ISO 3166-1 alpha-2
+  country         String?       @db.Char(2)
+  /// per type: occasion, budget band, quantity, deadline, craft
+  details         Json          @default("{}")
+  userId          String?       @db.Uuid
+  tradeAccountId  String?       @db.Uuid
+  /// links an ARTISAN_PARTNERSHIP thread, including grievances, to the Artisan (§13.12)
+  artisanId       String?       @db.Uuid
+  assignedToId    String?       @db.Uuid
+  consentRecordId String?       @db.Uuid
+  ipHash          String?
+  createdAt       DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime      @updatedAt @db.Timestamptz(3)
+
+  user          User?          @relation("EnquiryUser", fields: [userId], references: [id], onDelete: Restrict)
+  tradeAccount  TradeAccount?  @relation("EnquiryTradeAccount", fields: [tradeAccountId], references: [id], onDelete: Restrict)
+  artisan       Artisan?       @relation("EnquiryArtisan", fields: [artisanId], references: [id], onDelete: Restrict)
+  assignedTo    User?          @relation("EnquiryAssignedTo", fields: [assignedToId], references: [id], onDelete: Restrict)
+  consentRecord ConsentRecord? @relation("EnquiryConsentRecord", fields: [consentRecordId], references: [id], onDelete: Restrict)
+
+  // <back-relations>
+  // </back-relations>
+
+  @@index([type, status, createdAt])
+  @@index([email])
+  @@index([userId])
+  @@index([tradeAccountId])
+  @@index([artisanId])
+  @@index([assignedToId, status])
+  @@index([consentRecordId])
+}
+
+/// A message in an enquiry thread. Internal notes (isInternal) are never shown to the customer.
+model EnquiryMessage {
+  id                 String                   @id @default(uuid(7)) @db.Uuid
+  enquiryId          String                   @db.Uuid
+  authorType         EnquiryMessageAuthorType
+  /// the authoring User; null for a guest customer
+  authorId           String?                  @db.Uuid
+  body               String
+  isInternal         Boolean                  @default(false)
+  attachmentMediaIds String[]                 @default([]) @db.Uuid
+  createdAt          DateTime                 @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime                 @updatedAt @db.Timestamptz(3)
+
+  enquiry Enquiry @relation("EnquiryMessageEnquiry", fields: [enquiryId], references: [id], onDelete: Restrict)
+  author  User?   @relation("EnquiryMessageAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@index([enquiryId, createdAt])
+  @@index([authorId])
+}
+
+/// A quote. Items are frozen once SENT (migration trigger on QuoteItem).
+/// CHECKs (migration): amounts non-negative; depositBps 0–10000; currency code.
+model Quote {
+  id               String      @id @default(uuid(7)) @db.Uuid
+  enquiryId        String      @db.Uuid
+  number           String      @unique
+  status           QuoteStatus @default(DRAFT)
+  currency         String      @db.Char(3)
+  subtotalMinor    BigInt      @default(0)
+  taxMinor         BigInt      @default(0)
+  shippingMinor    BigInt      @default(0)
+  totalMinor       BigInt      @default(0)
+  /// default from Setting deposit.defaultBps (50%)
+  depositBps       Int
+  validUntil       DateTime?   @db.Timestamptz(3)
+  /// P3. SHA-256 of the token behind /quote/[token]
+  accessTokenHash  String?     @unique
+  termsDocumentId  String?     @db.Uuid
+  sentAt           DateTime?   @db.Timestamptz(3)
+  acceptedAt       DateTime?   @db.Timestamptz(3)
+  acceptedIpHash   String?
+  convertedOrderId String?     @unique @db.Uuid
+  preparedById     String?     @db.Uuid
+  version          Int         @default(1)
+  createdAt        DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime    @updatedAt @db.Timestamptz(3)
+
+  enquiry        Enquiry        @relation("QuoteEnquiry", fields: [enquiryId], references: [id], onDelete: Restrict)
+  termsDocument  LegalDocument? @relation("QuoteTermsDocument", fields: [termsDocumentId], references: [id], onDelete: Restrict)
+  convertedOrder Order?         @relation("QuoteConvertedOrder", fields: [convertedOrderId], references: [id], onDelete: Restrict)
+  preparedBy     User?          @relation("QuotePreparedBy", fields: [preparedById], references: [id], onDelete: Restrict)
+
+  // <back-relations>
+  // </back-relations>
+
+  @@index([enquiryId])
+  @@index([status, validUntil])
+  @@index([termsDocumentId])
+  @@index([preparedById])
+}
+
+/// A quote line, priced from its own APPROVED CostSheet (CostSheet.quoteItemId).
+/// Migration: rejects INSERT / UPDATE / DELETE once the quote is no longer DRAFT.
+/// CHECKs: quantity ≥ 1; unitPriceMinor ≥ 0; making days min ≤ max.
+model QuoteItem {
+  id                String   @id @default(uuid(7)) @db.Uuid
+  quoteId           String   @db.Uuid
+  /// null for fully bespoke pieces
+  productId         String?  @db.Uuid
+  description       String
+  craftId           String?  @db.Uuid
+  proposedArtisanId String?  @db.Uuid
+  quantity          Int      @default(1)
+  unitPriceMinor    BigInt
+  makingDaysMin     Int?
+  makingDaysMax     Int?
+  createdAt         DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime @updatedAt @db.Timestamptz(3)
+
+  quote           Quote    @relation("QuoteItemQuote", fields: [quoteId], references: [id], onDelete: Restrict)
+  product         Product? @relation("QuoteItemProduct", fields: [productId], references: [id], onDelete: Restrict)
+  craft           Craft?   @relation("QuoteItemCraft", fields: [craftId], references: [id], onDelete: Restrict)
+  proposedArtisan Artisan? @relation("QuoteItemProposedArtisan", fields: [proposedArtisanId], references: [id], onDelete: Restrict)
+
+  // <back-relations>
+  // </back-relations>
+
+  @@index([quoteId])
+  @@index([productId])
+  @@index([craftId])
+  @@index([proposedArtisanId])
+}

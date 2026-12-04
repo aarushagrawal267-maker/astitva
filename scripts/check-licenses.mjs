@@ -11,8 +11,17 @@ import { execFileSync } from "node:child_process";
 
 const DENY = [/\bAGPL/i, /(^|[^L])GPL/i, /\bSSPL/i, /\bBUSL/i, /\bCommons-Clause/i];
 const ALLOW = [
-  /^MIT$/i, /^ISC$/i, /^0BSD$/i, /^BSD-[23]-Clause$/i, /^Apache-2\.0$/i, /^BlueOak-1\.0\.0$/i,
-  /^Unlicense$/i, /^CC0-1\.0$/i, /^Python-2\.0$/i, /^Zlib$/i, /^WTFPL$/i,
+  /^MIT$/i,
+  /^ISC$/i,
+  /^0BSD$/i,
+  /^BSD-[23]-Clause$/i,
+  /^Apache-2\.0$/i,
+  /^BlueOak-1\.0\.0$/i,
+  /^Unlicense$/i,
+  /^CC0-1\.0$/i,
+  /^Python-2\.0$/i,
+  /^Zlib$/i,
+  /^WTFPL$/i,
 ];
 
 /** Classify an SPDX expression: "allow" | "review" | "deny". */
@@ -21,7 +30,11 @@ export function classify(expr) {
   if (!text || /unknown|unlicensed/i.test(text)) return "review";
   // "A OR B": acceptable if any alternative is allowed.
   const alternatives = text.replace(/^\(|\)$/g, "").split(/\s+OR\s+/i);
-  if (alternatives.some((alt) => alt.split(/\s+AND\s+/i).every((p) => ALLOW.some((re) => re.test(p.replace(/[()]/g, "").trim()))))) {
+  if (
+    alternatives.some((alt) =>
+      alt.split(/\s+AND\s+/i).every((p) => ALLOW.some((re) => re.test(p.replace(/[()]/g, "").trim()))),
+    )
+  ) {
     return "allow";
   }
   if (DENY.some((re) => re.test(text))) return "deny";
@@ -31,7 +44,12 @@ export function classify(expr) {
 function main() {
   let json;
   try {
-    json = JSON.parse(execFileSync("pnpm", ["licenses", "list", "--prod", "--json"], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }));
+    json = JSON.parse(
+      execFileSync("pnpm", ["licenses", "list", "--prod", "--json"], {
+        encoding: "utf8",
+        maxBuffer: 64 * 1024 * 1024,
+      }),
+    );
   } catch (err) {
     console.error(`check-licenses: could not run pnpm licenses: ${String(err)}`);
     return 2;
