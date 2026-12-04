@@ -277,6 +277,12 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
       setSceneKey((k) => k + 1);
       return;
     }
+    if (/creating WebGL context/i.test(reason)) {
+      fail(
+        "Chrome on this computer is not allowing 3D right now, so here are the same pieces. To see the room in 3D: close every Chrome window and reopen it; turn on “Use graphics acceleration when available” in Settings → System; or open this page in Microsoft Edge.",
+      );
+      return;
+    }
     fail(`The 3D room could not load on this device — here are the same pieces. (Reason: ${reason.slice(0, 180)})`);
   }, [fail]);
 
