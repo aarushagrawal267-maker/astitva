@@ -129,7 +129,7 @@ export default {
         });
         return { c: col, r: 0.9, m: 0, h: 0.05 * warp + 0.05 * weft + 0.02 * n };
       },
-      edge: (c) => ({ c: [0.62, 0.22, 0.18], r: 0.9, m: 0, h: 0 }),
+      edge: () => ({ c: [0.62, 0.22, 0.18], r: 0.9, m: 0, h: 0 }),
       back: () => ({ c: [0.85, 0.78, 0.66], r: 0.95, m: 0, h: 0 }),
       material: { cavity: 0.0, textureQuality: 84, doubleSided: true },
     });

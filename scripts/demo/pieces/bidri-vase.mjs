@@ -1,5 +1,5 @@
 // Demonstration Bidri-style vase — blackened zinc alloy with an original poppy-and-leaf silver inlay.
-import { makeNoise, smooth } from "../lib/noise.mjs";
+import { makeNoise } from "../lib/noise.mjs";
 import { profile, lathe } from "../lib/surface.mjs";
 import { svgSampler } from "../lib/raster.mjs";
 

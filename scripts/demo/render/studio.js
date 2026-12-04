@@ -326,7 +326,6 @@ async function render(view, opts) {
   const centre = piece.box.getCenter(new THREE.Vector3());
   const keyAz = opts.keyAz ?? rig.keyAz, keyEl = opts.keyEl ?? rig.keyEl;
   const keyDir = dirFrom(keyAz, keyEl);
-  const up = rig.flat ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(0, 1, 0);
   const N = opts.samples;
   const doB = !opts.reuseB;
   clearRT(T.A); clearRT(T.M);

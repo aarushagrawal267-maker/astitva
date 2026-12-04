@@ -59,7 +59,7 @@ export default {
     // Body: barrel along X, threads wound in three bands; coiled saddle cloth on top.
     add("body", [[-6.6, 10.2, 0], [-3, 10.6, 0], [1, 10.7, 0], [5.4, 10.5, 0]],
       (v) => (3.05 / 100) * Math.max(0.02, Math.sqrt(clamp(1 - (2 * v - 1) ** 8))) * (1 - 0.12 * (2 * v - 1) ** 2),
-      (c, s) => {
+      (c) => {
         const x = c.x * 100;
         let rel = 0, rec = 0;
         for (const x0 of [-5.0, -2.6, 3.0]) if (Math.abs(x - x0) < 0.55) { const t = thread((x - x0) / 0.18 + 0.5, 0.8); rel = Math.max(rel, t); rec = Math.max(rec, smooth(0.35, 0.05, t)); }

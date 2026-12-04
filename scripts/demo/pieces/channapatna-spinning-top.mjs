@@ -61,7 +61,7 @@ export default {
       return {
         name: `top-${k + 1}`, segU: 160, segV: 170, wrapU: true, orient: 1, P, tex: { w: 1024, h: 1024 },
         shade: (c) => {
-          const [r0, yl] = prof.at(c.v);
+          const yl = prof.at(c.v)[1];
           const y = yl * 100, th = c.u * Math.PI * 2;
           const n = N.fbm(Math.cos(th) * 3 + k * 7, y * 4, Math.sin(th) * 3, 3);
           if (y < 0.75 + 0.03 * N.noise3(th, k, 0)) {
