@@ -9,21 +9,21 @@ test.describe("account preview", () => {
 
   test("order in making opens its making journal", async ({ page }) => {
     await page.goto("/account/orders");
-    await page.getByRole("link", { name: /Banarasi sari/ }).click();
+    await page.getByRole("link", { name: /Blue Pottery Bowl/ }).click();
     await expect(page.getByTestId("making-journal")).toBeVisible();
-    await expect(page.locator('[aria-current="step"]')).toContainText("On the loom");
+    await expect(page.locator('[aria-current="step"]')).toContainText("Glazed and fired");
   });
 
   test("delivered order links to a DEMO certificate", async ({ page }) => {
     await page.goto("/account/orders/ord-demo-0987");
     await page.getByRole("link", { name: "View the certificate" }).click();
-    await expect(page.getByTestId("certificate")).toContainText("DEMO-7Q4K-2M9P");
+    await expect(page.getByTestId("certificate")).toContainText("DEM0-2026-0001-H");
   });
 
   test("saved pieces read from localStorage and can be removed", async ({ page }) => {
-    await page.addInitScript(() => localStorage.setItem("astitva.saved", JSON.stringify(["indigo-ajrakh-stole"])));
+    await page.addInitScript(() => localStorage.setItem("astitva.saved", JSON.stringify(["dhokra-horse"])));
     await page.goto("/account/wishlist");
-    await expect(page.getByTestId("saved-list")).toContainText("Indigo ajrakh stole");
+    await expect(page.getByTestId("saved-list")).toContainText("Dhokra Horse");
     await page.getByRole("button", { name: "Remove from Saved" }).click();
     await expect(page.getByTestId("saved-empty")).toBeVisible();
   });

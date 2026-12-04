@@ -1,5 +1,6 @@
 // DEMONSTRATION content layer. Every record is illustrative and must render with the DEMO badge.
 // Prices are illustrative INR. Makers are anonymised demonstration entries, not real people.
+import { creationSerial, formatPublicCode, parsePublicCode } from "@/lib/ids";
 import type { Craft, Maker, Piece, Collection, JournalPost } from "./types";
 
 const GI_TBC = "GI status to be confirmed";
@@ -73,16 +74,69 @@ const journal: JournalPost[] = [
     body: ["Provenance answers who made a piece, where, and with what. It protects makers from imitation and buyers from misdescription.", "Geographical Indication registrations protect some craft names; we state GI status only where it can be verified.", "Certificates on this site are demonstration certificates."] },
 ];
 
-// Demo certificates: XXXX-XXXX-XXXX-X
-const certs: Record<string, string> = {
-  "AST1-DEMO-0001-7": "bell-metal-lota", "AST1-DEMO-0002-4": "dhokra-horse", "AST1-DEMO-0003-1": "bidri-vase",
-  "AST1-DEMO-0004-8": "pattachitra-panel", "AST1-DEMO-0005-5": "longpi-kettle",
-};
-export const demoCertificateCodes = Object.keys(certs);
+// ---------------------------------------------------------------------------
+// Demo serials and certificates
+// ---------------------------------------------------------------------------
 
+/**
+ * Demo creation serials use the src/lib/ids format "AST-{CRAFT}-{YYYY}-{NNNNN}" with the craft slot
+ * set to DEMO, so every rendering of a demo serial carries its own DEMO label ("AST-DEMO-2026-00001").
+ */
+export const DEMO_SERIAL_CRAFT_CODE = "DEMO";
+export const DEMO_SERIAL_YEAR = 2026;
+
+/** The demonstration creation serial of a piece, or null for an unknown slug. */
+export function demoSerial(pieceSlug: string): string | null {
+  const index = pieces.findIndex((p) => p.slug === pieceSlug);
+  return index < 0 ? null : creationSerial(DEMO_SERIAL_CRAFT_CODE, DEMO_SERIAL_YEAR, index + 1);
+}
+
+export type DemoCertificateStatus = "DEMO" | "SUPERSEDED" | "SUSPENDED" | "REVOKED";
+
+type CertSeed = {
+  /** Display form; the check character is Luhn mod 32 per src/lib/ids (validated in content.test.ts). */
+  code: string;
+  pieceSlug: string;
+  status: DemoCertificateStatus;
+  issued: string;
+  reason?: string;
+  reasonDate?: string;
+  /** SUPERSEDED only: the code of the version that replaced it. */
+  replacedBy?: string;
+};
+
+// "DEM0" (zero) keeps the codes legible as demonstrations; typing "DEMO" also works, because O reads as 0.
+const certSeeds: CertSeed[] = [
+  { code: "DEM0-2026-0001-H", pieceSlug: "bell-metal-lota", status: "DEMO", issued: "2026-11-01" },
+  { code: "DEM0-2026-0002-F", pieceSlug: "dhokra-horse", status: "DEMO", issued: "2026-11-20" },
+  { code: "DEM0-2026-0003-D", pieceSlug: "bidri-vase", status: "DEMO", issued: "2026-11-01" },
+  { code: "DEM0-2026-0004-B", pieceSlug: "pattachitra-panel", status: "DEMO", issued: "2026-11-01" },
+  { code: "DEM0-2026-0005-9", pieceSlug: "longpi-kettle", status: "DEMO", issued: "2026-11-01" },
+  { code: "DEM0-2026-0101-F", pieceSlug: "dhokra-horse", status: "SUPERSEDED", issued: "2026-11-01", reason: "Details corrected", reasonDate: "2026-11-20", replacedBy: "DEM0-2026-0002-F" },
+  { code: "DEM0-2026-0102-D", pieceSlug: "kalamkari-wall-hanging", status: "SUSPENDED", issued: "2026-11-01", reason: "Reported lost or stolen", reasonDate: "2026-11-25" },
+  { code: "DEM0-2026-0103-B", pieceSlug: "dhokra-lamp", status: "REVOKED", issued: "2026-11-01", reason: "Issued in error", reasonDate: "2026-11-28" },
+];
+
+const canonical = (code: string) => {
+  const parsed = parsePublicCode(code);
+  return parsed.ok ? parsed.code : code;
+};
+const certsByCode = new Map(certSeeds.map((s) => [canonical(s.code), s] as const));
+
+/** Demo certificate codes in the DEMO (current) state, display form. */
+export const demoCertificateCodes = certSeeds.filter((s) => s.status === "DEMO").map((s) => s.code);
+/** Demo certificate codes that preview the other register states (replaced, under review, withdrawn). */
+export const demoStatusCertificates = certSeeds.flatMap((s) =>
+  s.status === "DEMO" ? [] : [{ code: s.code, status: s.status }],
+);
+
+export type DemoCertificateRecord = { code: string; piece: Piece; craft: Craft; maker: Maker; serial: string; issued: string; note: string };
 export type DemoCertificateResult =
-  | { status: "DEMO"; code: string; piece: Piece; craft: Craft; maker: Maker; issued: string; note: string }
-  | { status: "NOT_FOUND"; code: string };
+  | ({ status: "DEMO" } & DemoCertificateRecord)
+  | ({ status: "SUPERSEDED"; reason: string; reasonDate: string; current: DemoCertificateResult } & DemoCertificateRecord)
+  | ({ status: "SUSPENDED" | "REVOKED"; reason: string; reasonDate: string } & DemoCertificateRecord)
+  | { status: "NOT_FOUND"; code: string }
+  | { status: "MALFORMED"; code: string; reason: "EMPTY" | "LENGTH" | "CHARACTERS" | "CHECK_CHARACTER" };
 
 export const getCrafts = () => crafts;
 export const getCraft = (slug: string) => crafts.find((c) => c.slug === slug) ?? null;
@@ -109,12 +163,30 @@ export function searchAll(q: string) {
   };
 }
 
+/**
+ * Looks up a demo certificate. Input is parsed with src/lib/ids parsePublicCode (typed, spaced,
+ * lower-case or a pasted /verify/<code> URL); a failed check character answers MALFORMED.
+ */
 export function demoCertificate(code: string): DemoCertificateResult {
-  const norm = code.trim().toUpperCase().replace(/\s+/g, "");
-  const slug = certs[norm];
-  const piece = slug ? getPiece(slug) : null;
-  if (!piece) return { status: "NOT_FOUND", code: norm };
-  return { status: "DEMO", code: norm, piece, craft: getCraft(piece.craftSlug)!, maker: getMaker(piece.makerSlug)!, issued: "2026-11-01", note: "Demonstration certificate — not a record of a real sale." };
+  const parsed = parsePublicCode(code);
+  if (!parsed.ok) return { status: "MALFORMED", code: code.trim().toUpperCase(), reason: parsed.reason };
+  const display = formatPublicCode(parsed.code);
+  const seed = certsByCode.get(parsed.code);
+  const piece = seed ? getPiece(seed.pieceSlug) : null;
+  const craft = piece ? getCraft(piece.craftSlug) : null;
+  const maker = piece ? getMaker(piece.makerSlug) : null;
+  if (!seed || !piece || !craft || !maker) return { status: "NOT_FOUND", code: display };
+  const record: DemoCertificateRecord = {
+    code: display, piece, craft, maker, serial: demoSerial(piece.slug) ?? "", issued: seed.issued,
+    note: "Demonstration certificate — not a record of a real sale.",
+  };
+  if (seed.status === "DEMO") return { status: "DEMO", ...record };
+  const reason = seed.reason ?? "Not stated";
+  const reasonDate = seed.reasonDate ?? seed.issued;
+  if (seed.status === "SUPERSEDED") {
+    return { status: "SUPERSEDED", ...record, reason, reasonDate, current: demoCertificate(seed.replacedBy ?? "") };
+  }
+  return { status: seed.status, ...record, reason, reasonDate };
 }
 
 export function viewingRoomHang(): { anchorId: string; pieceSlug: string }[] {

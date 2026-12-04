@@ -38,10 +38,12 @@
     "**/*.tsx",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
-    "**/*.mts"
+    "**/*.mts",
+    "src/app/.well-known/**/*.ts"
   ],
   "exclude": [
     "node_modules",
-    "src/generated"
+    "src/generated",
+    "quarantine"
   ]
 }

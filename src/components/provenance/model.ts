@@ -1,6 +1,6 @@
 /** Verify view model, built only from the demo content layer (frontend-only mode; no backend). */
 import { demoCertificate, type DemoCertificateResult } from "@/content";
-import { classifyCode, normaliseCode, formatCode } from "./code";
+import { formatCode, normaliseCode } from "./code";
 
 export type VerifyState = "ACTIVE" | "DEMO" | "SUPERSEDED" | "SUSPENDED" | "REVOKED" | "NOT_FOUND" | "MALFORMED";
 
@@ -19,39 +19,32 @@ export interface CertView {
 const KEY = "astitva-demo-01";
 const fmtDate = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
-/** Demo-only status variants so every state can be previewed. Each points at a real demo certificate. */
-export const DEMO_STATUS_CODES: Record<string, { state: "SUPERSEDED" | "SUSPENDED" | "REVOKED"; base: string; reason: string; date: string; current?: string }> = {
-  "AST1-DEMO-0101-S": { state: "SUPERSEDED", base: "AST1-DEMO-0002-4", reason: "Details corrected", date: "2026-11-20", current: "AST1-DEMO-0002-4" },
-  "AST1-DEMO-0102-P": { state: "SUSPENDED", base: "AST1-DEMO-0003-1", reason: "Reported lost or stolen", date: "2026-11-25" },
-  "AST1-DEMO-0103-R": { state: "REVOKED", base: "AST1-DEMO-0004-8", reason: "Issued in error", date: "2026-11-28" },
-};
+type Found = Exclude<DemoCertificateResult, { status: "NOT_FOUND" | "MALFORMED" }>;
 
-function fromDemo(r: Extract<DemoCertificateResult, { status: "DEMO" }>): CertView {
+function fromRecord(r: Found): CertView {
   const { piece, craft, maker } = r;
   const ed = piece.edition.kind === "ONE_OF_A_KIND" ? "One of a kind" : piece.edition.kind === "LIMITED" ? `Limited edition of ${piece.edition.size ?? "—"}` : "Open edition";
-  return {
-    state: "DEMO", code: r.code, isDemo: true, serial: `AST-DEMO-2026-${piece.slug.length.toString().padStart(5, "0")}`,
+  const view: CertView = {
+    state: r.status, code: r.code, isDemo: true, serial: r.serial,
     serialLocation: "Underside, beside the maker's mark (demonstration)", title: piece.title, craft: craft.name,
     region: `${craft.region}, ${craft.state}`, makers: [{ name: maker.label, role: "Maker", slug: maker.slug }],
     edition: ed, madeOn: fmtDate(r.issued), version: 1, enteredOn: fmtDate(r.issued), keyId: KEY,
-    payload: { publicCode: r.code, version: 1, piece: piece.title, craft: craft.name, issuedAt: r.issued, keyId: KEY, isDemo: true, note: r.note },
+    payload: { publicCode: r.code, version: 1, serial: r.serial, piece: piece.title, craft: craft.name, issuedAt: r.issued, keyId: KEY, isDemo: true, note: r.note },
   };
+  if (r.status === "DEMO") return view;
+  view.reasonCategory = r.reason;
+  view.reasonDate = fmtDate(r.reasonDate);
+  if (r.status === "SUPERSEDED") view.current = toView(r.current);
+  return view;
 }
 
+function toView(r: DemoCertificateResult): CertView {
+  if (r.status === "NOT_FOUND") return { state: "NOT_FOUND", code: r.code, isDemo: false };
+  if (r.status === "MALFORMED") return { state: "MALFORMED", code: formatCode(normaliseCode(r.code)) || r.code, isDemo: false };
+  return fromRecord(r);
+}
+
+/** Looks a code up in the demo register (src/content demoCertificate; check character per src/lib/ids). */
 export function lookup(rawCode: string): CertView {
-  const upper = rawCode.trim().toUpperCase().replace(/\s+/g, "");
-  const variant = DEMO_STATUS_CODES[upper];
-  if (variant) {
-    const base = demoCertificate(variant.base);
-    const b = base.status === "DEMO" ? fromDemo(base) : { state: "NOT_FOUND" as const, code: variant.base, isDemo: true };
-    const v: CertView = { ...b, state: variant.state, code: upper, isDemo: true, reasonCategory: variant.reason, reasonDate: fmtDate(variant.date) };
-    if (variant.state === "SUPERSEDED") v.current = b;
-    return v;
-  }
-  const direct = demoCertificate(upper);
-  if (direct.status === "DEMO") return fromDemo(direct);
-  const norm = normaliseCode(upper);
-  const code = formatCode(norm);
-  if (classifyCode(norm) !== "valid") return { state: "MALFORMED", code, isDemo: false };
-  return { state: "NOT_FOUND", code, isDemo: false };
+  return toView(demoCertificate(rawCode));
 }

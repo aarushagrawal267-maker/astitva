@@ -18,7 +18,9 @@ function req(path: string, init: { method?: string; headers?: Record<string, str
 /** Request headers the proxy forwards to the app (NextResponse.next encodes them on the response). */
 const forwarded = (res: Response, name: string) => res.headers.get(`x-middleware-request-${name}`);
 
-const baseEnv = { APP_ENV: "test", APP_URL: "http://localhost:3000", MAINTENANCE_MODE: "", NODE_ENV: "test" };
+const baseEnv = { APP_ENV: "test", APP_URL: "http://localhost:3000", MAINTENANCE_MODE: "", NODE_ENV: "test", BACKEND_ENABLED: "" };
+/** The full build: sign-in redirects and nonce CSP on per-user routes. */
+const backendEnv = { ...baseEnv, BACKEND_ENABLED: "1" };
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -37,8 +39,19 @@ describe("proxy", () => {
     expect(forwarded(res, "x-nonce")).toBeNull();
   });
 
-  it("per-user routes get a fresh nonce in the response and request CSP", async () => {
+  it("frontend-only mode: per-user routes get the static CSP and no sign-in redirect", async () => {
     const proxy = await loadProxy(baseEnv);
+    for (const path of ["/bag", "/checkout", "/account", "/account/orders", "/search?q=x", "/verify/AST1-DEMO-0001-7", "/admin"]) {
+      const res = proxy(req(path));
+      expect(res.status, path).toBe(200);
+      expect(res.headers.get("location"), path).toBeNull();
+      expect(forwarded(res, "x-nonce"), path).toBeNull();
+      expect(res.headers.get("content-security-policy"), path).toContain("script-src 'self' 'unsafe-inline'");
+    }
+  });
+
+  it("per-user routes get a fresh nonce in the response and request CSP", async () => {
+    const proxy = await loadProxy(backendEnv);
     const cookie = { cookie: "__Host-astitva_staff=opaque" };
     const a = proxy(req("/admin/orders", { headers: cookie }));
     const b = proxy(req("/admin/orders", { headers: cookie }));
@@ -63,7 +76,7 @@ describe("proxy", () => {
   });
 
   it("redirects to sign-in when the session cookie is absent", async () => {
-    const proxy = await loadProxy(baseEnv);
+    const proxy = await loadProxy(backendEnv);
     const res = proxy(req("/admin/orders?status=open"));
     expect(res.status).toBe(307);
     const location = new URL(res.headers.get("location") ?? "");

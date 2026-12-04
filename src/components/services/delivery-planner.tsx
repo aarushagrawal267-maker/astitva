@@ -3,15 +3,20 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useId } from "react";
 import { Button, DemoBadge, Field, Input, Select } from "@/components/ui";
+import { getMaker, getPieces } from "@/content";
 
-/** Demo pieces for the planner. DEMO content only; figures are illustrative. */
-const PIECES = [
-  { name: "Kanthā throw, indigo field", maker: "Demo maker, Bolpur", makingMaxDays: 21, overCapacity: false },
-  { name: "Bidri lidded box", maker: "Demo maker, Bidar", makingMaxDays: 35, overCapacity: false },
-  { name: "Pattachitra scroll, small", maker: "Demo maker, Raghurajpur", makingMaxDays: 14, overCapacity: false },
-  { name: "Dhokra lamp", maker: "Demo maker, Bastar", makingMaxDays: 42, overCapacity: false },
-  { name: "Chanderi stole", maker: "Demo maker, Chanderi", makingMaxDays: 18, overCapacity: true },
-] as const;
+/**
+ * Planner pieces come from the content layer (all DEMO; figures are illustrative). Longest making
+ * time is the upper lead-time bound. The content layer has no maker-capacity data yet, so no piece
+ * is marked over capacity.
+ */
+const PIECES = getPieces().map((p) => ({
+  slug: p.slug,
+  name: p.title,
+  maker: getMaker(p.makerSlug)?.label ?? p.label,
+  makingMaxDays: p.leadWeeks[1] * 7,
+  overCapacity: false,
+}));
 
 const QC_DAYS = 3;
 const BUFFER_DAYS = 4;
@@ -79,7 +84,7 @@ export function DeliveryPlanner() {
       ) : (
         <ul className="mt-6 divide-y divide-line border-y border-line" aria-describedby={statusId}>
           {shown.map((r) => (
-            <li key={r.name} className="flex flex-wrap items-baseline justify-between gap-2 py-4">
+            <li key={r.slug} className="flex flex-wrap items-baseline justify-between gap-2 py-4">
               <div>
                 <p className="font-serif text-card-title text-ink">{r.name} <DemoBadge className="ml-2 align-middle" /></p>
                 <p className="text-small text-text-muted">{r.maker}</p>

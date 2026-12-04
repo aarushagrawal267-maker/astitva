@@ -1,9 +1,14 @@
 /**
- * GET /api/health: uptime probe (§20.7). `{ status, db: "ok" | "down", version }`, 200 when the
- * database answers `SELECT 1` within 2 s, otherwise 503. No secrets, hostnames or error text.
- * Exempt from maintenance mode (src/lib/security/routes.ts). Never cached.
+ * GET /api/health: uptime probe (§20.7). `{ status, db, version }`. No secrets, hostnames or
+ * error text. Exempt from maintenance mode (src/lib/security/routes.ts). Never cached.
+ *
+ * - Full build (BACKEND_ENABLED=1) or DATABASE_URL set: 200 when the database answers `SELECT 1`
+ *   within 2 s, otherwise 503 with `db: "down"`.
+ * - FRONTEND-ONLY MODE without DATABASE_URL: 200 with `db: "not_configured"`; Prisma is never
+ *   loaded, so the probe cannot crash for want of a database.
  */
 import { connection } from "next/server";
+import { readSecurityConfig } from "@/lib/security/config";
 import { checkHealth } from "@/lib/security/health";
 
 async function pingDatabase(): Promise<void> {
@@ -16,14 +21,18 @@ async function pingDatabase(): Promise<void> {
 
 const NO_STORE = { "Cache-Control": "no-store, max-age=0" };
 
-export async function GET(): Promise<Response> {
+async function report() {
   await connection();
-  const report = await checkHealth(pingDatabase, process.env["APP_VERSION"] ?? "unknown");
-  return Response.json(report, { status: report.db === "ok" ? 200 : 503, headers: NO_STORE });
+  const hasDatabase = readSecurityConfig().backendEnabled || Boolean(process.env["DATABASE_URL"]?.trim());
+  return checkHealth(hasDatabase ? pingDatabase : null, process.env["APP_VERSION"] ?? "unknown");
+}
+
+export async function GET(): Promise<Response> {
+  const r = await report();
+  return Response.json(r, { status: r.db === "down" ? 503 : 200, headers: NO_STORE });
 }
 
 export async function HEAD(): Promise<Response> {
-  await connection();
-  const report = await checkHealth(pingDatabase, process.env["APP_VERSION"] ?? "unknown");
-  return new Response(null, { status: report.db === "ok" ? 200 : 503, headers: NO_STORE });
+  const r = await report();
+  return new Response(null, { status: r.db === "down" ? 503 : 200, headers: NO_STORE });
 }

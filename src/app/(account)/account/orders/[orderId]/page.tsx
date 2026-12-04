@@ -49,7 +49,7 @@ export default async function OrderPage({ params }: { params: Params }) {
             Making journal
           </h2>
           <p className="max-w-[56ch] type-body text-text-muted">
-            Kept by {order.maker.charAt(0).toLowerCase() + order.maker.slice(1)}, {order.makerDistrict}.
+            Kept by the workshop: {order.maker} ({order.makerDistrict}).
             {order.estimate ? ` ${order.estimate}.` : ""}
           </p>
         </div>
@@ -66,7 +66,7 @@ export default async function OrderPage({ params }: { params: Params }) {
         </section>
       ) : null}
       <p className="type-small text-text-muted">
-        A question about this piece? <Link href="/contact">Write to the house</Link>; your maker reads every note.
+        <Link href={`/piece/${order.pieceSlug}`}>See the piece</Link>. A question about it? <Link href="/contact">Write to the house</Link>; your maker reads every note.
       </p>
     </div>
   );

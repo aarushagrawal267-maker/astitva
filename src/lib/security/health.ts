@@ -5,18 +5,23 @@
 
 export type HealthReport = {
   status: "ok" | "degraded";
-  db: "ok" | "down";
+  /** "not_configured": FRONTEND-ONLY MODE with no DATABASE_URL; the site has no database to check. */
+  db: "ok" | "down" | "not_configured";
   version: string;
 };
 
 export const DB_PROBE_TIMEOUT_MS = 2000;
 
-/** Runs `ping` (a `SELECT 1`) with a timeout; any error or timeout reports the database as down. */
+/**
+ * Runs `ping` (a `SELECT 1`) with a timeout; any error or timeout reports the database as down.
+ * `ping` null means the deployment has no database by design (FRONTEND-ONLY MODE): healthy.
+ */
 export async function checkHealth(
-  ping: () => Promise<unknown>,
+  ping: (() => Promise<unknown>) | null,
   version: string,
   timeoutMs: number = DB_PROBE_TIMEOUT_MS,
 ): Promise<HealthReport> {
+  if (!ping) return { status: "ok", db: "not_configured", version: sanitizeVersion(version) };
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<"timeout">((resolve) => {
     timer = setTimeout(() => resolve("timeout"), timeoutMs);

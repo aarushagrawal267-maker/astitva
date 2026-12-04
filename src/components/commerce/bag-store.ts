@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { pieceInfo } from "./catalog";
+import { getPiece } from "@/content";
 
 export type BagLine = { slug: string; qty: number; title: string; priceMinor: number };
 export type Bag = { lines: BagLine[]; count: number; subtotalMinor: number; open: boolean };
@@ -18,7 +18,11 @@ const listeners = new Set<() => void>();
 const EMPTY: Bag = { lines: [], count: 0, subtotalMinor: 0, open: false };
 
 function build(): Bag {
-  const lines = raw.map((l) => ({ ...l, ...pieceInfo(l.slug) }));
+  // Prices and titles come from the content layer (single source of truth); unknown slugs are dropped.
+  const lines = raw.flatMap((l): BagLine[] => {
+    const piece = getPiece(l.slug);
+    return piece ? [{ ...l, title: piece.title, priceMinor: piece.price.amountMinor }] : [];
+  });
   return {
     lines,
     count: lines.reduce((n, l) => n + l.qty, 0),

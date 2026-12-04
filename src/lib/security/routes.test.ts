@@ -8,10 +8,12 @@ import { generateRequestId, isValidIncomingRequestId, resolveRequestId } from ".
 import {
   CUSTOMER_SESSION_COOKIE,
   STAFF_SESSION_COOKIE,
+  documentScriptMode,
   isApiRoute,
   isMaintenanceExempt,
   robotsTagFor,
   signInRedirectFor,
+  signInRedirectForMode,
   underPrefix,
   usesNonce,
 } from "./routes";
@@ -32,6 +34,21 @@ describe("route classification", () => {
     for (const p of ["/", "/piece/a-piece", "/collections", "/verify", "/journal/x", "/viewing-room", "/login"]) {
       expect(usesNonce(p), p).toBe(false);
     }
+  });
+
+  it("frontend-only mode uses the static CSP everywhere; the full build uses nonces on per-user routes", () => {
+    for (const p of ["/bag", "/checkout", "/account", "/search", "/verify/ABCD-EFGH-JKMN-P", "/admin"]) {
+      expect(documentScriptMode(p, false), p).toBe("static");
+      expect(documentScriptMode(p, true), p).toBe("nonce");
+    }
+    expect(documentScriptMode("/piece/x", true)).toBe("static");
+  });
+
+  it("frontend-only mode never redirects to sign-in", () => {
+    const none = new Set<string>();
+    expect(signInRedirectForMode("/account", none, false)).toBeNull();
+    expect(signInRedirectForMode("/admin", none, false)).toBeNull();
+    expect(signInRedirectForMode("/account", none, true)).toBe("/login");
   });
 
   it("the test payment gateway page is a document, not an API response", () => {
@@ -158,6 +175,10 @@ describe("health probe", () => {
       db: "ok",
       version: "0.1.0+abc1234",
     });
+  });
+
+  it("reports ok with db not_configured when the deployment has no database (frontend-only)", async () => {
+    await expect(checkHealth(null, "0.1.0")).resolves.toEqual({ status: "ok", db: "not_configured", version: "0.1.0" });
   });
 
   it("reports down without throwing or leaking the error", async () => {

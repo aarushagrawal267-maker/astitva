@@ -15,4 +15,4 @@ export type Piece = {
 export type Collection = { slug: string; title: string; summary: string; pieceSlugs: string[]; isDemo: true };
 export type JournalPost = { slug: string; title: string; dek: string; date: string; body: string[]; image: string; isDemo: true };
 // Implemented in src/content/index.ts: getCrafts, getCraft, getMakers, getMaker, getPieces, getPiece,
-// getCollections, getCollection, getJournal, getPost, searchAll(q), demoCertificate(code), viewingRoomHang() (7 piece slugs with anchor ids).
+// getCollections, getCollection, getJournal, getPost, searchAll(q), demoSerial(slug), demoCertificate(code) (DEMO, SUPERSEDED, SUSPENDED, REVOKED, NOT_FOUND, MALFORMED), demoCertificateCodes, demoStatusCertificates, viewingRoomHang() (7 piece slugs with anchor ids).

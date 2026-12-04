@@ -1,7 +1,13 @@
 /**
  * The account preview's demonstration customer (FRONTEND-ONLY MODE). Nothing here is a real person,
  * order or certificate; every page that renders it shows the DEMO badge and the preview band.
+ *
+ * Pieces, makers, prices, serials and certificate codes come from the content layer (src/content), so
+ * an order here names the same piece as /piece/<slug> and its certificate code resolves on /verify.
+ * Only the order, journal, commission and address records are local to the account preview.
  */
+import { demoCertificate, getCraft, getMaker, getPiece } from "@/content";
+
 export interface DemoMoney {
   amountMinor: number;
   currency: "INR";
@@ -20,6 +26,8 @@ export interface JournalEntry {
 export interface DemoOrder {
   id: string;
   reference: string;
+  /** Content slug of the piece (src/content getPiece). */
+  pieceSlug: string;
   pieceTitle: string;
   craft: string;
   maker: string;
@@ -35,15 +43,18 @@ export interface DemoOrder {
 
 export interface DemoCertificate {
   id: string;
+  /** Display form of a demo certificate code from src/content; it resolves on /verify. */
   code: string;
+  /** Demo creation serial from src/content (AST-DEMO-YYYY-NNNNN). */
+  serial: string;
   orderId: string;
+  pieceSlug: string;
   pieceTitle: string;
   craft: string;
   maker: string;
   makerDistrict: string;
   materials: string[];
   madeBetween: string;
-  hoursOfHandwork: number;
   signedOn: string;
 }
 
@@ -75,89 +86,106 @@ export const DEMO_CUSTOMER = {
   memberSince: "March 2026",
 } as const;
 
+/** Piece facts for an order, read from the content layer. Throws at build time if a slug drifts. */
+function pieceFacts(slug: string) {
+  const piece = getPiece(slug);
+  const craft = piece ? getCraft(piece.craftSlug) : null;
+  const maker = piece ? getMaker(piece.makerSlug) : null;
+  if (!piece || !craft || !maker) throw new Error(`Account demo data: unknown content piece "${slug}"`);
+  return {
+    pieceSlug: piece.slug,
+    pieceTitle: piece.title,
+    craft: craft.name,
+    maker: maker.label,
+    makerDistrict: `${maker.district}, ${maker.state}`,
+    total: { amountMinor: piece.price.amountMinor, currency: piece.price.currency },
+  };
+}
+
 export const DEMO_ORDERS: DemoOrder[] = [
   {
     id: "ord-demo-1042",
-    reference: "AST-1042",
-    pieceTitle: "Kadhua Banarasi sari in midnight wine",
-    craft: "Banarasi weaving",
-    maker: "A master weaver of the Madanpura lanes",
-    makerDistrict: "Varanasi, Uttar Pradesh",
+    reference: "AST-DEM01042",
+    ...pieceFacts("blue-pottery-bowl"),
     placedOn: "2026-10-02",
     status: "in-making",
-    statusLine: "On the loom: the pallu is being woven",
-    total: { amountMinor: 18_600_000, currency: "INR" },
-    estimate: "Expected to leave the workshop in late January 2027",
+    statusLine: "In the kiln: the bowl has been glazed and is being fired",
+    estimate: "Expected to leave the workshop in late December 2026",
     journal: [
       {
         id: "j1",
         stage: "Accepted by the maker",
         date: "2026-10-04",
-        note: "The weaver read your request and accepted it. Silk is ordered from Bengaluru; the zari from Surat.",
+        note: "The workshop read your order and accepted it. Notes from each stage will appear here.",
         done: true,
       },
       {
         id: "j2",
-        stage: "Yarn dyed",
-        date: "2026-10-19",
-        note: "The warp was dyed twice to reach the wine you chose. One skein was set aside to match the blouse piece.",
-        photo: { alt: "Skeins of wine-red silk drying on bamboo poles in a courtyard", tone: "wine" },
+        stage: "Body moulded",
+        date: "2026-10-16",
+        note: "The quartz-paste body was pressed into its mould, then dried slowly in shade and smoothed.",
+        photo: { alt: "Pale unfired bowls drying on a wooden plank in shade", tone: "sandstone" },
         done: true,
       },
       {
         id: "j3",
-        stage: "Design drawn and the naksha set",
-        date: "2026-11-03",
-        note: "The butis were drawn on graph paper and translated to the naksha. Every motif is woven separately, by hand, in the kadhua way.",
-        photo: { alt: "A hand-drawn graph-paper design of a paisley buti beside punched cards", tone: "sandstone" },
+        stage: "Painted in oxides",
+        date: "2026-11-05",
+        note: "The floral ring was painted by hand in cobalt oxide on the unfired surface.",
+        photo: { alt: "A fine brush laying a blue floral ring on an unfired bowl", tone: "olive" },
         done: true,
       },
       {
         id: "j4",
-        stage: "On the loom",
+        stage: "Glazed and fired",
         date: "2026-11-27",
-        note: "Body complete. The pallu has begun; about four inches are woven each day.",
-        photo: { alt: "Hands passing a small shuttle of gold zari through silk threads on a pit loom", tone: "teak" },
+        note: "Glazed and set in the kiln for its low firing. The kiln is opened only once it has cooled.",
+        photo: { alt: "A small brick kiln with its door sealed in clay", tone: "teak" },
         done: true,
       },
-      { id: "j5", stage: "Finishing and inspection", date: "", note: "Cut from the loom, washed, inspected in daylight.", done: false },
+      { id: "j5", stage: "Inspection", date: "", note: "Checked in daylight for crazing and pinholes.", done: false },
       { id: "j6", stage: "Certificate signed and dispatched", date: "", note: "Signed by the maker and the house, then sent to you insured.", done: false },
     ],
   },
   {
     id: "ord-demo-0987",
-    reference: "AST-0987",
-    pieceTitle: "Pashmina shawl with sozni border",
-    craft: "Kashmiri sozni embroidery",
-    maker: "A sozni embroiderer of Srinagar",
-    makerDistrict: "Srinagar, Jammu and Kashmir",
-    placedOn: "2026-04-11",
+    reference: "AST-DEM00987",
+    ...pieceFacts("bell-metal-lota"),
+    placedOn: "2026-08-11",
     status: "delivered",
-    statusLine: "Delivered on 22 August 2026",
-    total: { amountMinor: 9_450_000, currency: "INR" },
+    statusLine: "Delivered on 12 November 2026",
     certificateId: "cert-demo-0987",
     journal: [
-      { id: "k1", stage: "Accepted by the maker", date: "2026-04-13", note: "Accepted.", done: true },
-      { id: "k2", stage: "Embroidery", date: "2026-06-30", note: "Eleven weeks of needlework.", done: true },
-      { id: "k3", stage: "Certificate signed and dispatched", date: "2026-08-18", note: "Sent insured.", done: true },
+      { id: "k1", stage: "Accepted by the maker", date: "2026-08-13", note: "Accepted.", done: true },
+      { id: "k2", stage: "Hammered and polished", date: "2026-10-09", note: "Raised by hammer from a cast ingot, then scraped and polished on the lathe.", done: true },
+      { id: "k3", stage: "Certificate signed and dispatched", date: "2026-11-01", note: "Sent insured.", done: true },
     ],
   },
 ];
 
+/** Builds an account certificate from a content demo certificate code, so the code resolves on /verify. */
+function certificateFor(id: string, orderId: string, code: string, madeBetween: string): DemoCertificate {
+  const cert = demoCertificate(code);
+  if (cert.status !== "DEMO") throw new Error(`Account demo data: certificate "${code}" is not a current demo certificate`);
+  const facts = pieceFacts(cert.piece.slug);
+  return {
+    id,
+    code: cert.code,
+    serial: cert.serial,
+    orderId,
+    pieceSlug: facts.pieceSlug,
+    pieceTitle: facts.pieceTitle,
+    craft: facts.craft,
+    maker: facts.maker,
+    makerDistrict: facts.makerDistrict,
+    materials: cert.piece.materials,
+    madeBetween,
+    signedOn: cert.issued,
+  };
+}
+
 export const DEMO_CERTIFICATES: DemoCertificate[] = [
-  {
-    id: "cert-demo-0987",
-    code: "DEMO-7Q4K-2M9P",
-    orderId: "ord-demo-0987",
-    pieceTitle: "Pashmina shawl with sozni border",
-    craft: "Kashmiri sozni embroidery",
-    maker: "A sozni embroiderer of Srinagar",
-    makerDistrict: "Srinagar, Jammu and Kashmir",
-    materials: ["Hand-spun pashmina", "Silk floss"],
-    madeBetween: "April to August 2026",
-    hoursOfHandwork: 410,
-    signedOn: "2026-08-18",
-  },
+  certificateFor("cert-demo-0987", "ord-demo-0987", "DEM0-2026-0001-H", "August to October 2026"),
 ];
 
 export const DEMO_COMMISSIONS: DemoCommission[] = [

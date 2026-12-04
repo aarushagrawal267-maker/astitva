@@ -1,10 +1,10 @@
 import { test, expect } from "@playwright/test";
 
 const cases: [string, RegExp][] = [
-  ["AST1-DEMO-0001-7", /DEMO: not a real certificate/],
-  ["AST1-DEMO-0101-S", /This certificate was replaced/],
-  ["AST1-DEMO-0102-P", /Under review: do not rely on this certificate yet/],
-  ["AST1-DEMO-0103-R", /This certificate is no longer valid/],
+  ["DEM0-2026-0001-H", /DEMO: not a real certificate/],
+  ["DEM0-2026-0101-F", /This certificate was replaced/],
+  ["DEM0-2026-0102-D", /Under review: do not rely on this certificate yet/],
+  ["DEM0-2026-0103-B", /This certificate is no longer valid/],
   ["7QX4-M2K9-TR3B-Z", /This code looks mistyped/],
 ];
 
@@ -17,7 +17,7 @@ for (const [code, h1] of cases) {
 }
 
 test("suspended and revoked show no makers", async ({ page }) => {
-  await page.goto("/verify/AST1-DEMO-0103-R");
+  await page.goto("/verify/DEM0-2026-0103-B");
   await expect(page.getByText("Makers")).toHaveCount(0);
 });
 
@@ -34,7 +34,7 @@ test("entry form validates and redirects", async ({ page }) => {
 test("works without JavaScript", async ({ browser }) => {
   const ctx = await browser.newContext({ javaScriptEnabled: false });
   const page = await ctx.newPage();
-  await page.goto("/verify?code=AST1-DEMO-0001-7");
-  await expect(page).toHaveURL(/\/verify\/AST1-DEMO-0001-7/);
+  await page.goto("/verify?code=DEM0-2026-0001-H");
+  await expect(page).toHaveURL(/\/verify\/DEM0-2026-0001-H/);
   await ctx.close();
 });

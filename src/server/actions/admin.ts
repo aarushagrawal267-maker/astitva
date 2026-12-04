@@ -19,12 +19,13 @@ import type { RequestContext } from "@/server/core/context";
 import { withTransaction } from "@/server/core/tx";
 import {
   assignRoles,
+  clearSessionCookie,
   createStaffMember,
+  decideStaffChange,
   getStaffContext,
-  logoutStaff,
-  requirePermission,
+  logout,
+  readSessionCookie,
   requireStaff,
-  requireStepUp,
   verifyStepUp,
   STAFF_ROLES,
   type Permission,
@@ -49,8 +50,8 @@ const zodFailure = validationFailure;
 
 /** Sign out: revokes the staff session server-side and clears the cookie. */
 export async function adminSignOutAction(): Promise<void> {
-  const ctx = await getStaffContext();
-  await logoutStaff(ctx);
+  await logout(await readSessionCookie("STAFF"));
+  await clearSessionCookie("STAFF");
   redirect("/admin/login");
 }
 
@@ -86,13 +87,15 @@ export async function createStaffAction(_prev: State, formData: FormData): Promi
   const parsed = createStaffSchema.safeParse({ name: text(formData, "name"), email: text(formData, "email").toLowerCase(), role: text(formData, "role") });
   if (!parsed.success) return zodFailure(parsed.error);
   return runAdminAction({ permission: "staff.manage", stepUp: true }, async (ctx) => {
+    // Every new staff role is maker-checker (§10.8): createStaffMember always files an approval.
     const result = await createStaffMember(ctx, parsed.data);
+    const approvalRequested = Boolean(result.approval);
     return {
       status: "success",
-      message: result.approvalRequested
+      message: approvalRequested
         ? `Invitation sent to ${parsed.data.email}. The ${parsed.data.role} role takes effect once a second person approves it.`
         : `Invitation sent to ${parsed.data.email}.`,
-      result: { approvalRequested: result.approvalRequested },
+      result: { approvalRequested },
     };
   });
 }
@@ -108,7 +111,7 @@ export async function requestRoleChangeAction(_prev: State, formData: FormData):
   const parsed = roleChangeSchema.safeParse({ staffId: text(formData, "staffId"), role: text(formData, "role"), reason: text(formData, "reason") });
   if (!parsed.success) return zodFailure(parsed.error);
   return runAdminAction({ permission: "staff.manage", stepUp: true }, async (ctx) => {
-    await assignRoles(ctx, { staffId: parsed.data.staffId, roles: [parsed.data.role], reason: parsed.data.reason });
+    await assignRoles(ctx, { staffId: parsed.data.staffId, role: parsed.data.role, note: parsed.data.reason });
     return {
       status: "success",
       code: "APPROVAL_REQUIRED",
@@ -151,7 +154,7 @@ export async function decideApprovalAction(_prev: State, formData: FormData): Pr
   return runAdminAction({ permission, stepUp: true }, async (ctx) => {
     const decision = { decision: parsed.data.decision, note: parsed.data.note ?? null };
     if (request.kind === "STAFF_ROLE_CHANGE") {
-      await decideRoleChange(ctx, request.id, decision);
+      await decideStaffChange(ctx, { approvalId: request.id, ...decision });
     } else {
       await withTransaction((tx) => decideApproval(tx, ctx.actor, request.id, decision, { requestId: ctx.requestId, ipHash: ctx.ipHash }));
     }

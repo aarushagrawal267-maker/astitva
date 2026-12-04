@@ -44,6 +44,12 @@ export type SecurityConfig = {
   maintenance: { enabled: boolean; retryAfterSeconds: number };
   /** Allow staging/preview /lab in non-production; /lab 404s in production (§21.2). */
   labEnabled: boolean;
+  /**
+   * BACKEND_ENABLED=1: the full build (sessions, database, per-user dynamic routes). Off (the default)
+   * is FRONTEND-ONLY MODE (docs/build/BUILD_BRIEF.md): no sign-in redirects in the proxy and no
+   * nonce CSP, because no route renders per request yet (see routes.ts `documentScriptMode`).
+   */
+  backendEnabled: boolean;
 };
 
 const blank = (v: string | undefined): string | undefined => {
@@ -138,5 +144,6 @@ export function readSecurityConfig(env: EnvSource = process.env): SecurityConfig
       retryAfterSeconds: Number.isFinite(retry) && retry > 0 ? Math.min(retry, 86_400) : 3600,
     },
     labEnabled: !isProduction,
+    backendEnabled: truthy(env["BACKEND_ENABLED"]),
   };
 }

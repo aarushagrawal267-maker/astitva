@@ -4,7 +4,10 @@
  *
  * Two script modes:
  * - "nonce": `'nonce-…' 'strict-dynamic'` plus the hash of the one inline head script (§6.14).
- *   Used on per-user dynamic routes (routes.ts NONCE_ROUTE_PREFIXES). Next reads the nonce from the
+ *   Used on per-user dynamic routes (routes.ts NONCE_ROUTE_PREFIXES), and only when
+ *   BACKEND_ENABLED=1. FRONTEND-ONLY MODE serves "static" on every document, /bag, /checkout,
+ *   /account, /search and /verify/<code> included: they are prerendered (or PPR static shells) in
+ *   that build, so a nonce policy would block their hydration (routes.ts documentScriptMode). Next reads the nonce from the
  *   request's CSP header and stamps it on its own scripts; scripts those load are trusted through
  *   'strict-dynamic', so payment SDKs and Turnstile load without listing every sub-resource.
  * - "static": for prerendered/ISR pages (catalogue, editorial, Home). A prerendered page has no

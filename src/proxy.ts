@@ -10,9 +10,12 @@
  *    webhooks and /.well-known stay up (src/lib/security/maintenance.ts).
  * 4. CORS for public 3D files on our origin (/vendor/3d, local /media) (§20.2A).
  * 5. Coarse auth-cookie presence check for /account and /admin (§6.2); the real check is the
- *    session guard in layouts and data calls.
+ *    session guard in layouts and data calls. Only with BACKEND_ENABLED=1: in FRONTEND-ONLY MODE
+ *    /account is a public demo preview and nothing redirects (routes.ts signInRedirectForMode).
  * 6. Content-Security-Policy per request: nonce + 'strict-dynamic' on per-user dynamic routes,
- *    static policy elsewhere (src/lib/security/csp.ts explains why).
+ *    static policy elsewhere (src/lib/security/csp.ts explains why). FRONTEND-ONLY MODE uses the
+ *    static policy on every document, because no route renders per request yet
+ *    (routes.ts documentScriptMode).
  * 7. X-Robots-Tag per route in production (§18.3); everything else is noindex outside production
  *    (next.config.ts).
  * 8. Geo hint: first-visit default display-currency cookie (§6.2, §6.5).
@@ -40,9 +43,9 @@ import {
   isMaintenanceExempt,
   isPublic3dPath,
   isTestGatewayRoute,
+  documentScriptMode,
   robotsTagFor,
-  signInRedirectFor,
-  usesNonce,
+  signInRedirectForMode,
 } from "@/lib/security/routes";
 
 /** Read once per server instance; env changes need a restart/redeploy (as on Vercel). */
@@ -83,7 +86,11 @@ export function proxy(request: NextRequest): NextResponse {
   }
 
   // 5. Coarse sign-in redirect when the session cookie is certainly absent.
-  const signIn = signInRedirectFor(pathname, new Set(request.cookies.getAll().map((c) => c.name)));
+  const signIn = signInRedirectForMode(
+    pathname,
+    new Set(request.cookies.getAll().map((c) => c.name)),
+    security.backendEnabled,
+  );
   if (signIn) {
     const url = new URL(signIn, request.url);
     url.searchParams.set("next", `${pathname}${request.nextUrl.search}`);
@@ -102,7 +109,7 @@ export function proxy(request: NextRequest): NextResponse {
   }
 
   // 6. Documents.
-  const nonce = usesNonce(pathname) ? generateNonce() : null;
+  const nonce = documentScriptMode(pathname, security.backendEnabled) === "nonce" ? generateNonce() : null;
   const csp = buildDocumentCsp(security, {
     mode: nonce ? "nonce" : "static",
     ...(nonce ? { nonce, scriptHashes: INLINE_SCRIPT_HASHES } : {}),

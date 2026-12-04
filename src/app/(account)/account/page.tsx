@@ -17,7 +17,7 @@ export default function AccountOverviewPage() {
           {DEMO_CUSTOMER.name} <DemoBadge className="align-middle" />
         </h1>
         <p className="mt-6 type-body-l">
-          {inMaking ? "One piece is on the loom for you." : "Nothing is on the bench yet."}
+          {inMaking ? "One piece is being made for you." : "Nothing is on the bench yet."}
         </p>
         <p className="mt-2 type-small text-text-muted">
           Signed in as <span translate="no" data-testid="account-email">{DEMO_CUSTOMER.email}</span> · with the house

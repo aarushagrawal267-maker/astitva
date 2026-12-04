@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "@/components/ui/link";
 import { DemoBadge } from "@/components/ui/demo-badge";
+import { getPiece } from "@/content";
 import { SAVED_STORAGE_KEY } from "./demo-data";
 
 interface SavedPiece {
@@ -23,15 +24,15 @@ function readSaved(): SavedPiece[] {
             ? { slug: (item as SavedPiece).slug, ...(typeof (item as SavedPiece).title === "string" ? { title: (item as SavedPiece).title } : {}) }
             : null,
       )
-      .filter((p): p is SavedPiece => p !== null);
+      .filter((p): p is SavedPiece => p !== null)
+      // Titles always come from the content layer; slugs it does not know are not shown.
+      .flatMap((p) => {
+        const piece = getPiece(p.slug);
+        return piece ? [{ slug: piece.slug, title: piece.title }] : [];
+      });
   } catch {
     return [];
   }
-}
-
-function titleFromSlug(slug: string) {
-  const s = slug.replace(/-/g, " ");
-  return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
 /** Saved pieces live in this browser (localStorage) in the preview. */
@@ -43,7 +44,7 @@ export function SavedPieces() {
     const next = (pieces ?? []).filter((p) => p.slug !== slug);
     setPieces(next);
     try {
-      window.localStorage.setItem(SAVED_STORAGE_KEY, JSON.stringify(next));
+      window.localStorage.setItem(SAVED_STORAGE_KEY, JSON.stringify(next.map((p) => p.slug)));
     } catch {
       /* storage unavailable: the list still updates on screen */
     }
@@ -68,8 +69,8 @@ export function SavedPieces() {
         <li key={p.slug} className="grid gap-3 border-b border-line py-6 sm:pr-8">
           <div aria-hidden="true" className="aspect-[4/5] w-full bg-sandstone-tint" />
           <p className="type-card-title text-ink">
-            <Link href={`/pieces/${p.slug}`} variant="plain">
-              {p.title ?? titleFromSlug(p.slug)}
+            <Link href={`/piece/${p.slug}`} variant="plain">
+              {p.title ?? p.slug}
             </Link>{" "}
             <DemoBadge />
           </p>

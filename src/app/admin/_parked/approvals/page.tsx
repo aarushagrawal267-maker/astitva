@@ -72,8 +72,8 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
     cursor: cursor ?? null,
     limit: 50,
   });
-  const directory = await getStaffDirectory([...new Set(items.flatMap((i) => [i.requestedById, i.decidedById]).filter((v): v is string => Boolean(v)))]);
-  const who = (id: string | null) => (id ? (directory.get(id)?.name ?? directory.get(id)?.email ?? id) : null);
+  const directory = await getStaffDirectory(ctx, [...new Set(items.flatMap((i) => [i.requestedById, i.decidedById]).filter((v): v is string => Boolean(v)))]);
+  const who = (id: string | null) => (id ? (directory[id]?.name ?? directory[id]?.email ?? id) : null);
 
   return (
     <>

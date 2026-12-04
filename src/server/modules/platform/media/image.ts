@@ -1,5 +1,5 @@
 import "server-only";
-import sharp from "sharp";
+import sharp, { type Metadata as SharpMetadata } from "sharp";
 
 // Image ingest (§7.7 step 4, §6.6 media pipeline, §17.2). Every uploaded image is decoded and
 // re-encoded; nothing from the uploaded file is copied through:
@@ -32,7 +32,7 @@ export type ProcessedImage = ImageFacts & {
 export class ImageDecodeError extends Error {}
 
 export async function processImage(input: Uint8Array): Promise<ProcessedImage> {
-  let metadata: sharp.Metadata;
+  let metadata: SharpMetadata;
   try {
     metadata = await sharp(input, { limitInputPixels: MAX_INPUT_PIXELS, failOn: "error" }).metadata();
   } catch {

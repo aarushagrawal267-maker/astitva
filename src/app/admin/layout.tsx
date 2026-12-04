@@ -1,18 +1,19 @@
 import type { Metadata } from "next";
-import { Suspense, type ReactNode } from "react";
-import { AdminShell, filterAdminNav } from "@/components/admin/shared";
-import { SignOutButton } from "@/components/admin/auth/sign-out-button";
-import { getStaffProfile } from "@/server/modules/identity";
-import { getRequestContext } from "@/server/modules/identity";
+import type { ReactNode } from "react";
+import { AdminShell } from "@/components/admin/shared/admin-shell";
+import { filterAdminNav } from "@/components/admin/shared/nav";
 import "./admin.css";
 
 /**
- * The admin group (§6.1): its own shell, dense utilitarian UI, never indexed, staff session and
- * 2FA required. Module pages under src/app/admin/<area>/ inherit the shell automatically.
+ * The admin group (§6.1): its own shell, dense utilitarian UI, never indexed.
  *
- * The frame reads the session, so it streams behind a Suspense boundary (Cache Components). When
- * nobody is signed in (the login page) the children render without the console chrome; every page
- * still calls requireStaffContext() itself, so this layout is never the only guard.
+ * FRONTEND-ONLY MODE (docs/build/BUILD_BRIEF.md): the staff console is out of scope until the
+ * backend exists, so this layout is static and reads no session. It renders the reusable shell
+ * with only the Overview entry (no permissions, so filterAdminNav keeps just the dashboard) and no
+ * signed-in person. Module screens built against the backend are parked in ./_parked (private
+ * folder, not routed) and quarantine/ (excluded from the build); see docs/build/INTEGRATION_NOTES.md.
+ * Imports come from the shell files directly, not the barrel, so no Server Action module (and
+ * nothing under src/server) is pulled into this route.
  */
 export const metadata: Metadata = {
   title: { default: "Console", template: "%s · ASTITVA Console" },
@@ -20,35 +21,12 @@ export const metadata: Metadata = {
   referrer: "same-origin",
 };
 
+const PREVIEW_NAV = filterAdminNav(new Set());
+
 export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
     <div className="admin-root" data-admin="">
-      <Suspense fallback={<AdminLoading />}>
-        <AdminFrame>{children}</AdminFrame>
-      </Suspense>
+      <AdminShell nav={PREVIEW_NAV}>{children}</AdminShell>
     </div>
-  );
-}
-
-async function AdminFrame({ children }: { children: ReactNode }) {
-  const ctx = await getRequestContext();
-  if (ctx.actor.kind !== "staff") return <>{children}</>;
-  const profile = await getStaffProfile(ctx.actor.userId);
-  return (
-    <AdminShell
-      nav={filterAdminNav(ctx.actor.permissions)}
-      staff={{ name: profile?.name ?? "Staff member", email: profile?.email ?? "", role: ctx.actor.roles[0] ?? "STAFF" }}
-      signOut={<SignOutButton />}
-    >
-      {children}
-    </AdminShell>
-  );
-}
-
-function AdminLoading() {
-  return (
-    <p className="admin-muted p-6" role="status">
-      Loading the console…
-    </p>
   );
 }

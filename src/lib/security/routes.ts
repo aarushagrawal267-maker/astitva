@@ -21,6 +21,8 @@ const underAny = (pathname: string, prefixes: readonly string[]) => prefixes.som
  * their layouts read the session (or the route reads a token/search params), so they always render
  * per request and Next stamps the nonce on its scripts. A page added under one of these prefixes
  * MUST stay dynamic (session guard, `await connection()`), otherwise it will not hydrate.
+ * Applied only when BACKEND_ENABLED=1; FRONTEND-ONLY MODE uses the static policy everywhere (see
+ * `documentScriptMode` below).
  */
 export const NONCE_ROUTE_PREFIXES = [
   "/admin",
@@ -41,6 +43,28 @@ function isVerifyCode(pathname: string): boolean {
 
 export function usesNonce(pathname: string): boolean {
   return underAny(pathname, NONCE_ROUTE_PREFIXES) || isVerifyCode(pathname);
+}
+
+/**
+ * Which CSP script mode a document gets, given the build mode (config.ts `backendEnabled`).
+ *
+ * FRONTEND-ONLY MODE (BACKEND_ENABLED unset, the current build): always "static". None of the
+ * nonce routes renders per request in this build: /bag, /checkout and /account are client-side
+ * demo previews with no session guard, and /search and /verify/<code> read searchParams/params
+ * inside <Suspense>, so with Cache Components (Partial Prerendering) they are served from a
+ * prerendered static shell. Next can only stamp a nonce on scripts it renders for a request; the
+ * shell's inline bootstrap and Flight scripts would carry none and a nonce policy would block them,
+ * so hydration would fail (node_modules/next/dist/docs/app/guides/content-security-policy.md,
+ * "Static vs Dynamic Rendering with CSP": PPR is incompatible with nonces). The static policy is
+ * the same one every catalogue and editorial page already uses (csp.ts).
+ *
+ * Full build (BACKEND_ENABLED=1): "nonce" on NONCE_ROUTE_PREFIXES and /verify/<code>, which must
+ * then render entirely per request (session guard or `await connection()` in the layout, outside
+ * any Suspense boundary). Before turning the flag on, check each of these routes hydrates under
+ * the nonce policy in a production build (`next build && next start`).
+ */
+export function documentScriptMode(pathname: string, backendEnabled: boolean): "nonce" | "static" {
+  return backendEnabled && usesNonce(pathname) ? "nonce" : "static";
 }
 
 /** JSON and webhook endpoints. HTML served from /api (the test payment gateway) is a document. */
@@ -127,6 +151,24 @@ export const STAFF_SESSION_COOKIE = "__Host-astitva_staff";
  * Returns the sign-in path to redirect to, or null.
  */
 export function signInRedirectFor(pathname: string, cookieNames: ReadonlySet<string>): string | null {
+  return coarseSignInRedirect(pathname, cookieNames);
+}
+
+/**
+ * The proxy's entry point for the coarse sign-in redirect. FRONTEND-ONLY MODE (BACKEND_ENABLED
+ * unset): never redirects. /account is a public demo preview with no session, and /admin is the
+ * honest "coming with the backend" page; there is no sign-in to send anyone to. The full build
+ * (BACKEND_ENABLED=1) restores the redirect for /account and /admin.
+ */
+export function signInRedirectForMode(
+  pathname: string,
+  cookieNames: ReadonlySet<string>,
+  backendEnabled: boolean,
+): string | null {
+  return backendEnabled ? coarseSignInRedirect(pathname, cookieNames) : null;
+}
+
+function coarseSignInRedirect(pathname: string, cookieNames: ReadonlySet<string>): string | null {
   if (underPrefix(pathname, "/admin")) {
     if (underPrefix(pathname, "/admin/login")) return null;
     return cookieNames.has(STAFF_SESSION_COOKIE) ? null : "/admin/login";

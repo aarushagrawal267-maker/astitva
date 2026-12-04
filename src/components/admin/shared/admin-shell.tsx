@@ -13,9 +13,10 @@ export interface AdminShellStaff {
 export interface AdminShellProps {
   /** Already filtered to the actor's permissions (filterAdminNav). */
   nav: readonly AdminNavGroup[];
-  staff: AdminShellStaff;
+  /** The signed-in person. Omitted when nobody can sign in yet (FRONTEND-ONLY MODE preview). */
+  staff?: AdminShellStaff | undefined;
   /** The sign-out control (a form posting to the staff logout action). */
-  signOut: ReactNode;
+  signOut?: ReactNode;
   children: ReactNode;
 }
 
@@ -34,13 +35,20 @@ export function AdminShell({ nav, staff, signOut, children }: AdminShellProps) {
           ASTITVA <span className="admin-muted font-sans text-small font-normal">Console</span>
         </NextLink>
         <div className="ms-auto flex items-center gap-3">
-          <CommandPalette nav={nav} />
-          <p className="hidden text-end leading-tight md:block" data-staff-identity="">
-            <span className="block font-medium">{staff.name}</span>
-            <span className="admin-muted block text-caption">
-              {roleLabel(staff.role)} · {staff.email}
-            </span>
-          </p>
+          {/* The palette also jumps to module screens by identifier; without a signed-in person there are none. */}
+          {staff ? <CommandPalette nav={nav} /> : null}
+          {staff ? (
+            <p className="hidden text-end leading-tight md:block" data-staff-identity="">
+              <span className="block font-medium">{staff.name}</span>
+              <span className="admin-muted block text-caption">
+                {roleLabel(staff.role)} · {staff.email}
+              </span>
+            </p>
+          ) : (
+            <p className="admin-muted hidden text-end leading-tight md:block" data-staff-identity="none">
+              Preview · no staff sign-in yet
+            </p>
+          )}
           {signOut}
         </div>
       </header>

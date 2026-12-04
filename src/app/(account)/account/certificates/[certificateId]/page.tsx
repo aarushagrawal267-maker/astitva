@@ -39,11 +39,11 @@ export default async function CertificatePage({ params }: { params: Params }) {
         </div>
         <dl className="grid gap-6 border-t border-line pt-8 sm:grid-cols-2">
           {[
+            ["Serial", c.serial],
             ["Craft", c.craft],
-            ["Made by", `${c.maker}, ${c.makerDistrict}`],
+            ["Made by", `${c.maker} (${c.makerDistrict})`],
             ["Materials", c.materials.join(", ")],
             ["Made", c.madeBetween],
-            ["Handwork", `About ${c.hoursOfHandwork} hours`],
             ["Signed", formatDate(c.signedOn)],
           ].map(([k, v]) => (
             <div key={k}>
@@ -54,7 +54,8 @@ export default async function CertificatePage({ params }: { params: Params }) {
         </dl>
       </article>
       <p className="type-small text-text-muted">
-        Anyone can check a certificate at <Link href={`/verify?code=${c.code}`}>the verification page</Link> with its code.
+        Anyone can check a certificate at <Link href={`/verify/${c.code}`}>the verification page</Link> with its code.{" "}
+        <Link href={`/piece/${c.pieceSlug}`}>See the piece</Link>.
       </p>
     </div>
   );

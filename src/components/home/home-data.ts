@@ -7,9 +7,9 @@
  * No maker is named; demo makers carry house labels only. No figure is typed into copy: the fair-pay
  * share is computed from the anchor's cost ledger, the room size from model manifests.
  */
-import { getCrafts, getJournal, getMakers, getPieces } from "@/content";
+import { DEMO_SERIAL_CRAFT_CODE, DEMO_SERIAL_YEAR, demoSerial, getCrafts, getJournal, getMakers, getPieces } from "@/content";
 import type { Craft, JournalPost, Maker, Piece } from "@/content/types";
-import { creationSerial, isCraftCode } from "@/lib/ids";
+import { creationSerial } from "@/lib/ids";
 
 export type HomeMode = "house" | "biography";
 
@@ -42,6 +42,7 @@ export interface SutraRecord {
   piece: Piece;
   craft: Craft;
   maker: Maker | null;
+  /** Demo creation serial, "AST-DEMO-{YYYY}-{NNNNN}" (the DEMO craft code labels it). */
   serial: string;
   editionLabel: string;
   /** Days of making, derived from the lead time of the sample record. */
@@ -81,18 +82,13 @@ export function leadLabel(piece: Piece): string {
   return `Made to order, ${a}–${b} weeks`;
 }
 
-function craftCode(craft: Craft): string {
-  const letters = craft.slug.replace(/[^a-z]/gi, "").toUpperCase();
-  const code = letters.slice(0, 3);
-  return isCraftCode(code) ? code : "DEM";
-}
-
-function sampleSerial(craft: Craft): string {
-  try {
-    return creationSerial(craftCode(craft), 2026, 412);
-  } catch {
-    return "AST-DEM-2026-00412";
-  }
+/**
+ * The sample record's serial: src/lib/ids creationSerial format with the craft slot set to DEMO
+ * ("AST-DEMO-2026-00001"), so it reads as a demonstration wherever it is printed. It is the same
+ * serial the piece's demo certificate shows on /verify.
+ */
+function sampleSerial(piece: Piece): string {
+  return demoSerial(piece.slug) ?? creationSerial(DEMO_SERIAL_CRAFT_CODE, DEMO_SERIAL_YEAR, 1);
 }
 
 function fairPay(piece: Piece): number | null {
@@ -147,7 +143,7 @@ export async function loadHome(): Promise<HomeModel> {
         piece: anchorPiece,
         craft,
         maker: makerMap.get(anchorPiece.makerSlug) ?? null,
-        serial: sampleSerial(craft),
+        serial: sampleSerial(anchorPiece),
         editionLabel: editionLabel(anchorPiece),
         makingDays: anchorPiece.leadWeeks[0] * 7,
         fairPayPercent: fairPay(anchorPiece),

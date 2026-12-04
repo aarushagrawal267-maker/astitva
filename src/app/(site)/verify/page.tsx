@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { DemoRibbon, Link } from "@/components/ui";
-import { VerifyForm, DEMO_STATUS_CODES, checkCharFor, formatCode, normaliseCode } from "@/components/provenance";
-import { demoCertificateCodes } from "@/content";
+import { VerifyForm, checkCharFor, formatCode, normaliseCode } from "@/components/provenance";
+import { demoCertificateCodes, demoStatusCertificates } from "@/content";
+import { formatPublicCode, parsePublicCode } from "@/lib/ids";
 import "@/components/provenance/provenance.css";
 
 export const metadata: Metadata = {
@@ -17,19 +18,22 @@ async function Redirector({ searchParams }: { searchParams: Promise<{ code?: str
   const sp = await searchParams;
   const raw = Array.isArray(sp.code) ? sp.code[0] : sp.code;
   if (raw && raw.trim()) {
+    const parsed = parsePublicCode(raw);
     const upper = raw.trim().toUpperCase().replace(/\s+/g, "");
-    const target = /^AST1-DEMO-/.test(upper) ? upper : formatCode(normaliseCode(upper)) || upper;
+    const target = parsed.ok ? formatPublicCode(parsed.code) : formatCode(normaliseCode(upper)) || upper;
     redirect(`/verify/${encodeURIComponent(target)}`);
   }
   return null;
 }
 
+const STATUS_LABEL = { SUPERSEDED: "Replaced", SUSPENDED: "Under review", REVOKED: "Withdrawn" } as const;
+
 const notFoundDemo = (() => { const body = "7QX4M2K9TR3B"; return formatCode(body + (checkCharFor(body) ?? "0")); })();
 
 export default function VerifyPage({ searchParams }: { searchParams: Promise<{ code?: string | string[] }> }) {
   const samples: [string, string][] = [
-    [demoCertificateCodes[0] ?? "AST1-DEMO-0001-7", "Demonstration certificate"],
-    ...Object.entries(DEMO_STATUS_CODES).map(([c, v]) => [c, v.state === "SUPERSEDED" ? "Replaced" : v.state === "SUSPENDED" ? "Under review" : "Withdrawn"] as [string, string]),
+    ...demoCertificateCodes.slice(0, 1).map((c) => [c, "Demonstration certificate"] as [string, string]),
+    ...demoStatusCertificates.map(({ code, status }) => [code, STATUS_LABEL[status]] as [string, string]),
     [notFoundDemo, "Not in the register"],
     ["7QX4-M2K9-TR3B-Z", "Mistyped"],
   ];

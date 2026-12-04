@@ -1,37 +1,40 @@
-/** Certificate publicCode helpers (§14.2): 12 Crockford base32 chars + 1 mod-37 check char. Pure; safe on server and client. */
-const ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
-const CHECK = ALPHABET + "*~$=U";
+/**
+ * Certificate publicCode helpers for the verify UI (§14.2, §5B.12). Thin wrappers over src/lib/ids,
+ * the single implementation of the code format (12 Crockford base32 characters + 1 Luhn mod 32
+ * check character). Pure; safe on server and client.
+ */
+import {
+  crockfordCheckCharacter, isCrockford, normalizeCrockford, normalizeOrderNumber, parseCreationSerial, parsePublicCode,
+  PUBLIC_CODE_LENGTH, PUBLIC_CODE_RANDOM_LENGTH,
+} from "@/lib/ids";
 
 export type CodeShape = "empty" | "partial" | "valid" | "mistyped" | "serial" | "order";
 
 /** Uppercase, drop separators, read I/L as 1 and O as 0 (§5B.12). */
 export function normaliseCode(input: string): string {
-  return input.toUpperCase().replace(/[\s-]/g, "").replace(/[IL]/g, "1").replace(/O/g, "0");
+  return normalizeCrockford(input);
 }
 
+/** Check character for a 12-character body, or null if the body is not Crockford base32. */
 export function checkCharFor(body: string): string | null {
-  let n = 0;
-  for (const ch of body) {
-    const v = ALPHABET.indexOf(ch);
-    if (v < 0) return null;
-    n = (n * 32 + v) % 37;
-  }
-  return CHECK[n] ?? null;
+  return body.length > 0 && isCrockford(body) ? crockfordCheckCharacter(body) : null;
 }
 
+/** Display grouping XXXX-XXXX-XXXX-X for a normalised (possibly partial) code. */
 export function formatCode(norm: string): string {
-  return [norm.slice(0, 4), norm.slice(4, 8), norm.slice(8, 12), norm.slice(12, 13)].filter(Boolean).join("-");
+  return [norm.slice(0, 4), norm.slice(4, 8), norm.slice(8, 12), norm.slice(12, PUBLIC_CODE_LENGTH)].filter(Boolean).join("-");
 }
 
 export function classifyCode(raw: string): CodeShape {
-  const t = raw.trim().toUpperCase();
+  const t = raw.trim();
   if (!t) return "empty";
-  if (/^AST-[A-Z]{2,5}-\d{4}-\d{5}$/.test(t)) return "serial";
-  if (/^AST-[0-9A-Z]{8}$/.test(t)) return "order";
+  if (parseCreationSerial(t)) return "serial";
+  if (normalizeOrderNumber(t)) return "order";
+  const parsed = parsePublicCode(t);
+  if (parsed.ok) return "valid";
   const n = normaliseCode(t);
-  if (n.length < 13) return /^[0-9A-Z]*$/.test(n) ? "partial" : "mistyped";
-  if (n.length > 13) return "mistyped";
-  return checkCharFor(n.slice(0, 12)) === n[12] ? "valid" : "mistyped";
+  if (parsed.reason === "LENGTH" && n.length <= PUBLIC_CODE_RANDOM_LENGTH) return "partial";
+  return "mistyped";
 }
 
 export const HELP: Record<"mistyped" | "serial" | "order", string> = {
