@@ -3,6 +3,7 @@
  * everywhere. Re-exported here so existing catalogue imports keep working.
  */
 import type { Piece } from "@/content/types";
+import "./catalogue.css";
 
 export { PieceCard, type PieceCardProps } from "@/components/system/piece-card";
 

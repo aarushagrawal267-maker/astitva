@@ -1,8 +1,9 @@
 /*
  * ASTITVA design foundation. Imported once, after Tailwind, from src/app/globals.css.
- * Order: tokens (generated) → base elements → layout utilities → component language.
+ * Order: tokens (generated) → base elements → layout utilities → component language → page system.
  */
 @import "./tokens/tokens.css";
 @import "./base.css";
 @import "./layout.css";
 @import "./components.css";
+@import "./system.css";

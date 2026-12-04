@@ -6,7 +6,6 @@
 import NextLink from "next/link";
 import { useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from "react";
 import { searchAll } from "@/content";
-import { DemoBadge } from "@/components/ui/demo-badge";
 import { withBasePath } from "@/lib/asset";
 import { SearchGlyph } from "./shell-icons";
 
@@ -39,7 +38,7 @@ function normalise(raw: unknown): Hit[] {
   return [];
 }
 
-export function SearchOverlay({ compact = false }: { compact?: boolean }) {
+export function SearchOverlay() {
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const [q, setQ] = useState("");
@@ -74,9 +73,13 @@ export function SearchOverlay({ compact = false }: { compact?: boolean }) {
 
   return (
     <>
-      <button type="button" className="hdr-control" aria-haspopup="dialog" aria-label={compact ? "Search" : undefined} onClick={open} data-search-trigger="">
-        <SearchGlyph />
-        {compact ? null : <span className="hdr-desktop">Search</span>}
+      <button type="button" className="hdr-util" aria-haspopup="dialog" aria-label="Search" onClick={open} data-search-trigger="">
+        <span className="hdr-util__icon" aria-hidden="true">
+          <SearchGlyph />
+        </span>
+        <span className="hdr-util__word" aria-hidden="true">
+          Search
+        </span>
       </button>
       <dialog ref={dialog} className="search-overlay" aria-labelledby={titleId} onClose={() => setQ("")}>
         <div className="search-overlay__inner container-content">
@@ -112,7 +115,7 @@ export function SearchOverlay({ compact = false }: { compact?: boolean }) {
                   {list.map((h) => (
                     <li key={h.href}>
                       <NextLink href={h.href} prefetch={false} className="search-overlay__hit" onClick={close}>
-                        <span className="font-serif">{h.title}</span> <DemoBadge />
+                        <span className="font-serif">{h.title}</span>
                         {h.meta ? <span className="type-small block text-teak">{h.meta}</span> : null}
                       </NextLink>
                     </li>

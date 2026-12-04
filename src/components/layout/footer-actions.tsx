@@ -1,10 +1,10 @@
 "use client";
 
-/** Footer client islands (§4.7.1): "Return to top" and "Cookie settings". */
+/** Footer client islands: "Return to top" and "Cookie settings". */
 import { shellCopy } from "@/messages/en/shell";
 import { SHELL_EVENTS } from "./route-state";
 
-export function ReturnToTop() {
+export function ReturnToTop({ className }: { className?: string }) {
   const onClick = () => {
     const calm = document.documentElement.getAttribute("data-motion") === "reduced";
     window.scrollTo({ top: 0, behavior: calm ? "instant" : "smooth" });
@@ -15,15 +15,15 @@ export function ReturnToTop() {
     }
   };
   return (
-    <button type="button" onClick={onClick}>
+    <button type="button" className={className} onClick={onClick}>
       {shellCopy.returnToTop}
     </button>
   );
 }
 
-export function CookieSettingsButton() {
+export function CookieSettingsButton({ className }: { className?: string }) {
   return (
-    <button type="button" onClick={() => window.dispatchEvent(new CustomEvent(SHELL_EVENTS.openConsent))}>
+    <button type="button" className={className} onClick={() => window.dispatchEvent(new CustomEvent(SHELL_EVENTS.openConsent))}>
       {shellCopy.cookieSettings}
     </button>
   );

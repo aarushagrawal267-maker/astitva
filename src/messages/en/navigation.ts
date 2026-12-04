@@ -1,149 +1,120 @@
 /**
- * Default navigation (§4.1, §4.2, §4.7) used until the navigation module supplies curated data from
- * Craft, Collection and the ContentPage `navigation` block. It carries the route skeleton of §2 only:
- * no crafts, collections, makers, counts or plates are invented. Lists that need records show an honest
- * empty line instead.
+ * The site's navigation, in one place (docs/build/RESTRUCTURE_PLAN.md §1 and §3).
  *
- * Copy follows §5B.17: literal, quiet, sentence case, verb first, no banned words.
+ * Top navigation, in this order: Home · Collection · Crafts · Makers · 3D Viewing Room · About Us ·
+ * Contact Us. Dropdowns are simple aligned text lists: no images, no badges, no descriptions. The
+ * Collection and Crafts lists are filled from the content layer by components/layout/content-nav.ts;
+ * here they hold only their landing link, so nothing is invented.
+ *
+ * Footer: four columns (Shop, About Us, Client care, Legal). Every link points at a route that exists.
+ * Copy is literal and quiet, sentence case.
  */
 import type { FooterColumn, NavItem, NavLink, SellerInfo, SiteNavigation } from "@/components/layout/types";
 
-export interface DefaultNavigationOptions {
-  /** The Viewing Room is listed only while the room is open (§3.28 opening condition). */
-  viewingRoomOpen?: boolean;
-}
-
-const verifyLink: NavLink = { label: "Verify a piece", href: "/verify", description: "Check a certificate by its code." };
-
-const houseLinks: NavLink[] = [
-  { label: "Our story", href: "/house", description: "Who we are, and why the house works slowly." },
-  { label: "How we work", href: "/house/model", description: "How made to order works and how a price is built." },
-  { label: "Maker Charter", href: "/house/charter", description: "What the house commits to every maker." },
-  { label: "Impact", href: "/impact", description: "Reported only from recorded data, with the method." },
-  { label: "Authenticity", href: "/authenticity", description: "How serials and signed certificates work." },
-  { label: "Journal", href: "/journal", description: "Makers, crafts, regions and care.", matchPrefix: true },
+export const aboutLinks: NavLink[] = [
+  { label: "Our story", href: "/about" },
+  { label: "How we work", href: "/house/model" },
+  { label: "Maker Charter", href: "/house/charter" },
+  { label: "Authenticity", href: "/authenticity" },
+  { label: "Impact", href: "/impact" },
+  { label: "Journal", href: "/journal", matchPrefix: true },
 ];
 
-const commissionLinks: NavLink[] = [
-  { label: "Bespoke", href: "/bespoke", description: "A piece made by a master to your brief." },
-  { label: "Gifting", href: "/gifting", description: "Pieces for occasions, and for companies." },
-  { label: "Trade", href: "/trade", description: "For hotels, restaurants, designers and architects." },
+export const contactLinks: NavLink[] = [
+  { label: "Contact", href: "/contact" },
+  { label: "Bespoke commissions", href: "/bespoke" },
+  { label: "Gifting", href: "/gifting" },
+  { label: "Trade & interiors", href: "/trade" },
+  { label: "Verify a piece", href: "/verify", matchPrefix: true },
 ];
 
-export function defaultPrimaryNavigation({ viewingRoomOpen = false }: DefaultNavigationOptions = {}): NavItem[] {
-  const items: NavItem[] = [
+export function defaultPrimaryNavigation(): NavItem[] {
+  return [
+    { kind: "link", id: "home", label: "Home", href: "/", section: ["/"] },
+    {
+      kind: "menu",
+      id: "collection",
+      label: "Collection",
+      href: "/collections",
+      section: ["/collections", "/piece"],
+      links: [{ label: "All pieces", href: "/collections" }],
+    },
     {
       kind: "menu",
       id: "crafts",
-      label: "The Crafts",
+      label: "Crafts",
       href: "/crafts",
-      landing: { label: "Open the Craft Atlas", href: "/crafts" },
-      layout: "families",
-      groups: [],
-      emptyText: "The crafts of the house are being documented. Each appears here once its makers and their work are on record.",
+      section: ["/crafts"],
+      links: [{ label: "All crafts", href: "/crafts" }],
     },
-    { kind: "link", id: "makers", label: "The Makers", href: "/artisans" },
+    { kind: "link", id: "makers", label: "Makers", href: "/artisans", section: ["/artisans"] },
     {
-      kind: "menu",
-      id: "pieces",
-      label: "Pieces",
-      href: "/collections",
-      landing: { label: "All collections", href: "/collections" },
-      layout: "list",
-      groups: [
-        {
-          heading: "Collections",
-          links: [],
-          emptyText: "Collections appear here when the first pieces are published.",
-        },
-        {
-          heading: "By kind",
-          links: [
-            { label: "Made to order", href: "/collections/all?kind=made-to-order" },
-            { label: "Limited edition", href: "/collections/all?kind=limited-edition" },
-            { label: "One of a kind", href: "/collections/all?kind=one-of-a-kind" },
-          ],
-        },
-      ],
-    },
-  ];
-  if (viewingRoomOpen) {
-    items.push({
       kind: "link",
       id: "viewing-room",
-      label: "The Viewing Room",
+      label: "3D Viewing Room",
       href: "/viewing-room",
-      description: "Pieces in 3D in a heritage room",
-    });
-  }
-  items.push(
-    {
-      kind: "menu",
-      id: "commission",
-      label: "Commission",
-      href: "/bespoke",
-      landing: { label: "Speak to us", href: "/contact" },
-      layout: "described",
-      groups: [{ heading: "Commission", links: commissionLinks }],
+      section: ["/viewing-room"],
+      mark: "3D",
     },
     {
       kind: "menu",
-      id: "house",
-      label: "The House",
-      href: "/house",
-      landing: { label: "About the house", href: "/house" },
-      layout: "described",
-      groups: [{ heading: "The House", links: houseLinks }],
-      extraLinks: [verifyLink],
+      id: "about",
+      label: "About Us",
+      href: "/about",
+      section: ["/about", "/house", "/authenticity", "/impact", "/journal"],
+      links: aboutLinks,
+      expandOnMobile: true,
     },
-  );
-  return items;
+    {
+      kind: "menu",
+      id: "contact",
+      label: "Contact Us",
+      href: "/contact",
+      section: ["/contact", "/bespoke", "/gifting", "/trade", "/verify"],
+      links: contactLinks,
+      expandOnMobile: true,
+    },
+  ];
 }
 
-export function defaultFooterColumns({ viewingRoomOpen = false }: DefaultNavigationOptions = {}): FooterColumn[] {
-  const discover: NavLink[] = [
-    { label: "Craft Atlas", href: "/crafts" },
-    { label: "Makers", href: "/artisans" },
-    { label: "Collections", href: "/collections" },
-  ];
-  if (viewingRoomOpen) discover.push({ label: "The Viewing Room", href: "/viewing-room" });
-  discover.push({ label: "Search", href: "/search" });
-
+export function defaultFooterColumns(): FooterColumn[] {
   return [
     {
-      id: "house",
-      heading: "The House",
+      id: "shop",
+      heading: "Shop",
       links: [
-        { label: "Story", href: "/house" },
-        { label: "How we work", href: "/house/model" },
-        { label: "Maker Charter", href: "/house/charter" },
-        { label: "Impact", href: "/impact" },
-        { label: "Journal", href: "/journal" },
+        { label: "All pieces", href: "/collections" },
+        { label: "Crafts", href: "/crafts" },
+        { label: "Makers", href: "/artisans" },
+        { label: "3D Viewing Room", href: "/viewing-room" },
+        { label: "Bespoke commissions", href: "/bespoke" },
+        { label: "Gifting", href: "/gifting" },
+        { label: "Trade & interiors", href: "/trade" },
       ],
     },
-    { id: "discover", heading: "Discover", links: discover },
     {
-      id: "commission",
-      heading: "Commission",
+      id: "about",
+      heading: "About Us",
       links: [
-        { label: "Bespoke", href: "/bespoke" },
-        { label: "Gifting", href: "/gifting" },
-        { label: "Trade", href: "/trade" },
+        { label: "Our story", href: "/about" },
+        { label: "How we work", href: "/house/model" },
+        { label: "Maker Charter", href: "/house/charter" },
+        { label: "Authenticity", href: "/authenticity" },
+        { label: "Impact", href: "/impact" },
+        { label: "Journal", href: "/journal" },
         { label: "Artisan partnerships", href: "/partners" },
       ],
     },
     {
       id: "care",
       heading: "Client care",
-      alwaysOpen: true,
       links: [
-        { label: "Contact", href: "/contact" },
-        { label: "FAQ", href: "/faq" },
-        { label: "Care", href: "/care" },
-        { label: "Shipping", href: "/legal/shipping" },
-        { label: "Returns & cancellations", href: "/legal/returns-and-cancellations" },
+        { label: "Contact Us", href: "/contact" },
+        { label: "Questions and answers", href: "/faq" },
+        { label: "Caring for your piece", href: "/care" },
         { label: "Track an order", href: "/track" },
         { label: "Verify a piece", href: "/verify" },
+        { label: "Search", href: "/search" },
       ],
     },
     {
@@ -151,20 +122,18 @@ export function defaultFooterColumns({ viewingRoomOpen = false }: DefaultNavigat
       heading: "Legal",
       withPreferenceControls: true,
       links: [
-        { label: "Terms of use", href: "/legal/terms" },
-        { label: "Terms of sale", href: "/legal/terms-of-sale" },
-        { label: "Privacy", href: "/legal/privacy" },
-        { label: "Cookies", href: "/legal/cookies" },
-        { label: "Accessibility", href: "/legal/accessibility" },
-        { label: "Grievance officer", href: "/legal/grievance" },
+        { label: "Legal overview", href: "/legal" },
+        { label: "Terms of sale", href: "/legal/terms" },
+        { label: "Privacy notice", href: "/legal/privacy" },
+        { label: "Cookie notice", href: "/legal/cookies" },
       ],
     },
   ];
 }
 
 /**
- * Seller details are confirmed by legal counsel and the CA before launch (§4.7) and then come from
- * Setting. Until then the fields show the house placeholder grammar, never invented values.
+ * Seller details are confirmed by legal counsel and the CA before launch and then come from Setting.
+ * Until then the fields show the house placeholder grammar, never invented values.
  */
 export const placeholderSeller: SellerInfo = {
   legalName: "[Legal entity name]",
@@ -172,25 +141,30 @@ export const placeholderSeller: SellerInfo = {
   customerCare: "[Customer care email and telephone]",
   grievanceOfficer: "[Grievance officer name]",
   grievanceContact: "[Grievance officer contact]",
+  gstin: "[GSTIN]",
 };
 
-export function defaultNavigation(options: DefaultNavigationOptions = {}): SiteNavigation {
+export function defaultNavigation(): SiteNavigation {
   return {
-    primary: defaultPrimaryNavigation(options),
-    footer: defaultFooterColumns(options),
-    mobileSecondary: [verifyLink, { label: "Contact", href: "/contact" }],
+    primary: defaultPrimaryNavigation(),
+    footer: defaultFooterColumns(),
+    mobileSecondary: [
+      { label: "Account", href: "/account", matchPrefix: true },
+      { label: "Verify a piece", href: "/verify", matchPrefix: true },
+    ],
     seller: placeholderSeller,
   };
 }
 
-/** Signed-out account menu (§4.6). The signed-in menu comes from the identity module after hydration. */
+/** Signed-out account menu. The signed-in menu comes from the identity module after hydration. */
 export const signedOutAccountLinks: NavLink[] = [
   { label: "Sign in", href: "/login" },
   { label: "Create account", href: "/register" },
+  { label: "Your account", href: "/account" },
   { label: "Track an order", href: "/track" },
 ];
 
-/** Signed-in account menu labels and routes (§4.6); routes are unchanged from §2.5. */
+/** Signed-in account menu labels and routes; routes are unchanged. */
 export const signedInAccountLinks: NavLink[] = [
   { label: "Overview", href: "/account" },
   { label: "Your pieces", href: "/account/orders", matchPrefix: true },
