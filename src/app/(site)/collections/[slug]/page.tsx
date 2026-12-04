@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getCollection, getCollections, getCrafts, getJournal, getMakers, getPieces, viewingRoomHang } from "@/content";
-import type { Piece } from "@/content/types";
+import type { Collection, Piece } from "@/content/types";
 import { Button, Container, DemoBadge, DemoRibbon } from "@/components/ui";
 import { ListingView } from "@/components/catalogue";
 import "@/components/catalogue/catalogue.css";
@@ -11,7 +11,7 @@ import "@/components/catalogue/catalogue.css";
 type Params = Promise<{ slug: string }>;
 type SP = Promise<Record<string, string | string[] | undefined>>;
 
-const ALL = { slug: "all", title: "Every piece", summary: "Every piece the house can commission today, from every master and every region.", isDemo: true as const };
+const ALL: Collection = { pieceSlugs: [], slug: "all", title: "Every piece", summary: "Every piece the house can commission today, from every master and every region.", isDemo: true };
 
 export async function generateStaticParams() {
   return [{ slug: "all" }, ...(await getCollections()).map((c) => ({ slug: c.slug }))];
@@ -27,11 +27,11 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 export default async function CollectionPage({ params, searchParams }: { params: Params; searchParams: SP }) {
   const { slug } = await params;
   const isAll = slug === "all";
-  const collection = isAll ? ALL : await getCollection(slug);
+  const collection: Collection | null = isAll ? ALL : await getCollection(slug);
   if (!collection) notFound();
   const [all, crafts, makers, journal] = await Promise.all([getPieces(), getCrafts(), getMakers(), getJournal()]);
   const bySlug = new Map(all.map((p) => [p.slug, p]));
-  const pieces: Piece[] = isAll ? all : (collection as { pieceSlugs: string[] }).pieceSlugs.map((s) => bySlug.get(s)).filter((p): p is Piece => Boolean(p));
+  const pieces: Piece[] = isAll ? all : collection.pieceSlugs.map((s) => bySlug.get(s)).filter((p): p is Piece => Boolean(p));
   const hero = pieces[0];
   const craftMap = new Map(crafts.map((c) => [c.slug, c]));
   const makerCount = new Set(pieces.map((p) => p.makerSlug)).size;

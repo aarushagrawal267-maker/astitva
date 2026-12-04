@@ -4,8 +4,9 @@ import { RegisterForm } from "@/components/account/register-form";
 
 export const metadata: Metadata = { title: "Create an account" };
 
-// Turnstile renders only when a site key is configured (inlined at build time).
-const turnstileSiteKey = process.env["NEXT_PUBLIC_TURNSTILE_SITE_KEY"] || undefined;
+// Preview: nothing is submitted to a server, so the Turnstile widget is not loaded. Pass the site key
+// (NEXT_PUBLIC_TURNSTILE_SITE_KEY) here once the identity Server Actions verify it.
+const turnstileSiteKey: string | undefined = undefined;
 
 export default function RegisterPage() {
   return (

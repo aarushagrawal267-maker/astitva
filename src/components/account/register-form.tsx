@@ -5,7 +5,7 @@ import { Field } from "@/components/ui/field";
 import { AlertIcon } from "@/components/ui/icons";
 import { Input } from "@/components/ui/input";
 import { Link } from "@/components/ui/link";
-import { FormMessage, PasswordField, SubmitButton } from "./form-parts";
+import { FormMessage, PreviewNote, PasswordField, SubmitButton } from "./form-parts";
 import { SentNotice } from "./sent-notice";
 import { Turnstile } from "./turnstile";
 import { previewRegister, PREVIEW_LABEL } from "./preview-actions";
@@ -22,9 +22,15 @@ export function RegisterForm({ turnstileSiteKey }: { turnstileSiteKey: string | 
 
   if (form.state.status === "success") {
     return (
-      <SentNotice heading="Confirm your email">
-        {form.state.message ??
-          "We have sent a link to confirm your email address. It works once and lasts 24 hours. If it does not arrive within a few minutes, look in your spam folder."}
+      <SentNotice
+        heading="Details accepted"
+        action={
+          <Link href="/account" variant="standalone">
+            See the demonstration account
+          </Link>
+        }
+      >
+        {form.state.message}
       </SentNotice>
     );
   }
@@ -38,6 +44,7 @@ export function RegisterForm({ turnstileSiteKey }: { turnstileSiteKey: string | 
         Your details
       </h2>
       <FormMessage status={form.state.status} message={form.message} id={form.messageId} />
+      <PreviewNote>{PREVIEW_LABEL}. Your details are checked here and not sent or stored.</PreviewNote>
       <Field label="Name" hint="As you would like the house to address you." error={form.errorFor(FIELD.name)} required>
         <Input name={FIELD.name} autoComplete="name" maxLength={NAME_MAX} />
       </Field>

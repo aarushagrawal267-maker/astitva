@@ -3,7 +3,8 @@
 import { Link } from "@/components/ui/link";
 import { FormMessage, SubmitButton } from "./form-parts";
 import { SentNotice } from "./sent-notice";
-import { useAuthForm, type AuthAction } from "./use-auth-form";
+import { previewConfirmEmail } from "./preview-actions";
+import { useAuthForm } from "./use-auth-form";
 import { FIELD } from "./validation";
 
 const noChecks = () => ({});
@@ -12,20 +13,20 @@ const noChecks = () => ({});
  * The EMAIL_VERIFY landing (§3.21). Opening the link only shows this button: the token is consumed by
  * POST (§10.2), so a mail scanner that follows the link cannot use it up.
  */
-export function ConfirmEmailForm({ token, action }: { token: string; action: AuthAction }) {
-  const form = useAuthForm(action, noChecks);
+export function ConfirmEmailForm({ token }: { token: string }) {
+  const form = useAuthForm(previewConfirmEmail, noChecks);
 
   if (form.state.status === "success") {
     return (
       <SentNotice
-        heading="Your email is confirmed"
+        heading="Confirmation received"
         action={
           <Link href="/account" variant="standalone">
             Go to your account
           </Link>
         }
       >
-        {form.state.message ?? "Thank you. Your certificates and privacy requests are now open to you."}
+        {form.state.message}
       </SentNotice>
     );
   }
@@ -42,7 +43,7 @@ export function ConfirmEmailForm({ token, action }: { token: string; action: Aut
           <Link href="/login" variant="inline">
             sign in
           </Link>
-          . Otherwise sign in and request a fresh link from your account.
+          .
         </p>
       ) : null}
       <input type="hidden" name={FIELD.token} value={token} />

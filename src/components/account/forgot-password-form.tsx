@@ -3,7 +3,7 @@
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Link } from "@/components/ui/link";
-import { FormMessage, SubmitButton } from "./form-parts";
+import { FormMessage, PreviewNote, SubmitButton } from "./form-parts";
 import { SentNotice } from "./sent-notice";
 import { Turnstile } from "./turnstile";
 import { previewForgotPassword, PREVIEW_LABEL } from "./preview-actions";
@@ -20,7 +20,7 @@ export function ForgotPasswordForm({ turnstileSiteKey }: { turnstileSiteKey: str
   if (form.state.status === "success") {
     return (
       <SentNotice
-        heading="Check your email"
+        heading="Link requested"
         action={
           <Link href="/login" variant="standalone">
             Return to sign in
@@ -38,6 +38,7 @@ export function ForgotPasswordForm({ turnstileSiteKey }: { turnstileSiteKey: str
         Request a reset link
       </h2>
       <FormMessage status={form.state.status} message={form.message} id={form.messageId} />
+      <PreviewNote>{PREVIEW_LABEL}. No email is sent.</PreviewNote>
       <Field label="Email" hint="The address you use to sign in." error={form.errorFor(FIELD.email)} required>
         <Input name={FIELD.email} type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} />
       </Field>

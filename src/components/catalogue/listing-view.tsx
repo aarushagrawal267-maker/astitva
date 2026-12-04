@@ -19,7 +19,7 @@ export interface ListingViewProps {
   /** Hang is allowed only on a curated collection; any refinement switches to Compare. */
   allowHang?: boolean;
   extendedFilters?: boolean;
-  hidden?: Record<string, string>;
+  hidden?: Record<string, string> | undefined;
 }
 
 export async function ListingView({ pieces, searchParams, path, allowHang = false, extendedFilters = false, hidden }: ListingViewProps) {

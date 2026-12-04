@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { PREVIEW_LABEL } from "./preview-actions";
 
 /**
  * What replaces a form once the house has sent an email (register, forgot password) or finished a
@@ -13,6 +14,9 @@ export function SentNotice({ heading, children, action }: { heading: string; chi
   }, []);
   return (
     <section aria-labelledby="sent-notice-heading" className="grid gap-4 border-t border-accent-line pt-6" data-testid="sent-notice">
+      <p className="type-label" data-testid="preview-label">
+        {PREVIEW_LABEL}
+      </p>
       <h2 id="sent-notice-heading" ref={headingRef} tabIndex={-1} className="type-h3 outline-offset-4">
         {heading}
       </h2>

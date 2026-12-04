@@ -4,7 +4,6 @@ import { ConfirmEmailForm } from "@/components/account/confirm-email-form";
 import { LinkProblem } from "@/components/account/link-problem";
 import { readToken } from "@/components/account/validation";
 import { Link } from "@/components/ui/link";
-import { confirmEmailAction } from "./actions";
 
 export const metadata: Metadata = {
   title: "Confirm your email",
@@ -19,7 +18,7 @@ export default async function ConfirmEmailPage({ searchParams }: { searchParams:
   return (
     <AuthFrame title="Confirm your email" lede="One step remains: confirm that this email address is yours.">
       {token ? (
-        <ConfirmEmailForm token={token} action={confirmEmailAction} />
+        <ConfirmEmailForm token={token} />
       ) : (
         <LinkProblem
           heading="This link is incomplete"

@@ -102,3 +102,12 @@ export function PasswordField({ label, name = "password", autoComplete, hint, er
     </Field>
   );
 }
+
+/** FRONTEND-ONLY MODE: every sign-in form says plainly that accounts are not live yet. */
+export function PreviewNote({ children }: { children: ReactNode }) {
+  return (
+    <p role="note" className="type-small text-text-muted" data-testid="preview-note">
+      {children}
+    </p>
+  );
+}

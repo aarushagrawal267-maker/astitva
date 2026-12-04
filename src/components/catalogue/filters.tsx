@@ -15,7 +15,7 @@ export interface FiltersProps {
   materials?: string[];
   extended?: boolean;
   /** Extra hidden fields to carry (e.g. the search query). */
-  hidden?: Record<string, string>;
+  hidden?: Record<string, string> | undefined;
 }
 
 function Group({ legend, children }: { legend: string; children: React.ReactNode }) {

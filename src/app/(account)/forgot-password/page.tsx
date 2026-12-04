@@ -4,7 +4,8 @@ import { ForgotPasswordForm } from "@/components/account/forgot-password-form";
 
 export const metadata: Metadata = { title: "Reset your password" };
 
-const turnstileSiteKey = process.env["NEXT_PUBLIC_TURNSTILE_SITE_KEY"] || undefined;
+// Preview: Turnstile is not loaded until a Server Action verifies it (pass NEXT_PUBLIC_TURNSTILE_SITE_KEY).
+const turnstileSiteKey: string | undefined = undefined;
 
 export default function ForgotPasswordPage() {
   return (

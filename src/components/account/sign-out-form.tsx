@@ -1,37 +1,27 @@
 "use client";
 
-import { useActionState } from "react";
-import { useFormStatus } from "react-dom";
-import { logoutAction } from "@/server/actions/auth";
+import { useRouter } from "next/navigation";
+import { useTransition } from "react";
 import { cn } from "@/lib/cn";
-import { IDLE_STATE } from "./use-auth-form";
 
-function SignOutButton({ className }: { className?: string | undefined }) {
-  const { pending } = useFormStatus();
-  return (
-    <button
-      type="submit"
-      className={cn("btn btn-text", className)}
-      aria-busy={pending || undefined}
-      aria-disabled={pending || undefined}
-      data-testid="sign-out"
-    >
-      {pending ? "Signing out…" : "Sign out"}
-    </button>
-  );
-}
-
-/** Sign out is a POST (no state-changing GET, §10.6); it works without JavaScript. */
+/**
+ * Sign out. FRONTEND-ONLY MODE: there is no session to end, so it returns to /login. When identity is
+ * wired this becomes a POST form (no state-changing GET, §10.6).
+ */
 export function SignOutForm({ className }: { className?: string }) {
-  const [state, formAction] = useActionState(logoutAction, IDLE_STATE);
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
   return (
-    <form action={formAction} className={className}>
-      <SignOutButton />
-      {state.status === "error" && state.message ? (
-        <p role="alert" className="type-small text-error">
-          {state.message}
-        </p>
-      ) : null}
-    </form>
+    <div className={className}>
+      <button
+        type="button"
+        className={cn("btn btn-text")}
+        aria-busy={pending || undefined}
+        data-testid="sign-out"
+        onClick={() => startTransition(() => router.push("/login"))}
+      >
+        {pending ? "Signing out…" : "Sign out"}
+      </button>
+    </div>
   );
 }

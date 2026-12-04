@@ -1,7 +1,7 @@
 "use client";
 
 import { Link } from "@/components/ui/link";
-import { FormMessage, PasswordField, SubmitButton } from "./form-parts";
+import { FormMessage, PreviewNote, PasswordField, SubmitButton } from "./form-parts";
 import { SentNotice } from "./sent-notice";
 import { previewResetPassword, PREVIEW_LABEL } from "./preview-actions";
 import { useAuthForm } from "./use-auth-form";
@@ -18,14 +18,14 @@ export function ResetPasswordForm({ token }: { token: string }) {
   if (form.state.status === "success") {
     return (
       <SentNotice
-        heading="Your password is set"
+        heading="New password accepted"
         action={
           <Link href="/login" variant="standalone">
             Sign in
           </Link>
         }
       >
-        {form.state.message ?? "You have been signed out on every device. Sign in with your new password."}
+        {form.state.message}
       </SentNotice>
     );
   }
@@ -42,6 +42,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
         message={tokenProblem ? (form.state.fieldErrors?.[FIELD.token]?.[0] ?? form.message) : form.message}
         id={form.messageId}
       />
+      <PreviewNote>{PREVIEW_LABEL}. Nothing is stored.</PreviewNote>
       {form.state.status === "error" && (tokenProblem || !form.state.fieldErrors) ? (
         <p className="type-small">
           Reset links work once and last 30 minutes.{" "}

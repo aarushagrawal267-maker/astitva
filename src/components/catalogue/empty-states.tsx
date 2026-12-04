@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Suggestion } from "./listing";
 
 /** Filters matching nothing (§3.3.2): one suggestion per active filter, then clear and bespoke. */
-export function NoMatches({ suggestions, hrefWithout, clearHref, craftSlug }: { suggestions: Suggestion[]; hrefWithout: (key: string) => string; clearHref: string; craftSlug?: string }) {
+export function NoMatches({ suggestions, hrefWithout, clearHref, craftSlug }: { suggestions: Suggestion[]; hrefWithout: (key: string) => string; clearHref: string; craftSlug?: string | undefined }) {
   return (
     <section className="cat-empty" aria-labelledby="no-matches">
       <h2 id="no-matches">No pieces match all of these choices.</h2>

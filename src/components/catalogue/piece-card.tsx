@@ -14,8 +14,8 @@ import { isInPrivateCollection, media3d } from "./listing";
 
 export interface PieceCardProps {
   piece: Piece;
-  craft?: Craft | null;
-  maker?: Maker | null;
+  craft?: Craft | null | undefined;
+  maker?: Maker | null | undefined;
   /** feature: the Row B in-situ card; wide: full-width last card on mobile. */
   variant?: "standard" | "feature";
   priority?: boolean;
