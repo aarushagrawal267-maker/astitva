@@ -516,11 +516,6 @@ function legGeometry(h: number, scale = 1) {
 }
 
 /** Cusped arch outline (plaster), for the niche heads and the jaali frame. Origin at the sill centre. */
-function cuspedArch(w: number, h: number, springAt: number, cusps: number, x0 = 0, y0 = 0): THREE.Shape {
-  const pts = archPoints(w, h, springAt, cusps).map((p) => new THREE.Vector2(p.x + x0, p.y + y0));
-  return new THREE.Shape(pts);
-}
-
 function archPoints(w: number, h: number, springAt: number, cusps: number): THREE.Vector2[] {
   const s = new THREE.Shape();
   s.moveTo(-w / 2, 0);
@@ -787,8 +782,10 @@ function SunShaft({ from, size, dir, length, mix }: { from: THREE.Vector3; size:
     [],
   );
   useEffect(() => () => mat.dispose(), [mat]);
+  const shaft = useRef<THREE.Mesh>(null);
   useFrame(() => {
-    const u = mat.uniforms["uStrength"];
+    const m = shaft.current?.material as THREE.ShaderMaterial | undefined;
+    const u = m?.uniforms["uStrength"];
     if (u) u.value = 0.022 * (0.35 + (1 - mix.current) * 0.65);
   });
   const geo = useMemo(() => {
@@ -822,7 +819,7 @@ function SunShaft({ from, size, dir, length, mix }: { from: THREE.Vector3; size:
     g.setIndex(idx);
     return g;
   }, [from, size, dir, length]);
-  return <mesh geometry={geo} material={mat} renderOrder={5} />;
+  return <mesh ref={shaft} geometry={geo} material={mat} renderOrder={5} />;
 }
 
 /** An occupied niche gets its own small lamp-pool; an empty one stays unlit (§5B.8). */
