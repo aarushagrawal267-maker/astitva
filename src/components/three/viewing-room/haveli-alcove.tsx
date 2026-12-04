@@ -302,6 +302,27 @@ export function HaveliAlcove({ daylight }: HaveliAlcoveProps) {
   const jaaliMat = useMemo(() => new THREE.MeshStandardMaterial({ map: sandstone, roughness: 0.9, color: "#e8c08a" }), [sandstone]);
 
   const dado = 1.0;
+  // left wall with the jaali opening cut through, so the sun enters only through the jaali
+  const leftWall = useMemo(() => {
+    const sh = new THREE.Shape();
+    sh.moveTo(-D / 2, dado);
+    sh.lineTo(D / 2, dado);
+    sh.lineTo(D / 2, H);
+    sh.lineTo(-D / 2, H);
+    sh.closePath();
+    const hole = new THREE.Path();
+    hole.moveTo(-1.1, 1.05);
+    hole.lineTo(0, 1.05);
+    hole.lineTo(0, 2.55);
+    hole.lineTo(-1.1, 2.55);
+    hole.closePath();
+    sh.holes.push(hole);
+    const g = new THREE.ShapeGeometry(sh);
+    const thick = new THREE.ExtrudeGeometry(sh, { depth: 0.2, bevelEnabled: false });
+    thick.translate(0, 0, -0.2);
+    g.dispose();
+    return thick;
+  }, []);
   const lamp = 1 - daylight;
 
   return (
@@ -317,10 +338,11 @@ export function HaveliAlcove({ daylight }: HaveliAlcoveProps) {
         intensity={2.6 * (0.55 + lamp * 0.45)}
         castShadow
         shadow-mapSize={[2048, 2048]}
-        shadow-camera-left={-3}
-        shadow-camera-right={3}
-        shadow-camera-top={3}
-        shadow-camera-bottom={-3}
+        shadow-camera-left={-4}
+        shadow-camera-right={4}
+        shadow-camera-top={4}
+        shadow-camera-bottom={-4}
+        shadow-camera-far={20}
         shadow-bias={-0.0004}
         shadow-radius={4}
       />
@@ -343,10 +365,14 @@ export function HaveliAlcove({ daylight }: HaveliAlcoveProps) {
         ]
       ).map(({ pos, rot, w }, i) => (
         <group key={i} position={[pos[0], pos[1], pos[2]]} rotation={[0, rot, 0]}>
-          <mesh position={[0, dado + (H - dado) / 2, 0]} material={plasterMat} receiveShadow>
-            <planeGeometry args={[w, H - dado]} />
-          </mesh>
-          <mesh position={[0, dado / 2, 0.012]} material={stoneMat} receiveShadow>
+          {i === 1 ? (
+            <mesh geometry={leftWall} material={plasterMat} receiveShadow castShadow />
+          ) : (
+            <mesh position={[0, dado + (H - dado) / 2, 0]} material={plasterMat} receiveShadow castShadow>
+              <planeGeometry args={[w, H - dado]} />
+            </mesh>
+          )}
+          <mesh position={[0, dado / 2, 0.012]} material={stoneMat} receiveShadow castShadow>
             <boxGeometry args={[w, dado, 0.024]} />
           </mesh>
           {/* dado cap moulding */}

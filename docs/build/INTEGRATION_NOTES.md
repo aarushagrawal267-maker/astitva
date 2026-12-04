@@ -4,3 +4,6 @@
 - NEXT_PUBLIC_APP_ENV needed for client flags (.env.example + env).
 - Demo asset paths: content expects /demo/images/<slug>/{hero,detail-1,detail-2}.webp, /demo/models/<slug>.glb; craft heroes /demo/images/<craftSlug>/hero.webp — check against what demo-renders produced; fix content to match real files.
 - Crafts: no map (typographic index) by design.
+- Services gifting planner uses its own demo pieces → switch to src/content getPieces.
+- Account uses src/components/account/demo-data.ts → derive pieces/certificates from src/content (keep order/journal demo data, but piece references must match content slugs and certificate codes must match verify).
+- Auth pages and sign-out-form must not import src/server (frontend-only previews).

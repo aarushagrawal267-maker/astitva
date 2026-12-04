@@ -37,7 +37,7 @@ export function CommissionPanel({ slug, title, makerLabel, priceLabel, state }: 
   }, [state]);
 
   const commission = () => {
-    addToBag({ slug, qty: 1 });
+    addToBag(slug);
     setAdded(true);
   };
 
