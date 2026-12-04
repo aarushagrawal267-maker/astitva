@@ -99,3 +99,31 @@ export function roomLite(): boolean {
 export function setRoomLite(value: boolean): void {
   lite = value;
 }
+
+/* ----- safe mode: only the most basic WebGL features, for graphics drivers that reset on richer shaders ----- */
+
+let safe = false;
+export function roomSafe(): boolean {
+  if (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("quality") === "safe") return true;
+  return safe;
+}
+export function setRoomSafe(value: boolean): void {
+  safe = value;
+}
+
+/** What this browser reports about its graphics, shown on the pause screen so a failure can be diagnosed. */
+export function gpuDetails(): string {
+  try {
+    const gl = document.createElement("canvas").getContext("webgl2") ?? document.createElement("canvas").getContext("webgl");
+    if (!gl) return "WebGL: not available";
+    const info = gl.getExtension("WEBGL_debug_renderer_info");
+    const renderer = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : String(gl.getParameter(gl.RENDERER));
+    const vendor = info ? String(gl.getParameter(info.UNMASKED_VENDOR_WEBGL)) : String(gl.getParameter(gl.VENDOR));
+    const version = String(gl.getParameter(gl.VERSION));
+    const maxTex = String(gl.getParameter(gl.MAX_TEXTURE_SIZE));
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    return `${vendor} · ${renderer} · ${version} · max texture ${maxTex}`;
+  } catch (e) {
+    return "WebGL probe failed: " + (e instanceof Error ? e.message : String(e));
+  }
+}

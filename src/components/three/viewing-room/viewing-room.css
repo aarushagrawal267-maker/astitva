@@ -238,3 +238,5 @@
 }
 :root[data-motion="reduced"] :is(.vr-stage, .vr-top, .vr-rail, .vr-region, .vr-panel) { animation: none !important; }
 :root[data-motion="reduced"] .vr-canvas { transition-duration: 120ms; }
+
+.vr-lost__details { max-inline-size: 60ch; margin: 1rem auto 0; font-size: 0.8125rem; line-height: 1.5; color: rgb(246 238 226 / 0.7); overflow-wrap: anywhere; }

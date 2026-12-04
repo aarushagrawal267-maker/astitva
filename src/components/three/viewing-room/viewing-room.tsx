@@ -15,7 +15,7 @@ import { Component, useCallback, useEffect, useRef, useState, useSyncExternalSto
 import { createPortal } from "react-dom";
 import { withBasePath } from "@/lib/asset";
 import type { RoomStop } from "./hang";
-import { reprobeRoomCapability, setRoomLite, usePrefersCalm, useRoomCapability } from "./room-capability";
+import { gpuDetails, reprobeRoomCapability, setRoomLite, setRoomSafe, usePrefersCalm, useRoomCapability } from "./room-capability";
 import type { ViewState } from "./room-scene";
 import "./viewing-room.css";
 
@@ -105,14 +105,18 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
   const [sceneKey, setSceneKey] = useState(0);
   // A GPU reset is usually transient: rebuild the room once automatically, and ask the visitor only if it happens again.
   const autoRestores = useRef(0);
+  const [lossInfo, setLossInfo] = useState<string | null>(null);
   const handleContextLost = useCallback(() => {
-    if (autoRestores.current < 1) {
-      autoRestores.current += 1;
+    autoRestores.current += 1;
+    // 1st reset: lite room. 2nd reset: safe room (basic shaders only). 3rd: pause and show what the browser reports.
+    if (autoRestores.current <= 2) {
       setRoomLite(true);
+      if (autoRestores.current === 2) setRoomSafe(true);
       setReady(false);
       setSceneKey((k) => k + 1);
       return;
     }
+    setLossInfo(`${gpuDetails()} · resets ${autoRestores.current} · ${navigator.userAgent.replace(/^Mozilla\/5.0 /, "")}`);
     setContextLost(true);
   }, []);
   const [dissolve, setDissolve] = useState({ on: false, ms: 120 });
@@ -499,8 +503,16 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
         {contextLost ? (
           <div className="vr-lost">
             <p>This device&apos;s graphics needed a moment. The room has paused.</p>
+            {lossInfo ? (
+              <p className="vr-lost__details">
+                For support: {lossInfo}{" "}
+                <button type="button" className="vr-chip" onClick={() => void navigator.clipboard?.writeText(lossInfo)}>
+                  Copy details
+                </button>
+              </p>
+            ) : null}
             <div className="vr-launch-row">
-              <button type="button" className="vr-btn vr-btn-ivory" onClick={() => { setRoomLite(true); setContextLost(false); setReady(false); setSceneKey((k) => k + 1); }}>
+              <button type="button" className="vr-btn vr-btn-ivory" onClick={() => { setRoomLite(true); setRoomSafe(true); setContextLost(false); setReady(false); setSceneKey((k) => k + 1); }}>
                 Restore the room
               </button>
               <button type="button" className="vr-chip" onClick={toList}>

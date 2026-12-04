@@ -16,7 +16,7 @@ import { Environment, Lightformer, useGLTF, useProgress, useTexture } from "@rea
 import { Component, Suspense, useEffect, useMemo, useRef, type ReactNode } from "react";
 import * as THREE from "three";
 import { asset } from "@/lib/asset";
-import { roomLite } from "./room-capability";
+import { roomLite, roomSafe } from "./room-capability";
 import { HaveliAlcove } from "./haveli-alcove";
 import type { RoomStop } from "./hang";
 
@@ -480,6 +480,53 @@ function RoomReflections() {
   );
 }
 
+/* ---------- safe mode ---------- */
+
+/**
+ * Safe mode swaps every physically based material for a plain Lambert one (same colour and texture) and hides
+ * custom shader effects, so the room uses only the simplest shaders every graphics driver handles.
+ */
+function SafeMaterials() {
+  const scene = useThree((s) => s.scene);
+  const invalidate = useThree((s) => s.invalidate);
+  useFrame(() => {
+    let changed = false;
+    scene.traverse((o) => {
+      const mesh = o as THREE.Mesh;
+      if (!mesh.isMesh || mesh.userData["safe"]) return;
+      mesh.userData["safe"] = true;
+      const swap = (m: THREE.Material): THREE.Material => {
+        if (m instanceof THREE.ShaderMaterial) {
+          mesh.visible = false;
+          return m;
+        }
+        if (m instanceof THREE.MeshStandardMaterial) {
+          const l = new THREE.MeshLambertMaterial({
+            color: m.color,
+            map: m.map,
+            emissive: m.emissive,
+            emissiveMap: m.emissiveMap,
+            emissiveIntensity: m.emissiveIntensity,
+            transparent: m.transparent,
+            opacity: m.opacity,
+            side: m.side,
+            alphaTest: m.alphaTest,
+          });
+          m.dispose();
+          return l;
+        }
+        return m;
+      };
+      mesh.material = Array.isArray(mesh.material) ? mesh.material.map(swap) : swap(mesh.material);
+      mesh.castShadow = false;
+      mesh.receiveShadow = false;
+      changed = true;
+    });
+    if (changed) invalidate();
+  });
+  return null;
+}
+
 /* ---------- render on demand ---------- */
 
 /**
@@ -521,7 +568,8 @@ export interface RoomSceneProps {
 export default function RoomScene({ stops, view, turns, calm, label, onSelect, onArrive, onProgress, onContextLost, onReady }: RoomSceneProps) {
   const occupied = useMemo(() => new Set(stops.map((s) => s.anchor.key)), [stops]);
   // Laptop and phone graphics, and any device that has already reset once, get the lite room.
-  const lite = roomLite();
+  const safe = roomSafe();
+  const lite = safe || roomLite();
   const current = view.stop >= 1 && view.stop <= stops.length ? stops[view.stop - 1] : undefined;
   const rake = current ? (turns[view.stop - 1] ?? 0) : 0;
 
@@ -533,9 +581,9 @@ export default function RoomScene({ stops, view, turns, calm, label, onSelect, o
       shadows={!lite}
       dpr={lite ? 1 : [1, 1.5]}
       camera={{ fov: 45, near: 0.05, far: 40, position: [0, 1.15, 5.7] }}
-      gl={{ antialias: !lite, powerPreference: lite ? "default" : "high-performance" }}
+      gl={{ antialias: !lite, powerPreference: lite ? "default" : "high-performance", ...(safe ? { precision: "mediump" as const, failIfMajorPerformanceCaveat: false } : {}) }}
       onCreated={({ gl }) => {
-        gl.toneMapping = THREE.NeutralToneMapping;
+        gl.toneMapping = safe ? THREE.LinearToneMapping : THREE.NeutralToneMapping;
         gl.toneMappingExposure = 0.9;
         gl.outputColorSpace = THREE.SRGBColorSpace;
         gl.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -552,7 +600,8 @@ export default function RoomScene({ stops, view, turns, calm, label, onSelect, o
       <RenderOnDemand view={view} turns={turns} />
       <CameraRig stops={stops} view={view} calm={calm} onArrive={onArrive} />
       <Suspense fallback={null}>
-        <RoomReflections />
+        {safe ? null : <RoomReflections />}
+        {safe ? <SafeMaterials /> : null}
         <HaveliAlcove daylight={view.daylight} calm={calm} occupied={occupied} />
         {stops.map((s, i) => (
           <Piece key={s.slug} stop={s} yaw={turns[i] ?? 0} onSelect={onSelect} />
