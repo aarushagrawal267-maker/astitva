@@ -118,6 +118,7 @@
 /* -------- Search */
 .cat-tabs { display: flex; gap: 8px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); }
 .cat-tabs li { flex: none; }
+@media (max-width: 39.99rem) { .cat-tabs { gap: 0; } .cat-tabs a { padding: 0 10px; } }
 .cat-tabs a { min-height: 44px; display: inline-flex; align-items: center; gap: 4px; padding: 0 12px; white-space: nowrap; color: var(--teak); text-decoration: none; border-bottom: 2px solid transparent; }
 .cat-tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--wine); }
 .cat-tabs a:hover { color: var(--ink); }

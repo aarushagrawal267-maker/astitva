@@ -6,13 +6,29 @@
   gap: 12px;
 }
 
-/* The --paper mount with a 1 px teak hairline (§5B.7 plates); the stage sits inside it. */
+/*
+ * The mount: a Plate on the --paper ground with no border (RESTRUCTURE_PLAN §3), the same 4:5 frame as
+ * Plate 1. It carries popover="manual" so Expand can promote this very element to the top layer
+ * (model-viewer never re-initialises); while closed it must stay in flow, so the UA popover rules
+ * (display: none, fixed, centred, Canvas background) are undone here.
+ */
 .mount {
   position: relative;
   background: var(--paper);
-  border: 1px solid var(--teak);
+  border: 0;
   overflow: clip;
   container-type: inline-size;
+}
+.mount:not(:popover-open) {
+  display: block;
+  position: relative;
+  inset: auto;
+  inline-size: auto;
+  block-size: auto;
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  background: var(--paper);
 }
 
 /* Expanded viewer: the same element promoted to the top layer, so model-viewer never re-initialises. */
@@ -38,10 +54,8 @@
   position: relative;
   width: 100%;
   aspect-ratio: var(--stage-aspect, 4 / 5);
-  max-height: min(88svh, 100svh - 140px);
-  /* The lime-plaster back-wall plate (§5A.2.2a staging), lit like the daylight poster. */
-  background:
-    radial-gradient(120% 90% at 50% 38%, var(--paper) 0%, var(--ivory-lime) 58%, var(--sandstone-tint) 100%);
+  /* The paper ground of every plate, so the poster (the photograph) and the live model agree. */
+  background: var(--paper);
   touch-action: pan-y;
   outline: none;
   user-select: none;
@@ -100,83 +114,83 @@
   transition: transform var(--dur-micro) linear;
 }
 
-.chip {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  padding: 2px 8px;
-  background: var(--paper);
-  color: var(--ink);
-  font-size: 0.8125rem;
-  line-height: 1.5;
-  border: 1px solid var(--stone-line);
-}
-.demo {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-}
-
-/* Turn left / Turn right at mid-height on the frame edges, 44 px targets. */
+/* Turn left / Turn right at mid-height on the frame edges: 44 px, quiet until hovered. */
 .turn {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
 }
 .turnLeft {
-  left: 8px;
+  left: 12px;
 }
 .turnRight {
-  right: 8px;
+  right: 12px;
 }
 
+/* One joined toolbar, bottom right: − + · Reset · Dimensions · Expand. */
 .bar {
   position: absolute;
-  right: 8px;
-  bottom: 10px;
+  right: 12px;
+  bottom: 12px;
   display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 4px;
-  max-width: calc(100% - 16px);
+  max-width: calc(100% - 24px);
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+}
+.bar > .control {
+  border: 0;
+  background: transparent;
+}
+.bar > .control + .control {
+  border-inline-start: 1px solid var(--line);
 }
 .mount:popover-open .bar {
   bottom: 16px;
   right: 16px;
 }
 
-/* Daylight 3D control: --paper fill, 1 px --stone-strong outline, --ink text, labelled (§4.11). */
+/* Daylight 3D control: --paper ground, hairline, --ink text or glyph, 44 px targets (§4.11). */
 .control {
   min-width: 44px;
   min-height: 44px;
-  padding: 0 12px;
+  padding: 0 14px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  background: var(--paper);
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
   color: var(--ink);
-  border: 1px solid var(--stone-strong);
-  font: inherit;
-  font-size: 0.875rem;
+  border: 1px solid var(--line);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  letter-spacing: 0.01em;
   line-height: 1;
   cursor: pointer;
-  transition: background-color var(--dur-micro) var(--ease-out);
+  transition:
+    background-color var(--dur-micro) var(--ease-out),
+    color var(--dur-micro) var(--ease-out);
 }
-.control:hover {
-  background: var(--ivory-lime);
+.control svg {
+  flex: none;
+}
+.iconOnly {
+  padding: 0;
+  width: 44px;
+}
+.control:hover:not(:disabled) {
+  background: var(--paper);
+  color: var(--wine);
 }
 .control[aria-pressed="true"] {
   background: var(--ink);
   color: var(--paper);
-  border-color: var(--ink);
 }
 .control:focus-visible {
   outline: var(--focus-width) solid var(--focus);
-  outline-offset: var(--focus-offset);
+  outline-offset: -2px;
 }
 .control:disabled {
-  opacity: 0.55;
+  color: var(--stone-strong);
   cursor: default;
 }
 
@@ -226,9 +240,10 @@
 .trackLabels {
   display: flex;
   justify-content: space-between;
-  font-size: 0.8125rem;
-  color: var(--teak);
-  margin-top: -6px;
+  margin: -8px 4px 0;
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-lh);
+  color: var(--text-muted);
 }
 
 .dimensions {
@@ -254,17 +269,28 @@
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-.caption {
-  font-size: 0.875rem;
-  line-height: 1.5;
-  color: var(--teak);
+/* Captions below the mount, in the Plate's Caption type (never on the image). */
+.caption,
+.honesty {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-lh);
+  letter-spacing: var(--type-caption-tracking);
+  color: var(--text-muted);
+}
+.captions {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   margin: 0;
 }
-.honesty {
-  font-size: 0.875rem;
-  line-height: 1.5;
-  color: var(--teak);
-  margin: 0;
+.hint {
+  margin: 4px 0 0;
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-lh);
+  color: var(--text-muted);
+  text-align: center;
 }
 .expandedCaption {
   padding: 12px 16px;
@@ -285,11 +311,13 @@
   flex-wrap: wrap;
   gap: 8px 16px;
   align-items: center;
-  min-height: 48px;
+}
+.arRow:empty {
+  display: none;
 }
 .arLine {
-  font-size: 0.875rem;
-  color: var(--teak);
+  font-size: var(--type-small-size);
+  color: var(--text-muted);
   margin: 0;
 }
 .linkButton {
@@ -312,7 +340,14 @@
   .arRow > button {
     width: 100%;
   }
+}
+
+/* Narrow frames: the toolbar keeps its glyphs and drops the longer words to icons. */
+@container (max-width: 420px) {
   .control {
     padding: 0 10px;
+  }
+  .wide {
+    display: none;
   }
 }

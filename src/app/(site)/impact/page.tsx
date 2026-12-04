@@ -34,7 +34,7 @@ export default function ImpactPage() {
           </h2>
           <p className="type-small m-0 max-w-[52ch] text-text-muted">Not yet published: each figure appears once real, verified records exist.</p>
         </div>
-        <dl className="m-0 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+        <dl className="m-0 grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
           {figures.map((f) => (
             <ImpactFigure key={f.label} label={f.label} value={f.value} />
           ))}

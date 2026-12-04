@@ -168,7 +168,7 @@ export const FAQ_GROUPS: readonly FaqGroup[] = [
     title: "Care",
     items: [
       {
-        id: "care",
+        id: "care-guidance",
         question: "How do I look after my piece?",
         answer: (
           <p>

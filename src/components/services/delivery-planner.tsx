@@ -116,7 +116,7 @@ export function DeliveryPlanner() {
               <p className="text-small text-ink type-numerals">
                 {r.window
                   ? `Arrives ${fmt.format(r.window[0])} – ${fmt.format(r.window[1])}`
-                  : `Up to ${Math.ceil(r.makingMaxDays / 7)} weeks' making`}
+                  : `Up to ${Math.ceil(r.makingMaxDays / 7)} weeks’ making`}
               </p>
             </li>
           ))}
