@@ -91,7 +91,8 @@ export function ContactForm({ responseTime }: { responseTime: string }) {
     const sent = await submitToHouse({
       form: "contact",
       subject: `Contact — ${topic} — ${name}`,
-      fields: { reference: ref, name, email, country, topic, message },
+      // Same field style as the enquiry forms that are delivering: readable labels as keys.
+      fields: { reference: ref, "Your name": name, Email: email, Country: country, Topic: topic, "Your message": message },
       replyTo: email,
       honeypot: readHoneypot(data),
     });
