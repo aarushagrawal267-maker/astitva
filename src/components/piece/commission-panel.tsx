@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { toggleSaved, useSavedSlugs } from "@/components/catalogue/saved-store";
 import { addToBag } from "@/components/commerce/bag-store";
@@ -60,7 +61,14 @@ export function CommissionPanel({ slug, title, makerLabel, priceLabel, leadWeeks
     };
   }, [state]);
 
+  const router = useRouter();
+  /** "Place order": puts the piece in the bag and goes straight to checkout. */
   const commission = () => {
+    addToBag(slug);
+    setAdded(true);
+    router.push("/checkout");
+  };
+  const addOnly = () => {
     addToBag(slug);
     setAdded(true);
   };
@@ -74,12 +82,12 @@ export function CommissionPanel({ slug, title, makerLabel, priceLabel, leadWeeks
       <div ref={buttonRef} className="pc-commission">
         {state === "offer" ? (
           <Button block size="tall" onClick={commission}>
-            Commission this piece
+            Place order
           </Button>
         ) : (
           <Button asChild variant="secondary" block size="tall">
             <Link href={enquireHref} prefetch={false}>
-              Enquire — not accepting commissions now
+              Enquire — not taking orders now
             </Link>
           </Button>
         )}
@@ -104,9 +112,9 @@ export function CommissionPanel({ slug, title, makerLabel, priceLabel, leadWeeks
             Ask the house
           </TextLink>
           {state === "offer" ? (
-            <TextLink href={enquireHref} plain>
-              Commission a variation
-            </TextLink>
+            <button type="button" className="pc-action" onClick={addOnly}>
+              Add to bag
+            </button>
           ) : null}
         </div>
       </div>
@@ -124,7 +132,7 @@ export function CommissionPanel({ slug, title, makerLabel, priceLabel, leadWeeks
           <div className="pc-bar__action">
             {state === "offer" ? <p className="pc-bar__price">{priceLabel}</p> : null}
             {state === "offer" ? (
-              <Button onClick={commission}>Commission</Button>
+              <Button onClick={commission}>Place order</Button>
             ) : (
               <Button asChild variant="secondary">
                 <Link href={enquireHref} prefetch={false}>

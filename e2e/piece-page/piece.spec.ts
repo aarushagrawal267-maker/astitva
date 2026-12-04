@@ -29,7 +29,7 @@ test.describe("piece page", () => {
 
   test("commission adds to the bag", async ({ page }) => {
     await page.goto(`/piece/${SLUG}`);
-    const btn = page.getByRole("button", { name: "Commission this piece" });
+    const btn = page.getByRole("button", { name: "Place order" });
     test.skip((await btn.count()) === 0, "Piece not on offer");
     await btn.click();
     await expect(page.getByRole("status").filter({ hasText: "Added to your bag" })).toBeVisible();

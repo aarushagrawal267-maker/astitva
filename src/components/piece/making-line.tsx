@@ -26,7 +26,7 @@ export function MakingLine({ leadWeeks }: { leadWeeks: [number, number] }) {
   return (
     <div className="pc-making">
       <p className="pc-making__line">
-        <span>Commissioned today</span>
+        <span>Ordered today</span>
         <span className="pc-making__arrow" aria-hidden="true">
           →
         </span>
