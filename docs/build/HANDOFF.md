@@ -21,7 +21,9 @@ You are continuing the ASTITVA website build in this repository, on branch `clau
 - Pages: editorial (house, impact, journal, authenticity, care, faq, contact, legal), crafts (`/crafts`, `/crafts/[slug]`), artisans (`/artisans`, `/artisans/[slug]`), shop (`/bag`, `/checkout`, `/track`, `/quote/[token]`), verify (`/verify`, `/verify/[code]`), navigation (menus, search overlay, bag drawer).
 - In progress when this handoff was written (check what landed): Home (9 chapters), collections and search, the piece page with 3D, the Viewing Room, account and Making Journal, services (bespoke, gifting, trade, partners), demo 3D renders in `public/demo/`, login pages, security headers.
 
-**Your job, in order:**
+**LATEST (4 Dec 2026): SITE RESTRUCTURE.** The founder said the site is unsystematic and the top navigation must have Home, 3D Viewing Room, About Us and Contact Us. Follow `docs/build/RESTRUCTURE_PLAN.md` exactly — it overrides older layout decisions. Check `git log` to see which parts are already done, then continue with the rest. To publish: `pnpm build:pages`, then push the contents of `out/` (including `.nojekyll`) as the root of the `gh-pages` branch. The live site is https://aarushagrawal267-maker.github.io/astitva/.
+
+**Earlier job list (already done unless git log says otherwise):**
 1. Finish any of the in-progress areas above that are missing or incomplete, following the spec sections named in `docs/build/BUILD_BRIEF.md`.
 2. Fix everything in `docs/build/INTEGRATION_NOTES.md`.
 3. Make the gate green: `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`. For a frontend-only build, pages must not import `src/server/**`; backend modules that do not compile may be excluded from the build only if no page uses them (say so in your report).
