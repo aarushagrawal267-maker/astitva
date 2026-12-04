@@ -39,7 +39,7 @@ export default {
           const [rel, rec] = pattern(c, s);
           return dhokra(N, c, rel, rec);
         },
-        material: { cavity: 0.5, normalStrength: 1 },
+        material: { cavity: 0.5, normalStrength: 1, textureQuality: 78 },
       });
     };
     const capped = (r0, r1, a = 0.06, b = 0.06) => (v) => {
@@ -54,7 +54,7 @@ export default {
       const end = v > 0.993 ? 0.02 : 1;
       return ((r0 + (r1 - r0) * v + flare) / 100) * Math.max(0.02, top) * end;
     };
-    const rings = (pitch) => (c, s) => [thread(s / pitch, 0.7) * 0.9, 0];
+    const rings = (pitch) => (c, s) => { const t = thread(s / pitch, 0.7); return [t * 0.9, smooth(0.35, 0.05, t)]; };
 
     // Body: barrel along X, threads wound in three bands; coiled saddle cloth on top.
     add("body", [[-6.6, 10.2, 0], [-3, 10.6, 0], [1, 10.7, 0], [5.4, 10.5, 0]],
@@ -62,24 +62,28 @@ export default {
       (c, s) => {
         const x = c.x * 100;
         let rel = 0, rec = 0;
-        for (const x0 of [-5.0, -2.6, 3.0]) if (Math.abs(x - x0) < 0.55) rel = Math.max(rel, thread((x - x0) / 0.18 + 0.5, 0.8));
+        for (const x0 of [-5.0, -2.6, 3.0]) if (Math.abs(x - x0) < 0.55) { const t = thread((x - x0) / 0.18 + 0.5, 0.8); rel = Math.max(rel, t); rec = Math.max(rec, smooth(0.35, 0.05, t)); }
         // saddle cloth: coils on the top of the back
         if (c.ny > 0.25 && x > -2.0 && x < 2.2) {
           const gx = x / 1.05, gz = (c.z * 100) / 1.05;
           const cx = Math.round(gx), cz = Math.round(gz);
-          rel = Math.max(rel, coil(gx - cx, gz - cz, 0.5, 0.16));
+          const k = coil(gx - cx, gz - cz, 0.5, 0.16);
+          rel = Math.max(rel, k);
+          rec = Math.max(rec, Math.hypot(gx - cx, gz - cz) < 0.5 ? smooth(0.3, 0.05, k) : 0.6);
           const edge = Math.min(x + 2.0, 2.2 - x);
           if (edge < 0.25) rel = Math.max(rel, thread(edge / 0.12, 0.8));
         }
         // belly seam where the core was supported
         if (c.ny < -0.85) rec = 0.3 * smooth(-0.85, -1, c.ny);
         return [rel, rec];
-      }, 192, 128, [1024, 1024]);
+      }, 192, 128, [1024, 768]);
     // Neck rising to the head; wound threads all along, a coiled mane ridge.
     add("neck", [[3.6, 11.5, 0], [5.0, 14.5, 0], [6.3, 17.2, 0], [7.0, 18.0, 0]], capped(1.7, 1.25, 0.04, 0.12), (c, s) => {
-      let rel = thread(s / 1.7, 0.7) * 0.85;
+      const t0 = thread(s / 1.7, 0.7);
+      let rel = t0 * 0.85;
+      const rec = smooth(0.3, 0.05, t0);
       if (c.nx < -0.55 && c.ny > 0.2) { const cy = (s % 6) - 3; rel = Math.max(rel, coil(cy / 3, 0, 0.9, 0.18)); }
-      return [rel, 0];
+      return [rel, rec];
     }, 128, 96, [512, 512]);
     // Head: muzzle forward and down; coiled eyes.
     add("head", [[6.4, 17.9, 0], [7.8, 17.6, 0], [9.0, 16.6, 0], [9.6, 15.9, 0]], capped(1.35, 0.85, 0.08, 0.14), (c) => {
@@ -98,7 +102,7 @@ export default {
         (c, s) => [thread(s / 1.4, 0.8) * 0.6, 0], 48, 40, [256, 256]);
     // Legs: slightly splayed, small flared hooves, flat underside.
     for (const [lx, sz] of [[3.9, -1], [3.9, 1], [-4.4, -1], [-4.4, 1]])
-      add(`leg-${lx > 0 ? "f" : "b"}${sz < 0 ? "l" : "r"}`, [[lx, 9.6, sz * 1.45], [lx + 0.1 * Math.sign(lx), 4.8, sz * 1.6], [lx + 0.3 * Math.sign(lx), 0.0, sz * 1.75]], footed(0.82, 0.58),
+      add(`leg-${lx > 0 ? "f" : "b"}${sz < 0 ? "l" : "r"}`, [[lx, 9.6, sz * 1.45], [lx + 0.15 * Math.sign(lx), 4.8, sz * 1.62], [lx + 0.2 * Math.sign(lx), 1.2, sz * 1.68], [lx + 0.2 * Math.sign(lx), 0.0, sz * 1.68]], footed(0.82, 0.58),
         rings(1.6), 64, 96, [256, 768]);
     // Tail: drooping, wound.
     add("tail", [[-6.0, 11.4, 0], [-7.4, 10.8, 0], [-8.1, 8.6, 0], [-8.0, 5.8, 0]], capped(0.6, 0.38, 0.05, 0.08), rings(1.5), 48, 96, [256, 512]);

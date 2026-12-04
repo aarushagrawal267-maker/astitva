@@ -32,8 +32,8 @@ export function dhokra(N, c, relief, recess = 0) {
   const skinH = 0.06 * n1 + 0.015 * n2 + 0.04 * N.fbm(c.x * 300, c.y * 300, c.z * 300, 2);
   const h = skinH + 0.32 * relief - 0.15 * recess;
   // patina where the surface is low and in noisy patches on the broad skin
-  const patchy = smooth(0.05, 0.35, N.fbm(c.x * 40 + 3, c.y * 40, c.z * 40, 3));
-  let patina = Math.max(smooth(0.25, 0.05, relief) * (relief > 0.001 ? 1 : 0), recess, patchy * (1 - relief));
+  const patchy = smooth(0.2, 0.45, N.fbm(c.x * 140 + 3, c.y * 140, c.z * 140, 3) + 0.25 * n2);
+  let patina = Math.max(recess, patchy * (1 - relief));
   patina = patina > 0.5 ? 1 : 0; // metalness is binary (§5A.5.5); the AA band comes from texture filtering
   const crown = smooth(0.55, 0.95, relief);
   if (patina) {
@@ -42,8 +42,8 @@ export function dhokra(N, c, relief, recess = 0) {
   }
   const bright = crown;
   return {
-    c: [mix(0.6, 0.83, bright) + 0.04 * n1, mix(0.45, 0.66, bright) + 0.035 * n1, mix(0.26, 0.4, bright) + 0.02 * n1],
-    r: mix(0.5, 0.28, bright) + 0.05 * n2,
+    c: [mix(0.5, 0.8, bright) + 0.05 * n1, mix(0.37, 0.62, bright) + 0.04 * n1, mix(0.21, 0.37, bright) + 0.025 * n1],
+    r: mix(0.56, 0.3, bright) + 0.06 * n2,
     m: 1,
     h,
   };

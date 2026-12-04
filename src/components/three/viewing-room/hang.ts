@@ -77,6 +77,8 @@ export interface RoomStop {
   care: string[];
   model: { glb: string; poster: string; sizeMB: number } | null;
   image: string;
+  /** Paintings and textiles: never turned (§3.28.1). */
+  flat: boolean;
   isDemo: true;
 }
 
@@ -128,7 +130,11 @@ export function getRoomHang(): RoomHang {
     const piece = call<Piece | null>("getPiece", slug);
     if (!piece) continue;
     const wanted = e.anchorId ?? e.anchor ?? e.anchorKey;
+    const flat = piece.dimensionsCm.d <= 5;
     let key: AnchorKey | undefined = isAnchor(wanted) && !used.has(wanted) ? wanted : undefined;
+    // paintings and textiles hang on the wall or lie at the chowki's edge; vessels and figures stand
+    if (!key && flat) key = (["wall-right", "chowki-drape"] as AnchorKey[]).find((k) => !used.has(k));
+    key ??= ANCHOR_ORDER.filter((k) => k !== "wall-right" && k !== "chowki-drape").find((k) => !used.has(k));
     key ??= ANCHOR_ORDER.find((k) => !used.has(k));
     if (!key) break;
     used.add(key);
@@ -158,6 +164,7 @@ export function getRoomHang(): RoomHang {
       care: piece.care,
       model: piece.model,
       image: piece.images.hero,
+      flat,
       isDemo: true,
     });
     makers.set(piece.makerSlug, maker?.label ?? piece.makerSlug);

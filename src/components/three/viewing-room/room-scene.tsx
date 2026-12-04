@@ -34,7 +34,7 @@ export function framing(stop: RoomStop | undefined, kind: "establish" | "closing
   if (kind === "closing") return CLOSING;
   const [x, y, z] = stop.anchor.position;
   const h = stop.heightM;
-  const look = new THREE.Vector3(x, y + h * 0.5, z);
+  const look = new THREE.Vector3(x, stop.anchor.kind === "wall" ? y : y + h * 0.5, z);
   // fill ~55% of the free height with a 30 mm-ish lens
   const dist = Math.max(0.75, (Math.max(h, stop.widthM * 0.8) / 0.55) * 1.05);
   let dir: THREE.Vector3;
@@ -101,10 +101,11 @@ function StandInPiece({ stop }: { stop: RoomStop }) {
     }
     return pts;
   }, [h, w]);
-  if (stop.anchor.kind === "wall") {
+  if (stop.flat) {
+    const wall = stop.anchor.kind === "wall";
     return (
-      <mesh position={[0, 0, 0]} castShadow>
-        <boxGeometry args={[0.03, h, stop.widthM]} />
+      <mesh position={wall ? [0, 0, 0] : [0, h / 2, 0]} rotation={wall ? [0, 0, 0] : [-0.18, 0, 0]} castShadow>
+        <boxGeometry args={wall ? [0.03, h, stop.widthM] : [stop.widthM, h, 0.02]} />
         <meshStandardMaterial color="#6e2a2a" roughness={0.8} />
       </mesh>
     );
@@ -137,7 +138,6 @@ function Piece({ stop, yaw, onSelect }: { stop: RoomStop; yaw: number; onSelect:
   return (
     <group
       position={stop.anchor.position}
-      rotation={stop.anchor.kind === "wall" ? [0, 0, 0] : undefined}
       onClick={(e) => {
         e.stopPropagation();
         onSelect(stop.index);

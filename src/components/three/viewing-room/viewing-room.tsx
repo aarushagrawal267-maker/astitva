@@ -131,9 +131,10 @@ export function ViewingRoom({ stops, makers, totalMB }: ViewingRoomProps) {
         if (view.stop === 0) setView((v) => ({ ...v, glance: Math.max(-0.14, Math.min(0.14, v.glance + delta * 0.3)) }));
         return;
       }
+      if (stops[view.stop - 1]?.flat) return;
       setTurns((ts) => ts.map((t, i) => (i === view.stop - 1 ? t + delta : t)));
     },
-    [view.stop, n],
+    [view.stop, n, stops],
   );
 
   const zoomBy = (d: number) => setView((v) => ({ ...v, zoom: Math.max(0.6, Math.min(1, v.zoom + d)) }));
@@ -146,7 +147,7 @@ export function ViewingRoom({ stops, makers, totalMB }: ViewingRoomProps) {
   /* ----- first-visit invitation turn: 12°, once per browser, never under Calm ----- */
 
   const onArrive = useCallback(() => {
-    if (calm || view.stop < 1 || view.stop > n) return;
+    if (calm || view.stop < 1 || view.stop > n || stops[view.stop - 1]?.flat) return;
     const st = storage();
     if (st?.getItem(INVITE_KEY)) return;
     st?.setItem(INVITE_KEY, "1");
@@ -154,7 +155,7 @@ export function ViewingRoom({ stops, makers, totalMB }: ViewingRoomProps) {
     const deg12 = (12 * Math.PI) / 180;
     setTurns((ts) => ts.map((t, k) => (k === i ? t + deg12 : t)));
     window.setTimeout(() => setTurns((ts) => ts.map((t, k) => (k === i ? t - deg12 : t))), 900);
-  }, [calm, view.stop, n]);
+  }, [calm, view.stop, n, stops]);
 
   /* ----- enter / leave ----- */
 
