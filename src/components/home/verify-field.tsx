@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useId, useState, type FormEvent } from "react";
+import { verifyHref } from "@/components/provenance";
+import { withBasePath } from "@/lib/asset";
 
 /**
  * Inline verify field (§3.2 chapters 3 and 9). Submits to /verify/[code]; works without JavaScript
@@ -21,11 +23,11 @@ export function VerifyField({ label = "Certificate code", tone = "light" }: { la
       return;
     }
     setError(null);
-    router.push(`/verify/${encodeURIComponent(code)}`);
+    router.push(verifyHref(code));
   }
 
   return (
-    <form action="/verify" method="get" className="home-verify" data-tone={tone} onSubmit={onSubmit} noValidate>
+    <form action={withBasePath("/verify")} method="get" className="home-verify" data-tone={tone} onSubmit={onSubmit} noValidate>
       <label htmlFor={id} className="field-label">
         {label}
       </label>

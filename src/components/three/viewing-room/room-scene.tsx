@@ -9,6 +9,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useGLTF, useProgress } from "@react-three/drei";
 import { Component, Suspense, useEffect, useMemo, useRef, type ReactNode } from "react";
 import * as THREE from "three";
+import { asset } from "@/lib/asset";
 import { HaveliAlcove } from "./haveli-alcove";
 import type { RoomStop } from "./hang";
 
@@ -79,7 +80,7 @@ function useNormalised(object: THREE.Object3D, heightM: number) {
 }
 
 function GltfPiece({ url, heightM }: { url: string; heightM: number }) {
-  const gltf = useGLTF(url);
+  const gltf = useGLTF(asset(url));
   const obj = useNormalised(gltf.scene, heightM);
   return <primitive object={obj} />;
 }

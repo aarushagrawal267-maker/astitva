@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { redirect } from "next/navigation";
 import { DemoRibbon, Link } from "@/components/ui";
-import { VerifyForm, checkCharFor, formatCode, normaliseCode } from "@/components/provenance";
+import { MISTYPED_SAMPLE_CODE, NOT_FOUND_SAMPLE_CODE, VerifyForm } from "@/components/provenance";
 import { demoCertificateCodes, demoStatusCertificates } from "@/content";
-import { formatPublicCode, parsePublicCode } from "@/lib/ids";
 import "@/components/provenance/provenance.css";
+import { VerifyQuery } from "./verify-query";
 
 export const metadata: Metadata = {
   title: "Verify a piece",
@@ -13,33 +12,18 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-/** GET form target: normalise and 303-redirect to /verify/[CODE] (works without JavaScript). */
-async function Redirector({ searchParams }: { searchParams: Promise<{ code?: string | string[] }> }) {
-  const sp = await searchParams;
-  const raw = Array.isArray(sp.code) ? sp.code[0] : sp.code;
-  if (raw && raw.trim()) {
-    const parsed = parsePublicCode(raw);
-    const upper = raw.trim().toUpperCase().replace(/\s+/g, "");
-    const target = parsed.ok ? formatPublicCode(parsed.code) : formatCode(normaliseCode(upper)) || upper;
-    redirect(`/verify/${encodeURIComponent(target)}`);
-  }
-  return null;
-}
-
 const STATUS_LABEL = { SUPERSEDED: "Replaced", SUSPENDED: "Under review", REVOKED: "Withdrawn" } as const;
 
-const notFoundDemo = (() => { const body = "7QX4M2K9TR3B"; return formatCode(body + (checkCharFor(body) ?? "0")); })();
-
-export default function VerifyPage({ searchParams }: { searchParams: Promise<{ code?: string | string[] }> }) {
+/** Static page; a ?code= query (the form's GET fallback) is handled in the browser by VerifyQuery. */
+export default function VerifyPage() {
   const samples: [string, string][] = [
     ...demoCertificateCodes.slice(0, 1).map((c) => [c, "Demonstration certificate"] as [string, string]),
     ...demoStatusCertificates.map(({ code, status }) => [code, STATUS_LABEL[status]] as [string, string]),
-    [notFoundDemo, "Not in the register"],
-    ["7QX4-M2K9-TR3B-Z", "Mistyped"],
+    [NOT_FOUND_SAMPLE_CODE, "Not in the register"],
+    [MISTYPED_SAMPLE_CODE, "Mistyped"],
   ];
-  return (
-    <div className="verify-col">
-      <Suspense fallback={null}><Redirector searchParams={searchParams} /></Suspense>
+  const home = (
+    <>
       <DemoRibbon />
       <p className="verify-eyebrow">The Register</p>
       <h1>Verify a piece</h1>
@@ -54,6 +38,13 @@ export default function VerifyPage({ searchParams }: { searchParams: Promise<{ c
           ))}
         </ul>
       </section>
+    </>
+  );
+  return (
+    <div className="verify-col">
+      <Suspense fallback={home}>
+        <VerifyQuery>{home}</VerifyQuery>
+      </Suspense>
     </div>
   );
 }

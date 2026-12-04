@@ -10,7 +10,11 @@ import "./globals.css";
 
 const isProduction = process.env["APP_ENV"] === "production";
 
+/** Set for the static export only (next.config.ts): resolves relative canonical URLs under /astitva. */
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+
 export const metadata: Metadata = {
+  ...(siteUrl ? { metadataBase: new URL(siteUrl) } : {}),
   title: { default: "ASTITVA", template: "%s · ASTITVA" },
   description: "Named work by named makers, with the record of who made it.",
   // Preview environments are never indexed (§4.10); production indexing is decided per route.

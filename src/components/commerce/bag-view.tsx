@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useBag } from "./bag-store";
 import { BagLines } from "./bag-lines";
 import { formatInr } from "./format";
+import { asset } from "@/lib/asset";
 
 export function BagView() {
   const bag = useBag();
@@ -11,7 +12,7 @@ export function BagView() {
     return (
       <div className="mx-auto max-w-md py-16 text-center md:py-24">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/demo/images/bell-metal-lota/hero-800.webp" alt="" className="mx-auto aspect-square w-48 object-cover" />
+        <img src={asset("/demo/images/bell-metal-lota/hero-800.webp")} alt="" className="mx-auto aspect-square w-48 object-cover" />
         <p className="type-h3 mt-8">Your bag is empty</p>
         <p className="mt-3 opacity-75">Each piece is made by a named maker. Take your time.</p>
         <Link href="/collections" className="mt-8 inline-block border border-current px-6 py-3">Return to the collection</Link>

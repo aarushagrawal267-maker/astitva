@@ -1,20 +1,22 @@
+"use client";
 /**
  * One listing surface for Collections, /collections/all and Search (§3.3.2): filters, the count,
- * Hang or Compare, the empty states and Load more. Server Component; reads the demo content layer.
+ * Hang or Compare, the empty states and Load more. Client island: it reads the query string with
+ * useSearchParams, so the page around it prerenders statically. Render it inside <Suspense> with
+ * <ListingBody searchParams={{}}> as the fallback: the static HTML then holds the unfiltered listing,
+ * and the browser applies the query string. Reads the demo content layer.
  */
+import { useSearchParams } from "next/navigation";
 import type { Piece } from "@/content/types";
 import { getCrafts, getMakers } from "@/content";
 import { Filters } from "./filters";
 import { CompareGrid, HangGrid, LoadMore, type Lookups } from "./grids";
 import { NoMatches } from "./empty-states";
 import { ResultCount } from "./result-count";
-import { PAGE_SIZE, SHOW_CAP, applyListing, buildHang, hrefWith, isRefined, parseListingQuery } from "./listing";
-
-type Params = Record<string, string | string[] | undefined>;
+import { PAGE_SIZE, SHOW_CAP, applyListing, buildHang, hrefWith, isRefined, paramsFromSearch, parseListingQuery } from "./listing";
 
 export interface ListingViewProps {
   pieces: Piece[];
-  searchParams: Params;
   path: string;
   /** Hang is allowed only on a curated collection; any refinement switches to Compare. */
   allowHang?: boolean;
@@ -22,7 +24,15 @@ export interface ListingViewProps {
   hidden?: Record<string, string> | undefined;
 }
 
-export async function ListingView({ pieces, searchParams, path, allowHang = false, extendedFilters = false, hidden }: ListingViewProps) {
+type Params = Record<string, string | string[] | undefined>;
+
+/** The listing for the query string of the current URL. */
+export function ListingView(props: ListingViewProps) {
+  return <ListingBody {...props} searchParams={paramsFromSearch(useSearchParams())} />;
+}
+
+/** The listing for a given query (no hooks; `{}` renders the unfiltered listing). */
+export function ListingBody({ pieces, searchParams, path, allowHang = false, extendedFilters = false, hidden }: ListingViewProps & { searchParams: Params }) {
   const [crafts, makers] = [getCrafts(), getMakers()];
   const lookups: Lookups = { crafts: new Map(crafts.map((c) => [c.slug, c])), makers: new Map(makers.map((m) => [m.slug, m])) };
   const q = parseListingQuery(searchParams);
@@ -38,12 +48,15 @@ export async function ListingView({ pieces, searchParams, path, allowHang = fals
   const removeKey = (key: string) => hrefWith(path, searchParams, key === "kind" ? { kind: null, private: null } : { [key]: null, show: null });
   const clearHref = hidden?.q ? `${path}?q=${encodeURIComponent(hidden.q)}` : path;
   const nextShow = Math.min(SHOW_CAP, q.show + PAGE_SIZE);
+  const stateKey = JSON.stringify(searchParams);
 
   return (
     <div className="cat-listing" data-mode={mode}>
       <div className="cat-toolbar">
-        <ResultCount shown={result.shown.length} total={result.total} modeKey={`${mode}:${JSON.stringify(searchParams)}`} />
+        <ResultCount shown={result.shown.length} total={result.total} modeKey={`${mode}:${stateKey}`} />
+        {/* Keyed by the query: the form's default values follow client-side navigation. */}
         <Filters
+          key={stateKey}
           action={path}
           query={q}
           crafts={craftOptions}

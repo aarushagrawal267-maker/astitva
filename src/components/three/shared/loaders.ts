@@ -11,6 +11,7 @@ import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { KTX2Loader } from "three/examples/jsm/loaders/KTX2Loader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
+import { asset } from "@/lib/asset";
 import { VENDOR_3D } from "./vendor";
 
 let draco: DRACOLoader | null = null;
@@ -19,9 +20,9 @@ let ktx2: KTX2Loader | null = null;
 /** Configures a GLTFLoader (for R3F `useLoader(GLTFLoader, url, configureGLTFLoader(gl))`). */
 export function configureGLTFLoader(renderer: WebGLRenderer | null) {
   return (loader: GLTFLoader): void => {
-    draco ??= new DRACOLoader().setDecoderPath(VENDOR_3D.draco).setWorkerLimit(2);
+    draco ??= new DRACOLoader().setDecoderPath(asset(VENDOR_3D.draco)).setWorkerLimit(2);
     if (!ktx2) {
-      ktx2 = new KTX2Loader().setTranscoderPath(VENDOR_3D.basis).setWorkerLimit(2);
+      ktx2 = new KTX2Loader().setTranscoderPath(asset(VENDOR_3D.basis)).setWorkerLimit(2);
       if (renderer) ktx2.detectSupport(renderer);
     }
     loader.setDRACOLoader(draco);

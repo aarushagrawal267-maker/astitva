@@ -1,10 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { io } from "next/cache";
 import { Link } from "@/components/ui";
-import {
-  lookup, VerdictBand, CertificateFolio, RestrictedRecord, SupersededRecord, NotFoundHelp, CheckItYourself, RegisterLine,
-} from "@/components/provenance";
+import { VerifyResult, prerenderedVerifyCodes } from "@/components/provenance";
 import "@/components/provenance/provenance.css";
 
 type Params = Promise<{ code: string }>;
@@ -15,25 +12,18 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+/**
+ * The demo register and the two sample codes are prerendered (the static export has only these;
+ * other codes are answered on /verify?code=, see components/provenance/routes.ts). A server build
+ * still answers any other code at request time.
+ */
+export function generateStaticParams() {
+  return prerenderedVerifyCodes().map((code) => ({ code }));
+}
+
 async function Result({ params }: { params: Params }) {
   const { code } = await params;
-  const c = lookup(decodeURIComponent(code));
-  // "Checked at" is the time of this request, never a prerendered one (Cache Components: io() first).
-  await io();
-  const checkedAt = new Date().toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }) + " IST";
-  const known = c.state !== "NOT_FOUND" && c.state !== "MALFORMED";
-  return (
-    <>
-      <VerdictBand state={c.state} code={c.code} checkedAt={checkedAt} demo={c.isDemo} />
-      {known && <RegisterLine c={c} />}
-      <p className="verify-warning muted">Trust this page only when you open it yourself, from the card or by typing the address /verify. A screenshot or a forwarded link is not a check.</p>
-      {(c.state === "ACTIVE" || c.state === "DEMO") && <CertificateFolio c={c} />}
-      {(c.state === "SUSPENDED" || c.state === "REVOKED") && <RestrictedRecord c={c} />}
-      {c.state === "SUPERSEDED" && <SupersededRecord c={c} />}
-      {!known && <NotFoundHelp malformed={c.state === "MALFORMED"} />}
-      {(c.state === "ACTIVE" || c.state === "DEMO" || c.state === "SUPERSEDED") && <CheckItYourself c={c.current ?? c} />}
-    </>
-  );
+  return <VerifyResult code={decodeURIComponent(code)} />;
 }
 
 export default function VerifyResultPage({ params }: { params: Params }) {

@@ -1,10 +1,12 @@
 // DEMONSTRATION content layer. Every record is illustrative and must render with the DEMO badge.
 // Prices are illustrative INR. Makers are anonymised demonstration entries, not real people.
+import { asset } from "@/lib/asset";
 import { creationSerial, formatPublicCode, parsePublicCode } from "@/lib/ids";
 import type { Craft, Maker, Piece, Collection, JournalPost } from "./types";
 
 const GI_TBC = "GI status to be confirmed";
-const img = (slug: string) => `/demo/images/${slug}/hero.webp`;
+// File URLs go through asset() so they carry the base path of the static export (src/lib/asset.ts).
+const img = (slug: string) => asset(`/demo/images/${slug}/hero.webp`);
 
 const crafts: Craft[] = [
   { slug: "dhokra", name: "Dhokra", region: "Bastar", state: "Chhattisgarh", family: "Metal", summary: "Non-ferrous metal casting by the lost-wax method, practised by several communities across central and eastern India.", process: ["Clay core is shaped and dried", "Core is wrapped in fine wax threads and modelled", "Wax is encased in clay with a pouring channel", "Mould is heated; wax melts out and molten brass is poured", "Mould is broken and the casting is cleaned"], materials: ["Brass", "Beeswax or resin wax", "Clay"], giStatus: "Bastar Dhokra is a registered GI (verify current status)", image: img("dhokra"), isDemo: true },
@@ -52,9 +54,9 @@ const pieces: Piece[] = raw.map(([slug, title, craft, inr, kind, [h, w, d], weig
   edition: kind === "LIMITED" ? { kind, size: 12, taken: 4 } : { kind },
   leadWeeks: kind === "OPEN" ? [2, 4] : [3, 6], dimensionsCm: { h, w, d }, weightG, materials, story,
   care: ["Dust with a soft dry cloth", "Keep away from prolonged damp", "Avoid abrasive cleaners"],
-  images: { hero: `/demo/images/${slug}/hero.webp`, details: [`/demo/images/${slug}/detail-1.webp`, `/demo/images/${slug}/detail-2.webp`], spin: Array.from({ length: slug === "bankura-horse" ? 28 : 36 }, (_, i) => `/demo/images/${slug}/spin/${String(i).padStart(2, "0")}.webp`) },
+  images: { hero: asset(`/demo/images/${slug}/hero.webp`), details: [asset(`/demo/images/${slug}/detail-1.webp`), asset(`/demo/images/${slug}/detail-2.webp`)], spin: Array.from({ length: slug === "bankura-horse" ? 28 : 36 }, (_, i) => asset(`/demo/images/${slug}/spin/${String(i).padStart(2, "0")}.webp`)) },
   // Every demo piece ships a GLB; paintings and textiles have no 3D tab in v1 (§3.4.2).
-  model: hasModel || !["pattachitra", "kalamkari"].includes(craft) ? { glb: `/demo/models/${slug}.glb`, poster: `/demo/images/${slug}/hero.webp`, sizeMB: 2 } : null,
+  model: hasModel || !["pattachitra", "kalamkari"].includes(craft) ? { glb: asset(`/demo/models/${slug}.glb`), poster: asset(`/demo/images/${slug}/hero.webp`), sizeMB: 2 } : null,
   ledger: ledgerFor(inr), label: "Demonstration piece · illustrative price", isDemo: true,
 }));
 

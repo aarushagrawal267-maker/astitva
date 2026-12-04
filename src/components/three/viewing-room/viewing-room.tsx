@@ -9,6 +9,7 @@
 import dynamic from "next/dynamic";
 import { Component, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { DemoBadge } from "@/components/ui/demo-badge";
+import { withBasePath } from "@/lib/asset";
 import type { RoomStop } from "./hang";
 import { usePrefersCalm, useRoomCapability } from "./room-capability";
 import type { ViewState } from "./room-scene";
@@ -272,7 +273,7 @@ export function ViewingRoom({ stops, makers, totalMB }: ViewingRoomProps) {
   };
 
   const copyLink = async (slug?: string) => {
-    const url = new URL(window.location.origin + "/viewing-room");
+    const url = new URL(window.location.origin + withBasePath("/viewing-room"));
     if (slug) url.searchParams.set("piece", slug);
     try {
       await navigator.clipboard.writeText(url.toString());
@@ -486,7 +487,7 @@ export function ViewingRoom({ stops, makers, totalMB }: ViewingRoomProps) {
                         {makers.map((m, i) => (
                           <span key={m.slug}>
                             {i ? " · " : ""}
-                            <a href={`/makers/${m.slug}`}>{m.label}</a>
+                            <a href={withBasePath(`/artisans/${m.slug}`)}>{m.label}</a>
                           </span>
                         ))}
                       </p>
@@ -551,10 +552,10 @@ export function ViewingRoom({ stops, makers, totalMB }: ViewingRoomProps) {
                   {current.title} <DemoBadge />
                 </h2>
                 <p className="vr-panel-maker">
-                  by <a href={`/makers/${current.makerSlug}`}>{current.makerLabel}</a>
+                  by <a href={withBasePath(`/artisans/${current.makerSlug}`)}>{current.makerLabel}</a>
                 </p>
                 <dl className="vr-facts">
-                  <div><dt>Craft</dt><dd><a href={`/crafts/${current.craftSlug}`}>{current.craftName}</a>{current.region ? `, ${current.region}` : ""}</dd></div>
+                  <div><dt>Craft</dt><dd><a href={withBasePath(`/crafts/${current.craftSlug}`)}>{current.craftName}</a>{current.region ? `, ${current.region}` : ""}</dd></div>
                   <div><dt>Edition</dt><dd>{current.editionLabel}</dd></div>
                   <div><dt>Making time</dt><dd>{current.makingTime}</dd></div>
                   <div><dt>Dimensions</dt><dd>{current.dimensions}</dd></div>
@@ -565,7 +566,7 @@ export function ViewingRoom({ stops, makers, totalMB }: ViewingRoomProps) {
                 </p>
                 {story ? <p className="vr-story">{current.story}</p> : null}
                 <div className="vr-panel-actions">
-                  <a className="vr-btn vr-btn-ivory" href={`/piece/${current.slug}`}>
+                  <a className="vr-btn vr-btn-ivory" href={withBasePath(`/piece/${current.slug}`)}>
                     View the piece
                   </a>
                   <button type="button" className="vr-chip" aria-expanded={story} onClick={() => setStory((s) => !s)}>

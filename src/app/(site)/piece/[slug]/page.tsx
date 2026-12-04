@@ -98,7 +98,7 @@ export default async function PiecePage({ params }: { params: Promise<Params> })
       <nav aria-label="Breadcrumb" className="container-content pt-6 text-[length:var(--text-caption)] text-[var(--color-text-muted)]">
         <ol className="flex gap-2">
           <li><Link className="link" href="/collections/all">Pieces</Link> <span aria-hidden="true">/</span></li>
-          {craft && <li><a className="link" href={`/crafts/${craft.slug}`}>{craft.name}</a> <span aria-hidden="true">/</span></li>}
+          {craft && <li><Link className="link" href={`/crafts/${craft.slug}`}>{craft.name}</Link> <span aria-hidden="true">/</span></li>}
           <li aria-current="page">{piece.title}</li>
         </ol>
       </nav>
@@ -146,7 +146,7 @@ export default async function PiecePage({ params }: { params: Promise<Params> })
                 <p className="text-[length:var(--text-small)] text-[var(--color-text-muted)]">
                   {maker ? `${maker.district}, ${maker.state}${maker.since ? ` · making since ${maker.since}` : ""}` : "Your maker is named once they accept the commission."}
                 </p>
-                {maker && <a className="link link-standalone mt-2 inline-block" href={`/artisans/${maker.slug}`}>Meet the maker</a>}
+                {maker && <Link className="link link-standalone mt-2 inline-block" href={`/artisans/${maker.slug}`}>Meet the maker</Link>}
                 {piece.model && <div><Open3DLink /></div>}
               </div>
             </section>
@@ -167,7 +167,7 @@ export default async function PiecePage({ params }: { params: Promise<Params> })
             <CommissionPanel slug={piece.slug} title={piece.title} makerLabel={makerLabel} priceLabel={priceLabel} state={state} />
             {state !== "record" && <MakingLine piece={piece} />}
             {state === "record" && maker && (
-              <a className="link link-standalone" href={`/bespoke?piece=${piece.slug}&maker=${maker.slug}`}>Commission a variation from {maker.label}</a>
+              <Link className="link link-standalone" href={`/bespoke?piece=${piece.slug}&maker=${maker.slug}`}>Commission a variation from {maker.label}</Link>
             )}
           </div>
         </div>
@@ -191,7 +191,7 @@ export default async function PiecePage({ params }: { params: Promise<Params> })
               </li>
             ))}
           </ol>
-          {craft && <a className="link link-standalone mt-8 inline-block" href={`/crafts/${craft.slug}`}>More on {craft.name}</a>}
+          {craft && <Link className="link link-standalone mt-8 inline-block" href={`/crafts/${craft.slug}`}>More on {craft.name}</Link>}
         </section>
 
         <section id="story" aria-labelledby="story-heading" className="scroll-mt-28 lg:col-span-7">
@@ -214,7 +214,7 @@ export default async function PiecePage({ params }: { params: Promise<Params> })
               <li key={x} className="border-t border-[var(--color-line)] pt-3">{x}</li>
             ))}
           </ul>
-          <a className="link link-standalone mt-6 inline-block" href="/authenticity">How authenticity works</a>
+          <Link className="link link-standalone mt-6 inline-block" href="/authenticity">How authenticity works</Link>
         </section>
 
         <section id="details" aria-labelledby="details-heading" className="scroll-mt-28 lg:col-span-8">
@@ -240,14 +240,14 @@ export default async function PiecePage({ params }: { params: Promise<Params> })
             <ul className="mt-8 grid grid-cols-2 gap-6 lg:grid-cols-4">
               {related.map((p) => (
                 <li key={p.slug}>
-                  <a href={`/piece/${p.slug}`} className="group block">
+                  <Link href={`/piece/${p.slug}`} className="group block">
                     <span className="relative block bg-[var(--color-paper)]">
                       <DemoImage src={p.images.hero} alt="" loading="lazy" width={600} height={750} className="aspect-[4/5] w-full object-contain" />
                       {p.isDemo && <DemoBadge placement="overlay" className="absolute left-2 top-2" />}
                     </span>
                     <span className="mt-3 block font-[family-name:var(--font-serif)] group-hover:underline">{p.title}</span>
                     <span className="block text-[length:var(--text-small)] text-[var(--color-text-muted)]">{isCommissioned(p) ? "Commissioned" : formatMoney(p.price)}</span>
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>

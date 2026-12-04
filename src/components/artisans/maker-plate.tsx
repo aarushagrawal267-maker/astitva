@@ -5,6 +5,7 @@
  * never carries a silhouette or initials-as-avatar, and adds no per-maker absence note.
  */
 import Image from "next/image";
+import { asset } from "@/lib/asset";
 import { cn } from "@/lib/cn";
 import { DemoBadge } from "@/components/ui/demo-badge";
 
@@ -26,7 +27,7 @@ export function MakerPlate({ image, label, craftName, district, state, since, is
     <figure className={cn("relative m-0 aspect-[4/5] overflow-hidden bg-sandstone-tint", className)} data-testid="maker-plate" data-portrait={image ? "photo" : "none"}>
       {image ? (
         <Image
-          src={image}
+          src={asset(image)}
           alt={`${label}, ${craftName}, ${district}, ${state}`}
           fill
           priority={priority ?? false}

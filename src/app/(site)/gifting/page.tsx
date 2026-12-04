@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { DeliveryPlanner, EnquiryForm, RuledSteps, ServiceHero, ServiceSection, type EnquiryField } from "@/components/services";
+import { asset } from "@/lib/asset";
 
 export const metadata: Metadata = {
   title: "Gifting",
@@ -37,7 +38,7 @@ export default function GiftingPage() {
         <figure className="border border-line bg-surface-raised">
           <div aria-hidden="true" className="relative aspect-[16/9] bg-sandstone-tint">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/demo/images/longpi-kettle/hero.webp" alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+            <img src={asset("/demo/images/longpi-kettle/hero.webp")} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
             <span className="absolute bottom-3 left-3 bg-surface-raised/85 px-2 py-1 text-caption text-text-muted">Demonstration render · the piece, before boxing</span>
           </div>
           <figcaption className="grid gap-4 p-6 sm:grid-cols-4">

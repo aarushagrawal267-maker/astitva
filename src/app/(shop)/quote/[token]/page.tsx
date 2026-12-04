@@ -7,6 +7,14 @@ export const metadata: Metadata = { title: "Your bespoke quote", robots: { index
 
 type Params = Promise<{ token: string }>;
 
+/**
+ * The demonstration quote link is prerendered (the static export has only this one); a server build
+ * still answers any other token at request time.
+ */
+export function generateStaticParams() {
+  return [{ token: "DEMO-0001" }];
+}
+
 /** The quote reference is the only per-request value, so it streams in; the rest is the static shell. */
 async function QuoteReference({ params }: { params: Params }) {
   const { token } = await params;

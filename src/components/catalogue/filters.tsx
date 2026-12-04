@@ -3,6 +3,7 @@
  * Region, Material and Maker (above 8 makers) appear only on /collections/all and Search.
  */
 import Link from "next/link";
+import { withBasePath } from "@/lib/asset";
 import type { Craft, Maker } from "@/content/types";
 import { KINDS, MAKING_BANDS, PRICE_BANDS, SIZE_BANDS, SORTS, type ListingQuery } from "./listing";
 
@@ -43,7 +44,7 @@ export function Filters({ action, query: q, crafts, makers = [], regions = [], m
   return (
     <details className="cat-filters" open={undefined}>
       <summary>Refine and sort</summary>
-      <form action={action} method="get" className="cat-filter-form" aria-label="Refine pieces">
+      <form action={withBasePath(action)} method="get" className="cat-filter-form" aria-label="Refine pieces">
         {Object.entries(hidden).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
         <label className="cat-sort">
           <span>Sort</span>

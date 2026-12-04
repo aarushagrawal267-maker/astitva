@@ -11,14 +11,15 @@ import { PieceViewer3D, type PieceModel3D, type PieceViewerMetrics } from "@/com
 import { SpinSetViewer } from "@/components/three/spin-set";
 import { formatDimensions, formatSize } from "@/components/three/shared/format";
 import { VENDOR_3D } from "@/components/three/shared/vendor";
+import { asset, withBasePath } from "@/lib/asset";
 import manifest from "./lab-models.generated.json";
 
 const DEMO_LABEL = "Demo geometry — not an ASTITVA piece";
 const lota = manifest.models["demo-lota-display"];
 const pieceOnly = manifest.models["demo-lota"];
 const room = manifest.models["haveli-alcove-greybox"];
-const SPIN_FRAMES = Array.from({ length: 36 }, (_, i) => `/lab/spin/demo-lota/frame-${String(i).padStart(2, "0")}.webp`);
-const POSTER = "/lab/posters/demo-lota-display.webp";
+const SPIN_FRAMES = Array.from({ length: 36 }, (_, i) => asset(`/lab/spin/demo-lota/frame-${String(i).padStart(2, "0")}.webp`));
+const POSTER = asset("/lab/posters/demo-lota-display.webp");
 
 type Mode = "photographs" | "3d" | "360";
 type LabTab = "piece" | "room";
@@ -103,8 +104,8 @@ function PieceMock() {
   const onMetrics = useCallback((m: PieceViewerMetrics) => setMetrics((prev) => ({ firstFrameMs: m.firstFrameMs ?? prev.firstFrameMs, drag: m.drag ?? prev.drag })), []);
 
   const model: PieceModel3D = {
-    src: lota.file,
-    arSrc: pieceOnly.file,
+    src: asset(lota.file),
+    arSrc: asset(pieceOnly.file),
     poster: POSTER,
     alt: "Demonstration brass lota on a round teak display stand",
     descriptionId: "lab-piece-description",
@@ -243,7 +244,7 @@ function RoomPanel() {
         </p>
         <p className="type-body text-ink">
           The live room (guided stops, lamp-light and daylight, List view) is built on the Viewing Room route.{" "}
-          <a className="link" href="/viewing-room">
+          <a className="link" href={withBasePath("/viewing-room")}>
             Open the Viewing Room
           </a>
         </p>
@@ -253,7 +254,7 @@ function RoomPanel() {
         <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 type-small text-ink">
           <dt className="text-teak">File</dt>
           <dd>
-            <a className="link" href={room.file}>
+            <a className="link" href={asset(room.file)}>
               {room.file}
             </a>
           </dd>

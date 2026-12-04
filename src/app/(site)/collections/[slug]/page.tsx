@@ -5,12 +5,11 @@ import { notFound } from "next/navigation";
 import { getCollection, getCollections, getCrafts, getJournal, getMakers, getPieces, viewingRoomHang } from "@/content";
 import type { Collection, Piece } from "@/content/types";
 import { Button, Container, DemoBadge, DemoRibbon } from "@/components/ui";
-import { ListingView } from "@/components/catalogue";
+import { ListingBody, ListingView } from "@/components/catalogue";
 import "@/components/catalogue/catalogue.css";
 
 import { DemoImage } from "@/components/ui/demo-image";
 type Params = Promise<{ slug: string }>;
-type SP = Promise<Record<string, string | string[] | undefined>>;
 
 const ALL: Collection = { pieceSlugs: [], slug: "all", title: "Every piece", summary: "Every piece the house can commission today, from every master and every region.", isDemo: true };
 
@@ -25,7 +24,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   return { title: c.title, description: c.summary, alternates: { canonical: `/collections/${c.slug}` } };
 }
 
-export default async function CollectionPage({ params, searchParams }: { params: Params; searchParams: SP }) {
+export default async function CollectionPage({ params }: { params: Params }) {
   const { slug } = await params;
   const isAll = slug === "all";
   const collection: Collection | null = isAll ? ALL : getCollection(slug);
@@ -83,10 +82,8 @@ export default async function CollectionPage({ params, searchParams }: { params:
               <Link href="/bespoke" className="link">Commission something of your own</Link>
             </div>
           ) : (
-            <Suspense fallback={<p className="cat-count">{pieces.length} pieces</p>}>
-              {searchParams.then((sp) => (
-                <ListingView pieces={pieces} searchParams={sp} path={`/collections/${collection.slug}`} allowHang={!isAll} extendedFilters={isAll} />
-              ))}
+            <Suspense fallback={<ListingBody pieces={pieces} searchParams={{}} path={`/collections/${collection.slug}`} allowHang={!isAll} extendedFilters={isAll} />}>
+              <ListingView pieces={pieces} path={`/collections/${collection.slug}`} allowHang={!isAll} extendedFilters={isAll} />
             </Suspense>
           )}
         </section>

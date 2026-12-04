@@ -15,6 +15,7 @@
  * 240 px of a sacred-figure image. It does not move.
  */
 import { useId, type CSSProperties } from "react";
+import { asset } from "@/lib/asset";
 import { cn } from "@/lib/cn";
 
 export type SignatureThreadTone = "wine" | "sandstone" | "ink" | "ivory";
@@ -90,7 +91,7 @@ export function SignatureThread({ tone = "wine", scan, className }: SignatureThr
 
   if (scan) {
     const style = {
-      "--thread-src": `url("${scan.src}")`,
+      "--thread-src": `url("${asset(scan.src)}")`,
       "--thread-w": `${scan.width}px`,
       blockSize: `${scan.height}px`,
     } as CSSProperties;

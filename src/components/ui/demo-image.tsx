@@ -13,6 +13,7 @@
  * an image that is already "complete" with no pixels.
  */
 import { useCallback, useState, type ComponentPropsWithoutRef } from "react";
+import { asset } from "@/lib/asset";
 import { coreColors, supportingColors } from "@/styles/tokens";
 
 export type DemoImageProps = Omit<ComponentPropsWithoutRef<"img">, "src"> & {
@@ -45,7 +46,9 @@ export function platePlaceholder(caption: string): string {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
-export function DemoImage({ src, alt = "", caption, onError, ...rest }: DemoImageProps) {
+export function DemoImage({ src: rawSrc, alt = "", caption, onError, ...rest }: DemoImageProps) {
+  // Raw public/ paths ("/demo/…") get the static export's base path (src/lib/asset.ts).
+  const src = asset(rawSrc);
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const failed = failedSrc === src;
   const label = caption ?? (alt || "Demonstration image");

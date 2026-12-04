@@ -3,6 +3,7 @@ import { Container } from "@/components/ui/container";
 import { DemoBadge, DemoRibbon } from "@/components/ui/demo-badge";
 import { Link } from "@/components/ui/link";
 import { buttonClasses } from "@/components/ui/button";
+import { withBasePath } from "@/lib/asset";
 import { AlcovePoster } from "@/components/three/viewing-room/alcove-poster";
 import { getRoomHang, ROOM_CREDIT } from "@/components/three/viewing-room/hang";
 import { ViewingRoom } from "@/components/three/viewing-room/viewing-room";
@@ -121,7 +122,7 @@ export default function ViewingRoomPage() {
                         View in 3D
                       </Link>
                     ) : null}
-                    <a className="link-standalone" href={`/viewing-room?piece=${s.slug}`}>
+                    <a className="link-standalone" href={withBasePath(`/viewing-room?piece=${s.slug}`)}>
                       Show the room
                     </a>
                   </div>

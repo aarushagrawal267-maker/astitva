@@ -157,6 +157,16 @@ export function applyListing(all: Piece[], q: ListingQuery, ctx: Ctx): ListingRe
 }
 
 /** Builds a query string from the current query with one key removed or replaced. */
+/** URLSearchParams (useSearchParams in a client island) as the record the helpers above read. */
+export function paramsFromSearch(search: Pick<URLSearchParams, "forEach"> | null | undefined): Params {
+  const out: Params = {};
+  search?.forEach((value, key) => {
+    const prev = out[key];
+    out[key] = prev === undefined ? value : Array.isArray(prev) ? [...prev, value] : [prev, value];
+  });
+  return out;
+}
+
 export function hrefWith(path: string, sp: Params, changes: Record<string, string | null>): string {
   const u = new URLSearchParams();
   for (const [k, v] of Object.entries(sp)) for (const x of list(v)) if (!(k in changes)) u.append(k, x);

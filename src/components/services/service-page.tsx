@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Container, DemoBadge } from "@/components/ui";
+import { asset } from "@/lib/asset";
 
 /** Shared editorial frame for the four service pages (§3.15). Server Component. */
 export function ServiceHero({ eyebrow, title, lede, children }: { eyebrow: string; title: string; lede: ReactNode; children?: ReactNode }) {
@@ -55,7 +56,7 @@ export function ExampleCard({ title, caption, detail, image }: { title: string; 
     <figure className="relative flex flex-col border border-line bg-surface-raised">
       <div aria-hidden="true" className="relative aspect-[4/5] bg-sandstone-tint">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {image ? <img src={image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" /> : null}
+        {image ? <img src={asset(image)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" /> : null}
         <DemoBadge placement="overlay" />
         <span className="absolute bottom-3 left-3 bg-surface-raised/85 px-2 py-1 text-caption text-text-muted">{image ? "Related craft · demonstration render" : "Illustrative placeholder, not a photograph"}</span>
       </div>

@@ -3,7 +3,15 @@
  * <model-viewer> as a side effect. Decoder locations are set before the import so model-viewer never
  * reaches a third-party CDN (§5A.6 self-hosting, §17 CSP). Browser-only; safe to call repeatedly.
  */
+import { asset } from "@/lib/asset";
 import { VENDOR_3D } from "../shared/vendor";
+
+/** Decoder locations with the static export's base path (src/lib/asset.ts). */
+const DECODERS = {
+  dracoDecoderLocation: asset(VENDOR_3D.draco),
+  ktx2TranscoderLocation: asset(VENDOR_3D.basis),
+  meshoptDecoderLocation: asset(VENDOR_3D.meshopt),
+} as const;
 import type { ModelViewerStatic } from "./model-viewer-element";
 
 let pending: Promise<void> | null = null;
@@ -15,18 +23,16 @@ export function loadModelViewer(): Promise<void> {
   const w = window as unknown as { ModelViewerElement?: Partial<ModelViewerStatic> };
   w.ModelViewerElement = {
     ...w.ModelViewerElement,
-    dracoDecoderLocation: VENDOR_3D.draco,
-    ktx2TranscoderLocation: VENDOR_3D.basis,
-    meshoptDecoderLocation: VENDOR_3D.meshopt,
+    ...DECODERS,
   };
   pending = import("@google/model-viewer")
     .then(() => customElements.whenDefined("model-viewer"))
     .then(() => {
       const ctor = customElements.get("model-viewer") as unknown as Partial<ModelViewerStatic> | undefined;
       if (ctor) {
-        ctor.dracoDecoderLocation = VENDOR_3D.draco;
-        ctor.ktx2TranscoderLocation = VENDOR_3D.basis;
-        ctor.meshoptDecoderLocation = VENDOR_3D.meshopt;
+        ctor.dracoDecoderLocation = DECODERS.dracoDecoderLocation;
+        ctor.ktx2TranscoderLocation = DECODERS.ktx2TranscoderLocation;
+        ctor.meshoptDecoderLocation = DECODERS.meshoptDecoderLocation;
       }
     })
     .catch((error: unknown) => {

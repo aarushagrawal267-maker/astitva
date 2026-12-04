@@ -1,16 +1,13 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { AuthAside, AuthFrame } from "@/components/account/account-chrome";
 import { LoginForm } from "@/components/account/login-form";
-import { safeReturnPath } from "@/components/account/validation";
+import { LoginFormFromQuery } from "@/components/account/query-islands";
 
 export const metadata: Metadata = { title: "Sign in" };
 
-// Per-request: it reads ?next= (a same-site path only) and renders in full on the server.
-export const instant = false;
-
-export default async function LoginPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const next = safeReturnPath((await searchParams)["next"]);
-
+/** Static page; ?next= (a same-site path only) is read in the browser. */
+export default function LoginPage() {
   return (
     <AuthFrame
       title="Sign in"
@@ -24,7 +21,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         />
       }
     >
-      <LoginForm next={next} />
+      <Suspense fallback={<LoginForm next="/account" />}>
+        <LoginFormFromQuery />
+      </Suspense>
     </AuthFrame>
   );
 }

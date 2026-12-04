@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { AuthFrame } from "@/components/account/account-chrome";
-import { ConfirmEmailForm } from "@/components/account/confirm-email-form";
 import { LinkProblem } from "@/components/account/link-problem";
-import { readToken } from "@/components/account/validation";
+import { ConfirmEmailFromQuery } from "@/components/account/query-islands";
 import { Link } from "@/components/ui/link";
 
 export const metadata: Metadata = {
@@ -10,28 +10,27 @@ export const metadata: Metadata = {
   referrer: "no-referrer",
 };
 
-// Reads ?token= per request and renders in full on the server, so the button works without JavaScript.
-export const instant = false;
-
-export default async function ConfirmEmailPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const token = readToken((await searchParams)["token"]);
+/** Static page; ?token= is read in the browser. */
+export default function ConfirmEmailPage() {
   return (
     <AuthFrame title="Confirm your email" lede="One step remains: confirm that this email address is yours.">
-      {token ? (
-        <ConfirmEmailForm token={token} />
-      ) : (
-        <LinkProblem
-          heading="This link is incomplete"
-          action={
-            <Link href="/login" variant="standalone">
-              Sign in
-            </Link>
+      <Suspense fallback={<p className="type-body">Checking the link…</p>}>
+        <ConfirmEmailFromQuery
+          problem={
+            <LinkProblem
+              heading="This link is incomplete"
+              action={
+                <Link href="/login" variant="standalone">
+                  Sign in
+                </Link>
+              }
+            >
+              Open the link from the email again, or copy the whole address into the browser. Confirmation links work
+              once and last 24 hours.
+            </LinkProblem>
           }
-        >
-          Open the link from the email again, or copy the whole address into the browser. Confirmation links work
-          once and last 24 hours.
-        </LinkProblem>
-      )}
+        />
+      </Suspense>
     </AuthFrame>
   );
 }

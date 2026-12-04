@@ -1,4 +1,5 @@
 /** Verdict band (§5B.12): server-rendered, full opacity, never animated. */
+import type { ReactNode } from "react";
 import { DemoBadge } from "@/components/ui";
 import type { VerifyState } from "./model";
 
@@ -25,7 +26,7 @@ function Glyph({ kind }: { kind: string }) {
   );
 }
 
-export function VerdictBand({ state, code, checkedAt, demo }: { state: VerifyState; code: string; checkedAt: string; demo: boolean }) {
+export function VerdictBand({ state, code, checkedAt, demo }: { state: VerifyState; code: string; checkedAt: ReactNode; demo: boolean }) {
   const v = VERDICT[state];
   return (
     <header className="verdict" data-state={state} data-tone={v.tone} data-testid="verdict">

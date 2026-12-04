@@ -2,6 +2,7 @@
 /** Verify entry (§5B.12): real GET form that works without JS; this island adds masking and inline check feedback. */
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { classifyCode, formatCode, normaliseCode, HELP } from "./code";
+import { withBasePath } from "@/lib/asset";
 
 export function VerifyForm({ initial = "" }: { initial?: string }) {
   const [value, setValue] = useState(initial);
@@ -25,7 +26,7 @@ export function VerifyForm({ initial = "" }: { initial?: string }) {
 
   const errId = "verify-code-error";
   return (
-    <form action="/verify" method="get" onSubmit={onSubmit} noValidate className="verify-form" data-testid="verify-form">
+    <form action={withBasePath("/verify")} method="get" onSubmit={onSubmit} noValidate className="verify-form" data-testid="verify-form">
       <label htmlFor="verify-code" className="verify-label">Certificate code</label>
       <p id="verify-code-hint" className="verify-hint">13 characters, as printed on the certificate card: XXXX-XXXX-XXXX-X. Or scan the QR on the card with your phone&rsquo;s camera.</p>
       <input

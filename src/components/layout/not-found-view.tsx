@@ -1,5 +1,6 @@
 /** The 404 body (§4.12, §5B.15): message, a plain GET search to /search, ways forward. No JS. */
 import { notFoundCopy } from "@/messages/en/shell";
+import { withBasePath } from "@/lib/asset";
 import { StatusPage } from "./status-page";
 
 export function NotFoundView() {
@@ -11,7 +12,7 @@ export function NotFoundView() {
       linksHeading={notFoundCopy.linksHeading}
       links={notFoundCopy.links}
     >
-      <form action="/search" method="get" role="search" className="status-page__search">
+      <form action={withBasePath("/search")} method="get" role="search" className="status-page__search">
         <label htmlFor="nf-q" className="sr-only">
           {notFoundCopy.searchLabel}
         </label>

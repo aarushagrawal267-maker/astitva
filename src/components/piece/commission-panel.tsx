@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { addToBag } from "@/components/commerce/bag-store";
+import { withBasePath } from "@/lib/asset";
 
 export interface CommissionPanelProps {
   slug: string;
@@ -47,7 +48,7 @@ export function CommissionPanel({ slug, title, makerLabel, priceLabel, state }: 
     state === "offer" ? (
       <button type="button" className="btn btn-primary w-full" onClick={commission}>Commission this piece</button>
     ) : (
-      <a className="btn btn-secondary w-full" href={`/bespoke?piece=${encodeURIComponent(slug)}`}>Enquire — not accepting commissions now</a>
+      <a className="btn btn-secondary w-full" href={withBasePath(`/bespoke?piece=${encodeURIComponent(slug)}`)}>Enquire — not accepting commissions now</a>
     );
 
   return (
@@ -56,10 +57,10 @@ export function CommissionPanel({ slug, title, makerLabel, priceLabel, state }: 
         {action}
         <p role="status" aria-live="polite" className="min-h-6 text-[length:var(--text-small)]">
           {added && (
-            <>Added to your bag. <a className="link" href="/bag">Review your bag</a></>
+            <>Added to your bag. <a className="link" href={withBasePath("/bag")}>Review your bag</a></>
           )}
         </p>
-        <a className="link link-standalone" href={`/bespoke?piece=${encodeURIComponent(slug)}`}>Commission a variation</a>
+        <a className="link link-standalone" href={withBasePath(`/bespoke?piece=${encodeURIComponent(slug)}`)}>Commission a variation</a>
       </div>
 
       <div
@@ -77,7 +78,7 @@ export function CommissionPanel({ slug, title, makerLabel, priceLabel, state }: 
           {state === "offer" ? (
             <button type="button" className="btn btn-primary shrink-0" onClick={commission}>Commission</button>
           ) : (
-            <a className="btn btn-secondary shrink-0" href={`/bespoke?piece=${encodeURIComponent(slug)}`}>Enquire</a>
+            <a className="btn btn-secondary shrink-0" href={withBasePath(`/bespoke?piece=${encodeURIComponent(slug)}`)}>Enquire</a>
           )}
         </div>
       </div>

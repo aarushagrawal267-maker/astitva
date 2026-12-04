@@ -7,6 +7,7 @@ import NextLink from "next/link";
 import { useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from "react";
 import { searchAll } from "@/content";
 import { DemoBadge } from "@/components/ui/demo-badge";
+import { withBasePath } from "@/lib/asset";
 import { SearchGlyph } from "./shell-icons";
 
 type Hit = { kind: string; title: string; href: string; meta?: string };
@@ -83,7 +84,7 @@ export function SearchOverlay({ compact = false }: { compact?: boolean }) {
             <h2 id={titleId} className="type-h4">Search the house</h2>
             <button type="button" className="link" onClick={close}>Close</button>
           </div>
-          <form role="search" action="/search" className="mt-6" onSubmit={() => close()}>
+          <form role="search" action={withBasePath("/search")} className="mt-6" onSubmit={() => close()}>
             <label className="sr-only" htmlFor={`${titleId}-q`}>Search crafts, makers, pieces and journal</label>
             <input
               id={`${titleId}-q`}

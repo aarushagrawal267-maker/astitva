@@ -6,6 +6,7 @@
  * media3d DTO provides them (display type, sacred flag, honesty label, dimensions, AR record, stand).
  */
 import type { ReactNode } from "react";
+import { asset, isDemoAsset } from "@/lib/asset";
 import type { ArRecord } from "./ar";
 import { PieceViewer3D, type PieceModel3D, type PieceViewer3DProps } from "./PieceViewer3D";
 import type { DisplayType, ModelLabelKind } from "./viewer-logic";
@@ -73,10 +74,11 @@ export function PieceViewer({
   const widthMm = Math.round((widthCm ?? heightCm * 0.85) * 10);
   const depthMm = Math.round((depthCm ?? widthCm ?? heightCm * 0.85) * 10);
   const model: PieceModel3D = {
-    src: glb,
-    arSrc,
-    iosSrc,
-    poster,
+    // Raw public/ paths get the static export's base path (src/lib/asset.ts).
+    src: asset(glb),
+    arSrc: arSrc === undefined ? undefined : asset(arSrc),
+    iosSrc: iosSrc === undefined ? undefined : asset(iosSrc),
+    poster: asset(poster),
     alt,
     descriptionId,
     fileSizeBytes: Math.round(sizeMB * 1_000_000),
@@ -86,7 +88,7 @@ export function PieceViewer({
     allowFullRotation,
     label,
     scannedOn,
-    isDemo: isDemo ?? glb.startsWith("/demo/"),
+    isDemo: isDemo ?? isDemoAsset(glb),
     stand,
     ar,
   };
