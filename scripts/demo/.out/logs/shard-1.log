@@ -21,3 +21,7 @@ static server on 127.0.0.1:4400
   hero 1600×2000 ×128 in 154.9 s
   detail 1 in 76.0 s
   detail 2 in 77.2 s
+  36 light-sweep frames in 377 s
+  craft hero (pattachitra) in 187.8 s
+  done in 948 s
+static server stopped
