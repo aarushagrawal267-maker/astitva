@@ -38,7 +38,7 @@ const PAPER = new THREE.Color("#FBF8F2"); // linear working space
 const scene = new THREE.Scene();
 const pivot = new THREE.Group();
 scene.add(pivot);
-const groundMat = new THREE.MeshStandardMaterial({ color: PAPER, roughness: 1, metalness: 0 });
+const groundMat = new THREE.MeshLambertMaterial({ color: PAPER });
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), groundMat);
 ground.receiveShadow = true;
 scene.add(ground);

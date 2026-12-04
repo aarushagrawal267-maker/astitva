@@ -30,7 +30,7 @@ export function RouteEffects() {
     // Let the new page commit, then focus its heading (never steal focus from an open dialog).
     const frame = window.requestAnimationFrame(() => {
       if (document.querySelector('[role="dialog"][data-state="open"]')) return;
-      const heading = document.querySelector<HTMLElement>("#main-content h1");
+      const heading = document.querySelector<HTMLElement>("#main h1");
       if (!heading) return;
       if (!heading.hasAttribute("tabindex")) heading.setAttribute("tabindex", "-1");
       heading.focus({ preventScroll: true });

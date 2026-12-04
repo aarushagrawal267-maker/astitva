@@ -42,7 +42,7 @@ export default {
       0.00035 * N.noise3(Math.cos(th) * 3, y * 40, Math.sin(th) * 3) + 0.0002 * Math.sin(th * 2 + 0.7) * smooth(0.02, 0.1, y);
     const P = lathe(prof, { disp });
 
-    const metal = [0.9, 0.76, 0.56];
+    const metal = [0.88, 0.77, 0.62];
     const shade = (c) => {
       const y = c.y * 100; // cm
       const outer = c.v < sRim;
@@ -54,8 +54,9 @@ export default {
         const belly = c.v > prof.ctrlS[6] && c.v < sNeckBottom;
         if (belly) {
           // Hammer marks: overlapping shallow dishes (cellular F1 as a spherical dent).
-          const [f1] = N.worley(c.x * 230, c.y * 230, c.z * 230);
-          const dent = -0.09 * (1 - clamp(f1 * f1 * 1.6));
+          const wx = 0.35 * N.noise3(c.x * 60, c.y * 60, c.z * 60);
+          const f1 = clamp(N.worleySmooth(c.x * 190 + wx, c.y * 190, c.z * 190 - wx, 14) + 0.12);
+          const dent = -0.045 * (1 - clamp(f1 * f1 * 1.5));
           const fade = smooth(1.0, 1.8, y) * (1 - smooth(9.0, 10.2, y));
           h += dent * fade;
           rough = 0.2 + 0.08 * clamp(f1) * fade + 0.03 * slow;
@@ -86,8 +87,8 @@ export default {
     return [
       {
         name: "kansa",
-        segU: 288,
-        segV: 360,
+        segU: 256,
+        segV: 288,
         wrapU: true,
         orient: 1,
         P,

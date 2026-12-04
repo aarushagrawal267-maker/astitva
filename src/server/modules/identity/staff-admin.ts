@@ -5,8 +5,15 @@ import { AppError } from "@/server/core/errors";
 import type { Actor, RequestContext } from "@/server/core/context";
 import { systemActor } from "@/server/core/context";
 import { withTransaction, type Tx } from "@/server/core/tx";
-import { decideApproval, recordAudit, requestApproval, type ApprovalRequestDto } from "@/server/modules/platform";
-import { POLICY } from "./config";
+import {
+  decideApproval,
+  getApprovalRequest,
+  listApprovalRequests,
+  recordAudit,
+  requestApproval,
+  type ApprovalRequestDto,
+} from "@/server/modules/platform";
+import { appEnv, POLICY } from "./config";
 import { emailSchema, nameSchema } from "./customer-auth";
 import { checkNewPassword, hashPassword, PASSWORD_MESSAGES } from "./password";
 import { issueToken } from "./tokens";
@@ -138,14 +145,18 @@ export async function decideStaffChange(
 ): Promise<ApprovalRequestDto> {
   const actor = manage(ctx);
   let invitation: { email: string; token: string } | null = null;
+  const pending = await getApprovalRequest(input.approvalId);
+  if (!pending || pending.kind !== "STAFF_ROLE_CHANGE") throw new AppError("NOT_FOUND", "Approval request not found.");
+  const payload = changePayloadSchema.parse(pending.payload);
   const result = await withTransaction(async (tx) => {
-    const pending = await tx.approvalRequest.findUnique({ where: { id: input.approvalId } });
-    if (!pending || pending.kind !== "STAFF_ROLE_CHANGE") throw new AppError("NOT_FOUND", "Approval request not found.");
     const target = await tx.staffMember.findUnique({ where: { id: pending.entityId }, include: { user: true } });
     if (!target) throw new AppError("NOT_FOUND", "Staff member not found.");
     if (target.userId === actor.userId) throw new AppError("FORBIDDEN", "You can't decide a change to your own role.");
-    const payload = changePayloadSchema.parse(pending.payload);
     guardOwnerRole(actor, payload.change === "CREATE" ? [payload.role] : [payload.fromRole, payload.toRole]);
+    if (input.decision === "APPROVE") {
+      const open = payload.change === "CREATE" ? !target.active && !target.deactivatedAt : target.active;
+      if (!open) throw new AppError("INVALID_STATE_TRANSITION", "This staff member's status changed; the request can only be rejected.");
+    }
 
     const decided = await decideApproval(
       tx,
@@ -163,7 +174,6 @@ export async function decideStaffChange(
 
     const now = new Date();
     if (payload.change === "CREATE") {
-      if (target.active || target.deactivatedAt) throw new AppError("INVALID_STATE_TRANSITION", "This invitation is no longer open.");
       await tx.staffMember.update({ where: { id: target.id }, data: { active: true } });
       const { token } = await issueToken(tx, {
         purpose: "PASSWORD_RESET",
@@ -185,7 +195,6 @@ export async function decideStaffChange(
         ipHash: ctx.ipHash,
       });
     } else {
-      if (!target.active) throw new AppError("INVALID_STATE_TRANSITION", "This staff member is no longer active.");
       if (target.role !== payload.fromRole) {
         throw new AppError("VERSION_CONFLICT", "This staff member's role changed after the request was made. File a new request.");
       }
@@ -230,11 +239,7 @@ export async function deactivateStaffMember(ctx: RequestContext, input: { staffI
       where: { userId: target.userId, consumedAt: null, revokedAt: null },
       data: { revokedAt: now },
     });
-    // Pending role requests about this member no longer make sense.
-    await tx.approvalRequest.updateMany({
-      where: { entityType: "StaffMember", entityId: target.id, status: "PENDING" },
-      data: { status: "CANCELLED" },
-    });
+    // Pending role requests about this member can now only be rejected (or expire).
     await recordAudit(tx, {
       actor,
       action: "staff.deactivate",
@@ -300,10 +305,7 @@ export async function listStaff(ctx: RequestContext): Promise<StaffMemberDto[]> 
   const userIds = rows.map((r) => r.userId);
   const [lastLogins, pending] = await Promise.all([
     db.session.groupBy({ by: ["userId"], where: { userId: { in: userIds }, kind: "STAFF", twoFactorAt: { not: null } }, _max: { twoFactorAt: true } }),
-    db.approvalRequest.findMany({
-      where: { kind: "STAFF_ROLE_CHANGE", status: "PENDING", entityId: { in: rows.map((r) => r.id) } },
-      orderBy: { createdAt: "desc" },
-    }),
+    listApprovalRequests({ status: "PENDING", kind: "STAFF_ROLE_CHANGE", entityType: "StaffMember", limit: 100 }).then((r) => r.items),
   ]);
   const lastLoginBy = new Map(lastLogins.map((l) => [l.userId, l._max.twoFactorAt]));
   const now = Date.now();
@@ -368,7 +370,6 @@ export async function bootstrapStaffMember(input: {
 }): Promise<{ userId: string; staffId: string }> {
   const email = emailSchema.parse(input.email);
   const role = staffRoleSchema.parse(input.role);
-  const { appEnv } = await import("./config");
   const devLike = appEnv() === "local" || appEnv() === "test";
   const problem = await checkNewPassword(input.password, email);
   if (problem && !(devLike && problem === "BREACHED")) {

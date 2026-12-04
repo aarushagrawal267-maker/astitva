@@ -11,17 +11,17 @@
 // Node); the GLB is written with glTF-Transform and Meshopt-compressed (EXT_meshopt_compression +
 // KHR_mesh_quantization). Colours of the architecture come from the typed token export.
 //
-// Run: node scripts/3d/make-demo-models.mjs
+// Run: node scripts/3d/make-demo-models.mjs   (Node ≥ 22.18: imports the TypeScript token module directly)
 import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { Document, NodeIO } from "@gltf-transform/core";
+import { Document, Logger, NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS, KHRMaterialsUnlit } from "@gltf-transform/extensions";
 import { dedup, meshopt, prune, weld } from "@gltf-transform/functions";
 import { MeshoptEncoder } from "meshoptimizer";
 import * as THREE from "three";
-import { addEmpty, addMesh, fbm2, png, rgba, texture, triangleCount } from "./lib/gltf-build.mjs";
+import { addEmpty, addMesh, fbm2, png, rgba, texture } from "./lib/gltf-build.mjs";
 import {
   bajotGeometry,
   bowlGeometry,
@@ -55,7 +55,7 @@ const WALNUT = [0.12, 0.062, 0.034];
 const TERRACOTTA = [0.42, 0.13, 0.058];
 
 function newDoc(name) {
-  const doc = new Document();
+  const doc = new Document().setLogger(new Logger(Logger.Verbosity.WARN));
   doc.getRoot().getAsset().generator = "ASTITVA scripts/3d/make-demo-models.mjs";
   doc.getRoot().getAsset().copyright = COPYRIGHT;
   doc.getRoot().setExtras({ isDemo: true, label: DEMO_LABEL, name });
@@ -99,6 +99,9 @@ async function occlusionMaterial(doc, name, opacity) {
     .setExtension("KHR_materials_unlit", unlit.createUnlit());
 }
 
+/** The display stand merged into the piece-page GLB (scale class XS). */
+const DISPLAY_STAND = { diameterM: 0.26, heightM: 0.085, scaleClass: "XS" };
+
 const scale = (rgb, k) => [rgb[0] * k, rgb[1] * k, rgb[2] * k].map((c) => Math.min(1, c));
 
 /* --------------------------------------------------------------- pieces */
@@ -120,9 +123,10 @@ async function buildLota({ display }) {
   const brass = await brassMaterial(doc, "brass", lota.lipV);
   let y = 0;
   if (display) {
-    const stand = bajotGeometry({ diameter: 0.4, height: 0.11 });
+    // Scale class XS (a piece under about 20 cm): the 26 cm stand (§5B.7).
+    const stand = bajotGeometry({ diameter: DISPLAY_STAND.diameterM, height: DISPLAY_STAND.heightM });
     addMesh(doc, buffer, scene, "display-stand", stand.geometry, await teakMaterial(doc));
-    addMesh(doc, buffer, scene, "ground-occlusion", decalPlane(0.62, 0), await occlusionMaterial(doc, "ground-occlusion", 0.55));
+    addMesh(doc, buffer, scene, "ground-occlusion", decalPlane(DISPLAY_STAND.diameterM * 1.55, 0), await occlusionMaterial(doc, "ground-occlusion", 0.5));
     y = stand.topY;
     addMesh(doc, buffer, scene, "contact-occlusion", decalPlane(0.17, y), await occlusionMaterial(doc, "contact-occlusion", 0.6));
   }
@@ -130,7 +134,7 @@ async function buildLota({ display }) {
   g.translate(0, y, 0);
   const node = addMesh(doc, buffer, scene, "piece", g, brass);
   node.setExtras({ role: "piece" });
-  return { doc, name, pieceDims: dims(lota.geometry), triangles: triangleCount([g]) + (display ? 0 : 0) };
+  return { doc, name, pieceDims: dims(lota.geometry), ...(display ? { stand: { ...DISPLAY_STAND, topM: DISPLAY_STAND.heightM } } : {}) };
 }
 
 async function buildBowl() {
@@ -139,7 +143,7 @@ async function buildBowl() {
   const tex = texture(doc, "walnut-grain", await png(turnedWoodColor(128, 512), 128, 512));
   const mat = doc.createMaterial("turned-wood").setBaseColorFactor(rgba(WALNUT)).setBaseColorTexture(tex).setMetallicFactor(0).setRoughnessFactor(0.52);
   addMesh(doc, buffer, scene, "piece", b.geometry, mat);
-  return { doc, name: "demo-bowl", pieceDims: dims(b.geometry), triangles: triangleCount([b.geometry]) };
+  return { doc, name: "demo-bowl", pieceDims: dims(b.geometry) };
 }
 
 async function buildPot() {
@@ -155,7 +159,7 @@ async function buildPot() {
     .setRoughnessFactor(1)
     .setMetallicRoughnessTexture(orm);
   addMesh(doc, buffer, scene, "piece", p.geometry, mat);
-  return { doc, name: "demo-pot", pieceDims: dims(p.geometry), triangles: triangleCount([p.geometry]) };
+  return { doc, name: "demo-pot", pieceDims: dims(p.geometry) };
 }
 
 /* ----------------------------------------------------------------- room */
@@ -249,11 +253,9 @@ async function buildRoomDoc() {
     dwar: doc.createMaterial("dwar").setBaseColorFactor(rgba(colorLinear["shadow-teak"])).setRoughnessFactor(1).setMetallicFactor(0),
   };
   const room = buildRoom();
-  const tris = [];
   for (const [key, geometry] of Object.entries(room)) {
     if (!geometry) continue;
     addMesh(doc, buffer, scene, key, geometry, mats[key]).setExtras({ role: "architecture", material: key });
-    tris.push(geometry);
   }
 
   // The courtyard light beyond the jaali (unlit plate; the screen reads as backlit).
@@ -305,7 +307,7 @@ async function buildRoomDoc() {
   }
   addEmpty(doc, scene, "marker:diya", [diyaPos[0] + 0.035, sillTop + 0.045, diyaPos[2]], { role: "diya-light" });
   addEmpty(doc, scene, "marker:jaali", [-ROOM.halfWidth - 0.15, (ROOM.jaali.y0 + ROOM.jaali.y1) / 2, (ROOM.jaali.z0 + ROOM.jaali.z1) / 2], { role: "sun-source" });
-  return { doc, name: "haveli-alcove-greybox", triangles: triangleCount(tris), anchors: anchorList, diyaPos };
+  return { doc, name: "haveli-alcove-greybox", anchors: anchorList, diyaPos };
 }
 
 /* ---------------------------------------------------------------- write */
@@ -320,7 +322,10 @@ async function write(doc, name) {
   const file = path.join(outDir, `${name}.glb`);
   await writeFile(file, glb);
   const sha = createHash("sha256").update(glb).digest("hex");
-  return { file: `/lab/models/${name}.glb`, bytes: glb.byteLength, uncompressedBytes: raw.byteLength, sha256: sha.slice(0, 16) };
+  let triangles = 0;
+  for (const mesh of doc.getRoot().listMeshes())
+    for (const prim of mesh.listPrimitives()) triangles += (prim.getIndices()?.getCount() ?? prim.getAttribute("POSITION")?.getCount() ?? 0) / 3;
+  return { file: `/lab/models/${name}.glb`, bytes: glb.byteLength, uncompressedBytes: raw.byteLength, sha256: sha.slice(0, 16), triangles };
 }
 
 await mkdir(outDir, { recursive: true });
@@ -328,13 +333,12 @@ const results = {};
 for (const make of [() => buildLota({ display: false }), () => buildLota({ display: true }), buildBowl, buildPot]) {
   const m = await make();
   const w = await write(m.doc, m.name);
-  results[m.name] = { ...w, triangles: Math.round(m.triangles), dimensions: m.pieceDims };
+  results[m.name] = { ...w, dimensions: m.pieceDims, ...(m.stand ? { stand: m.stand } : {}) };
 }
 const room = await buildRoomDoc();
 const roomFile = await write(room.doc, room.name);
 results[room.name] = {
   ...roomFile,
-  triangles: Math.round(room.triangles),
   dimensions: { widthMm: ROOM.halfWidth * 2000, depthMm: ROOM.depth * 1000, heightMm: ROOM.height * 1000 },
 };
 

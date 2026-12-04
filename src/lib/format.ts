@@ -168,7 +168,6 @@ export function formatDimensionsBoth(dimensions: DimensionsMm): string {
   return cm === "" ? "" : `${cm} (${formatDimensions(dimensions, "in")})`;
 }
 
-const GRAMS_PER_POUND_NANO = 453_592_370_000n; // 453.59237 g, × 10^9
 const GRAMS_PER_OUNCE_NANO = 28_349_523_125n; // 28.349523125 g, × 10^9
 
 /**
@@ -186,10 +185,9 @@ export function formatWeight(grams: number, system: WeightSystem = "metric"): st
     return `${formatInteger(whole)}${fraction ? `.${fraction}` : ""} kg`;
   }
   const nano = g * 1_000_000_000n;
-  if (nano < GRAMS_PER_POUND_NANO) {
-    const ozTenths = divHalfUp(nano * 10n, GRAMS_PER_OUNCE_NANO);
-    return `${tenthsToText(ozTenths)} oz`;
-  }
+  const ozTenths = divHalfUp(nano * 10n, GRAMS_PER_OUNCE_NANO);
+  // Below one pound once rounded (453 g reads "1 lb", not "16 oz").
+  if (ozTenths < 160n) return `${tenthsToText(ozTenths)} oz`;
   const totalOunces = divHalfUp(nano, GRAMS_PER_OUNCE_NANO);
   const pounds = totalOunces / 16n;
   const ounces = totalOunces % 16n;

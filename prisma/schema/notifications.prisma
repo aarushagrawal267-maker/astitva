@@ -1,0 +1,67 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// notifications (§8.14, §7.8) — owned by src/server/modules/notifications
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Notification.channel (§8.14).
+enum NotificationChannel {
+  EMAIL
+  IN_APP
+}
+
+/// Notification.severity (§8.14): staff alerts.
+enum NotificationSeverity {
+  INFO
+  HIGH
+  CRITICAL
+}
+
+/// Notification.status (§8.14).
+enum NotificationStatus {
+  QUEUED
+  SENT
+  DELIVERED
+  BOUNCED
+  FAILED
+}
+
+/// A sent or queued notification and staff alerts addressed to a user or a role (§15.7).
+/// Partial unique (migration): (sourceEventId, channel, template, recipientUserId, recipientEmail)
+/// NULLS NOT DISTINCT WHERE sourceEventId IS NOT NULL — a retried consumer never sends twice.
+/// CHECK (migration): at least one of recipientUserId / recipientEmail / recipientRole.
+model Notification {
+  id                String               @id @default(uuid(7)) @db.Uuid
+  channel           NotificationChannel
+  template          String
+  recipientUserId   String?              @db.Uuid
+  /// P1
+  recipientEmail    String?              @db.Citext
+  /// staff alerts addressed to a role (§15.7)
+  recipientRole     StaffRole?
+  severity          NotificationSeverity?
+  readAt            DateTime?            @db.Timestamptz(3)
+  /// staff alerts that need action (e.g. the verification anomaly queue)
+  resolvedById      String?              @db.Uuid
+  resolvedAt        DateTime?            @db.Timestamptz(3)
+  subject           String?
+  status            NotificationStatus   @default(QUEUED)
+  providerMessageId String?
+  relatedType       String?
+  /// usually a uuid; text so any related key can be carried
+  relatedId         String?
+  sentAt            DateTime?            @db.Timestamptz(3)
+  error             String?
+  /// the OutboxEvent that caused it (no FK: outbox rows are purged)
+  sourceEventId     String?              @db.Uuid
+  createdAt         DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime             @updatedAt @db.Timestamptz(3)
+
+  recipientUser User? @relation("NotificationRecipientUser", fields: [recipientUserId], references: [id], onDelete: Restrict)
+  resolvedBy    User? @relation("NotificationResolvedBy", fields: [resolvedById], references: [id], onDelete: Restrict)
+
+  @@index([recipientUserId, channel, readAt])
+  @@index([recipientRole, resolvedAt])
+  @@index([status, createdAt])
+  @@index([providerMessageId])
+  @@index([relatedType, relatedId])
+  @@index([resolvedById])
+}

@@ -96,7 +96,22 @@ export function makeNoise(seed = 1) {
     return [f1, f2, id / 255];
   }
 
-  return { noise3, fbm, ridged, worley, rand };
+  /** Smooth-minimum cellular distance (soft creases between cells), k ≈ 8–32. */
+  function worleySmooth(x, y, z, k = 16) {
+    const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
+    let acc = 0;
+    for (let kk = -1; kk <= 1; kk++)
+      for (let j = -1; j <= 1; j++)
+        for (let i = -1; i <= 1; i++) {
+          const h = hash3(xi + i, yi + j, zi + kk);
+          const h2 = p[(h + 37) & 255], h3 = p[(h + 101) & 255];
+          const dx = xi + i + h / 255 - x, dy = yi + j + h2 / 255 - y, dz = zi + kk + h3 / 255 - z;
+          acc += Math.exp(-k * Math.sqrt(dx * dx + dy * dy + dz * dz));
+        }
+    return -Math.log(acc) / k;
+  }
+
+  return { noise3, fbm, ridged, worley, worleySmooth, rand };
 }
 
 export const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x);

@@ -27,18 +27,18 @@ export interface AdminFormProps<R> {
   action: AdminAction<R>;
   children: ReactNode;
   submitLabel: string;
-  pendingLabel?: string;
-  submitVariant?: ButtonVariant;
+  pendingLabel?: string | undefined;
+  submitVariant?: ButtonVariant | undefined;
   /** Ask before submitting (destructive, money-moving or approval actions, §15.1). */
-  confirm?: ConfirmSpec;
+  confirm?: ConfirmSpec | undefined;
   /** Clear the inputs after a successful submission. */
-  resetOnSuccess?: boolean;
-  className?: string;
+  resetOnSuccess?: boolean | undefined;
+  className?: string | undefined;
   /** Accessible name for the form. */
-  "aria-label"?: string;
-  encType?: "multipart/form-data";
+  "aria-label"?: string | undefined;
+  encType?: "multipart/form-data" | undefined;
   /** Hide the success message (when the page itself shows the outcome). */
-  quietSuccess?: boolean;
+  quietSuccess?: boolean | undefined;
   /** Extra content after the submit button (e.g. secondary links). */
   footer?: ReactNode;
   /**

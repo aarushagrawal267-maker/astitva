@@ -109,3 +109,15 @@ export async function getRequestContext(opts: { surface?: Surface } = {}): Promi
 export async function getStaffContext(): Promise<RequestContext> {
   return resolveCached("admin");
 }
+
+/**
+ * The guest ORDER_ACCESS scope of this request, if the customer cookie holds a guest session
+ * (opened from an emailed order link, §10.2). Commerce uses it to allow reading that one order.
+ */
+export async function getGuestOrderAccess(): Promise<{ sessionId: string; orderId: string } | null> {
+  const token = await readSessionCookie("CUSTOMER");
+  if (!token) return null;
+  const session = await findLiveSession(token, "CUSTOMER");
+  if (!session || session.userId || !session.orderAccessOrderId) return null;
+  return { sessionId: session.id, orderId: session.orderAccessOrderId };
+}

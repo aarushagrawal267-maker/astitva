@@ -54,8 +54,8 @@ export function lotaGeometry() {
     [0.03, 0.0165],
     [0.0, 0.0145],
   ];
-  const pts = profile(outer, 220);
-  const geo = new THREE.LatheGeometry(pts, 112);
+  const pts = profile(outer, 170);
+  const geo = new THREE.LatheGeometry(pts, 96);
   // Inside of the vessel starts after the lip (sample index of the topmost point).
   let lipIndex = 0;
   pts.forEach((p, i) => {
@@ -140,14 +140,14 @@ export function bajotGeometry({ diameter = 0.4, height = 0.11 } = {}) {
         [r - 0.008, topY],
         [0, topY],
       ],
-      60,
+      18,
     ),
-    128,
+    96,
   );
   // Apron with one narrow band of carving: a shallow scalloped relief displaced around the ring.
   const apronR = r - 0.018;
   const apronH = 0.032;
-  const apron = new THREE.CylinderGeometry(apronR, apronR, apronH, 192, 6, true);
+  const apron = new THREE.CylinderGeometry(apronR, apronR, apronH, 128, 4, true);
   apron.translate(0, topY - topT - apronH / 2, 0);
   const pos = apron.getAttribute("position");
   const yMid = topY - topT - apronH / 2;
@@ -176,9 +176,9 @@ export function bajotGeometry({ diameter = 0.4, height = 0.11 } = {}) {
         [0.017, legH],
         [0.0, legH],
       ],
-      40,
+      14,
     ),
-    28,
+    16,
   );
   const legs = [0, 1, 2, 3].map((k) => {
     const g = leg.clone();

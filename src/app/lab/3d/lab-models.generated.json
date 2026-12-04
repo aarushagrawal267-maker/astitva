@@ -5,10 +5,10 @@
   "models": {
     "demo-lota": {
       "file": "/lab/models/demo-lota.glb",
-      "bytes": 308812,
-      "uncompressedBytes": 1104832,
-      "sha256": "6ec62019bb8ad5cd",
-      "triangles": 49280,
+      "bytes": 214276,
+      "uncompressedBytes": 736660,
+      "sha256": "7f2e66f71bf87003",
+      "triangles": 32640,
       "dimensions": {
         "widthMm": 139,
         "depthMm": 139,
@@ -17,14 +17,20 @@
     },
     "demo-lota-display": {
       "file": "/lab/models/demo-lota-display.glb",
-      "bytes": 575488,
-      "uncompressedBytes": 1785596,
-      "sha256": "44923b2d350b4ed2",
-      "triangles": 49280,
+      "bytes": 332756,
+      "uncompressedBytes": 960336,
+      "sha256": "8cd57caac0719a60",
+      "triangles": 38916,
       "dimensions": {
         "widthMm": 139,
         "depthMm": 139,
         "heightMm": 161
+      },
+      "stand": {
+        "diameterM": 0.26,
+        "heightM": 0.085,
+        "scaleClass": "XS",
+        "topM": 0.085
       }
     },
     "demo-bowl": {
@@ -53,10 +59,10 @@
     },
     "haveli-alcove-greybox": {
       "file": "/lab/models/haveli-alcove-greybox.glb",
-      "bytes": 751432,
-      "uncompressedBytes": 2230176,
-      "sha256": "e6b29f47a26145e9",
-      "triangles": 51808,
+      "bytes": 623440,
+      "uncompressedBytes": 1647468,
+      "sha256": "f59a866bd0ba3f40",
+      "triangles": 36072,
       "dimensions": {
         "widthMm": 6400,
         "depthMm": 3400,

@@ -1,0 +1,162 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// content (§8.13) — owned by src/server/modules/content
+// Legal texts live in LegalDocument (identity), not here.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// JournalPost.status and ContentPage.status (§8.13: ContentPage uses the JournalPost enum).
+enum ContentStatus {
+  DRAFT
+  SCHEDULED
+  PUBLISHED
+  ARCHIVED
+}
+
+/// NewsletterSubscriber.status (§8.13).
+enum NewsletterSubscriberStatus {
+  PENDING
+  CONFIRMED
+  UNSUBSCRIBED
+}
+
+/// NativeText.ownerType (§8.13): the record the string belongs to.
+enum NativeTextOwnerType {
+  ARTISAN
+  CRAFT
+  REGION
+  PRODUCT
+  MEDIA_MARK
+  CONTENT_PAGE
+}
+
+/// NativeText.dir (§8.13).
+enum TextDirection {
+  LTR
+  RTL
+}
+
+/// NativeText.reviewStatus (§8.13). Public reads return only REVIEWED rows.
+enum NativeTextReviewStatus {
+  DRAFT
+  REVIEWED
+  REJECTED
+}
+
+/// A journal article. Soft-deleted via deletedAt.
+/// `searchVector` is a generated column (title A, excerpt B, body strings C; english config) with
+/// a GIN index; `title` has a pg_trgm index (/search, §3, §7.11).
+model JournalPost {
+  id                String        @id @default(uuid(7)) @db.Uuid
+  slug              String        @unique
+  title             String
+  excerpt           String?
+  /// structured JSON
+  body              Json
+  heroMediaId       String?       @db.Uuid
+  authorStaffId     String?       @db.Uuid
+  status            ContentStatus @default(DRAFT)
+  publishedAt       DateTime?     @db.Timestamptz(3)
+  seo               Json?
+  relatedCraftIds   String[]      @default([]) @db.Uuid
+  relatedArtisanIds String[]      @default([]) @db.Uuid
+  relatedProductIds String[]      @default([]) @db.Uuid
+  locale            String        @default("en-IN")
+  isDemo            Boolean       @default(false)
+  version           Int           @default(1)
+  deletedAt         DateTime?     @db.Timestamptz(3)
+  /// generated (migration); never written by the application
+  searchVector      Unsupported("tsvector")? @default(dbgenerated("((setweight(to_tsvector('english'::regconfig, title), 'A'::\"char\") || setweight(to_tsvector('english'::regconfig, COALESCE(excerpt, ''::text)), 'B'::\"char\")) || setweight(jsonb_to_tsvector('english'::regconfig, body, '[\"string\"]'::jsonb), 'C'::\"char\"))"))
+  createdAt         DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime      @updatedAt @db.Timestamptz(3)
+
+  heroMedia   MediaAsset? @relation("JournalPostHeroMedia", fields: [heroMediaId], references: [id], onDelete: Restrict)
+  authorStaff User?       @relation("JournalPostAuthorStaff", fields: [authorStaffId], references: [id], onDelete: Restrict)
+
+  @@index([status, publishedAt(sort: Desc)])
+  @@index([heroMediaId])
+  @@index([authorStaffId])
+  @@index([searchVector], type: Gin, map: "JournalPost_searchVector_idx")
+  @@index([title(ops: raw("gin_trgm_ops"))], type: Gin, map: "JournalPost_title_trgm_idx")
+}
+
+/// An editorial page (/house, /house/model, /authenticity, /faq, /care, and the `home`, `atlas`
+/// and `navigation` block sets). `blocks` is Zod-validated per key (§8.13). Soft-deleted.
+/// Unique (key, locale) for future Hindi pages.
+model ContentPage {
+  id          String        @id @default(uuid(7)) @db.Uuid
+  key         String
+  title       String
+  /// rich text
+  body        Json?
+  /// typed per key: home, atlas, navigation, …
+  blocks      Json?
+  status      ContentStatus @default(DRAFT)
+  locale      String        @default("en-IN")
+  /// when the page was (or, while SCHEDULED, will be) published
+  publishedAt DateTime?     @db.Timestamptz(3)
+  version     Int           @default(1)
+  deletedAt   DateTime?     @db.Timestamptz(3)
+  createdAt   DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime      @updatedAt @db.Timestamptz(3)
+
+  @@unique([key, locale])
+  @@index([status])
+}
+
+/// A newsletter subscriber (double opt-in). Consent lives in ConsentRecord. After deletion the
+/// email is replaced by its hash as a suppression entry (§8.16).
+model NewsletterSubscriber {
+  id               String                     @id @default(uuid(7)) @db.Uuid
+  /// P1
+  email            String                     @unique @db.Citext
+  status           NewsletterSubscriberStatus @default(PENDING)
+  /// P3. SHA-256 of the confirmation token
+  confirmTokenHash String?                    @unique
+  confirmedAt      DateTime?                  @db.Timestamptz(3)
+  unsubscribedAt   DateTime?                  @db.Timestamptz(3)
+  source           String?
+  userId           String?                    @db.Uuid
+  createdAt        DateTime                   @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime                   @updatedAt @db.Timestamptz(3)
+
+  user User? @relation("NewsletterSubscriberUser", fields: [userId], references: [id], onDelete: Restrict)
+
+  // <back-relations>
+  // </back-relations>
+
+  @@index([status])
+  @@index([userId])
+}
+
+/// One reviewed string in an Indian script (including right-to-left Nastaliq) attached to a record
+/// (polymorphic ownerType / ownerId; no FK). Public reads return only REVIEWED rows.
+/// CHECKs (migration): lang is BCP 47 with a script subtag (e.g. ks-Arab, mai-Deva, or-Orya);
+/// REVIEWED carries reviewerName, reviewedById and reviewedAt; text non-empty.
+model NativeText {
+  id               String                 @id @default(uuid(7)) @db.Uuid
+  ownerType        NativeTextOwnerType
+  ownerId          String                 @db.Uuid
+  /// e.g. name, localName, step:<position>, quote, gloss:<term>, tagline
+  field            String
+  /// the string as written
+  text             String
+  /// BCP 47 with a script subtag
+  lang             String
+  dir              TextDirection
+  romanisation     String?
+  translation      String?
+  translatorCredit String?
+  reviewStatus     NativeTextReviewStatus @default(DRAFT)
+  /// the named native reader (may be external to the house)
+  reviewerName     String?
+  /// the staff member who recorded the review
+  reviewedById     String?                @db.Uuid
+  reviewedAt       DateTime?              @db.Timestamptz(3)
+  version          Int                    @default(1)
+  createdAt        DateTime               @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime               @updatedAt @db.Timestamptz(3)
+
+  reviewedBy User? @relation("NativeTextReviewedBy", fields: [reviewedById], references: [id], onDelete: Restrict)
+
+  @@unique([ownerType, ownerId, field, lang])
+  @@index([reviewedById])
+}
