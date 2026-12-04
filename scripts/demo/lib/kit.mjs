@@ -87,8 +87,8 @@ export function panel({ name, width, height, thick, front, edge, back, frontDisp
   };
   const Pb = (u, v) => [(0.5 - u) * W, (1 - v) * H, 0];
   return [
-    { name: `${name}-face`, segU: seg[0], segV: seg[1], wrapU: false, orient: 1, P: Pf, tex: { w: tex[0], h: tex[1] }, shade: front, material },
-    { name: `${name}-edge`, segU: 4 * 64, segV: 2, wrapU: true, orient: 1, P: Pe, tex: { w: edgeTex[0], h: edgeTex[1] }, shade: edge, material: { ...material, textureQuality: 80 } },
-    { name: `${name}-back`, segU: 2, segV: 2, wrapU: false, orient: 1, P: Pb, tex: { w: backTex[0], h: backTex[1] }, shade: back ?? edge, material: { textureQuality: 75 } },
+    { name: `${name}-face`, segU: seg[0], segV: seg[1], wrapU: false, orient: -1, P: Pf, tex: { w: tex[0], h: tex[1] }, shade: front, material },
+    { name: `${name}-edge`, segU: 4 * 64, segV: 2, wrapU: true, orient: -1, P: Pe, tex: { w: edgeTex[0], h: edgeTex[1] }, shade: edge, material: { ...material, textureQuality: 80 } },
+    { name: `${name}-back`, segU: 2, segV: 2, wrapU: false, orient: -1, P: Pb, tex: { w: backTex[0], h: backTex[1] }, shade: back ?? edge, material: { textureQuality: 75 } },
   ];
 }

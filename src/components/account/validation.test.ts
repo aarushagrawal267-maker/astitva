@@ -89,7 +89,7 @@ describe("readToken", () => {
 
 describe("account navigation", () => {
   it("uses the house vocabulary, in order", () => {
-    expect(ACCOUNT_SECTIONS.map((s) => s.label)).toEqual(["Your pieces", "Bespoke", "Your collection", "Saved", "Letters", "Details"]);
+    expect(ACCOUNT_SECTIONS.map((s) => s.label)).toEqual(["Your pieces", "Bespoke", "Your collection", "Saved", "Addresses", "Details"]);
     expect(readySections().every((s) => s.ready)).toBe(true);
   });
 

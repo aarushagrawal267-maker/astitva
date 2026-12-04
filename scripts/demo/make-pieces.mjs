@@ -28,7 +28,7 @@ for (const piece of PIECES) {
   if (filters.length && !filters.some((f) => piece.slug.includes(f))) continue;
   const t0 = Date.now();
   console.log(`• ${piece.slug}`);
-  const { glb, stats: s } = await writeGlb(piece.slug, piece.surfaces());
+  const { glb, stats: s } = await writeGlb(piece.slug, await piece.surfaces());
   const file = path.join(outDir, `${piece.slug}.glb`);
   await writeFile(file, glb);
   const mm = (q) => Math.round((s.bbox.max[q] - s.bbox.min[q]) * 1000);

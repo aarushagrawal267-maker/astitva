@@ -8,19 +8,20 @@ export default {
   slug: "bell-metal-lota",
   title: "Demonstration bell-metal lota",
   craftFamily: "Bell-metal (kansa)",
+  craftSlug: "bell-metal",
   craftCode: "KANSA",
   displayType: "VESSEL",
   arPlacement: "FLOOR",
-  weightG: 560,
+  weightG: 900,
   materials: ["Bell metal (copper–tin alloy)"],
   finish: "Beaten body, lathe-polished neck and lip, inside left unpolished",
   description:
-    "A round-bellied water vessel about 14 cm tall in pale golden bell metal. The body carries shallow overlapping hammer marks; the narrow neck and flared, rolled lip are lathe-polished with fine concentric lines. Two incised bands circle the shoulder and two the foot ring. The inside is left a darker, unpolished bronze.",
+    "A round-bellied water vessel about 16 cm tall in pale golden bell metal. The body carries shallow overlapping hammer marks; the narrow neck and flared, rolled lip are lathe-polished with fine concentric lines. Two incised bands circle the shoulder and two the foot ring. The inside is left a darker, unpolished bronze.",
   camera: {
     hero: { azimuth: -28, elevation: 16, fill: 0.56 },
     details: [
-      { label: "Lip and polished neck", target: [0, 0.125, 0.03], azimuth: -18, elevation: 24, height: 0.055 },
-      { label: "Hammer marks on the belly", target: [0, 0.055, 0.06], azimuth: -35, elevation: 8, height: 0.05 },
+      { label: "Lip and polished neck", target: [0, 0.135, 0.02], azimuth: -18, elevation: 26, height: 0.085 },
+      { label: "Hammer marks on the belly", target: [0.01, 0.07, 0.05], azimuth: -40, elevation: 10, height: 0.09 },
     ],
   },
   surfaces() {
@@ -40,13 +41,16 @@ export default {
     // Handmade irregularity: the vessel is beaten, so the radius wanders by a few tenths of a millimetre.
     const disp = (th, v, r, y) =>
       0.00035 * N.noise3(Math.cos(th) * 3, y * 40, Math.sin(th) * 3) + 0.0002 * Math.sin(th * 2 + 0.7) * smooth(0.02, 0.1, y);
-    const P = lathe(prof, { disp });
+    // Profile drawn at 14 cm; scaled to the piece's measured 16 cm height × 14 cm diameter.
+    const SX = 14 / 13.1, SY = 16 / 14.1;
+    const P0 = lathe(prof, { disp });
+    const P = (u, v) => { const p = P0(u, v); return [p[0] * SX, p[1] * SY, p[2] * SX]; };
 
     const metal = [0.88, 0.77, 0.62];
     const shade = (c) => {
-      const y = c.y * 100; // cm
+      const y = (c.y * 100) / SY; // cm, in profile units
       const outer = c.v < sRim;
-      const r = Math.hypot(c.x, c.z) * 100;
+      const r = (Math.hypot(c.x, c.z) * 100) / SX;
       const th = Math.atan2(-c.z, c.x);
       let h = 0, rough = 0.22, col = metal.slice(), ao = 1, m = 1;
       const slow = N.fbm(c.x * 30, c.y * 30, c.z * 30, 3);
@@ -56,7 +60,7 @@ export default {
           // Hammer marks: overlapping shallow dishes (cellular F1 as a spherical dent).
           const wx = 0.35 * N.noise3(c.x * 60, c.y * 60, c.z * 60);
           const f1 = clamp(N.worleySmooth(c.x * 190 + wx, c.y * 190, c.z * 190 - wx, 14) + 0.12);
-          const dent = -0.045 * (1 - clamp(f1 * f1 * 1.5));
+          const dent = -0.07 * (1 - clamp(f1 * f1 * 1.5));
           const fade = smooth(1.0, 1.8, y) * (1 - smooth(9.0, 10.2, y));
           h += dent * fade;
           rough = 0.2 + 0.08 * clamp(f1) * fade + 0.03 * slow;
