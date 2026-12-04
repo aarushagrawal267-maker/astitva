@@ -1,16 +1,13 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCraft, getMaker, getPiece, getPieces } from "@/content";
 import type { Piece } from "@/content/types";
-import { DemoBadge, DemoRibbon } from "@/components/ui";
+import { CardGrid, DemoLabel, PageHeader, PieceCard, Plate, Section, TextCard, TextLink } from "@/components/system";
 import { PieceGallery, Open3DLink, type GalleryPlate } from "@/components/piece/piece-gallery";
 import { CommissionPanel } from "@/components/piece/commission-panel";
 import { MakingLine } from "@/components/piece/making-line";
 import { PriceLedger } from "@/components/piece/price-ledger";
 import { cmToIn, editionLabel, formatMoney, isCommissioned, isSoldOut } from "@/components/piece/format";
-
-import { DemoImage } from "@/components/ui/demo-image";
 type Params = { slug: string };
 
 export async function generateStaticParams(): Promise<Params[]> {
@@ -90,170 +87,144 @@ export default async function PiecePage({ params }: { params: Promise<Params> })
       ? `${piece.edition.taken ?? 0} of ${piece.edition.size} commissioned`
       : null;
 
+  const provenance = [
+    { n: "01", t: "The region", b: craft ? `${craft.region}, ${craft.state}.` : "India." },
+    { n: "02", t: "The craft", b: craft?.summary ?? "" },
+    { n: "03", t: "The maker", b: maker?.statement ?? "A verified master of the craft." },
+    { n: "04", t: "The piece", b: `${piece.materials.join(", ")}. ${editionLabel(piece.edition)}.` },
+  ];
+
   return (
-    <article className="pb-32">
+    <article>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd(piece, craftName, makerLabel, state === "offer")).replace(/</g, "\\u003c") }} />
-      {piece.isDemo && <DemoRibbon />}
 
-      <nav aria-label="Breadcrumb" className="container-content pt-6 text-[length:var(--text-caption)] text-[var(--color-text-muted)]">
-        <ol className="flex gap-2">
-          <li><Link className="link" href="/collections/all">Pieces</Link> <span aria-hidden="true">/</span></li>
-          {craft && <li><Link className="link" href={`/crafts/${craft.slug}`}>{craft.name}</Link> <span aria-hidden="true">/</span></li>}
-          <li aria-current="page">{piece.title}</li>
-        </ol>
-      </nav>
+      <PageHeader
+        breadcrumb={[{ label: "Collection", href: "/collections" }, ...(craft ? [{ label: craft.name, href: `/crafts/${craft.slug}` }] : [])]}
+        label={`${craftName}${place ? ` · ${place}` : ""}`}
+        title={piece.title}
+        {...(piece.isDemo ? { titleAside: <DemoLabel /> } : {})}
+      />
 
-      {/* The Object Room: plates in columns 1–7, label column 9–12 (§5B.7). */}
-      <div className="container-content mt-6 grid gap-10 lg:grid-cols-12 lg:gap-8">
-        <div className="lg:col-span-7">
-          <PieceGallery title={piece.title} plates={plates} model={piece.model} spin={piece.images.spin} heightCm={h} isDemo={piece.isDemo} />
-          <section aria-labelledby="in-hand-heading" className="mt-12 border-t border-[var(--color-line)] pt-6">
-            <h2 id="in-hand-heading" className="text-[length:var(--text-label)] uppercase tracking-[0.12em] text-[var(--color-text-muted)]">In the hand</h2>
-            <p className="mt-2 max-w-[60ch]">
-              {piece.weightG >= 1000 ? `${(piece.weightG / 1000).toFixed(1)} kg` : `${piece.weightG} g`} — {piece.materials.join(", ").toLowerCase()}. Lift it with both hands from the base, never by a projecting edge.
-            </p>
-          </section>
-        </div>
+      {/* Gallery on the left (Photos / 3D / 360), the sticky purchase column on the right. */}
+      <Section aria-label="The piece">
+        <div className="grid gap-10 lg:grid-cols-12 lg:gap-x-6">
+          <div className="lg:col-span-6">
+            <PieceGallery title={piece.title} plates={plates} model={piece.model} spin={piece.images.spin} heightCm={h} isDemo={piece.isDemo} />
+          </div>
 
-        <div className="lg:col-span-4 lg:col-start-9">
-          <div className="flex flex-col gap-6 lg:sticky lg:top-28 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto lg:pb-6 [scrollbar-width:thin]">
-            <p className="text-[length:var(--text-label)] uppercase tracking-[0.14em] text-[var(--color-text-muted)]">
-              {craftName}{place && ` · ${place}`}
-            </p>
-            <div>
-              <h1 className="font-[family-name:var(--font-serif)] text-[length:var(--text-piece-title)] leading-[var(--text-piece-title--line-height)]">
-                {piece.title}
-              </h1>
-              <p className="mt-3 flex flex-wrap items-center gap-2 text-[length:var(--text-small)]">
-                <span className="badge badge-edition">{editionLabel(piece.edition)}</span>
-                {editionLine && <span>{editionLine}</span>}
-                {piece.isDemo && <DemoBadge />}
+          <div className="lg:col-span-5 lg:col-start-8">
+            <div className="flex flex-col gap-6 lg:sticky lg:top-28 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto lg:pb-6 [scrollbar-width:thin]">
+              <p className="m-0 type-small text-text-muted">
+                {editionLabel(piece.edition)}
+                {editionLine ? ` · ${editionLine}` : ""}
               </p>
-            </div>
 
-            <nav aria-label="Provenance" className="text-[length:var(--text-caption)] text-[var(--color-text-muted)]">
-              <a className="link" href="#maker">Maker</a> · <a className="link" href="#provenance">Craft</a> · <a className="link" href="#provenance">Region</a> · <a className="link" href="#story">Story</a> · <a className="link" href="#details">Piece</a>
-            </nav>
+              <nav aria-label="Provenance" className="type-small text-text-muted">
+                <a className="link" href="#maker">Maker</a> · <a className="link" href="#provenance">Craft</a> · <a className="link" href="#provenance">Region</a> · <a className="link" href="#story">Story</a> · <a className="link" href="#details">Piece</a>
+              </nav>
 
-            <section id="maker" aria-labelledby="maker-heading" className="flex gap-4 border-y border-[var(--color-line)] py-5">
-              {maker?.image ? (
-                <DemoImage src={maker.image} alt={`Portrait of ${maker.label}`} width={72} height={90} className="h-[90px] w-[72px] shrink-0 object-cover" loading="lazy" />
+              <section id="maker" aria-labelledby="maker-heading" className="flex gap-4 border-y border-line py-5">
+                <div className="w-[72px] shrink-0">
+                  <Plate src={maker?.image} fallbackSrc={craft?.image ?? piece.images.hero} alt={maker?.image ? `Portrait of ${makerLabel}` : `${craftName}, ${craft?.region ?? "India"}`} aspect="4:5" />
+                </div>
+                <div className="flex min-w-0 flex-col items-start gap-2">
+                  <h2 id="maker-heading" className="m-0 type-card-title">{makerLabel}</h2>
+                  <p className="m-0 type-small text-text-muted">
+                    {maker ? `${maker.district}, ${maker.state}${maker.since ? ` · making since ${maker.since}` : ""}` : "Your maker is named once they accept the commission."}
+                  </p>
+                  {maker && <TextLink href={`/artisans/${maker.slug}`}>Meet the maker</TextLink>}
+                  {piece.model && <Open3DLink />}
+                </div>
+              </section>
+
+              {commissioned ? (
+                <p className="m-0 font-serif type-h3">Commissioned by a collector. This page stays as its record.</p>
+              ) : soldOut ? (
+                <p className="m-0 font-serif type-h3">All {piece.edition.size} in this edition are commissioned.</p>
               ) : (
-                <span aria-hidden="true" className="h-[90px] w-[72px] shrink-0 bg-[var(--color-sandstone-tint)]" />
+                <div className="flex flex-col items-start gap-1">
+                  <p className="m-0 font-[family-name:var(--font-mono)] text-[length:var(--text-h3)] tabular-nums">{priceLabel}</p>
+                  <p className="m-0 type-small text-text-muted">GST included.</p>
+                  <TextLink href="#ledger">Where the price goes</TextLink>
+                </div>
               )}
-              <div className="min-w-0">
-                <h2 id="maker-heading" className="font-[family-name:var(--font-serif)] text-[length:var(--text-h4)]">{makerLabel}</h2>
-                <p className="text-[length:var(--text-small)] text-[var(--color-text-muted)]">
-                  {maker ? `${maker.district}, ${maker.state}${maker.since ? ` · making since ${maker.since}` : ""}` : "Your maker is named once they accept the commission."}
-                </p>
-                {maker && <Link className="link link-standalone mt-2 inline-block" href={`/artisans/${maker.slug}`}>Meet the maker</Link>}
-                {piece.model && <div><Open3DLink /></div>}
-              </div>
-            </section>
 
-            {commissioned ? (
-              <p className="font-[family-name:var(--font-serif)] text-[length:var(--text-h4)]">Commissioned by a collector. This page stays as its record.</p>
-            ) : soldOut ? (
-              <p className="font-[family-name:var(--font-serif)] text-[length:var(--text-h4)]">All {piece.edition.size} in this edition are commissioned.</p>
-            ) : (
-              <div>
-                <p className="font-[family-name:var(--font-mono)] text-[length:var(--text-h3)] tabular-nums">{priceLabel}</p>
-                <p className="text-[length:var(--text-small)] text-[var(--color-text-muted)]">
-                  GST included. <a className="link" href="#ledger">Where the price goes →</a>
-                </p>
-              </div>
-            )}
-
-            <CommissionPanel slug={piece.slug} title={piece.title} makerLabel={makerLabel} priceLabel={priceLabel} state={state} />
-            {state !== "record" && <MakingLine piece={piece} />}
-            {state === "record" && maker && (
-              <Link className="link link-standalone" href={`/bespoke?piece=${piece.slug}&maker=${maker.slug}`}>Commission a variation from {maker.label}</Link>
-            )}
+              <CommissionPanel slug={piece.slug} title={piece.title} makerLabel={makerLabel} priceLabel={priceLabel} state={state} />
+              {state !== "record" && <MakingLine piece={piece} />}
+              {state === "record" && maker && (
+                <TextLink href={`/bespoke?piece=${piece.slug}&maker=${maker.slug}`}>Commission a variation from {maker.label}</TextLink>
+              )}
+            </div>
           </div>
         </div>
-      </div>
+      </Section>
 
-      {/* Chapters below (§3.4.2 order). */}
-      <div className="container-content mt-24 grid gap-24 lg:grid-cols-12">
-        <section id="provenance" aria-labelledby="prov-heading" className="scroll-mt-28 lg:col-span-8">
-          <h2 id="prov-heading" className="font-[family-name:var(--font-serif)] text-[length:var(--text-h2)]">Provenance</h2>
-          <ol className="mt-8 grid gap-8 sm:grid-cols-2">
-            {[
-              { n: "01", t: "The region", b: craft ? `${craft.region}, ${craft.state}.` : "India." },
-              { n: "02", t: "The craft", b: craft?.summary ?? "" },
-              { n: "03", t: "The maker", b: maker?.statement ?? "A verified master of the craft." },
-              { n: "04", t: "The piece", b: `${piece.materials.join(", ")}. ${editionLabel(piece.edition)}.` },
-            ].map((s) => (
-              <li key={s.n} className="border-t border-[var(--color-line-strong)] pt-4">
-                <span aria-hidden="true" className="font-[family-name:var(--font-mono)] text-[var(--color-wine)]">{s.n}</span>
-                <h3 className="mt-1 font-[family-name:var(--font-serif)] text-[length:var(--text-h4)]">{s.t}</h3>
-                <p className="mt-2 text-[var(--color-text-muted)]">{s.b}</p>
-              </li>
-            ))}
-          </ol>
-          {craft && <Link className="link link-standalone mt-8 inline-block" href={`/crafts/${craft.slug}`}>More on {craft.name}</Link>}
-        </section>
-
-        <section id="story" aria-labelledby="story-heading" className="scroll-mt-28 lg:col-span-7">
-          <h2 id="story-heading" className="font-[family-name:var(--font-serif)] text-[length:var(--text-h2)]">The story</h2>
-          <p className="mt-6 text-[length:var(--text-body-l)]">{piece.story}</p>
-          {maker && (
-            <blockquote className="mt-8 border-l-2 border-[var(--color-wine)] pl-6 font-[family-name:var(--font-serif)] text-[length:var(--text-h4)]">
-              <p>“{maker.statement}”</p>
-              <footer className="mt-2 font-[family-name:var(--font-sans)] text-[length:var(--text-caption)] text-[var(--color-text-muted)]">— {maker.label}, in translation</footer>
-            </blockquote>
-          )}
-        </section>
-
-        <div className="lg:col-span-8"><PriceLedger piece={piece} /></div>
-
-        <section aria-labelledby="receive-heading" className="lg:col-span-8">
-          <h2 id="receive-heading" className="font-[family-name:var(--font-serif)] text-[length:var(--text-h2)]">What you receive</h2>
-          <ul className="mt-6 grid gap-3 sm:grid-cols-2">
-            {["The piece, with its engraved or tagged serial", "A signed Certificate of Provenance — digital and a printed card with QR", "A care card for this craft", "The making journal, with updates during production"].map((x) => (
-              <li key={x} className="border-t border-[var(--color-line)] pt-3">{x}</li>
-            ))}
-          </ul>
-          <Link className="link link-standalone mt-6 inline-block" href="/authenticity">How authenticity works</Link>
-        </section>
-
-        <section id="details" aria-labelledby="details-heading" className="scroll-mt-28 lg:col-span-8">
-          <h2 id="details-heading" className="font-[family-name:var(--font-serif)] text-[length:var(--text-h2)]">Details</h2>
-          <dl className="mt-6 grid grid-cols-[minmax(8rem,auto)_1fr] gap-x-8 gap-y-3 text-[length:var(--text-small)]">
-            <dt className="text-[var(--color-text-muted)]">Materials</dt><dd>{piece.materials.join(", ")}</dd>
-            <dt className="text-[var(--color-text-muted)]">Dimensions</dt><dd>H {h} × W {w} × D {d} cm ({cmToIn(h)} × {cmToIn(w)} × {cmToIn(d)} in)</dd>
-            <dt className="text-[var(--color-text-muted)]">Weight</dt><dd>{piece.weightG} g</dd>
-            <dt className="text-[var(--color-text-muted)]">Natural variation</dt><dd>Made by hand: tool marks, tone and size vary slightly from the photographs.</dd>
-            <dt className="text-[var(--color-text-muted)]">Care</dt><dd><ul>{piece.care.map((c) => <li key={c}>{c}</li>)}</ul></dd>
-          </dl>
-        </section>
-
-        <section aria-labelledby="ship-heading" className="lg:col-span-8">
-          <h2 id="ship-heading" className="font-[family-name:var(--font-serif)] text-[length:var(--text-h2)]">Shipping and cancellation</h2>
-          <p className="mt-6 max-w-[60ch]">Insured, fragile-packed and tracked; delivery cost is calculated at checkout. Outside India, shipped DAP: import duties and taxes are charged by your country&rsquo;s customs and paid by you on delivery.</p>
-          <p className="mt-4 max-w-[60ch]">You can cancel free of charge until the maker accepts the commission. <Link className="link" href="/legal/returns-and-cancellations">Returns and cancellations</Link></p>
-        </section>
-
-        {related.length > 0 && (
-          <section aria-labelledby="related-heading" className="lg:col-span-12">
-            <h2 id="related-heading" className="font-[family-name:var(--font-serif)] text-[length:var(--text-h2)]">By the same hand, and the same craft</h2>
-            <ul className="mt-8 grid grid-cols-2 gap-6 lg:grid-cols-4">
-              {related.map((p) => (
-                <li key={p.slug}>
-                  <Link href={`/piece/${p.slug}`} className="group block">
-                    <span className="relative block bg-[var(--color-paper)]">
-                      <DemoImage src={p.images.hero} alt="" loading="lazy" width={600} height={750} className="aspect-[4/5] w-full object-contain" />
-                      {p.isDemo && <DemoBadge placement="overlay" className="absolute left-2 top-2" />}
-                    </span>
-                    <span className="mt-3 block font-[family-name:var(--font-serif)] group-hover:underline">{p.title}</span>
-                    <span className="block text-[length:var(--text-small)] text-[var(--color-text-muted)]">{isCommissioned(p) ? "Commissioned" : formatMoney(p.price)}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
+      {/* Sections below (RESTRUCTURE_PLAN §4): Story, Provenance, Where the price goes, Details, Shipping. */}
+      <Section id="story" aria-labelledby="story-heading" className="scroll-mt-28" heading={{ title: "The story", id: "story-heading" }}>
+        <p className="m-0 max-w-[60ch] type-body-l">{piece.story}</p>
+        {maker && (
+          <blockquote className="mt-8 mb-0 max-w-[48ch] border-l-2 border-[var(--color-wine)] pl-6">
+            <p className="m-0 font-serif type-h3">“{maker.statement}”</p>
+            <footer className="mt-2 type-small text-text-muted">— {maker.label}, in translation</footer>
+          </blockquote>
         )}
-      </div>
+      </Section>
+
+      <Section
+        id="provenance"
+        aria-labelledby="prov-heading"
+        className="scroll-mt-28"
+        heading={{ title: "Provenance", id: "prov-heading", ...(craft ? { action: { label: `More on ${craft.name}`, href: `/crafts/${craft.slug}` } } : {}) }}
+      >
+        <CardGrid>
+          {provenance.map((s) => (
+            <TextCard key={s.n} label={s.n} title={s.t}>
+              <p>{s.b}</p>
+            </TextCard>
+          ))}
+        </CardGrid>
+      </Section>
+
+      <Section id="ledger" aria-labelledby="ledger-heading" className="scroll-mt-28" tone="sandstone" heading={{ title: "Where the price goes", id: "ledger-heading" }}>
+        <PriceLedger piece={piece} />
+      </Section>
+
+      <Section aria-labelledby="receive-heading" heading={{ title: "What you receive", id: "receive-heading", action: { label: "How authenticity works", href: "/authenticity" } }}>
+        <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 lg:max-w-[56rem]">
+          {["The piece, with its engraved or tagged serial", "A signed Certificate of Provenance — digital and a printed card with QR", "A care card for this craft", "The making journal, with updates during production"].map((x) => (
+            <li key={x} className="border-t border-line pt-3">{x}</li>
+          ))}
+        </ul>
+      </Section>
+
+      <Section id="details" aria-labelledby="details-heading" className="scroll-mt-28" heading={{ title: "Details", id: "details-heading" }}>
+        <p className="m-0 max-w-[60ch]">
+          In the hand: {piece.weightG >= 1000 ? `${(piece.weightG / 1000).toFixed(1)} kg` : `${piece.weightG} g`} — {piece.materials.join(", ").toLowerCase()}. Lift it with both hands from the base, never by a projecting edge.
+        </p>
+        <dl className="mt-6 mb-0 grid max-w-[56rem] grid-cols-[minmax(8rem,auto)_1fr] gap-x-8 gap-y-3 type-small">
+          <dt className="text-text-muted">Materials</dt><dd className="m-0">{piece.materials.join(", ")}</dd>
+          <dt className="text-text-muted">Dimensions</dt><dd className="m-0">H {h} × W {w} × D {d} cm ({cmToIn(h)} × {cmToIn(w)} × {cmToIn(d)} in)</dd>
+          <dt className="text-text-muted">Weight</dt><dd className="m-0">{piece.weightG} g</dd>
+          <dt className="text-text-muted">Natural variation</dt><dd className="m-0">Made by hand: tool marks, tone and size vary slightly from the photographs.</dd>
+          <dt className="text-text-muted">Care</dt><dd className="m-0"><ul className="m-0 p-0 list-none">{piece.care.map((c) => <li key={c}>{c}</li>)}</ul></dd>
+        </dl>
+      </Section>
+
+      <Section aria-labelledby="ship-heading" heading={{ title: "Shipping and cancellation", id: "ship-heading" }}>
+        <p className="m-0 max-w-[60ch]">Insured, fragile-packed and tracked; delivery cost is calculated at checkout. Outside India, shipped DAP: import duties and taxes are charged by your country&rsquo;s customs and paid by you on delivery.</p>
+        <p className="mt-4 mb-0 max-w-[60ch]">You can cancel free of charge until the maker accepts the commission.</p>
+        <TextLink href="/legal/returns-and-cancellations" className="mt-4">Returns and cancellations</TextLink>
+      </Section>
+
+      {related.length > 0 && (
+        <Section aria-labelledby="related-heading" heading={{ title: "By the same hand, and the same craft", id: "related-heading", action: { label: "All pieces", href: "/collections" } }}>
+          <CardGrid kind="pieces">
+            {related.map((p) => (
+              <PieceCard key={p.slug} piece={p} />
+            ))}
+          </CardGrid>
+        </Section>
+      )}
     </article>
   );
 }

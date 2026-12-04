@@ -1,18 +1,15 @@
+import { Plate, type PlateProps } from "@/components/system/plate";
 import { cn } from "@/lib/cn";
 import { formatDate, type JournalEntry } from "./demo-data";
-
-const TONES: Record<NonNullable<JournalEntry["photo"]>["tone"], string> = {
-  sandstone: "bg-sandstone-tint",
-  olive: "bg-olive/25",
-  teak: "bg-teak/30",
-  wine: "bg-wine/25",
-};
 
 /**
  * The Making Journal (§3.24.1): a vertical thread of the stages, newest finished stage marked,
  * workshop photographs beside each note. Static, so reduced motion and Calm need nothing extra.
+ *
+ * Until the workshop photographs arrive, each photograph sits in a 3:2 Plate showing the piece's
+ * demonstration render (`plate`), captioned with what the photograph will show; never an empty plate.
  */
-export function MakingJournal({ entries }: { entries: JournalEntry[] }) {
+export function MakingJournal({ entries, plate }: { entries: JournalEntry[]; plate: Pick<PlateProps, "src" | "fallbackSrc" | "alt"> }) {
   const current = entries.filter((e) => e.done).at(-1)?.id;
   return (
     <ol className="relative grid gap-12 border-l border-line pl-8 lg:pl-12" data-testid="making-journal">
@@ -33,16 +30,9 @@ export function MakingJournal({ entries }: { entries: JournalEntry[] }) {
           <h3 className={cn("mt-1 type-h4", entry.done ? "text-ink" : "text-text-muted")}>{entry.stage}</h3>
           <p className="mt-2 max-w-[56ch] type-body">{entry.note}</p>
           {entry.photo ? (
-            <figure className="mt-6 max-w-[34rem]">
-              <div
-                role="img"
-                aria-label={entry.photo.alt}
-                className={cn("relative aspect-[4/3] w-full", TONES[entry.photo.tone])}
-              >
-                <span className="absolute bottom-3 left-3 type-caption text-text-muted">Photograph to come</span>
-              </div>
-              <figcaption className="mt-2 type-caption text-text-muted">{entry.photo.alt}. From the workshop.</figcaption>
-            </figure>
+            <div className="mt-6 max-w-[34rem]">
+              <Plate {...plate} aspect="3:2" caption={`${entry.photo.alt}. Workshop photograph to come.`} demo />
+            </div>
           ) : null}
         </li>
       ))}

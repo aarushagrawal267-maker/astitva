@@ -3,7 +3,6 @@ import { Suspense } from "react";
 import { AuthFrame } from "@/components/account/account-chrome";
 import { LinkProblem } from "@/components/account/link-problem";
 import { ConfirmEmailFromQuery } from "@/components/account/query-islands";
-import { Link } from "@/components/ui/link";
 import { TextLink } from "@/components/system";
 
 export const metadata: Metadata = {
@@ -18,10 +17,9 @@ export default function ConfirmEmailPage() {
       <Suspense fallback={<p className="type-body">Checking the link…</p>}>
         <ConfirmEmailFromQuery
           problem={
-            <TextLinkProblem heading="This link is incomplete" action={ <Link href="/login">
-                  Sign in
-                </TextLink>
-              }
+            <LinkProblem
+              heading="This link is incomplete"
+              action={<TextLink href="/login">Sign in</TextLink>}
             >
               Open the link from the email again, or copy the whole address into the browser. Confirmation links work
               once and last 24 hours.

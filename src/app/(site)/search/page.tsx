@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Container, DemoRibbon } from "@/components/ui";
+import { PageHeader, Section } from "@/components/system";
 import "@/components/catalogue/catalogue.css";
 import { SearchForm, SearchFormLive, SearchResults } from "./search-client";
 
@@ -14,18 +14,20 @@ export const metadata: Metadata = {
 export default function SearchPage() {
   return (
     <>
-      <DemoRibbon />
-      <Container className="cat-page">
-        <header className="flex flex-col gap-6">
-          <h1 className="cat-h1">Search the house</h1>
+      <PageHeader
+        label="Search"
+        title="Search the house"
+        actions={
           <Suspense fallback={<SearchForm q="" tab="pieces" />}>
             <SearchFormLive />
           </Suspense>
-        </header>
+        }
+      />
+      <Section aria-labelledby="results-heading">
         <Suspense fallback={<p className="cat-count">Searching</p>}>
           <SearchResults />
         </Suspense>
-      </Container>
+      </Section>
     </>
   );
 }

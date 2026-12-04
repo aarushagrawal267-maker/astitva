@@ -3,7 +3,6 @@ import { Suspense } from "react";
 import { AuthFrame } from "@/components/account/account-chrome";
 import { LinkProblem } from "@/components/account/link-problem";
 import { ResetPasswordFromQuery } from "@/components/account/query-islands";
-import { Link } from "@/components/ui/link";
 import { TextLink } from "@/components/system";
 
 export const metadata: Metadata = {
@@ -22,10 +21,9 @@ export default function ResetPasswordPage() {
       <Suspense fallback={<p className="type-body">Checking the link…</p>}>
         <ResetPasswordFromQuery
           problem={
-            <TextLinkProblem heading="This link is incomplete" action={ <Link href="/forgot-password">
-                  Request a new link
-                </TextLink>
-              }
+            <LinkProblem
+              heading="This link is incomplete"
+              action={<TextLink href="/forgot-password">Request a new link</TextLink>}
             >
               Open the link from the email again, or copy the whole address into the browser. Reset links work once and
               last 30 minutes.

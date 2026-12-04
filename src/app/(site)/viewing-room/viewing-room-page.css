@@ -1,0 +1,314 @@
+/*
+ * 3D Viewing Room page (RESTRUCTURE_PLAN §4): the full-screen threshold, the Room Sheet (list view),
+ * About this room and Continue. The room itself (the fixed stage, its controls and the launch row) is
+ * styled in src/components/three/viewing-room/viewing-room.css. Rules here are scoped under .vr-page
+ * so they win over that file's older page rules whatever the bundle order. Tokens only.
+ */
+
+/* ----------------------------------------------------------------- Threshold */
+
+.vr-page .vr-threshold {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-block-size: max(36rem, calc(100svh - 7.5rem));
+  padding-block: 64px;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: var(--surface);
+  color: var(--text);
+}
+
+.vr-page .vr-threshold::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse 45% 60% at 72% 50%, color-mix(in oklab, var(--marigold) 12%, transparent), transparent 70%);
+}
+
+.vr-threshold__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px;
+  align-items: center;
+}
+
+.vr-threshold__label {
+  margin: 0 0 16px;
+  color: var(--text-muted);
+}
+
+/* Beats the shared file's `.vr-threshold h1`, so the display scale from the token utility applies. */
+.vr-page .vr-threshold .vr-threshold__title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--type-display-size);
+  line-height: var(--type-display-lh);
+  letter-spacing: var(--type-display-tracking);
+  font-weight: var(--type-display-weight);
+  color: var(--text);
+}
+
+.vr-threshold__lede {
+  margin: 24px 0 32px;
+  max-inline-size: 40ch;
+  color: var(--text);
+}
+
+/* The launch row from the island: a primary button and a TextLink-style "View as list". */
+.vr-page .vr-launch {
+  gap: 16px;
+}
+
+.vr-page .vr-launch-row {
+  gap: 16px 32px;
+}
+
+.vr-page .vr-link {
+  font-family: var(--font-sans);
+  font-size: var(--type-small-size);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--text);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+  text-decoration-color: var(--line-strong);
+}
+
+.vr-page .vr-link::after {
+  content: " →";
+}
+
+.vr-page .vr-link:hover {
+  text-decoration-color: currentColor;
+}
+
+.vr-page .vr-how,
+.vr-page .vr-notice {
+  margin: 0;
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-lh);
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+/* The illustrated poster sits like a Plate: no shadow or outline, caption below in Caption type. */
+.vr-page .vr-poster {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  aspect-ratio: auto;
+  overflow: visible;
+  border-radius: 0;
+  box-shadow: none;
+  outline: 0;
+}
+
+.vr-page .vr-poster svg {
+  aspect-ratio: 4 / 3;
+  block-size: auto;
+}
+
+.vr-page .vr-poster-label {
+  position: static;
+  padding: 0;
+  background: none;
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-lh);
+  color: var(--text-muted);
+}
+
+@media (min-width: 64rem) {
+  .vr-page .vr-threshold {
+    padding-block: 96px;
+  }
+
+  .vr-threshold__grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--grid-gutter);
+  }
+
+  .vr-threshold__text {
+    grid-column: 1 / span 5;
+  }
+
+  .vr-threshold__plate {
+    grid-column: 7 / span 6;
+  }
+}
+
+@media (max-width: 63.99rem) {
+  .vr-page .vr-threshold {
+    min-block-size: calc(100svh - 7.5rem);
+    padding-block: 40px 64px;
+  }
+
+  .vr-threshold__plate {
+    order: -1;
+  }
+}
+
+/* -------------------------------------------------------------- Room Sheet */
+
+.vr-sheet-section {
+  outline: none;
+}
+
+.vr-page .vr-sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: var(--grid-gutter);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vr-page .vr-entry {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  gap: 16px 24px;
+  padding-block: 32px;
+  border-block-start: 1px solid var(--line);
+  outline: none;
+}
+
+.vr-page .vr-entry:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: 4px;
+}
+
+.vr-entry__num {
+  font-size: var(--type-small-size);
+  color: var(--text-muted);
+}
+
+.vr-entry__plate {
+  max-inline-size: 16rem;
+}
+
+.vr-entry__body {
+  grid-column: 2;
+  min-inline-size: 0;
+}
+
+.vr-page .vr-entry .vr-entry__title {
+  display: block;
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--type-card-title-size);
+  line-height: var(--type-card-title-lh);
+  letter-spacing: var(--type-card-title-tracking);
+  font-weight: var(--type-card-title-weight);
+  color: var(--text);
+}
+
+.vr-entry__meta {
+  margin: 4px 0 16px;
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-lh);
+  color: var(--text-muted);
+}
+
+.vr-page .vr-entry .vr-entry__facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 24px;
+  margin: 0 0 16px;
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-lh);
+}
+
+.vr-page .vr-entry__facts dt {
+  color: var(--text-muted);
+}
+
+.vr-entry__facts dd {
+  margin: 0;
+  color: var(--text);
+}
+
+.vr-entry__note {
+  margin: 0;
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-lh);
+  color: var(--text-muted);
+}
+
+.vr-entry__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  margin-block-start: 16px;
+}
+
+@media (min-width: 40rem) {
+  .vr-page .vr-entry {
+    grid-template-columns: 2rem minmax(0, 11rem) minmax(0, 1fr);
+  }
+
+  .vr-entry__body {
+    grid-column: 3;
+  }
+}
+
+@media (min-width: 80rem) {
+  .vr-page .vr-sheet {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ------------------------------------------------------- About and Continue */
+
+.vr-about__text {
+  margin: 0;
+  max-inline-size: 60ch;
+  color: var(--text);
+}
+
+.vr-about__credit {
+  margin: 24px 0 0;
+  padding-block-start: 16px;
+  border-block-start: 1px solid var(--line);
+  max-inline-size: 60ch;
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-lh);
+  color: var(--text-muted);
+}
+
+.vr-about__sub {
+  margin: 40px 0 16px;
+  color: var(--text);
+}
+
+.vr-page .vr-materials {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: var(--grid-gutter);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vr-page .vr-material {
+  display: grid;
+  gap: 8px;
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-lh);
+  color: var(--text);
+}
+
+.vr-page .vr-swatch {
+  aspect-ratio: 1;
+  border-radius: 0;
+  border: 1px solid var(--line);
+}
+
+.vr-page .vr-continue {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 32px;
+}

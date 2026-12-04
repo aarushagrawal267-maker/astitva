@@ -2,9 +2,10 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { DemoBadge } from "@/components/ui";
-
+import { DEMO_RENDER_CAPTION } from "@/components/system/demo";
+import { Button } from "@/components/ui/button";
 import { DemoImage } from "@/components/ui/demo-image";
+
 const PieceViewer = dynamic(() => import("@/components/three/piece-viewer").then((m) => m.PieceViewer), {
   ssr: false,
   loading: () => null,
@@ -33,7 +34,7 @@ export interface PieceGalleryProps {
   isDemo: boolean;
 }
 
-const MODE_LABEL: Record<GalleryMode, string> = { photos: "Photographs", "3d": "View in 3D", spin: "360°" };
+const MODE_LABEL: Record<GalleryMode, string> = { photos: "Photos", "3d": "3D", spin: "360°" };
 
 /** Event other islands (the Maker card link) use to open the 3D mode: both set the same state. */
 export const OPEN_3D_EVENT = "astitva:piece-open-3d";
@@ -118,22 +119,9 @@ export function PieceGallery({ title, plates, model, spin, heightCm, isDemo }: P
       )}
 
       <div id="gallery-panel" role={modes.length > 1 ? "tabpanel" : undefined} aria-labelledby={modes.length > 1 ? `tab-${mode}` : undefined}>
-        {/* Plate 1 mount box: a daylight paper mount, landscape on desktop so the plate sits at a
-            sensible height beside the label column. 3D and 360 replace it at the same place. */}
+        {/* Plate 1: the whole piece in a 4:5 Plate. 3D and 360 replace it at the same place. */}
         {mode === "photos" && hero && (
-          <figure className="relative">
-            <div className="relative aspect-[4/5] overflow-hidden bg-[var(--color-paper)] lg:aspect-[5/4]">
-              <button type="button" className="block size-full cursor-zoom-in p-[6%]" onClick={() => setLightbox(0)} aria-label={`Enlarge: ${hero.alt}`}>
-                {/* LCP image: server-rendered, never JS-gated. */}
-                <DemoImage src={hero.src} alt={hero.alt} fetchPriority="high" className="size-full object-contain" width={1200} height={1500} />
-              </button>
-              {isDemo && <DemoBadge placement="overlay" className="absolute left-3 top-3" />}
-            </div>
-            <figcaption className="mt-3 flex gap-3 text-[length:var(--text-caption)] text-[var(--color-text-muted)]">
-              <span className="font-[family-name:var(--font-mono)]" aria-hidden="true">01</span>
-              <span>{hero.caption}</span>
-            </figcaption>
-          </figure>
+          <ZoomPlate plate={hero} number={1} isDemo={isDemo} priority onOpen={() => setLightbox(0)} />
         )}
         {mode === "3d" && model && (
           <PieceViewer glb={model.glb} poster={model.poster} alt={`${title}, 3D model`} sizeMB={model.sizeMB} heightCm={heightCm} isDemo={isDemo} aspect={1} className="mx-auto w-full max-w-[640px]" />
@@ -141,6 +129,7 @@ export function PieceGallery({ title, plates, model, spin, heightCm, isDemo }: P
         {mode === "spin" && spin.length > 0 && (
           <SpinSet frames={spin} alt={`${title}, 360° view`} isDemo={isDemo} aspect={1} className="mx-auto w-full max-w-[640px]" />
         )}
+        {mode !== "photos" && isDemo ? <p className="sys-plate__caption mt-3">{DEMO_RENDER_CAPTION}</p> : null}
 
         {/* Desktop: further mounted plates, numbered and grouped in chapters, two to a row. */}
         {plates.length > 1 && (
@@ -148,18 +137,10 @@ export function PieceGallery({ title, plates, model, spin, heightCm, isDemo }: P
             {chapters.map((ch) => (
               <section key={ch.title} aria-label={ch.title} className="mt-12 first:mt-0">
                 <h3 className="border-t border-[var(--color-line)] pt-4 text-[length:var(--text-label)] uppercase tracking-[0.12em] text-[var(--color-text-muted)]">{ch.title}</h3>
-                <ol className="mt-6 grid grid-cols-2 gap-x-8 gap-y-10" aria-label={`${ch.title}: plates`}>
+                <ol className="mt-6 grid list-none grid-cols-2 gap-x-6 gap-y-10 p-0" aria-label={`${ch.title}: plates`}>
                   {ch.items.map(({ p, i }) => (
                     <li key={p.src + i}>
-                      <figure>
-                        <button type="button" className="block w-full cursor-zoom-in bg-[var(--color-paper)] p-[8%]" onClick={() => setLightbox(i)} aria-label={`Enlarge plate ${i + 1}: ${p.alt}`}>
-                          <DemoImage src={p.src} alt={p.alt} loading="lazy" className="aspect-[4/5] w-full object-contain" width={800} height={1000} />
-                        </button>
-                        <figcaption className="mt-3 flex gap-3 text-[length:var(--text-caption)] text-[var(--color-text-muted)]">
-                          <span className="font-[family-name:var(--font-mono)]" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
-                          <span>{p.caption}</span>
-                        </figcaption>
-                      </figure>
+                      <ZoomPlate plate={p} number={i + 1} isDemo={isDemo} onOpen={() => setLightbox(i)} />
                     </li>
                   ))}
                 </ol>
@@ -173,16 +154,21 @@ export function PieceGallery({ title, plates, model, spin, heightCm, isDemo }: P
           <div className="mt-8 lg:hidden">
             <div ref={stripRef} onScroll={onStripScroll} className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none]" aria-label="More photographs">
               {plates.map((p, i) => (
-                <figure key={p.src + i} className="w-full shrink-0 snap-center bg-[var(--color-paper)]">
-                  <DemoImage src={p.src} alt={p.alt} loading="lazy" className="mx-auto aspect-[4/5] max-h-[70vh] w-full object-contain p-[6%]" width={800} height={1000} />
-                  <figcaption className="bg-[var(--color-bg,transparent)] pt-2 text-[length:var(--text-caption)] text-[var(--color-text-muted)]">{p.caption}</figcaption>
+                <figure key={p.src + i} className="sys-plate w-full shrink-0 snap-center" data-aspect="4:5">
+                  <div className="sys-plate__frame">
+                    <DemoImage src={p.src} alt={p.alt} loading="lazy" width={800} height={1000} />
+                  </div>
+                  <figcaption className="sys-plate__caption">
+                    <span>{p.caption}</span>
+                    {isDemo ? <span>{DEMO_RENDER_CAPTION}</span> : null}
+                  </figcaption>
                 </figure>
               ))}
             </div>
             <div className="mt-3 flex items-center justify-between">
-              <button type="button" className="btn btn-text" onClick={() => scrollTo(index - 1)} disabled={index === 0}>Previous</button>
+              <Button variant="secondary" onClick={() => scrollTo(index - 1)} disabled={index === 0}>Previous</Button>
               <span aria-live="polite" className="font-[family-name:var(--font-mono)] text-[length:var(--text-caption)]">{index + 1} / {plates.length}</span>
-              <button type="button" className="btn btn-text" onClick={() => scrollTo(index + 1)} disabled={index >= plates.length - 1}>Next</button>
+              <Button variant="secondary" onClick={() => scrollTo(index + 1)} disabled={index >= plates.length - 1}>Next</Button>
             </div>
           </div>
         )}
@@ -203,13 +189,13 @@ export function PieceGallery({ title, plates, model, spin, heightCm, isDemo }: P
           <div className="flex h-full flex-col">
             <div className="flex justify-between">
               <span className="font-[family-name:var(--font-mono)]">{lightbox + 1} / {plates.length}</span>
-              <button type="button" className="btn btn-quiet" onClick={() => setLightbox(null)}>Close</button>
+              <Button variant="secondary" onClick={() => setLightbox(null)}>Close</Button>
             </div>
             <DemoImage src={plates[lightbox].src} alt={plates[lightbox].alt} className="min-h-0 flex-1 object-contain" />
             <div className="flex items-center justify-between gap-4">
-              <button type="button" className="btn btn-text" disabled={lightbox === 0} onClick={() => setLightbox(lightbox - 1)}>Previous</button>
+              <Button variant="secondary" disabled={lightbox === 0} onClick={() => setLightbox(lightbox - 1)}>Previous</Button>
               <p className="text-center text-[length:var(--text-caption)]">{plates[lightbox].caption}</p>
-              <button type="button" className="btn btn-text" disabled={lightbox >= plates.length - 1} onClick={() => setLightbox(lightbox + 1)}>Next</button>
+              <Button variant="secondary" disabled={lightbox >= plates.length - 1} onClick={() => setLightbox(lightbox + 1)}>Next</Button>
             </div>
           </div>
         )}
@@ -218,13 +204,51 @@ export function PieceGallery({ title, plates, model, spin, heightCm, isDemo }: P
   );
 }
 
+/** Opens the 3D tab; set like a TextLink (it is an action, so a button). */
 export function Open3DLink() {
   return (
-    <button type="button" className="btn btn-text" onClick={() => {
-      window.dispatchEvent(new Event(OPEN_3D_EVENT));
-      document.getElementById("gallery-heading")?.parentElement?.scrollIntoView({ block: "start" });
-    }}>
-      View in 3D
+    <button
+      type="button"
+      className="sys-textlink cursor-pointer border-0 bg-transparent p-0"
+      onClick={() => {
+        window.dispatchEvent(new Event(OPEN_3D_EVENT));
+        document.getElementById("gallery-heading")?.parentElement?.scrollIntoView({ block: "start" });
+      }}
+    >
+      <span className="sys-textlink__label">View in 3D</span>
+      <span className="sys-textlink__arrow" aria-hidden="true">→</span>
     </button>
+  );
+}
+
+/**
+ * A gallery image in a 4:5 Plate (RESTRUCTURE_PLAN §3): the whole object on the paper ground, the
+ * plate number and caption below, and "Demonstration render" for demonstration images. The image is a
+ * button that opens the plate room.
+ */
+function ZoomPlate({ plate, number, isDemo, priority = false, onOpen }: { plate: GalleryPlate; number: number; isDemo: boolean; priority?: boolean; onOpen: () => void }) {
+  return (
+    <figure className="sys-plate" data-aspect="4:5">
+      <div className="sys-plate__frame">
+        <button type="button" className="absolute inset-0 block size-full cursor-zoom-in border-0 bg-transparent p-0" onClick={onOpen} aria-label={`Enlarge plate ${number}: ${plate.alt}`}>
+          {/* The first plate is the LCP image: server-rendered, never JS-gated. */}
+          <DemoImage
+            src={plate.src}
+            alt={plate.alt}
+            width={1200}
+            height={1500}
+            className="size-full object-cover"
+            {...(priority ? { fetchPriority: "high" as const } : { loading: "lazy" as const })}
+          />
+        </button>
+      </div>
+      <figcaption className="sys-plate__caption">
+        <span className="flex gap-3">
+          <span className="font-[family-name:var(--font-mono)]" aria-hidden="true">{String(number).padStart(2, "0")}</span>
+          <span>{plate.caption}</span>
+        </span>
+        {isDemo ? <span>{DEMO_RENDER_CAPTION}</span> : null}
+      </figcaption>
+    </figure>
   );
 }

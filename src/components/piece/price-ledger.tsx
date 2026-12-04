@@ -1,14 +1,16 @@
 import type { Piece } from "@/content/types";
 import { formatMoney, ledgerRows } from "./format";
 
-/** §3.4 item 7, set as a ruled ledger: aria-hidden bar, data in a real table. */
+/**
+ * §3.4 item 7, set as a ruled ledger: aria-hidden bar, data in a real table. The page wraps it in a
+ * Section headed "Where the price goes" (id="ledger").
+ */
 export function PriceLedger({ piece }: { piece: Piece }) {
   const { rows, total, artisanShare } = ledgerRows(piece);
   const fmt = (minor: number) => formatMoney({ amountMinor: minor, currency: "INR" });
   return (
-    <section id="ledger" aria-labelledby="ledger-heading" className="scroll-mt-28">
-      <h2 id="ledger-heading" className="font-[family-name:var(--font-serif)] text-[length:var(--text-h2)]">Where the price goes</h2>
-      <div aria-hidden="true" className="mt-8 flex h-3 w-full overflow-hidden">
+    <div className="max-w-[56rem]">
+      <div aria-hidden="true" className="flex h-3 w-full overflow-hidden">
         {rows.map((r, i) => (
           <span
             key={r.key}
@@ -43,6 +45,6 @@ export function PriceLedger({ piece }: { piece: Piece }) {
       <p className="mt-4 max-w-[60ch] text-[length:var(--text-small)]">
         Agreed artisan pay for this piece: {fmt(piece.ledger.artisan)} ({artisanShare}% of the price excluding tax and shipping), from cost sheet version 1 (demonstration figures). Delivery is shown separately at checkout.
       </p>
-    </section>
+    </div>
   );
 }

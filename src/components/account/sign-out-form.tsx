@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
-import { cn } from "@/lib/cn";
+import { Button } from "@/components/ui/button";
 
 /**
  * Sign out. FRONTEND-ONLY MODE: there is no session to end, so it returns to /login. When identity is
@@ -13,15 +13,15 @@ export function SignOutForm({ className }: { className?: string }) {
   const [pending, startTransition] = useTransition();
   return (
     <div className={className}>
-      <button
-        type="button"
-        className={cn("btn btn-secondary")}
-        aria-busy={pending || undefined}
+      <Button
+        variant="secondary"
+        pending={pending}
+        pendingLabel="Signing out…"
         data-testid="sign-out"
         onClick={() => startTransition(() => router.push("/login"))}
       >
-        {pending ? "Signing out…" : "Sign out"}
-      </button>
+        Sign out
+      </Button>
     </div>
   );
 }

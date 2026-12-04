@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { addToBag } from "@/components/commerce/bag-store";
-import { withBasePath } from "@/lib/asset";
+import Link from "next/link";
+import { TextLink } from "@/components/system/text-link";
+import { Button } from "@/components/ui/button";
 
 export interface CommissionPanelProps {
   slug: string;
@@ -46,9 +48,11 @@ export function CommissionPanel({ slug, title, makerLabel, priceLabel, state }: 
 
   const action =
     state === "offer" ? (
-      <button type="button" className="btn btn-primary w-full" onClick={commission}>Commission this piece</button>
+      <Button block onClick={commission}>Commission this piece</Button>
     ) : (
-      <a className="btn btn-secondary w-full" href={withBasePath(`/bespoke?piece=${encodeURIComponent(slug)}`)}>Enquire — not accepting commissions now</a>
+      <Button asChild variant="secondary" block>
+        <Link href={`/bespoke?piece=${encodeURIComponent(slug)}`} prefetch={false}>Enquire — not accepting commissions now</Link>
+      </Button>
     );
 
   return (
@@ -57,10 +61,10 @@ export function CommissionPanel({ slug, title, makerLabel, priceLabel, state }: 
         {action}
         <p role="status" aria-live="polite" className="min-h-6 text-[length:var(--text-small)]">
           {added && (
-            <>Added to your bag. <a className="link" href={withBasePath("/bag")}>Review your bag</a></>
+            <>Added to your bag. <TextLink href="/bag">Review your bag</TextLink></>
           )}
         </p>
-        <a className="link link-standalone" href={withBasePath(`/bespoke?piece=${encodeURIComponent(slug)}`)}>Commission a variation</a>
+        <TextLink href={`/bespoke?piece=${encodeURIComponent(slug)}`} className="self-start">Commission a variation</TextLink>
       </div>
 
       <div
@@ -69,16 +73,18 @@ export function CommissionPanel({ slug, title, makerLabel, priceLabel, state }: 
         className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--color-line)] bg-[var(--color-surface-raised)] pb-[env(safe-area-inset-bottom)] transition-transform duration-[var(--dur-ui)] motion-reduce:transition-none lg:bottom-auto lg:top-[var(--header-height,64px)] lg:border-b lg:border-t-0 data-[on=false]:translate-y-full lg:data-[on=false]:-translate-y-[200%]"
         data-on={showSticky}
       >
-        <div className="container-content flex h-[76px] items-center justify-between gap-4 lg:h-14">
+        <div className="sys-page flex h-[76px] items-center justify-between gap-4 lg:h-14">
           <p className="min-w-0 truncate text-[length:var(--text-small)]">
             <span className="font-[family-name:var(--font-serif)]">{title}</span>
             <span className="hidden text-[var(--color-text-muted)] lg:inline"> · {makerLabel}</span>
             <span className="block lg:inline"> {state === "offer" ? `· ${priceLabel}` : ""}</span>
           </p>
           {state === "offer" ? (
-            <button type="button" className="btn btn-primary shrink-0" onClick={commission}>Commission</button>
+            <Button className="shrink-0" onClick={commission}>Commission</Button>
           ) : (
-            <a className="btn btn-secondary shrink-0" href={withBasePath(`/bespoke?piece=${encodeURIComponent(slug)}`)}>Enquire</a>
+            <Button asChild variant="secondary" className="shrink-0">
+              <Link href={`/bespoke?piece=${encodeURIComponent(slug)}`} prefetch={false}>Enquire</Link>
+            </Button>
           )}
         </div>
       </div>

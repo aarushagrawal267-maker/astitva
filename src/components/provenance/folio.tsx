@@ -1,9 +1,9 @@
 /** Certificate folio and independent-verification instructions (§3.14.1, §14.8–14.9). Never shows owner, order or price. */
-import { DemoBadge, Link } from "@/components/ui";
+import { Link } from "@/components/ui/link";
 import { SealGlyph } from "@/components/heritage";
 import type { CertView } from "./model";
 import { VERDICT } from "./verdict";
-import { TextLink } from "@/components/system";
+import { TextLink } from "@/components/system/text-link";
 
 function Row({ k, v }: { k: string; v?: string | undefined }) {
   if (!v) return null;
@@ -24,8 +24,7 @@ export function CertificateFolio({ c }: { c: CertView }) {
   return (
     <section className="folio" aria-labelledby="folio-h" data-testid="folio">
       <div className="folio-head">
-        <h2 id="folio-h">{c.title ?? "The record"}</h2>
-        {demo && <DemoBadge />}
+        <h2 id="folio-h" className="type-h3 text-ink">{c.title ?? "The record"}</h2>
       </div>
       <div className="folio-seal"><SealGlyph label={demo ? "Sample seal, demonstration" : "ASTITVA register seal"} /></div>
       <dl className="folio-grid">
@@ -38,7 +37,7 @@ export function CertificateFolio({ c }: { c: CertView }) {
       </dl>
       {c.makers && c.makers.length > 0 && (
         <>
-          <h3>Makers</h3>
+          <h3 className="type-h4">Makers</h3>
           <ul className="folio-makers">
             {c.makers.map((m) => (
               <li key={m.name}>{m.slug ? <Link href={`/artisans/${m.slug}`}>{m.name}</Link> : m.name}{m.role ? <span className="muted"> · {m.role}</span> : null}</li>
@@ -71,7 +70,7 @@ export function SupersededRecord({ c }: { c: CertView }) {
   return (
     <section className="folio" aria-labelledby="sup-h" data-testid="superseded">
       <dl className="folio-grid"><Row k="Replaced on" v={c.reasonDate} /><Row k="Reason" v={c.reasonCategory} /></dl>
-      <h2 id="sup-h">The current version</h2>
+      <h2 id="sup-h" className="type-h3 text-ink">The current version</h2>
       {cur ? (
         <>
           <p className="current-state" data-state={cur.state}>Current version: {VERDICT[cur.state].h1}</p>
@@ -86,13 +85,13 @@ export function SupersededRecord({ c }: { c: CertView }) {
 export function NotFoundHelp({ malformed }: { malformed: boolean }) {
   return (
     <section className="folio" aria-labelledby="nf-h">
-      <h2 id="nf-h">Check the code</h2>
+      <h2 id="nf-h" className="type-h3 text-ink">Check the code</h2>
       <ul className="plain-list">
         <li>The code is 13 characters, printed on the certificate card as XXXX-XXXX-XXXX-X.</li>
         <li>I and L read as 1; O reads as 0.</li>
         {!malformed && <li>A piece that cannot be verified should be treated with caution.</li>}
       </ul>
-      <p><TextLink href="/verify">Try another code</TextLink> · <Link href="/contact">Contact the register</Link></p>
+      <p className="flex flex-wrap gap-x-8 gap-y-2"><TextLink href="/verify">Try another code</TextLink><TextLink href="/contact">Contact the register</TextLink></p>
     </section>
   );
 }
@@ -114,7 +113,7 @@ export function CheckItYourself({ c }: { c: CertView }) {
           <pre className="payload">{JSON.stringify(c.payload, null, 2)}</pre>
         </>
       )}
-      <p><Link href="/authenticity">How authenticity works</Link></p>
+      <p><TextLink href="/authenticity">How authenticity works</TextLink></p>
     </details>
   );
 }
