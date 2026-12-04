@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { DemoRibbon, Link } from "@/components/ui";
+import { PageHeader, Section, TextLink } from "@/components/system";
+import { Link } from "@/components/ui/link";
 import { MISTYPED_SAMPLE_CODE, NOT_FOUND_SAMPLE_CODE, VerifyForm } from "@/components/provenance";
 import { demoCertificateCodes, demoStatusCertificates } from "@/content";
 import "@/components/provenance/provenance.css";
@@ -24,27 +25,37 @@ export default function VerifyPage() {
   ];
   const home = (
     <>
-      <DemoRibbon />
-      <p className="verify-eyebrow">The Register</p>
-      <h1>Verify a piece</h1>
-      <p>Enter the code printed on the certificate card. The check is private: nothing about the owner is ever shown.</p>
-      <VerifyForm />
-      <p className="muted">Preview: this page checks demonstration codes only. <Link href="/authenticity">How authenticity works</Link></p>
-      <section className="demo-codes" aria-labelledby="demo-codes-h">
-        <h2 id="demo-codes-h">Sample codes</h2>
-        <ul>
+      <PageHeader
+        label="The Register"
+        title="Verify a piece"
+        standfirst="Enter the code printed on the certificate card. The check is private: nothing about the owner is ever shown."
+      />
+      <Section aria-label="Check a code">
+        <div className="verify-narrow">
+          <VerifyForm />
+          <div className="verify-note">
+            <p className="muted">Preview: this page checks demonstration codes only.</p>
+            <TextLink href="/authenticity">How authenticity works</TextLink>
+          </div>
+        </div>
+      </Section>
+      <Section className="demo-codes" aria-labelledby="demo-codes-h" heading={{ id: "demo-codes-h", title: "Sample codes" }}>
+        <ul className="verify-narrow">
           {samples.map(([c, label]) => (
-            <li key={c}><Link href={`/verify/${c}`}><span className="tabular">{c}</span></Link> · {label}</li>
+            <li key={c} className="type-body">
+              <Link href={`/verify/${c}`}>
+                <span className="tabular">{c}</span>
+              </Link>{" "}
+              · {label}
+            </li>
           ))}
         </ul>
-      </section>
+      </Section>
     </>
   );
   return (
-    <div className="verify-col">
-      <Suspense fallback={home}>
-        <VerifyQuery>{home}</VerifyQuery>
-      </Suspense>
-    </div>
+    <Suspense fallback={home}>
+      <VerifyQuery>{home}</VerifyQuery>
+    </Suspense>
   );
 }

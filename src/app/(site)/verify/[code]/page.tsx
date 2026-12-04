@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Link } from "@/components/ui";
+import { PageHeader } from "@/components/system";
 import { VerifyResult, prerenderedVerifyCodes } from "@/components/provenance";
 import "@/components/provenance/provenance.css";
-import { TextLink } from "@/components/system";
 
 type Params = Promise<{ code: string }>;
 
@@ -27,12 +26,13 @@ async function Result({ params }: { params: Params }) {
   return <VerifyResult code={decodeURIComponent(code)} />;
 }
 
+/** VerifyResult renders the page top (the verdict as PageHeader) and the record Sections. */
 export default function VerifyResultPage({ params }: { params: Params }) {
   return (
-    <div className="verify-col">
-      <p className="verify-eyebrow">The Register</p>
-      <Suspense fallback={<p>Checking the register…</p>}><Result params={params} /></Suspense>
-      <p style={{ marginTop: 48 }}><TextLink href="/verify">Check another code</TextLink></p>
-    </div>
+    <Suspense
+      fallback={<PageHeader breadcrumb={[{ label: "Verify a piece", href: "/verify" }]} label="The Register" title="Checking the register…" />}
+    >
+      <Result params={params} />
+    </Suspense>
   );
 }

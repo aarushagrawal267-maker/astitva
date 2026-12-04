@@ -2,7 +2,7 @@
 .verify-narrow { max-width: 40rem; }
 .verify-form { display: grid; gap: 12px; max-width: 35rem; }
 .verify-label { font-weight: 600; }
-.verify-hint, .muted { color: var(--color-text-muted, inherit); font-size: 15px; }
+.verify-hint, .muted { color: var(--text-muted); font-size: 15px; }
 .verify-input { font-size: 32px; font-variant-numeric: tabular-nums; letter-spacing: .06em; width: 100%; min-height: 56px; }
 .verify-error { min-height: 1.5em; color: var(--error, #9b2c2c); }
 .verify-form .btn { justify-self: start; }
@@ -17,7 +17,7 @@
 .verdict[data-tone="teak"] .sys-ph__label { color: var(--teak, inherit); }
 .verdict[data-tone="error"] .sys-ph__label { color: var(--error, inherit); }
 .verdict-meta { display: flex; gap: 24px; margin: 0; }
-.verdict-meta dt { font-size: 13px; color: var(--color-text-muted, inherit); }
+.verdict-meta dt { font-size: 13px; color: var(--text-muted); }
 .verdict-meta dd { margin: 0; }
 
 .register-line { font-size: 13px; padding-block: 8px; margin-bottom: 16px; border-block: 1px solid var(--brass, currentColor); }
@@ -27,11 +27,11 @@
 .folio-seal { width: 56px; }
 .folio-grid { display: grid; gap: 8px; margin: 0; }
 .folio-row { display: grid; grid-template-columns: minmax(120px, 40%) 1fr; gap: 16px; }
-.folio-row dt { color: var(--color-text-muted, inherit); }
+.folio-row dt { color: var(--text-muted); }
 .folio-row dd { margin: 0; }
 .folio-makers, .plain-list { padding-left: 1.2em; margin: 0; }
-.check-yourself { margin-top: 40px; border-top: 1px solid var(--color-line, currentColor); padding-top: 16px; }
+.check-yourself { margin-top: 40px; border-top: 1px solid var(--line); padding-top: 16px; }
 .check-yourself summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
 .payload { overflow-x: auto; font-size: 13px; max-height: 320px; padding: 12px; background: var(--paper-2, transparent); }
-.demo-codes ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; border-top: 1px solid var(--color-line, currentColor); padding-top: 16px; }
+.demo-codes ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 16px; }
 @media (max-width: 480px) { .folio-row { grid-template-columns: 1fr; gap: 0; } .verdict-meta { flex-direction: column; gap: 8px; } }

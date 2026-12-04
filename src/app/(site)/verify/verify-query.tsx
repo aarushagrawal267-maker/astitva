@@ -6,9 +6,7 @@
  */
 import { useEffect, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Link } from "@/components/ui";
 import { VerifyResult, hasVerifyPage, verifyTarget } from "@/components/provenance";
-import { TextLink } from "@/components/system/text-link";
 
 export function VerifyQuery({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -21,11 +19,5 @@ export function VerifyQuery({ children }: { children: ReactNode }) {
   }, [redirect, router, target]);
 
   if (!target || redirect) return <>{children}</>;
-  return (
-    <>
-      <p className="verify-eyebrow">The Register</p>
-      <VerifyResult code={target} />
-      <p style={{ marginTop: 48 }}><TextLink href="/verify">Check another code</TextLink></p>
-    </>
-  );
+  return <VerifyResult code={target} />;
 }
