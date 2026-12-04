@@ -1,9 +1,9 @@
 "use client";
 
-import { resetPasswordAction } from "@/server/actions/auth";
 import { Link } from "@/components/ui/link";
 import { FormMessage, PasswordField, SubmitButton } from "./form-parts";
 import { SentNotice } from "./sent-notice";
+import { previewResetPassword, PREVIEW_LABEL } from "./preview-actions";
 import { useAuthForm } from "./use-auth-form";
 import { FIELD, PASSWORD_HINT, PASSWORD_MAX, PASSWORD_MIN, validateResetPassword } from "./validation";
 
@@ -13,7 +13,7 @@ import { FIELD, PASSWORD_HINT, PASSWORD_MAX, PASSWORD_MIN, validateResetPassword
  * (expired or used link) the form offers a fresh link.
  */
 export function ResetPasswordForm({ token }: { token: string }) {
-  const form = useAuthForm(resetPasswordAction, validateResetPassword);
+  const form = useAuthForm(previewResetPassword, validateResetPassword);
 
   if (form.state.status === "success") {
     return (

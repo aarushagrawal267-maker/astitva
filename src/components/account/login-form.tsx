@@ -1,10 +1,10 @@
 "use client";
 
-import { loginAction } from "@/server/actions/auth";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Link } from "@/components/ui/link";
 import { FormMessage, PasswordField, SubmitButton } from "./form-parts";
+import { previewLogin, PREVIEW_LABEL } from "./preview-actions";
 import { useAuthForm } from "./use-auth-form";
 import { FIELD, validateLogin } from "./validation";
 
@@ -13,7 +13,7 @@ import { FIELD, validateLogin } from "./validation";
  * enumeration); the form keeps the email and moves focus to the message.
  */
 export function LoginForm({ next, initialEmail }: { next: string; initialEmail?: string | undefined }) {
-  const form = useAuthForm(loginAction, validateLogin);
+  const form = useAuthForm(previewLogin, validateLogin);
   return (
     <form {...form.formProps} aria-labelledby="login-heading" className="grid gap-6" data-testid="login-form">
       <h2 id="login-heading" className="sr-only">

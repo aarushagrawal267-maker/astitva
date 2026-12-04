@@ -8,7 +8,7 @@ import { PiecesRail } from "./pieces-rail";
 import { VerifyField } from "./verify-field";
 
 /* Chapter 2 — the promise (§5B.3). Four evidence cells divided by brass lines, no reveal. */
-export function Promise({ anchor, mode }: { anchor: SutraRecord | null; mode: "house" | "biography" }) {
+export function PromiseChapter({ anchor, mode }: { anchor: SutraRecord | null; mode: "house" | "biography" }) {
   const house = mode === "house";
   return (
     <section className="home-promise" aria-labelledby="promise-h" data-chapter="promise">

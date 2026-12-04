@@ -1,6 +1,5 @@
 "use client";
 
-import { registerAction } from "@/server/actions/auth";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field } from "@/components/ui/field";
 import { AlertIcon } from "@/components/ui/icons";
@@ -9,6 +8,7 @@ import { Link } from "@/components/ui/link";
 import { FormMessage, PasswordField, SubmitButton } from "./form-parts";
 import { SentNotice } from "./sent-notice";
 import { Turnstile } from "./turnstile";
+import { previewRegister, PREVIEW_LABEL } from "./preview-actions";
 import { useAuthForm } from "./use-auth-form";
 import { FIELD, NAME_MAX, PASSWORD_HINT, PASSWORD_MAX, PASSWORD_MIN, validateRegister } from "./validation";
 
@@ -18,7 +18,7 @@ import { FIELD, NAME_MAX, PASSWORD_HINT, PASSWORD_MAX, PASSWORD_MIN, validateReg
  * so success always reads the same: check your inbox.
  */
 export function RegisterForm({ turnstileSiteKey }: { turnstileSiteKey: string | undefined }) {
-  const form = useAuthForm(registerAction, validateRegister);
+  const form = useAuthForm(previewRegister, validateRegister);
 
   if (form.state.status === "success") {
     return (

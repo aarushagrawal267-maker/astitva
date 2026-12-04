@@ -1,7 +1,7 @@
 "use client";
 
 import { startTransition, useActionState, useEffect, useId, useState, useSyncExternalStore, type FormEvent } from "react";
-import type { FormState } from "@/server/actions/form-state";
+import type { FormState } from "./preview-actions";
 import { hasErrors, type FieldErrors } from "./validation";
 
 export type AuthAction = (prev: FormState, formData: FormData) => Promise<FormState>;

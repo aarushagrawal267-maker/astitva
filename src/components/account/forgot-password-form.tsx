@@ -1,12 +1,12 @@
 "use client";
 
-import { forgotPasswordAction } from "@/server/actions/auth";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Link } from "@/components/ui/link";
 import { FormMessage, SubmitButton } from "./form-parts";
 import { SentNotice } from "./sent-notice";
 import { Turnstile } from "./turnstile";
+import { previewForgotPassword, PREVIEW_LABEL } from "./preview-actions";
 import { useAuthForm } from "./use-auth-form";
 import { FIELD, validateForgotPassword } from "./validation";
 
@@ -15,7 +15,7 @@ export const RESET_SENT_COPY =
   "If an account exists for that address, we have sent a link to set a new password. The link works once and lasts 30 minutes.";
 
 export function ForgotPasswordForm({ turnstileSiteKey }: { turnstileSiteKey: string | undefined }) {
-  const form = useAuthForm(forgotPasswordAction, validateForgotPassword);
+  const form = useAuthForm(previewForgotPassword, validateForgotPassword);
 
   if (form.state.status === "success") {
     return (
