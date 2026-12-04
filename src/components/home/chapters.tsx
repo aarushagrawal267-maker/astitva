@@ -3,7 +3,7 @@ import { Link } from "@/components/ui/link";
 import { Seal } from "@/components/heritage/seal";
 import type { Craft, JournalPost } from "@/content/types";
 import { formatDate } from "./format-date";
-import type { HomeCard, HomeModel, SutraRecord } from "./home-data";
+import type { HomeCard, SutraRecord } from "./home-data";
 import { PiecesRail } from "./pieces-rail";
 import { VerifyField } from "./verify-field";
 

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { DemoBadge } from "@/components/ui/demo-badge";
 import { Link } from "@/components/ui/link";
 import { Seal } from "@/components/heritage/seal";
+import { demoCertificateCodes } from "@/content";
 import type { SutraRecord } from "./home-data";
 import { VerifyField } from "./verify-field";
 
@@ -285,6 +286,11 @@ export function Sutra({ record, mode }: { record: SutraRecord; mode: "house" | "
         <div className="sutra-closing-copy">
           <p className="type-h3">Every ASTITVA certificate carries this line.</p>
           <VerifyField label="Verify a certificate code" />
+          {demoCertificateCodes[0] ? (
+            <p className="type-small sutra-note">
+              To try it, use the demonstration code <span className="type-numerals">{demoCertificateCodes[0]}</span>.
+            </p>
+          ) : null}
         </div>
       </div>
     </section>

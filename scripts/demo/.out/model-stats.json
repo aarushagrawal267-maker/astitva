@@ -1,15 +1,28 @@
 {
   "bell-metal-lota": {
     "file": "/demo/models/bell-metal-lota.glb",
-    "fileSizeBytes": 995728,
-    "sha256": "da5cb82281505b061223e1ef6d53ed92ce37f1810253f49ca58f94f570b030dd",
+    "fileSizeBytes": 1475848,
+    "sha256": "9d3d834e8cae076b0f36837bffc34c31505d600ca22691e39f18b0e3f35c2f3e",
     "triangleCount": 147456,
     "maxTextureSize": 2048,
     "boundingBoxMm": {
-      "widthMm": 131,
-      "heightMm": 141,
-      "depthMm": 130
+      "widthMm": 140,
+      "heightMm": 160,
+      "depthMm": 139
     },
-    "baseY": -0.00008239262388087809
+    "baseY": -0.0000934951749513857
+  },
+  "dhokra-horse": {
+    "file": "/demo/models/dhokra-horse.glb",
+    "fileSizeBytes": 3181544,
+    "sha256": "81c98268c43f344c88192fa625dd5a3bae0ee0252397a541fce8cc9a6131c04d",
+    "triangleCount": 152064,
+    "maxTextureSize": 1024,
+    "boundingBoxMm": {
+      "widthMm": 186,
+      "heightMm": 220,
+      "depthMm": 61
+    },
+    "baseY": -0.000012507242900028359
   }
 }

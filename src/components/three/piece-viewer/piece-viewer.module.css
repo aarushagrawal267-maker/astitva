@@ -1,0 +1,318 @@
+/* PieceViewer3D (§5B.7 View in 3D, §4.11 daylight controls, §5.8 3D control bar). Tokens only. */
+
+.figure {
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}
+
+/* The --paper mount with a 1 px teak hairline (§5B.7 plates); the stage sits inside it. */
+.mount {
+  position: relative;
+  background: var(--paper);
+  border: 1px solid var(--teak);
+  overflow: clip;
+  container-type: inline-size;
+}
+
+/* Expanded viewer: the same element promoted to the top layer, so model-viewer never re-initialises. */
+.mount:popover-open {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--wine-deep);
+  display: grid;
+  grid-template-rows: 1fr auto;
+}
+.mount::backdrop {
+  background: var(--wine-deep);
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--stage-aspect, 4 / 5);
+  max-height: min(88svh, 100svh - 140px);
+  /* The lime-plaster back-wall plate (§5A.2.2a staging), lit like the daylight poster. */
+  background:
+    radial-gradient(120% 90% at 50% 38%, var(--paper) 0%, var(--ivory-lime) 58%, var(--sandstone-tint) 100%);
+  touch-action: pan-y;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+.mount:popover-open .stage {
+  aspect-ratio: auto;
+  max-height: none;
+  height: 100%;
+}
+.stage[data-dragging] {
+  cursor: grabbing;
+}
+.stage:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: calc(var(--focus-offset) * -1);
+}
+
+.viewer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  --poster-color: transparent;
+  --progress-bar-height: 0px;
+}
+
+.poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: opacity var(--dur-settle-short) var(--ease-out);
+  pointer-events: none;
+}
+.poster[data-hidden] {
+  opacity: 0;
+}
+
+/* 2 px brass progress hairline at the frame's bottom edge (§4.11): bytes, never a percentage. */
+.progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: transparent;
+}
+.progressBar {
+  height: 100%;
+  background: var(--brass-patina);
+  transform-origin: left center;
+  transition: transform var(--dur-micro) linear;
+}
+
+.chip {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 2px 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  border: 1px solid var(--stone-line);
+}
+.demo {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+
+/* Turn left / Turn right at mid-height on the frame edges, 44 px targets. */
+.turn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.turnLeft {
+  left: 8px;
+}
+.turnRight {
+  right: 8px;
+}
+
+.bar {
+  position: absolute;
+  right: 8px;
+  bottom: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+  max-width: calc(100% - 16px);
+}
+.mount:popover-open .bar {
+  bottom: 16px;
+  right: 16px;
+}
+
+/* Daylight 3D control: --paper fill, 1 px --stone-strong outline, --ink text, labelled (§4.11). */
+.control {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--stone-strong);
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+.control:hover {
+  background: var(--ivory-lime);
+}
+.control[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+.control:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+}
+.control:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.gate {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 16px;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  background: linear-gradient(to top, var(--paper) 55%, transparent);
+  text-align: center;
+}
+.gateNote {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--teak);
+}
+
+/* Angle track under the frame (role="slider", 0–359). */
+.track {
+  position: relative;
+  height: 44px;
+  margin-inline: 4px;
+  touch-action: none;
+}
+.track:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+}
+.trackLine {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 21px;
+  height: 1px;
+  background: var(--stone-strong);
+}
+.trackThumb {
+  position: absolute;
+  top: 12px;
+  width: 2px;
+  height: 20px;
+  margin-left: -1px;
+  background: var(--wine);
+}
+.trackLabels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8125rem;
+  color: var(--teak);
+  margin-top: -6px;
+}
+
+.dimensions {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.dimensions line {
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+.dimensions .casing {
+  stroke: var(--paper);
+  stroke-width: 3;
+}
+.dimensionLabel {
+  position: absolute;
+  padding: 1px 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.caption {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--teak);
+  margin: 0;
+}
+.honesty {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--teak);
+  margin: 0;
+}
+.expandedCaption {
+  padding: 12px 16px;
+  color: var(--ivory-lime);
+  background: var(--wine-deep);
+  font-size: 0.875rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.mount:not(:popover-open) .expandedCaption {
+  display: none;
+}
+
+.arRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  min-height: 48px;
+}
+.arLine {
+  font-size: 0.875rem;
+  color: var(--teak);
+  margin: 0;
+}
+.linkButton {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--wine);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  min-height: 24px;
+}
+.linkButton:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+}
+
+@media (max-width: 639px) {
+  .arRow > button {
+    width: 100%;
+  }
+  .control {
+    padding: 0 10px;
+  }
+}

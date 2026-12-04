@@ -1,0 +1,1422 @@
+/*
+ * Home (§3.2, §5B.2–5B.4). Tokens only; no gradients, no backdrop-filter.
+ * Motion lives in exactly three places: the lamp warming, the Sutra, the jaali light (§5B.3).
+ * Breakpoints: 640 px (tablet split exhibit), 1024 px (desktop overlay, salon hang, Sutra hold).
+ */
+
+.home {
+  --home-header: var(--header-offset, 72px);
+  overflow-x: clip;
+}
+
+.home-skip-pieces:not(:focus) {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.home img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.home section {
+  position: relative;
+}
+
+/* ---------- 1. Threshold ---------- */
+.home-hero-media {
+  position: relative;
+  block-size: clamp(240px, 46svh, 420px);
+  background: var(--sandstone-tint);
+  overflow: clip;
+}
+
+.home-hero-img {
+  object-position: 62% 40%;
+}
+
+.home-lamp {
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  opacity: 0;
+  pointer-events: none;
+}
+
+html[data-intro="first"][data-motion="full"]:not([data-lamp="done"]) .home-lamp {
+  animation: home-lamp-warm var(--dur-lamp-warm) var(--ease-in-out) both;
+}
+
+@keyframes home-lamp-warm {
+  from {
+    opacity: 0.14;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.home-hero-copy {
+  display: grid;
+  gap: 16px;
+  padding: 24px var(--grid-margin) 8px;
+}
+
+.home-kicker {
+  font-family: var(--font-devanagari);
+  font-size: 17px;
+  line-height: var(--lh-indic);
+  color: var(--text);
+}
+
+.home-h1 {
+  font-family: var(--font-serif);
+  font-size: 48px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-weight: 400;
+  color: var(--text);
+  text-wrap: balance;
+}
+
+.home-hero-actions {
+  display: grid;
+  gap: 8px;
+}
+
+/* Mobile: the CTA is the full-width wine button; over media (desktop) it is the quiet outline. */
+.home-hero-cta.btn-quiet {
+  background: var(--wine);
+  color: var(--ivory-lime);
+  border-color: var(--wine);
+  inline-size: 100%;
+}
+
+.home-hero-link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  transition: text-decoration-thickness var(--dur-micro) var(--ease-out);
+}
+
+.home-hero-link:hover {
+  text-decoration-thickness: 2px;
+}
+
+.home-label-band {
+  display: grid;
+  gap: 8px;
+  padding: 16px var(--grid-margin);
+  background: var(--ivory-lime);
+  border-block-start: 1px solid var(--brass-patina);
+}
+
+.home-label-name {
+  font-family: var(--font-serif);
+  font-size: 24px;
+  line-height: 1.15;
+}
+
+.home-label-place {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.home-label-second {
+  min-block-size: 1.5em;
+}
+
+/* Below 1024 px: the split exhibit (§5B.2). No text on the media: media, label row, then copy. */
+@media (max-width: 63.999rem) {
+  .home-hero {
+    display: grid;
+    grid-template-areas: "media" "label" "copy";
+  }
+  .home-hero-media {
+    display: contents;
+  }
+  .home-hero-img,
+  .home-lamp,
+  .home-hero-media > .badge-demo {
+    grid-area: media;
+  }
+  .home-hero-img {
+    block-size: clamp(240px, 46svh, 420px);
+    background: var(--sandstone-tint);
+  }
+  .home-lamp {
+    position: relative;
+  }
+  .home-hero-media > .badge-demo {
+    align-self: start;
+    justify-self: end;
+    margin: 12px;
+    z-index: 1;
+  }
+  .home-label-band {
+    grid-area: label;
+  }
+  .home-hero-copy {
+    grid-area: copy;
+  }
+}
+
+@media (min-width: 40rem) and (max-width: 63.999rem) {
+  .home-hero-img {
+    block-size: min(58svh, 560px);
+  }
+  .home-label-band {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+  .home-h1 {
+    font-size: 64px;
+  }
+  .home-hero-actions {
+    grid-auto-flow: column;
+    justify-content: start;
+    align-items: center;
+    gap: 24px;
+  }
+  .home-hero-cta.btn-quiet {
+    inline-size: auto;
+  }
+}
+
+@media (min-width: 64rem) {
+  .home-hero-media {
+    block-size: calc(92svh - 96px);
+    min-block-size: 480px;
+  }
+  .home-hero-img {
+    position: absolute;
+    inset: 0;
+  }
+  .home-hero-copy {
+    position: absolute;
+    inset-inline-start: calc(var(--grid-margin) + (100% - 2 * var(--grid-margin)) / 12);
+    inset-block-end: clamp(24px, 6svh, 96px);
+    max-inline-size: 50%;
+    padding: 0;
+    gap: 20px;
+    color: var(--ivory-lime);
+  }
+  .home-kicker {
+    font-size: 20px;
+    color: var(--ivory-lime);
+  }
+  .home-h1 {
+    font-size: min(clamp(3rem, 2rem + 4.2vw, 6rem), 9.5svh);
+    color: var(--ivory-lime);
+  }
+  .home-hero-actions {
+    grid-auto-flow: column;
+    justify-content: start;
+    align-items: center;
+    gap: 32px;
+  }
+  .home-hero-cta.btn-quiet {
+    background: transparent;
+    color: var(--ivory-lime);
+    border-color: var(--ivory-lime);
+    inline-size: auto;
+  }
+  .home-hero-cta.btn-quiet:hover {
+    background: var(--ivory-lime);
+    color: var(--ink);
+  }
+  .home-hero-link {
+    color: var(--ivory-lime);
+  }
+  .home-hero-media > .badge-demo {
+    position: absolute;
+    inset-block-start: 16px;
+    inset-inline-end: 16px;
+  }
+  .home-label-band {
+    block-size: 96px;
+    box-sizing: border-box;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--grid-gutter);
+    align-items: center;
+    padding-block: 0;
+  }
+  .home-label-maker {
+    grid-column: 2 / 7;
+  }
+  .home-label-piece {
+    grid-column: 7 / 12;
+  }
+  .home-label-name {
+    font-size: 30px;
+  }
+  .home-label-place {
+    font-size: 15px;
+  }
+}
+
+/* ---------- 2. Promise ---------- */
+.home-promise {
+  padding-block: clamp(48px, 8svh, 120px);
+  min-block-size: 60svh;
+}
+
+.home-promise-line {
+  max-inline-size: 30ch;
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.5rem);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.home-promise-tagline {
+  margin-block-start: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: baseline;
+}
+
+.home-translit {
+  font-family: var(--font-serif);
+  font-style: normal;
+  font-size: 1.25rem;
+}
+
+.home-evidence {
+  margin-block-start: clamp(40px, 6svh, 72px);
+  display: grid;
+  grid-template-columns: 1fr;
+  list-style: none;
+  padding: 0;
+}
+
+.home-evidence > li {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 20px 0;
+  border-block-start: 1px solid var(--brass-patina);
+}
+
+@media (min-width: 40rem) {
+  .home-evidence {
+    grid-template-columns: repeat(2, 1fr);
+    column-gap: var(--grid-gutter);
+  }
+}
+
+@media (min-width: 64rem) {
+  .home-evidence {
+    grid-template-columns: repeat(4, 1fr);
+    column-gap: 0;
+  }
+  .home-evidence > li {
+    padding: 24px;
+    border-block-start: 0;
+    border-inline-start: 1px solid var(--brass-patina);
+  }
+  .home-evidence > li:first-child {
+    border-inline-start: 0;
+    padding-inline-start: 0;
+  }
+}
+
+/* ---------- 3. The Sutra ---------- */
+.home-sutra {
+  padding-block: clamp(56px, 10svh, 140px) clamp(48px, 8svh, 120px);
+  overflow: clip;
+}
+
+.sutra-opening {
+  display: grid;
+  gap: 16px;
+  margin-block-end: clamp(32px, 6svh, 80px);
+}
+
+.sutra-overline {
+  color: var(--text-muted);
+}
+
+.sutra-jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  align-items: center;
+}
+
+.sutra-jumps ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  list-style: none;
+  padding: 0;
+}
+
+.sutra-jump {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.sutra-jump:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+.sutra-body {
+  position: relative;
+}
+
+/* Mobile and short screens: the line runs at x = 16 px, content inset 40 px; no sticky chrome. */
+.sutra-rail {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--grid-margin);
+  inline-size: 1px;
+}
+
+.sutra-rail ol,
+.sutra-mark {
+  display: none;
+}
+
+.sutra-line {
+  position: absolute;
+  inset: 0;
+  background: var(--stone-line);
+}
+
+.sutra-line-drawn {
+  position: absolute;
+  inset: 0;
+  background: var(--brass-patina);
+  transform-origin: top;
+  transform: scaleY(var(--sutra-progress, 1));
+}
+
+.sutra-steps {
+  display: grid;
+  gap: 56px;
+  padding-inline-start: 40px;
+}
+
+.sutra-step {
+  display: grid;
+  gap: 20px;
+  scroll-margin-block-start: calc(var(--home-header) + 16px);
+}
+
+.sutra-text {
+  display: grid;
+  gap: 14px;
+  max-inline-size: 60ch;
+  align-content: start;
+}
+
+.sutra-step-n {
+  position: relative;
+  color: var(--text-muted);
+}
+
+/* Each step's tick on the line, mobile form. */
+.sutra-step-n::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -40px;
+  inset-block-start: 50%;
+  inline-size: 13px;
+  block-size: 1px;
+  background: var(--brass-patina);
+}
+
+.sutra-photo {
+  position: relative;
+  background: var(--sandstone-tint);
+  overflow: clip;
+}
+
+.sutra-photo-absent {
+  display: grid;
+  place-items: center;
+  block-size: 100%;
+  padding: 24px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.sutra-figure[data-step="maker"] .sutra-photo,
+.sutra-figure[data-step="piece"] .sutra-photo {
+  aspect-ratio: 4 / 5 !important;
+}
+.sutra-figure[data-step="craft"] .sutra-photo {
+  aspect-ratio: 3 / 2 !important;
+}
+
+.sutra-atlas svg {
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 16 / 9;
+}
+.atlas-water {
+  fill: var(--paper);
+}
+.atlas-land {
+  fill: var(--sandstone-tint);
+  stroke: var(--stone-line);
+  stroke-width: 1;
+}
+.atlas-district {
+  fill: var(--sandstone-tint);
+  stroke: var(--olive);
+  stroke-width: 1.5;
+  transition: fill var(--dur-reveal) var(--ease-out) 240ms;
+}
+[data-state="in"] .atlas-district,
+html:not([data-home-js]) .atlas-district {
+  fill: var(--paper);
+}
+.atlas-stop {
+  fill: var(--olive);
+}
+.sutra-atlas figcaption {
+  margin-block-start: 8px;
+  color: var(--text-muted);
+}
+
+.sutra-quote {
+  display: grid;
+  gap: 16px;
+  padding: clamp(24px, 4vw, 48px);
+  background: var(--paper);
+  border-block-start: 1px solid var(--brass-patina);
+}
+
+.sutra-quote .type-h2 {
+  font-size: 32px;
+  line-height: 1.3;
+}
+
+.sutra-quote footer {
+  color: var(--text-muted);
+}
+
+.sutra-dl {
+  display: grid;
+  gap: 8px;
+}
+.sutra-dl > div {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  gap: 12px;
+  padding-block: 8px;
+  border-block-start: 1px solid var(--stone-line);
+}
+.sutra-dl dt {
+  color: var(--text-muted);
+}
+
+.sutra-process {
+  display: grid;
+  gap: 8px;
+  padding-inline-start: 1.25em;
+}
+
+.sutra-note {
+  color: var(--text-muted);
+}
+
+.sutra-serial {
+  position: relative;
+  display: inline-grid;
+  justify-self: start;
+  padding-block-end: 8px;
+  font-size: 1.25rem;
+}
+
+.sutra-serial-line {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 1px;
+  background: var(--brass-patina);
+  transform-origin: left;
+  transform: scaleX(1);
+}
+
+.sutra-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  align-items: center;
+}
+
+.sutra-closing {
+  display: grid;
+  gap: 32px;
+  margin-block-start: clamp(56px, 10svh, 140px);
+}
+
+.sutra-certificate {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 20px;
+  align-items: center;
+  padding: 28px 28px 36px;
+  background: var(--paper);
+  border: 1px solid var(--stone-line);
+  max-inline-size: 480px;
+}
+
+.sutra-certificate-line {
+  position: absolute;
+  inset-inline: 28px;
+  inset-block-end: 16px;
+  block-size: 1px;
+  background: var(--brass-patina);
+}
+
+.sutra-certificate .badge-demo {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-end: 12px;
+}
+
+.sutra-closing-copy {
+  display: grid;
+  gap: 20px;
+  align-content: center;
+}
+
+/* Time-triggered reveals: hidden only under full motion with JS present. */
+html[data-motion="full"][data-home-js] .sutra-step:not([data-state="in"]) .sutra-text > * {
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+.sutra-text > * {
+  transition:
+    opacity var(--dur-reveal) var(--ease-out),
+    transform var(--dur-reveal) var(--ease-out);
+}
+.sutra-text > *:nth-child(2) {
+  transition-delay: 60ms;
+}
+.sutra-text > *:nth-child(3) {
+  transition-delay: 120ms;
+}
+.sutra-text > *:nth-child(4) {
+  transition-delay: 180ms;
+}
+.sutra-text > *:nth-child(n + 5) {
+  transition-delay: 240ms;
+}
+
+/* Step 05 set-down: −8 px to 0 with opacity, 800 ms; the line turns horizontal under the serial. */
+html[data-motion="full"][data-home-js] .sutra-step[data-sutra-step="piece"] .sutra-figure {
+  transition:
+    opacity var(--dur-cinematic) var(--ease-out),
+    transform var(--dur-cinematic) var(--ease-out);
+}
+html[data-motion="full"][data-home-js] .sutra-step[data-sutra-step="piece"]:not([data-state="in"]) .sutra-figure {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+html[data-motion="full"][data-home-js] .sutra-serial-line {
+  transition: transform 600ms var(--ease-out) 400ms;
+}
+html[data-motion="full"][data-home-js] .sutra-step:not([data-state="in"]) .sutra-serial-line {
+  transform: scaleX(0);
+}
+
+/* Desktop hold (§5B.4): sticky plates in columns 1–7, rail on the column-8 seam, text in 9–12. */
+@media (min-width: 64rem) and (min-height: 45rem) {
+  .sutra-body {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--grid-gutter);
+  }
+
+  .sutra-steps {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    gap: 0;
+    padding: 0;
+  }
+
+  .sutra-step {
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+    min-block-size: 130svh;
+    gap: 0;
+  }
+
+  .sutra-figure {
+    grid-column: 1 / 8;
+    position: sticky;
+    inset-block-start: var(--home-header);
+    block-size: calc(100svh - var(--home-header));
+    display: grid;
+    align-content: center;
+    background: var(--surface);
+  }
+
+  .sutra-step:nth-child(1) .sutra-figure { z-index: 1; }
+  .sutra-step:nth-child(2) .sutra-figure { z-index: 2; }
+  .sutra-step:nth-child(3) .sutra-figure { z-index: 3; }
+  .sutra-step:nth-child(4) .sutra-figure { z-index: 4; }
+  .sutra-step:nth-child(5) .sutra-figure { z-index: 5; }
+
+  .sutra-figure .sutra-photo {
+    max-block-size: calc(100svh - var(--home-header) - 64px);
+    margin-inline: auto;
+    inline-size: auto;
+    block-size: 100%;
+  }
+  .sutra-figure[data-step="craft"] .sutra-photo {
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  .sutra-text {
+    grid-column: 9 / 13;
+    position: sticky;
+    inset-block-start: calc(var(--home-header) + 20svh);
+    align-self: start;
+    margin-block-start: 20svh;
+  }
+
+  .sutra-text[data-overflow="true"] {
+    position: static;
+  }
+
+  .sutra-step-n::before {
+    display: none;
+  }
+
+  .sutra-rail {
+    grid-column: 8;
+    grid-row: 1;
+    position: sticky;
+    inset-block-start: var(--home-header);
+    inset-inline-start: auto;
+    block-size: calc(100svh - var(--home-header));
+    inline-size: 100%;
+    z-index: 6;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    pointer-events: none;
+  }
+
+  .sutra-rail a {
+    pointer-events: auto;
+  }
+
+  .sutra-mark {
+    display: grid;
+    place-items: center;
+    inline-size: 48px;
+    block-size: 48px;
+    font-family: var(--font-devanagari);
+    font-size: 26px;
+    border: 1px solid var(--brass-patina);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--ink);
+    position: relative;
+    z-index: 1;
+  }
+
+  .sutra-line {
+    inset-block: calc(50% - 30svh + 48px) calc(50% - 30svh);
+    inset-inline-start: 50%;
+    inline-size: 1px;
+    background: var(--stone-line);
+  }
+
+  .sutra-rail ol {
+    display: grid;
+    gap: 0;
+    list-style: none;
+    padding: 0;
+    block-size: 60svh;
+    align-content: space-between;
+    margin-block-start: 0;
+  }
+
+  .sutra-rail a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-block-size: 44px;
+    padding-inline-start: calc(50% - 0.5px);
+    color: var(--text-muted);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .sutra-tick {
+    inline-size: 9px;
+    block-size: 1px;
+    background: var(--stone-strong);
+    transition:
+      inline-size var(--dur-ui) var(--ease-out),
+      block-size var(--dur-ui) var(--ease-out);
+  }
+
+  .sutra-rail a[data-tick="passed"] .sutra-tick {
+    inline-size: 13px;
+    background: var(--brass-patina);
+  }
+
+  .sutra-rail a[data-tick="current"] .sutra-tick {
+    inline-size: 17px;
+    block-size: 2px;
+    background: var(--wine);
+  }
+
+  .sutra-rail a[data-tick="current"] {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .sutra-now {
+    display: none;
+  }
+  .sutra-rail a[aria-current="step"] .sutra-now {
+    display: inline;
+  }
+
+  .sutra-tick-label {
+    font-size: 14px;
+  }
+
+  /* The rail grows from the mark: cinematic draw keyed to the scroll position via the JS progress. */
+  .sutra-line-drawn {
+    transition: transform var(--dur-cinematic) var(--ease-out);
+  }
+
+  .sutra-closing {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--grid-gutter);
+    align-items: center;
+  }
+  .sutra-certificate {
+    grid-column: 2 / 7;
+  }
+  .sutra-closing-copy {
+    grid-column: 8 / 12;
+  }
+}
+
+/* Scroll-linked segment where view timelines exist (the only scroll-linked motion of the Sutra). */
+@supports (animation-timeline: view()) {
+  @media (min-width: 64rem) and (min-height: 45rem) {
+    html[data-motion="full"] .sutra-body {
+      view-timeline: --sutra block;
+    }
+    html[data-motion="full"] .sutra-line-drawn {
+      transition: none;
+      animation: sutra-draw linear both;
+      animation-timeline: --sutra;
+      animation-range: contain 0% contain 100%;
+    }
+  }
+}
+
+@keyframes sutra-draw {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* Reduced motion and Calm: the line is fully drawn; all motion becomes a 120 ms opacity change. */
+html:not([data-motion="full"]) .sutra-line-drawn {
+  transform: scaleY(1);
+  animation: none;
+}
+html:not([data-motion="full"]) .sutra-text > *,
+html:not([data-motion="full"]) .sutra-tick,
+html:not([data-motion="full"]) .atlas-district {
+  transition-duration: 120ms;
+  transition-delay: 0ms;
+}
+
+/* ---------- 4. Pieces of the house ---------- */
+.home-pieces {
+  padding-block: clamp(56px, 10svh, 140px);
+}
+
+.home-chapter-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px 24px;
+  margin-block-end: clamp(24px, 5svh, 64px);
+}
+
+.home-hang {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 82vw;
+  gap: var(--grid-gutter);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  list-style: none;
+  padding: 0;
+  margin-inline: calc(-1 * var(--grid-margin));
+  padding-inline: var(--grid-margin);
+  scroll-padding-inline: var(--grid-margin);
+  scrollbar-width: none;
+}
+
+.home-hang > li {
+  scroll-snap-align: start;
+}
+
+@media (min-width: 40rem) {
+  .home-hang {
+    grid-auto-columns: 46vw;
+  }
+}
+
+.home-card-link {
+  display: grid;
+  gap: 12px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.home-card-media {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  background: var(--sandstone-tint);
+  overflow: clip;
+}
+
+.home-card[data-shape="square"] .home-card-media {
+  aspect-ratio: 1;
+}
+
+.home-card-media .badge-demo {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-end: 12px;
+}
+
+.home-card-text {
+  display: grid;
+  gap: 4px;
+}
+
+.home-card-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--text-muted);
+}
+
+.home-card-3d {
+  color: var(--teak);
+}
+
+.home-card-title {
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color var(--dur-micro) var(--ease-out);
+}
+
+.home-card-link:hover .home-card-title,
+.home-card-link:focus-visible .home-card-title {
+  text-decoration-color: currentColor;
+}
+
+.home-card-meta {
+  color: var(--text-muted);
+}
+
+.home-card-end {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--stone-line);
+  min-block-size: 200px;
+}
+
+.home-rail-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-block-start: 16px;
+}
+
+.home-rail-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+/* Desktop salon hang (§5B.3): A 1–6, B 8–12 (+120), C 2–5 square (+96), D 7–10 (+80). */
+@media (min-width: 64rem) {
+  .home-hang {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-auto-columns: auto;
+    column-gap: var(--grid-gutter);
+    row-gap: 0;
+    overflow: visible;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+  .home-hang > li:nth-child(1) {
+    grid-column: 1 / 7;
+    grid-row: 1;
+  }
+  .home-hang > li:nth-child(2) {
+    grid-column: 8 / 13;
+    grid-row: 1;
+    margin-block-start: 120px;
+  }
+  .home-hang > li:nth-child(3) {
+    grid-column: 2 / 6;
+    grid-row: 2;
+    margin-block-start: 96px;
+  }
+  .home-hang > li:nth-child(4) {
+    grid-column: 7 / 11;
+    grid-row: 2;
+    margin-block-start: 80px;
+  }
+  .home-hang > .home-card-end {
+    grid-column: 11 / 13;
+    grid-row: 2;
+    align-self: end;
+    border: 0;
+    min-block-size: 0;
+    place-items: end;
+  }
+  .home-rail-controls {
+    display: none;
+  }
+}
+
+/* ---------- 5. The Viewing Room band (the page's one lamp band) ---------- */
+.home-room {
+  background: var(--wine-deep);
+  color: var(--ivory-lime);
+  border-block-start: 1px solid var(--brass-patina);
+}
+
+.home-room-dusk {
+  min-block-size: 12svh;
+  display: grid;
+  align-items: end;
+  padding: 24px var(--grid-margin);
+}
+
+.home-room-overline {
+  color: var(--marigold);
+}
+
+.home-room-still {
+  position: relative;
+  overflow: clip;
+  inline-size: 100%;
+  block-size: min(125vw, 56svh);
+  background: var(--ink);
+}
+
+.home-room-still > .badge-demo {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-end: 12px;
+}
+
+.home-room-render {
+  position: absolute;
+  inset-block-end: 12px;
+  inset-inline-start: 12px;
+  padding: 2px 8px;
+  background: var(--wine-deep);
+  color: var(--ivory-lime);
+}
+
+/* Jaali light: transform-only, moved by the visitor's own scroll; static otherwise. No JS. */
+.home-jaali {
+  position: absolute;
+  inset: -8% -2%;
+  background: var(--marigold);
+  opacity: 0.12;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M24 4 L44 24 L24 44 L4 24 Z' fill='none' stroke='black' stroke-width='5'/%3E%3Ccircle cx='24' cy='24' r='5' fill='black'/%3E%3C/svg%3E");
+  mask-size: 48px 48px;
+}
+
+@supports (animation-timeline: view()) {
+  html[data-motion="full"]:not([data-save-data="on"]) .home-jaali {
+    animation: home-jaali linear both;
+    animation-timeline: view();
+    animation-range: cover 0% cover 100%;
+  }
+}
+
+@keyframes home-jaali {
+  from {
+    transform: translateY(-3%);
+  }
+  to {
+    transform: translateY(3%);
+  }
+}
+
+.home-room-copy {
+  display: grid;
+  gap: 20px;
+  padding: 32px var(--grid-margin) 48px;
+  color: var(--ivory-lime);
+}
+
+.home-room-copy .type-h2 {
+  color: var(--ivory-lime);
+}
+
+.home-room-actions {
+  display: grid;
+  gap: 8px;
+}
+
+.home-room-cta.btn {
+  background: var(--ivory-lime);
+  color: var(--wine-deep);
+  border: 1px solid var(--ivory-lime);
+  inline-size: 100%;
+}
+
+.home-room-cta.btn:hover {
+  background: var(--paper);
+}
+
+.home-room .link-standalone {
+  color: var(--ivory-lime);
+}
+
+.home-room-size {
+  color: var(--sandstone);
+}
+
+.home-room :focus-visible {
+  outline-color: var(--marigold);
+}
+
+@media (min-width: 64rem) {
+  .home-room-dusk {
+    min-block-size: 40svh;
+    padding-inline: calc(var(--grid-margin) + (100% - 2 * var(--grid-margin)) / 12);
+  }
+  .home-room-stage {
+    position: relative;
+  }
+  .home-room-still {
+    block-size: auto;
+    aspect-ratio: 2.4 / 1;
+  }
+  .home-room-copy {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: calc(var(--grid-margin) + (100% - 2 * var(--grid-margin)) / 12);
+    max-inline-size: 40%;
+    padding: 0 0 clamp(32px, 6svh, 80px);
+  }
+  .home-room-actions {
+    grid-auto-flow: column;
+    justify-content: start;
+    align-items: center;
+    gap: 28px;
+  }
+  .home-room-cta.btn {
+    inline-size: auto;
+  }
+  .home-room-stage::after {
+    content: "";
+    display: block;
+    block-size: 64px;
+  }
+}
+
+/* ---------- 6. Crafts (back to daylight at a hard edge) ---------- */
+.home-crafts {
+  padding-block: clamp(56px, 10svh, 140px);
+}
+
+.home-crafts-grid {
+  display: grid;
+  gap: 32px;
+}
+
+.home-crafts-head {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.home-craft-list {
+  display: grid;
+  list-style: none;
+  padding: 0;
+}
+
+.home-craft-item {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 16px;
+  align-items: center;
+  padding-block: 12px;
+  border-block-start: 1px solid var(--stone-line);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.home-craft-item img {
+  inline-size: 64px;
+  block-size: 64px;
+  background: var(--sandstone-tint);
+}
+
+.home-craft-item > span {
+  display: grid;
+  gap: 2px;
+}
+
+.home-craft-item:hover .type-card-title {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.home-craft-region {
+  color: var(--text-muted);
+}
+
+@media (min-width: 64rem) {
+  .home-crafts-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--grid-gutter);
+  }
+  .home-crafts-head {
+    grid-column: 1 / 5;
+  }
+  .home-craft-list {
+    grid-column: 5 / 13;
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--grid-gutter);
+  }
+  .home-crafts-grid > p {
+    grid-column: 5 / 13;
+  }
+}
+
+/* ---------- 7. Commission (sandstone band) ---------- */
+.home-commission {
+  background: var(--sandstone);
+  color: var(--ink);
+  padding-block: clamp(56px, 10svh, 140px);
+}
+
+.home-commission-grid {
+  display: grid;
+  gap: 40px;
+}
+
+.home-drawing svg {
+  inline-size: min(100%, 320px);
+  margin-inline: auto;
+  display: block;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+
+.home-drawing figcaption {
+  text-align: center;
+  margin-block-start: 8px;
+}
+
+.home-movements {
+  display: grid;
+  list-style: none;
+  padding: 0;
+  margin-block: 24px;
+}
+
+.home-movements > li {
+  display: grid;
+  grid-template-columns: 3rem 1fr;
+  gap: 16px;
+  padding-block: 16px;
+  border-block-start: 1px solid var(--teak);
+}
+
+.home-movements > li > span:last-child {
+  display: grid;
+  gap: 4px;
+}
+
+.home-movement-n {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+}
+
+.home-commission .link-standalone {
+  color: var(--ink);
+}
+
+@media (min-width: 64rem) {
+  .home-commission-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--grid-gutter);
+    align-items: center;
+  }
+  .home-drawing {
+    grid-column: 1 / 7;
+  }
+  .home-commission-grid > div {
+    grid-column: 7 / 13;
+  }
+}
+
+/* ---------- 8. Journal ---------- */
+.home-journal {
+  padding-block: clamp(56px, 10svh, 140px);
+}
+
+.home-journal-grid {
+  display: grid;
+  gap: 32px;
+}
+
+.home-journal-link {
+  display: grid;
+  gap: 10px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.home-journal-link:hover h3 {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.home-journal-media {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 2;
+  background: var(--sandstone-tint);
+  overflow: clip;
+}
+
+.home-journal-media .badge-demo {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-end: 12px;
+}
+
+.home-journal-side {
+  display: grid;
+  gap: 0;
+  list-style: none;
+  padding: 0;
+  align-content: start;
+}
+
+.home-journal-side > li {
+  padding-block: 20px;
+  border-block-start: 1px solid var(--stone-line);
+}
+
+@media (min-width: 64rem) {
+  .home-journal-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--grid-gutter);
+  }
+  .home-journal-lead {
+    grid-column: 1 / 8;
+  }
+  .home-journal-side {
+    grid-column: 9 / 13;
+  }
+}
+
+/* ---------- 9. Colophon (pushpika) ---------- */
+.home-colophon {
+  padding-block: clamp(64px, 12svh, 160px);
+  border-block-start: 1px solid var(--stone-line);
+}
+
+.home-colophon-inner {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  text-align: center;
+}
+
+.home-pushpika {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.25rem, 1rem + 0.8vw, 1.625rem);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.home-colophon-note {
+  color: var(--text-muted);
+}
+
+.home-colophon-seal {
+  color: var(--ink);
+  margin-block: 8px;
+}
+
+.home-colophon .home-verify {
+  inline-size: min(100%, 420px);
+  text-align: start;
+}
+
+/* ---------- Verify field ---------- */
+.home-verify {
+  display: grid;
+  gap: 8px;
+}
+
+.home-verify-row {
+  display: flex;
+  gap: 8px;
+}
+
+.home-verify-row .input {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.home-demo-ribbon {
+  margin: 0;
+}
