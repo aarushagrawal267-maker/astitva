@@ -468,6 +468,29 @@ function RoomReflections() {
   );
 }
 
+/* ---------- render on demand ---------- */
+
+/**
+ * The room draws only while something moves (§5A: render on demand). Any change of stop, turn, zoom or light
+ * keeps frames coming for long enough to finish its tween; otherwise the GPU rests. Constant 60 fps drawing
+ * is what pushed modest laptops (and software-rendered Chrome) into GPU resets.
+ */
+function RenderOnDemand({ view, turns, ms = 2200 }: { view: ViewState; turns: number[]; ms?: number }) {
+  const invalidate = useThree((s) => s.invalidate);
+  const turnsKey = turns.join(",");
+  useEffect(() => {
+    let raf = 0;
+    const until = performance.now() + ms;
+    const tick = () => {
+      invalidate();
+      if (performance.now() < until) raf = requestAnimationFrame(tick);
+    };
+    tick();
+    return () => cancelAnimationFrame(raf);
+  }, [invalidate, ms, view.stop, view.turn, view.pitch, view.zoom, view.glance, view.daylight, turnsKey]);
+  return null;
+}
+
 /* ---------- canvas ---------- */
 
 export interface RoomSceneProps {
@@ -492,6 +515,7 @@ export default function RoomScene({ stops, view, turns, calm, label, onSelect, o
 
   return (
     <Canvas
+      frameloop="demand"
       role="img"
       aria-label={label}
       shadows={!lite}
@@ -513,6 +537,7 @@ export default function RoomScene({ stops, view, turns, calm, label, onSelect, o
       <color attach="background" args={["#140a08"]} />
       <fog attach="fog" args={["#1a0d09", 9, 22]} />
       <ProgressReporter onProgress={onProgress} />
+      <RenderOnDemand view={view} turns={turns} />
       <CameraRig stops={stops} view={view} calm={calm} onArrive={onArrive} />
       <Suspense fallback={null}>
         <RoomReflections />
