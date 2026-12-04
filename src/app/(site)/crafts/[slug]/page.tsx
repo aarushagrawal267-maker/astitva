@@ -86,7 +86,7 @@ export default async function CraftPage({ params }: { params: Params }) {
               {masters.map((m) => (
                 <li key={m.slug} className="border-t border-[var(--stone-line)] pt-3">
                   <Link className="link-standalone font-serif text-lg" href={`/artisans/${m.slug}`}>{m.label}</Link> <DemoBadge />
-                  <p className="text-sm">{m.district}, {m.state} · at the bench since {m.since}</p>
+                  <p className="text-sm">{m.district}, {m.state}{m.since ? ` · at the bench since ${m.since}` : ""}</p>
                 </li>
               ))}
             </ul>

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Container, Prose, Badge } from "@/components/ui";
 
 /** Editorial page frame: one H1, standfirst, long-read measure (§5B.13). */
-export function EditorialPage({ eyebrow, title, dek, children, badge }: { eyebrow?: string; title: string; dek?: string; children: ReactNode; badge?: ReactNode }) {
+export function EditorialPage({ eyebrow, title, dek, children, badge, image }: { eyebrow?: string; title: string; dek?: string; children: ReactNode; badge?: ReactNode; image?: { src: string; alt: string; caption?: string } }) {
   return (
     <Container as="article" width="text" className="py-16 md:py-24">
       <header className="mb-12">
@@ -11,6 +11,13 @@ export function EditorialPage({ eyebrow, title, dek, children, badge }: { eyebro
         {dek ? <p className="type-body-l mt-4 text-pretty">{dek}</p> : null}
         {badge ? <div className="mt-4">{badge}</div> : null}
       </header>
+      {image ? (
+        <figure className="mb-12 md:-mx-16">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={image.src} alt={image.alt} className="aspect-[4/3] w-full bg-[#ece3d4] object-cover" loading="eager" />
+          {image.caption ? <figcaption className="type-caption mt-3 opacity-75">{image.caption}</figcaption> : null}
+        </figure>
+      ) : null}
       <Prose>{children}</Prose>
     </Container>
   );

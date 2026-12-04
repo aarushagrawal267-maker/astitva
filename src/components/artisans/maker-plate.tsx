@@ -35,7 +35,7 @@ export function MakerPlate({ image, label, craftName, district, state, since, is
         />
       ) : (
         <div className="absolute inset-[6%] flex flex-col justify-between border border-line p-[8%]" aria-hidden="true">
-          <span className="type-label text-text-muted">At the bench since {since}</span>
+          <span className="type-label text-text-muted">{since ? `At the bench since ${since}` : "A maker of"}</span>
           <span className={cn("font-serif text-ink", size === "hero" ? "type-h1" : "type-h3")}>{craftName}</span>
           <span className="flex items-end justify-between gap-4">
             <span className="type-small text-text-muted">

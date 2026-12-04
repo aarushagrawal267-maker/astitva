@@ -15,12 +15,12 @@ const crafts: Craft[] = [
   { slug: "channapatna", name: "Channapatna lacquerware", region: "Channapatna", state: "Karnataka", family: "Wood", summary: "Turned wooden toys and objects finished with coloured lac.", process: ["Soft wood is seasoned", "Form is turned on a lathe", "Lac stick is pressed against the spinning piece", "Finished with a leaf burnish"], materials: ["Wrightia (aale mara) wood", "Lac", "Natural dyes"], giStatus: "Registered GI (verify current status)", image: img("channapatna"), isDemo: true },
   { slug: "pattachitra", name: "Pattachitra", region: "Puri district", state: "Odisha", family: "Painting", summary: "Painting on treated cloth or palm leaf, with narrative scenes and fine borders.", process: ["Cloth is coated with chalk and gum", "Surface is burnished", "Outlines are drawn directly with a brush", "Mineral and natural colours are filled", "Finished with a lacquer coat"], materials: ["Cotton cloth", "Tamarind seed gum", "Natural pigments"], giStatus: GI_TBC, image: img("pattachitra"), isDemo: true },
   { slug: "kalamkari", name: "Kalamkari", region: "Srikalahasti", state: "Andhra Pradesh", family: "Textile", summary: "Hand-drawn and dyed cotton using a bamboo pen and mordants.", process: ["Cloth is treated with myrobalan and milk", "Outlines are drawn with a kalam (pen)", "Mordants are applied", "Cloth is dyed and washed repeatedly"], materials: ["Cotton", "Myrobalan", "Alum", "Natural dyes"], giStatus: GI_TBC, image: img("kalamkari"), isDemo: true },
-  { slug: "terracotta", name: "Terracotta", region: "Bankura", state: "West Bengal", family: "Ceramic", summary: "Wheel-thrown and hand-joined fired clay forms, including the well-known stylised horse.", process: ["Clay is levigated and kneaded", "Parts are thrown on the wheel", "Parts are joined and detailed by hand", "Coated with slip and fired"], materials: ["Local clay", "Slip"], giStatus: GI_TBC, image: img("terracotta"), isDemo: true },
+  { slug: "terracotta", name: "Terracotta", region: "Bankura", state: "West Bengal", family: "Ceramic", summary: "Wheel-thrown and hand-joined fired clay forms, including the well-known stylised horse.", process: ["Clay is levigated and kneaded", "Parts are thrown on the wheel", "Parts are joined and detailed by hand", "Coated with slip and fired"], materials: ["Local clay", "Slip"], giStatus: GI_TBC, image: img("bankura-horse"), isDemo: true },
 ];
 
 const makers: Maker[] = crafts.map((c) => ({
   slug: `demo-${c.slug}`, label: `Demonstration maker · ${c.name}, ${c.region}`, craftSlug: c.slug,
-  district: c.region, state: c.state, since: "Illustrative",
+  district: c.region, state: c.state, since: "",
   statement: `A demonstration profile standing in for a ${c.name} workshop. Real maker profiles will be published only with consent.`,
   image: null, isDemo: true,
 }));

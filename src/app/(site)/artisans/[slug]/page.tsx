@@ -52,7 +52,7 @@ export default async function MakerFolioPage({ params }: Params) {
           <h1 className="mt-4 type-display text-ink">{maker.label}</h1>
           <p className="mt-4 type-body-l">{craftName} · {maker.district}, {maker.state}</p>
           <p className="mt-6 type-small text-text-muted" data-testid="folio-status">
-            Verified · Working with the house since {sinceYear} · Accepting commissions
+            Verified{sinceYear ? ` · Working with the house since ${sinceYear}` : ""} · Accepting commissions
           </p>
         </div>
       </Container>
@@ -73,7 +73,7 @@ export default async function MakerFolioPage({ params }: Params) {
         <dl className="mt-8 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div><dt className="type-label text-text-muted">Craft</dt><dd className="mt-2 type-body-l">{craftName}</dd></div>
           <div><dt className="type-label text-text-muted">Workshop</dt><dd className="mt-2 type-body-l">{maker.district}, {maker.state}</dd></div>
-          <div><dt className="type-label text-text-muted">At the bench since</dt><dd className="mt-2 type-body-l">{maker.since}</dd></div>
+          <div><dt className="type-label text-text-muted">At the bench since</dt><dd className="mt-2 type-body-l">{maker.since || "Year to be confirmed"}</dd></div>
           <div><dt className="type-label text-text-muted">Verification</dt><dd className="mt-2 type-body-l">Identity · Workshop visit · Craft skill · Paid directly</dd></div>
         </dl>
         {maker.isDemo ? <p className="mt-6 type-small text-text-muted">Demonstration record: no real checks stand behind these entries.</p> : null}

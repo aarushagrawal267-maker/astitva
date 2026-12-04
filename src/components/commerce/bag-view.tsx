@@ -9,9 +9,13 @@ export function BagView() {
   const bag = useBag();
   if (!bag.lines.length)
     return (
-      <p className="py-8">
-        Your bag is empty. <Link href="/" className="underline">Return to the collection</Link>.
-      </p>
+      <div className="mx-auto max-w-md py-16 text-center md:py-24">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/demo/images/bell-metal-lota/hero-800.webp" alt="" className="mx-auto aspect-square w-48 object-cover" />
+        <p className="type-h3 mt-8">Your bag is empty</p>
+        <p className="mt-3 opacity-75">Each piece is made by a named maker. Take your time.</p>
+        <Link href="/collections" className="mt-8 inline-block border border-current px-6 py-3">Return to the collection</Link>
+      </div>
     );
   return (
     <div className="grid gap-8 md:grid-cols-[1fr_20rem]">

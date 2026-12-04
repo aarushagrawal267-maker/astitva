@@ -143,7 +143,7 @@ export default async function PiecePage({ params }: { params: Promise<Params> })
               <div className="min-w-0">
                 <h2 id="maker-heading" className="font-[family-name:var(--font-serif)] text-[length:var(--text-h4)]">{makerLabel}</h2>
                 <p className="text-[length:var(--text-small)] text-[var(--color-text-muted)]">
-                  {maker ? `${maker.district}, ${maker.state} · making since ${maker.since}` : "Your maker is named once they accept the commission."}
+                  {maker ? `${maker.district}, ${maker.state}${maker.since ? ` · making since ${maker.since}` : ""}` : "Your maker is named once they accept the commission."}
                 </p>
                 {maker && <a className="link link-standalone mt-2 inline-block" href={`/artisans/${maker.slug}`}>Meet the maker</a>}
                 {piece.model && <div><Open3DLink /></div>}
