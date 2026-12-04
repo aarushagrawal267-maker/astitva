@@ -20,6 +20,8 @@ export interface GalleryPlate {
   src: string;
   alt: string;
   caption: string;
+  /** Chapter heading this plate opens under (§3.4.2): "The piece", "Marks of the hand", … */
+  chapter?: string;
 }
 
 export interface PieceGalleryProps {
@@ -82,6 +84,13 @@ export function PieceGallery({ title, plates, model, spin, heightCm, isDemo }: P
   };
 
   const hero = plates[0];
+  const chapters: Array<{ title: string; items: Array<{ p: GalleryPlate; i: number }> }> = [];
+  plates.slice(1, 6).forEach((p, k) => {
+    const title = p.chapter ?? chapters.at(-1)?.title ?? "Further plates";
+    const last = chapters.at(-1);
+    if (last && last.title === title) last.items.push({ p, i: k + 1 });
+    else chapters.push({ title, items: [{ p, i: k + 1 }] });
+  });
 
   return (
     <section aria-labelledby="gallery-heading" className="piece-gallery">
@@ -109,51 +118,64 @@ export function PieceGallery({ title, plates, model, spin, heightCm, isDemo }: P
       )}
 
       <div id="gallery-panel" role={modes.length > 1 ? "tabpanel" : undefined} aria-labelledby={modes.length > 1 ? `tab-${mode}` : undefined}>
-        {/* Plate 1 mount box: 3D and 360 replace it in the same box (CLS 0). */}
-        <figure className="relative">
-          <div className="relative aspect-[4/5] overflow-hidden bg-[var(--color-paper)]">
-            {mode === "photos" && hero && (
-              <button type="button" className="block size-full cursor-zoom-in" onClick={() => setLightbox(0)} aria-label={`Enlarge: ${hero.alt}`}>
+        {/* Plate 1 mount box: a daylight paper mount, landscape on desktop so the plate sits at a
+            sensible height beside the label column. 3D and 360 replace it at the same place. */}
+        {mode === "photos" && hero && (
+          <figure className="relative">
+            <div className="relative aspect-[4/5] overflow-hidden bg-[var(--color-paper)] lg:aspect-[5/4]">
+              <button type="button" className="block size-full cursor-zoom-in p-[6%]" onClick={() => setLightbox(0)} aria-label={`Enlarge: ${hero.alt}`}>
                 {/* LCP image: server-rendered, never JS-gated. */}
                 <DemoImage src={hero.src} alt={hero.alt} fetchPriority="high" className="size-full object-contain" width={1200} height={1500} />
               </button>
-            )}
-            {mode === "3d" && model && (
-              <PieceViewer glb={model.glb} poster={model.poster} alt={`${title}, 3D model`} sizeMB={model.sizeMB} heightCm={heightCm} />
-            )}
-            {mode === "spin" && spin.length > 0 && <SpinSet frames={spin} alt={`${title}, 360° view`} />}
-            {isDemo && <DemoBadge placement="overlay" className="absolute left-3 top-3" />}
-          </div>
-          <figcaption className="mt-2 text-[length:var(--text-caption)] text-[var(--color-text-muted)]">
-            {mode === "photos" ? hero?.caption : "Representative render — your piece will differ. Shown to scale."}
-          </figcaption>
-        </figure>
+              {isDemo && <DemoBadge placement="overlay" className="absolute left-3 top-3" />}
+            </div>
+            <figcaption className="mt-3 flex gap-3 text-[length:var(--text-caption)] text-[var(--color-text-muted)]">
+              <span className="font-[family-name:var(--font-mono)]" aria-hidden="true">01</span>
+              <span>{hero.caption}</span>
+            </figcaption>
+          </figure>
+        )}
+        {mode === "3d" && model && (
+          <PieceViewer glb={model.glb} poster={model.poster} alt={`${title}, 3D model`} sizeMB={model.sizeMB} heightCm={heightCm} isDemo={isDemo} aspect={1} className="mx-auto w-full max-w-[640px]" />
+        )}
+        {mode === "spin" && spin.length > 0 && (
+          <SpinSet frames={spin} alt={`${title}, 360° view`} isDemo={isDemo} aspect={1} className="mx-auto w-full max-w-[640px]" />
+        )}
 
-        {/* Desktop: further mounted plates, numbered. */}
-        <ol className="mt-10 hidden gap-10 lg:grid" aria-label="Plates">
-          {plates.slice(1, 6).map((p, i) => (
-            <li key={p.src + i}>
-              <figure>
-                <button type="button" className="block w-full cursor-zoom-in bg-[var(--color-paper)] p-6" onClick={() => setLightbox(i + 1)} aria-label={`Enlarge plate ${i + 2}: ${p.alt}`}>
-                  <DemoImage src={p.src} alt={p.alt} loading="lazy" className="aspect-[4/5] w-full object-contain" width={1200} height={1500} />
-                </button>
-                <figcaption className="mt-2 flex gap-3 text-[length:var(--text-caption)] text-[var(--color-text-muted)]">
-                  <span className="font-[family-name:var(--font-mono)]" aria-hidden="true">{String(i + 2).padStart(2, "0")}</span>
-                  <span>{p.caption}</span>
-                </figcaption>
-              </figure>
-            </li>
-          ))}
-        </ol>
+        {/* Desktop: further mounted plates, numbered and grouped in chapters, two to a row. */}
+        {plates.length > 1 && (
+          <div className="mt-14 hidden lg:block">
+            {chapters.map((ch) => (
+              <section key={ch.title} aria-label={ch.title} className="mt-12 first:mt-0">
+                <h3 className="border-t border-[var(--color-line)] pt-4 text-[length:var(--text-label)] uppercase tracking-[0.12em] text-[var(--color-text-muted)]">{ch.title}</h3>
+                <ol className="mt-6 grid grid-cols-2 gap-x-8 gap-y-10" aria-label={`${ch.title}: plates`}>
+                  {ch.items.map(({ p, i }) => (
+                    <li key={p.src + i}>
+                      <figure>
+                        <button type="button" className="block w-full cursor-zoom-in bg-[var(--color-paper)] p-[8%]" onClick={() => setLightbox(i)} aria-label={`Enlarge plate ${i + 1}: ${p.alt}`}>
+                          <DemoImage src={p.src} alt={p.alt} loading="lazy" className="aspect-[4/5] w-full object-contain" width={800} height={1000} />
+                        </button>
+                        <figcaption className="mt-3 flex gap-3 text-[length:var(--text-caption)] text-[var(--color-text-muted)]">
+                          <span className="font-[family-name:var(--font-mono)]" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+                          <span>{p.caption}</span>
+                        </figcaption>
+                      </figure>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            ))}
+          </div>
+        )}
 
         {/* Mobile: capped 4:5 scroll-snap strip with counter and buttons. */}
         {plates.length > 1 && (
-          <div className="mt-6 lg:hidden">
+          <div className="mt-8 lg:hidden">
             <div ref={stripRef} onScroll={onStripScroll} className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none]" aria-label="More photographs">
               {plates.map((p, i) => (
-                <figure key={p.src + i} className="w-full shrink-0 snap-center">
-                  <DemoImage src={p.src} alt={p.alt} loading="lazy" className="aspect-[4/5] max-h-[70vh] w-full bg-[var(--color-paper)] object-contain" width={800} height={1000} />
-                  <figcaption className="mt-2 text-[length:var(--text-caption)] text-[var(--color-text-muted)]">{p.caption}</figcaption>
+                <figure key={p.src + i} className="w-full shrink-0 snap-center bg-[var(--color-paper)]">
+                  <DemoImage src={p.src} alt={p.alt} loading="lazy" className="mx-auto aspect-[4/5] max-h-[70vh] w-full object-contain p-[6%]" width={800} height={1000} />
+                  <figcaption className="bg-[var(--color-bg,transparent)] pt-2 text-[length:var(--text-caption)] text-[var(--color-text-muted)]">{p.caption}</figcaption>
                 </figure>
               ))}
             </div>

@@ -1,6 +1,6 @@
 /**
- * Honesty labels for demonstration content (§4.10, §5.8). They outrank every brand rule: ink on
- * marigold in both lights, never hidden by a theme, always announced as "Demonstration content".
+ * Honesty labels for demonstration content (§4.10, §5.8). Quiet but never hidden: a small
+ * hairline tag with a marigold dot in both lights, never hidden by a theme, always announced as "Demonstration content".
  * Every UI component that renders a content entity must accept `isDemo` and render <DemoBadge>.
  */
 import { cn } from "@/lib/cn";

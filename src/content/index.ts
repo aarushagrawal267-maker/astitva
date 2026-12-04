@@ -52,8 +52,9 @@ const pieces: Piece[] = raw.map(([slug, title, craft, inr, kind, [h, w, d], weig
   edition: kind === "LIMITED" ? { kind, size: 12, taken: 4 } : { kind },
   leadWeeks: kind === "OPEN" ? [2, 4] : [3, 6], dimensionsCm: { h, w, d }, weightG, materials, story,
   care: ["Dust with a soft dry cloth", "Keep away from prolonged damp", "Avoid abrasive cleaners"],
-  images: { hero: `/demo/images/${slug}/hero.webp`, details: [`/demo/images/${slug}/detail-1.webp`, `/demo/images/${slug}/detail-2.webp`], spin: [] },
-  model: hasModel ? { glb: `/demo/models/${slug}.glb`, poster: `/demo/images/${slug}/hero.webp`, sizeMB: 2 } : null,
+  images: { hero: `/demo/images/${slug}/hero.webp`, details: [`/demo/images/${slug}/detail-1.webp`, `/demo/images/${slug}/detail-2.webp`], spin: Array.from({ length: slug === "bankura-horse" ? 28 : 36 }, (_, i) => `/demo/images/${slug}/spin/${String(i).padStart(2, "0")}.webp`) },
+  // Every demo piece ships a GLB; paintings and textiles have no 3D tab in v1 (§3.4.2).
+  model: hasModel || !["pattachitra", "kalamkari"].includes(craft) ? { glb: `/demo/models/${slug}.glb`, poster: `/demo/images/${slug}/hero.webp`, sizeMB: 2 } : null,
   ledger: ledgerFor(inr), label: "Demonstration piece · illustrative price", isDemo: true,
 }));
 

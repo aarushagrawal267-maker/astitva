@@ -40,7 +40,13 @@ export function CheckoutFlow() {
 
   if (placed) return <CommissionLetter order={placed} />;
   if (!bag.lines.length)
-    return <p>Your bag is empty. <Link href="/" className="underline">Return to the collection</Link>.</p>;
+    return (
+      <div className="max-w-md py-8">
+        <p className="font-serif text-h3 text-ink">There is nothing to check out yet</p>
+        <p className="mt-3 text-text-muted">Your bag is empty.</p>
+        <Link href="/collections" className="mt-8 inline-block border border-current px-6 py-3">Return to the collection</Link>
+      </div>
+    );
 
   const next = (e: FormEvent) => { e.preventDefault(); setStep((s) => s + 1); };
   const pay = (e: FormEvent) => {

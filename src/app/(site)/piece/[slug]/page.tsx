@@ -72,11 +72,12 @@ export default async function PiecePage({ params }: { params: Promise<Params> })
 
   const credit = maker ? `Photographed in ${maker.district}` : "Photographed at the workshop";
   const plates: GalleryPlate[] = [
-    { src: piece.images.hero, alt: `${piece.title}, front three-quarter view`, caption: `Representative image — your piece will differ. ${credit}.` },
+    { src: piece.images.hero, alt: `${piece.title}, front three-quarter view`, caption: `Representative image — your piece will differ. ${credit}.`, chapter: "The piece" },
     ...piece.images.details.slice(0, 5).map((src, i) => ({
       src,
       alt: `${piece.title}, detail ${i + 1}`,
-      caption: i === 0 ? `Height ${h} cm (${cmToIn(h)} in). ${credit}.` : `Marks of the hand, detail ${i + 1}. ${credit}.`,
+      caption: i === 0 ? `Height ${h} cm (${cmToIn(h)} in). ${credit}.` : `Detail ${i}. ${credit}.`,
+      chapter: i === 0 ? "In the hand and in a room" : "Marks of the hand",
     })),
   ];
 
@@ -115,7 +116,7 @@ export default async function PiecePage({ params }: { params: Promise<Params> })
         </div>
 
         <div className="lg:col-span-4 lg:col-start-9">
-          <div className="flex flex-col gap-6 lg:sticky lg:top-24">
+          <div className="flex flex-col gap-6 lg:sticky lg:top-28 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto lg:pb-6 [scrollbar-width:thin]">
             <p className="text-[length:var(--text-label)] uppercase tracking-[0.14em] text-[var(--color-text-muted)]">
               {craftName}{place && ` · ${place}`}
             </p>

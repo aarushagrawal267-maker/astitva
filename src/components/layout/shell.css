@@ -1182,40 +1182,55 @@ html[data-motion="reduced"] .mobile-sheet[data-first-open] .mobile-primary > li 
 .consent-panel {
   position: fixed;
   z-index: 55;
-  inset-inline: 0;
-  inset-block-end: 0;
-  max-block-size: 60svh;
+  inset-inline: max(0.75rem, env(safe-area-inset-left)) max(0.75rem, env(safe-area-inset-right));
+  inset-block-end: max(0.75rem, env(safe-area-inset-bottom));
+  max-block-size: 42svh;
   overflow-y: auto;
-  padding: 1.25rem max(var(--grid-margin), env(safe-area-inset-left)) max(1.25rem, env(safe-area-inset-bottom));
-  border-block-start: 1px solid var(--stone-strong);
+  padding: 1rem 1.125rem;
+  border: 1px solid var(--stone-line);
   background-color: var(--paper);
   color: var(--ink);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-lh);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 6%, transparent), 0 12px 32px -18px color-mix(in srgb, var(--ink) 28%, transparent);
   --link: var(--wine);
   --focus: var(--wine);
   --focus-halo: var(--paper);
   animation: astitva-rise-in var(--dur-ui) var(--ease-out);
 }
 
-/* Desktop: a compact bottom-left panel that never covers the H1 (§4.8). */
-@media (min-width: 64rem) {
+.consent-panel :is(h2, h3, p) {
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.consent-panel :is(h2, h3) {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+/* Tablet and desktop: a small bottom-right card, clear of the hero copy and the H1 (§4.8). */
+@media (min-width: 40rem) {
   .consent-panel {
-    inset-inline: max(1.5rem, env(safe-area-inset-left)) auto;
+    inset-inline: auto max(1.5rem, env(safe-area-inset-right));
     inset-block-end: 1.5rem;
-    inline-size: 26rem;
-    border: 1px solid var(--stone-strong);
-    padding: 1.5rem;
+    inline-size: 21rem;
+    padding: 1.125rem 1.25rem;
   }
 }
 
 .consent-panel__actions {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
   gap: 0.5rem;
-  margin-block-start: 1rem;
+  margin-block-start: 0.75rem;
 }
 
 .consent-panel__actions .btn {
+  min-block-size: 40px;
   padding-inline: 0.75rem;
+  font-size: var(--type-small-size);
   white-space: normal;
 }
 

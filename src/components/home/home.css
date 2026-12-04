@@ -21,7 +21,8 @@
   display: block;
   inline-size: 100%;
   block-size: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  background: var(--ivory-lime);
 }
 
 .home section {
@@ -37,7 +38,7 @@
 }
 
 .home-hero-img {
-  object-position: 62% 40%;
+  object-position: 50% 50%;
 }
 
 .home-lamp {
@@ -150,8 +151,8 @@ html[data-intro="first"][data-motion="full"]:not([data-lamp="done"]) .home-lamp 
     grid-area: media;
   }
   .home-hero-img {
-    block-size: clamp(240px, 46svh, 420px);
-    background: var(--sandstone-tint);
+    block-size: clamp(320px, 56svh, 480px);
+    background: var(--ivory-lime);
   }
   .home-lamp {
     position: relative;
@@ -192,58 +193,74 @@ html[data-intro="first"][data-motion="full"]:not([data-lamp="done"]) .home-lamp 
   }
 }
 
+/* Desktop (§5B.2): the exhibit with its label. The whole piece stands on an ivory plate in columns
+   7–11; the copy sits in its own calm zone in columns 2–6 and never crosses the object. */
 @media (min-width: 64rem) {
   .home-hero-media {
-    block-size: calc(92svh - 96px);
-    min-block-size: 480px;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-areas: ". copy copy copy copy copy plate plate plate plate plate .";
+    column-gap: var(--grid-gutter);
+    align-items: center;
+    block-size: auto;
+    min-block-size: 0;
+    padding: clamp(40px, 7svh, 88px) var(--grid-margin);
+    background: var(--surface);
+    overflow: visible;
+  }
+  .home-hero-img,
+  .home-lamp,
+  .home-hero-media > .badge-demo {
+    grid-area: plate;
   }
   .home-hero-img {
-    position: absolute;
-    inset: 0;
+    position: relative;
+    inline-size: 100%;
+    block-size: auto;
+    max-block-size: calc(84svh - var(--home-header));
+    aspect-ratio: 4 / 5;
+    object-fit: contain;
+    background: var(--ivory-lime);
+    outline: 1px solid var(--stone-line);
+    outline-offset: -1px;
+  }
+  .home-lamp {
+    position: relative;
+    align-self: stretch;
   }
   .home-hero-copy {
-    position: absolute;
-    inset-inline-start: calc(var(--grid-margin) + (100% - 2 * var(--grid-margin)) / 12);
-    inset-block-end: clamp(24px, 6svh, 96px);
-    max-inline-size: 50%;
-    padding: 0;
-    gap: 20px;
-    color: var(--ivory-lime);
+    grid-area: copy;
+    position: static;
+    max-inline-size: 34rem;
+    padding: 0 0 0 0;
+    gap: 24px;
   }
   .home-kicker {
     font-size: 20px;
-    color: var(--ivory-lime);
   }
   .home-h1 {
-    font-size: min(clamp(3rem, 2rem + 4.2vw, 6rem), 9.5svh);
-    color: var(--ivory-lime);
+    font-size: clamp(3.25rem, 1.75rem + 3.2vw, 5.25rem);
+    line-height: 1.02;
   }
   .home-hero-actions {
     grid-auto-flow: column;
     justify-content: start;
     align-items: center;
     gap: 32px;
+    margin-block-start: 8px;
   }
   .home-hero-cta.btn-quiet {
-    background: transparent;
-    color: var(--ivory-lime);
-    border-color: var(--ivory-lime);
     inline-size: auto;
   }
-  .home-hero-cta.btn-quiet:hover {
-    background: var(--ivory-lime);
-    color: var(--ink);
-  }
-  .home-hero-link {
-    color: var(--ivory-lime);
-  }
   .home-hero-media > .badge-demo {
-    position: absolute;
-    inset-block-start: 16px;
-    inset-inline-end: 16px;
+    position: relative;
+    align-self: start;
+    justify-self: end;
+    margin: 12px;
+    z-index: 1;
   }
   .home-label-band {
-    block-size: 96px;
+    block-size: 88px;
     box-sizing: border-box;
     grid-template-columns: repeat(12, minmax(0, 1fr));
     column-gap: var(--grid-gutter);
@@ -257,7 +274,7 @@ html[data-intro="first"][data-motion="full"]:not([data-lamp="done"]) .home-lamp 
     grid-column: 7 / 12;
   }
   .home-label-name {
-    font-size: 30px;
+    font-size: 26px;
   }
   .home-label-place {
     font-size: 15px;
@@ -266,8 +283,7 @@ html[data-intro="first"][data-motion="full"]:not([data-lamp="done"]) .home-lamp 
 
 /* ---------- 2. Promise ---------- */
 .home-promise {
-  padding-block: clamp(48px, 8svh, 120px);
-  min-block-size: 60svh;
+  padding-block: clamp(56px, 9svh, 120px);
 }
 
 .home-promise-line {
@@ -444,7 +460,9 @@ html[data-intro="first"][data-motion="full"]:not([data-lamp="done"]) .home-lamp 
 
 .sutra-photo {
   position: relative;
-  background: var(--sandstone-tint);
+  background: var(--ivory-lime);
+  outline: 1px solid var(--stone-line);
+  outline-offset: -1px;
   overflow: clip;
 }
 
@@ -682,14 +700,18 @@ html[data-motion="full"][data-home-js] .sutra-step:not([data-state="in"]) .sutra
   .sutra-step:nth-child(5) .sutra-figure { z-index: 5; }
 
   .sutra-figure .sutra-photo {
-    max-block-size: calc(100svh - var(--home-header) - 64px);
+    max-block-size: min(calc(100svh - var(--home-header) - 160px), 620px);
     margin-inline: auto;
     inline-size: auto;
     block-size: 100%;
   }
   .sutra-figure[data-step="craft"] .sutra-photo {
-    inline-size: 100%;
+    inline-size: min(100%, 720px);
     block-size: auto;
+  }
+  .sutra-figure .sutra-atlas {
+    inline-size: min(100%, 640px);
+    margin-inline: auto;
   }
 
   .sutra-text {
@@ -911,7 +933,9 @@ html:not([data-motion="full"]) .atlas-district {
   position: relative;
   display: block;
   aspect-ratio: 4 / 5;
-  background: var(--sandstone-tint);
+  background: var(--ivory-lime);
+  outline: 1px solid var(--stone-line);
+  outline-offset: -1px;
   overflow: clip;
 }
 
@@ -1042,8 +1066,8 @@ html:not([data-motion="full"]) .atlas-district {
   position: relative;
   overflow: clip;
   inline-size: 100%;
-  block-size: min(125vw, 56svh);
-  background: var(--ink);
+  block-size: min(110vw, 60svh);
+  background: var(--ivory-lime);
 }
 
 .home-room-still > .badge-demo {
@@ -1131,22 +1155,34 @@ html:not([data-motion="full"]) .atlas-district {
 
 @media (min-width: 64rem) {
   .home-room-dusk {
-    min-block-size: 40svh;
+    min-block-size: 0;
+    padding-block: 72px 40px;
     padding-inline: calc(var(--grid-margin) + (100% - 2 * var(--grid-margin)) / 12);
   }
   .home-room-stage {
     position: relative;
   }
+  .home-room-stage {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--grid-gutter);
+    align-items: center;
+    padding-inline: var(--grid-margin);
+  }
   .home-room-still {
+    grid-column: 7 / 12;
+    grid-row: 1;
     block-size: auto;
-    aspect-ratio: 2.4 / 1;
+    aspect-ratio: 4 / 5;
+    max-block-size: 72svh;
   }
   .home-room-copy {
-    position: absolute;
-    inset-block-end: 0;
-    inset-inline-start: calc(var(--grid-margin) + (100% - 2 * var(--grid-margin)) / 12);
-    max-inline-size: 40%;
-    padding: 0 0 clamp(32px, 6svh, 80px);
+    grid-column: 2 / 7;
+    grid-row: 1;
+  }
+  .home-room-copy {
+    max-inline-size: 30rem;
+    padding: 0;
   }
   .home-room-actions {
     grid-auto-flow: column;
@@ -1157,10 +1193,8 @@ html:not([data-motion="full"]) .atlas-district {
   .home-room-cta.btn {
     inline-size: auto;
   }
-  .home-room-stage::after {
-    content: "";
-    display: block;
-    block-size: 64px;
+  .home-room-stage {
+    padding-block-end: 88px;
   }
 }
 
@@ -1200,7 +1234,9 @@ html:not([data-motion="full"]) .atlas-district {
 .home-craft-item img {
   inline-size: 64px;
   block-size: 64px;
-  background: var(--sandstone-tint);
+  background: var(--ivory-lime);
+  outline: 1px solid var(--stone-line);
+  outline-offset: -1px;
 }
 
 .home-craft-item > span {
@@ -1329,8 +1365,9 @@ html:not([data-motion="full"]) .atlas-district {
 .home-journal-media {
   position: relative;
   display: block;
-  aspect-ratio: 3 / 2;
-  background: var(--sandstone-tint);
+  aspect-ratio: 4 / 3;
+  max-block-size: 520px;
+  background: var(--ivory-lime);
   overflow: clip;
 }
 
@@ -1419,4 +1456,31 @@ html:not([data-motion="full"]) .atlas-district {
 
 .home-demo-ribbon {
   margin: 0;
+}
+
+/* Atlas crop labels (§5.2.1): a named district, a compass tick, a scale note. */
+.atlas-label {
+  font-family: var(--font-sans);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  fill: var(--text-muted);
+}
+.atlas-label-district {
+  font-family: var(--font-serif);
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+  fill: var(--text);
+}
+.atlas-tick {
+  stroke: var(--stone-line);
+  stroke-width: 1;
+  fill: none;
+}
+.atlas-ring {
+  fill: none;
+  stroke: var(--olive);
+  stroke-width: 0.75;
+  opacity: 0.5;
 }

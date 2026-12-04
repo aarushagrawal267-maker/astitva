@@ -119,6 +119,13 @@ function toCard(piece: Piece, crafts: Map<string, Craft>, makers: Map<string, Ma
   };
 }
 
+/** A craft's plate: its own render, or the first piece of that craft when the craft has none on disk. */
+const CRAFT_RENDERS = new Set(["dhokra", "bell-metal", "bidriware", "blue-pottery", "longpi", "channapatna", "pattachitra", "kalamkari"]);
+function craftImage(c: Craft, pieces: Piece[]): string {
+  if (CRAFT_RENDERS.has(c.slug)) return c.image;
+  return pieces.find((p) => p.craftSlug === c.slug)?.images.hero ?? c.image;
+}
+
 export async function loadHome(): Promise<HomeModel> {
   const [pieces, crafts, makers, journal] = await Promise.all([
     Promise.resolve(getPieces()),
@@ -170,10 +177,10 @@ export async function loadHome(): Promise<HomeModel> {
     mode: HOME_BLOCK.mode,
     anchor,
     pieces: chosen.map((p) => toCard(p, craftMap, makerMap)),
-    crafts,
+    crafts: crafts.map((c) => ({ ...c, image: craftImage(c, pieces) })),
     journal: [...journal].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3),
     roomSizeMB,
-    roomPoster: models[0]?.poster ?? null,
+    roomPoster: (models.find((m) => m.poster !== anchorPiece?.images.hero) ?? models[0])?.poster ?? null,
     viewingRoomOpen: HOME_BLOCK.viewingRoomOpen,
     heroRoomLink: HOME_BLOCK.heroRoomLink,
   };

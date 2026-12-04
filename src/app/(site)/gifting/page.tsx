@@ -36,7 +36,9 @@ export default function GiftingPage() {
       <ServiceSection id="arrives" title="How it arrives" intro="One teak box, one card, one certificate.">
         <figure className="border border-line bg-surface-raised">
           <div aria-hidden="true" className="relative aspect-[16/9] bg-sandstone-tint">
-            <span className="absolute bottom-3 left-3 text-caption text-text-muted">Illustrative placeholder, not a photograph · Demo</span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/demo/images/longpi-kettle/hero.webp" alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+            <span className="absolute bottom-3 left-3 bg-surface-raised/85 px-2 py-1 text-caption text-text-muted">Demonstration render · the piece, before boxing</span>
           </div>
           <figcaption className="grid gap-4 p-6 sm:grid-cols-4">
             {[["Teak box", "Made to be kept"], ["Certificate card", "Verifiable online"], ["Care card", "In the recipient's language"], ["Signed tag", "From the maker"]].map(([t, d]) => (

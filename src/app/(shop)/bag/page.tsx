@@ -9,7 +9,7 @@ export default function BagPage() {
     <>
       <TestModeBanner />
       <div className="mx-auto max-w-5xl px-4 py-10">
-        <h1 className="mb-6 text-3xl">Your bag</h1>
+        <h1 className="mb-10 font-serif text-h1 text-ink">Your bag</h1>
         <BagView />
       </div>
     </>

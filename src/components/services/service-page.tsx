@@ -50,12 +50,14 @@ export function RuledSteps({ steps }: { steps: ReadonlyArray<{ title: string; bo
 }
 
 /** A labelled example that is demonstration content, never presented as real. */
-export function ExampleCard({ title, caption, detail }: { title: string; caption: string; detail: string }) {
+export function ExampleCard({ title, caption, detail, image }: { title: string; caption: string; detail: string; image?: string }) {
   return (
     <figure className="relative flex flex-col border border-line bg-surface-raised">
       <div aria-hidden="true" className="relative aspect-[4/5] bg-sandstone-tint">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {image ? <img src={image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" /> : null}
         <DemoBadge placement="overlay" />
-        <span className="absolute bottom-3 left-3 text-caption text-text-muted">Illustrative placeholder, not a photograph</span>
+        <span className="absolute bottom-3 left-3 bg-surface-raised/85 px-2 py-1 text-caption text-text-muted">{image ? "Related craft · demonstration render" : "Illustrative placeholder, not a photograph"}</span>
       </div>
       <figcaption className="p-5">
         <p className="font-serif text-card-title text-ink">{title}</p>

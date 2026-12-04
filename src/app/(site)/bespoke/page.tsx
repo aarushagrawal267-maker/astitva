@@ -36,9 +36,9 @@ export default function BespokePage() {
       </ServiceSection>
       <ServiceSection id="examples" band title="Examples" intro="These are demonstration examples. Real commissions appear here only with the client's consent.">
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          <ExampleCard title="Dining-room kanthā panel" caption="Textile, 240 × 90 cm" detail="Demo example · 14 weeks" />
-          <ExampleCard title="Bidri inlay door pulls" caption="Metalwork, set of six" detail="Demo example · 10 weeks" />
-          <ExampleCard title="Wedding pattachitra" caption="Painting, the couple's two villages" detail="Demo example · 9 weeks" />
+          <ExampleCard title="Dining-room kanthā panel" caption="Textile, 240 × 90 cm" detail="Demo example · 14 weeks" image="/demo/images/kalamkari-wall-hanging/hero-800.webp" />
+          <ExampleCard title="Bidri inlay door pulls" caption="Metalwork, set of six" detail="Demo example · 10 weeks" image="/demo/images/bidri-vase/hero-800.webp" />
+          <ExampleCard title="Wedding pattachitra" caption="Painting, the couple's two villages" detail="Demo example · 9 weeks" image="/demo/images/pattachitra-panel/hero-800.webp" />
         </div>
       </ServiceSection>
       <ServiceSection id="brief" title="What a brief needs" intro="A good brief is short. These five things help most.">

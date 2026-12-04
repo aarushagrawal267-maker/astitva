@@ -50,7 +50,21 @@ function AtlasCrop({ district, state }: { district: string; state: string }) {
           className="atlas-district"
           d="M128 70 C146 58 170 60 186 70 C200 82 198 104 184 116 C166 128 140 126 126 112 C114 100 114 80 128 70 Z"
         />
+        <circle cx="157" cy="92" r="14" className="atlas-ring" />
         <circle cx="157" cy="92" r="2.5" className="atlas-stop" />
+        <text x="196" y="88" className="atlas-label-district">
+          {district}
+        </text>
+        <text x="196" y="102" className="atlas-label">
+          District
+        </text>
+        <text x="36" y="56" className="atlas-label">
+          {state}
+        </text>
+        <path d="M296 22 L296 38 M292 26 L296 22 L300 26" className="atlas-tick" />
+        <text x="296" y="50" textAnchor="middle" className="atlas-label">
+          N
+        </text>
       </svg>
       <figcaption className="type-caption">
         {district}, {state} · diagram, not to scale
