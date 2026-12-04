@@ -19,6 +19,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { roomLite } from "./room-capability";
 
 const W = 6.4; // room width (x: -3.2 … 3.2)
 const D = 4.0; // room depth (back wall z = -2, opening z = +2)
@@ -760,7 +761,7 @@ function Deepak({ position, mix }: { position: [number, number, number]; mix: Mi
       <sprite ref={halo} position={[0, 0.08, 0]} scale={[0.34, 0.34, 1]}>
         <spriteMaterial map={glow} transparent depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
       </sprite>
-      <pointLight ref={light} position={[0.05, 0.12, 0]} color="#ff9548" intensity={1.4} distance={2.6} decay={2} />
+      {roomLite() ? null : <pointLight ref={light} position={[0.05, 0.12, 0]} color="#ff9548" intensity={1.4} distance={2.6} decay={2} />}
     </group>
   );
 }
@@ -854,6 +855,7 @@ const DWAR_H = 2.2;
 const JAALI_SILL = 1.05;
 
 export function HaveliAlcove({ daylight, calm, occupied }: HaveliAlcoveProps) {
+  const lite = roomLite();
   const plasterBump = usePlasterBump();
   const sand = useSandstone();
   const floor = useFloor();
@@ -983,7 +985,7 @@ export function HaveliAlcove({ daylight, calm, occupied }: HaveliAlcoveProps) {
         target={sunTarget}
         color="#ffc690"
         intensity={6}
-        castShadow
+        castShadow={!lite}
         shadow-mapSize={[1024, 1024]}
         shadow-camera-left={-4.6}
         shadow-camera-right={4.6}
@@ -1019,16 +1021,16 @@ export function HaveliAlcove({ daylight, calm, occupied }: HaveliAlcoveProps) {
         penumbra={1}
         distance={6}
         decay={2}
-        castShadow
+        castShadow={!lite}
         shadow-mapSize={[512, 512]}
         shadow-bias={-0.0005}
       />
       {/* the sun's pool bouncing back up off the floor */}
-      <pointLight ref={bounce} position={[-0.4, 0.25, 0.45]} color="#ffb47a" intensity={0.7} distance={4.5} decay={1.5} />
+      {lite ? null : <pointLight ref={bounce} position={[-0.4, 0.25, 0.45]} color="#ffb47a" intensity={0.7} distance={4.5} decay={1.5} />}
       {/* daylight from the opening, only under "See in daylight" */}
       <directionalLight ref={dayLight} position={[0.5, 3, 7]} color="#fff8ee" intensity={0} />
       {/* empty niches stay unlit; an occupied one gets its own small lamp-pool */}
-      {occupiedNiches.map((k) => (
+      {(lite ? [] : occupiedNiches).map((k) => (
         <NicheLamp key={k} x={k === "niche-left" ? -2.35 : 2.35} mix={mix} />
       ))}
       <SunShaft from={shaftFrom} size={[jaali.w * 0.9, jaali.h * 0.9]} dir={SUN_DIR} length={3.2} mix={mix} />
@@ -1128,7 +1130,7 @@ export function HaveliAlcove({ daylight, calm, occupied }: HaveliAlcoveProps) {
           <planeGeometry args={[DWAR_W, DWAR_H]} />
           <meshBasicMaterial map={dwarDepth} />
         </mesh>
-        <pointLight position={[0.2, 1.6, -1.4]} color="#ffb070" intensity={0.25} distance={2.2} decay={2} />
+        {roomLite() ? null : <pointLight position={[0.2, 1.6, -1.4]} color="#ffb070" intensity={0.25} distance={2.2} decay={2} />}
         {/* three stepped frames */}
         {[0, 1, 2].map((i) => {
           const inset = 0.5 + i * 0.07;

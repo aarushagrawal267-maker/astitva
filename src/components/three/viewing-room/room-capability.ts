@@ -73,3 +73,29 @@ function subscribeCalm(listener: () => void): () => void {
 export function usePrefersCalm(): boolean {
   return useSyncExternalStore(subscribeCalm, prefersCalm, () => true);
 }
+
+/* ----- render quality: "lite" keeps the room within the limits of laptop and phone graphics ----- */
+
+/** Integrated and mobile GPUs (and software renderers) get the lite room: few lights, no real-time shadows. */
+function detectLowPowerGpu(): boolean {
+  try {
+    const gl = document.createElement("canvas").getContext("webgl2");
+    if (!gl) return true;
+    const info = gl.getExtension("WEBGL_debug_renderer_info");
+    const renderer = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    return /intel|uhd|iris|mali|adreno|powervr|apple gpu|swiftshader|basic render|llvmpipe|microsoft/i.test(renderer);
+  } catch {
+    return true;
+  }
+}
+
+let lite: boolean | undefined;
+/** Read when the room mounts; the room remounts whenever the quality changes. */
+export function roomLite(): boolean {
+  if (typeof document === "undefined") return true;
+  return (lite ??= detectLowPowerGpu());
+}
+export function setRoomLite(value: boolean): void {
+  lite = value;
+}

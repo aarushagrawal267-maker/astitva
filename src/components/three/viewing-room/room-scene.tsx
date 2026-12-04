@@ -16,6 +16,7 @@ import { Environment, Lightformer, useGLTF, useProgress, useTexture } from "@rea
 import { Component, Suspense, useEffect, useMemo, useRef, type ReactNode } from "react";
 import * as THREE from "three";
 import { asset } from "@/lib/asset";
+import { roomLite } from "./room-capability";
 import { HaveliAlcove } from "./haveli-alcove";
 import type { RoomStop } from "./hang";
 
@@ -354,7 +355,7 @@ function PieceLamp({ stop, rake, daylight, calm }: { stop: RoomStop | undefined;
         distance={5}
         decay={2}
         intensity={0}
-        castShadow
+        castShadow={!roomLite()}
         shadow-mapSize={[1024, 1024]}
         shadow-bias={-0.0004}
         shadow-normalBias={0.01}
@@ -484,6 +485,8 @@ export interface RoomSceneProps {
 
 export default function RoomScene({ stops, view, turns, calm, label, onSelect, onArrive, onProgress, onContextLost, onReady }: RoomSceneProps) {
   const occupied = useMemo(() => new Set(stops.map((s) => s.anchor.key)), [stops]);
+  // Laptop and phone graphics, and any device that has already reset once, get the lite room.
+  const lite = roomLite();
   const current = view.stop >= 1 && view.stop <= stops.length ? stops[view.stop - 1] : undefined;
   const rake = current ? (turns[view.stop - 1] ?? 0) : 0;
 
@@ -491,10 +494,10 @@ export default function RoomScene({ stops, view, turns, calm, label, onSelect, o
     <Canvas
       role="img"
       aria-label={label}
-      shadows
-      dpr={[1, 1.5]}
+      shadows={!lite}
+      dpr={lite ? 1 : [1, 1.5]}
       camera={{ fov: 45, near: 0.05, far: 40, position: [0, 1.15, 5.7] }}
-      gl={{ antialias: true, powerPreference: "high-performance" }}
+      gl={{ antialias: !lite, powerPreference: lite ? "default" : "high-performance" }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.NeutralToneMapping;
         gl.toneMappingExposure = 0.9;

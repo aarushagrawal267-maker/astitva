@@ -15,7 +15,7 @@ import { Component, useCallback, useEffect, useRef, useState, useSyncExternalSto
 import { createPortal } from "react-dom";
 import { withBasePath } from "@/lib/asset";
 import type { RoomStop } from "./hang";
-import { reprobeRoomCapability, usePrefersCalm, useRoomCapability } from "./room-capability";
+import { reprobeRoomCapability, setRoomLite, usePrefersCalm, useRoomCapability } from "./room-capability";
 import type { ViewState } from "./room-scene";
 import "./viewing-room.css";
 
@@ -108,6 +108,7 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
   const handleContextLost = useCallback(() => {
     if (autoRestores.current < 1) {
       autoRestores.current += 1;
+      setRoomLite(true);
       setReady(false);
       setSceneKey((k) => k + 1);
       return;
@@ -498,7 +499,7 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
           <div className="vr-lost">
             <p>This device&apos;s graphics needed a moment. The room has paused.</p>
             <div className="vr-launch-row">
-              <button type="button" className="vr-btn vr-btn-ivory" onClick={() => { setContextLost(false); setReady(false); setSceneKey((k) => k + 1); }}>
+              <button type="button" className="vr-btn vr-btn-ivory" onClick={() => { setRoomLite(true); setContextLost(false); setReady(false); setSceneKey((k) => k + 1); }}>
                 Restore the room
               </button>
               <button type="button" className="vr-chip" onClick={toList}>
