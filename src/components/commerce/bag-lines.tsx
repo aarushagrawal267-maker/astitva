@@ -56,7 +56,7 @@ export function BagLines({ lines, variant = "page" }: { lines: BagLine[]; varian
                     </Select>
                   </div>
                 ) : (
-                  <span className="type-small text-text-muted">One of a kind · quantity 1</span>
+                  <span className="type-small text-text-muted">Quantity 1</span>
                 )}
                 {l.qty > 1 ? (
                   <span className="type-small text-text-muted tabular-nums">{formatInr(l.priceMinor)} each</span>

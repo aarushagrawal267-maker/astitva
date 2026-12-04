@@ -16,6 +16,17 @@ export type AnchorKey =
   | "niche-right"
   | "wall-right";
 
+export interface AnchorView {
+  /** Seated eye height in metres (§5A.3.1a camera datum). */
+  eye: number;
+  /** Gaze below the horizontal, degrees. */
+  downDeg: number;
+  /** The curator's azimuth: 0 looks straight into the room, positive moves the camera right (±20°). */
+  azimuthDeg: number;
+  /** Share of the free frame height the piece fills (0.55 ± 10%). */
+  fill: number;
+}
+
 export interface AnchorDef {
   key: AnchorKey;
   /** Visitor-facing location, used in the stop announcement. */
@@ -26,32 +37,41 @@ export interface AnchorDef {
   surface: string;
   surfaceCm: number;
   kind: "floor" | "raised" | "wall";
+  /** The seat cue shown above the caption ("Seen seated, at the chowki"). */
+  seat: string;
+  view: AnchorView;
 }
+
+const floorView = (azimuthDeg: number, eye = 1.15, downDeg = 17): AnchorView => ({ eye, downDeg, azimuthDeg, fill: 0.5 });
 
 /** Nine anchors composed for seven pieces; empty anchors stay unlit and unnumbered. */
 export const ANCHORS: Record<AnchorKey, AnchorDef> = {
-  "chowki-centre": { key: "chowki-centre", place: "on the chowki", position: [0, 0.35, -0.55], surface: "chowki", surfaceCm: 35, kind: "floor" },
-  "chowki-drape": { key: "chowki-drape", place: "on the chowki, at its edge", position: [0.3, 0.35, -0.45], surface: "chowki", surfaceCm: 35, kind: "floor" },
-  "bajot-right": { key: "bajot-right", place: "on the bajot, right", position: [1.45, 0.3, -0.85], surface: "bajot", surfaceCm: 30, kind: "floor" },
-  "plinth-left": { key: "plinth-left", place: "on the sandstone plinth, left", position: [-1.45, 0.45, -0.85], surface: "sandstone plinth", surfaceCm: 45, kind: "floor" },
-  "ledge-left": { key: "ledge-left", place: "on the ledge left of the door", position: [-1.0, 0.95, -1.86], surface: "ledge", surfaceCm: 95, kind: "raised" },
-  "ledge-right": { key: "ledge-right", place: "on the ledge right of the door", position: [1.0, 0.95, -1.86], surface: "ledge", surfaceCm: 95, kind: "raised" },
-  "niche-left": { key: "niche-left", place: "left niche", position: [-2.35, 1.1, -1.9], surface: "niche sill", surfaceCm: 110, kind: "raised" },
-  "niche-right": { key: "niche-right", place: "right niche", position: [2.35, 1.1, -1.9], surface: "niche sill", surfaceCm: 110, kind: "raised" },
-  "wall-right": { key: "wall-right", place: "on the right wall", position: [3.12, 1.55, -0.2], surface: "wall", surfaceCm: 155, kind: "wall" },
+  "chowki-centre": { key: "chowki-centre", place: "on the chowki", position: [0, 0.35, -0.55], surface: "chowki", surfaceCm: 35, kind: "floor", seat: "Seen seated, at the chowki", view: floorView(-8) },
+  "chowki-drape": { key: "chowki-drape", place: "on the chowki, at its edge", position: [0.28, 0.35, -0.4], surface: "chowki", surfaceCm: 35, kind: "floor", seat: "Seen seated, at the chowki", view: floorView(6) },
+  "bajot-right": { key: "bajot-right", place: "on the bajot, right", position: [1.45, 0.3, -0.85], surface: "bajot", surfaceCm: 30, kind: "floor", seat: "Seen seated, at the bajot", view: { ...floorView(-14, 1.12, 15), fill: 0.56 } },
+  "plinth-left": { key: "plinth-left", place: "on the sandstone plinth, left", position: [-1.45, 0.45, -0.85], surface: "sandstone plinth", surfaceCm: 45, kind: "floor", seat: "Seen seated, by the plinth", view: floorView(16, 1.2, 14) },
+  "ledge-left": { key: "ledge-left", place: "on the ledge left of the door", position: [-1.0, 0.95, -1.85], surface: "ledge", surfaceCm: 95, kind: "raised", seat: "Seen kneeling, at the ledge", view: { eye: 1.35, downDeg: 6, azimuthDeg: 10, fill: 0.52 } },
+  "ledge-right": { key: "ledge-right", place: "on the ledge right of the door", position: [1.0, 0.95, -1.85], surface: "ledge", surfaceCm: 95, kind: "raised", seat: "Seen kneeling, at the ledge", view: { eye: 1.35, downDeg: 6, azimuthDeg: -10, fill: 0.52 } },
+  "niche-left": { key: "niche-left", place: "in the left niche", position: [-2.35, 1.1, -1.89], surface: "niche sill", surfaceCm: 110, kind: "raised", seat: "Seen kneeling, at the niche", view: { eye: 1.35, downDeg: 4, azimuthDeg: 18, fill: 0.5 } },
+  "niche-right": { key: "niche-right", place: "in the right niche", position: [2.35, 1.1, -1.89], surface: "niche sill", surfaceCm: 110, kind: "raised", seat: "Seen kneeling, at the niche", view: { eye: 1.35, downDeg: 4, azimuthDeg: -18, fill: 0.5 } },
+  "wall-right": { key: "wall-right", place: "on the right wall", position: [3.16, 1.55, -0.35], surface: "wall", surfaceCm: 155, kind: "wall", seat: "Seen standing, facing the wall", view: { eye: 1.55, downDeg: 0, azimuthDeg: -90, fill: 0.62 } },
 };
 
+/** The order of the walk: the chowki first (§5B.8), then left to right around the room. */
 const ANCHOR_ORDER: AnchorKey[] = [
   "chowki-centre",
+  "plinth-left",
+  "niche-left",
   "ledge-left",
   "ledge-right",
-  "plinth-left",
-  "bajot-right",
-  "niche-left",
   "niche-right",
+  "bajot-right",
   "wall-right",
   "chowki-drape",
 ];
+
+/** Where each kind of piece is placed when the hang does not name a valid anchor. */
+const SMALL_ANCHORS: AnchorKey[] = ["ledge-left", "ledge-right", "niche-left", "niche-right", "bajot-right", "plinth-left"];
 
 export const MIN_PIECES_TO_OPEN = 7;
 
@@ -70,8 +90,10 @@ export interface RoomStop {
   editionLabel: string;
   makingTime: string;
   dimensions: string;
+  heightCm: number;
   heightM: number;
   widthM: number;
+  depthM: number;
   materials: string[];
   story: string;
   care: string[];
@@ -123,21 +145,39 @@ export function getRoomHang(): RoomHang {
   const makers = new Map<string, string>();
   const crafts = new Map<string, string>();
 
-  for (const entry of raw) {
-    const e: HangEntry = typeof entry === "string" ? { pieceSlug: entry } : entry;
-    const slug = e.pieceSlug ?? e.slug ?? e.piece;
-    if (!slug) continue;
-    const piece = call<Piece | null>("getPiece", slug);
-    if (!piece) continue;
+  const entries = raw
+    .map((entry) => (typeof entry === "string" ? { pieceSlug: entry } : entry) as HangEntry)
+    .map((e) => ({ e, piece: call<Piece | null>("getPiece", e.pieceSlug ?? e.slug ?? e.piece ?? "") ?? null }))
+    .filter((x): x is { e: HangEntry; piece: Piece } => !!x.piece);
+
+  const take = (k: AnchorKey | undefined) => (k && !used.has(k) ? (used.add(k), k) : undefined);
+  const isFlat = (p: Piece) => p.dimensionsCm.d <= 5;
+  const placed = new Map<string, AnchorKey>();
+  // 1. anchors the hang names
+  for (const { e, piece } of entries) {
     const wanted = e.anchorId ?? e.anchor ?? e.anchorKey;
-    const flat = piece.dimensionsCm.d <= 5;
-    let key: AnchorKey | undefined = isAnchor(wanted) && !used.has(wanted) ? wanted : undefined;
-    // paintings and textiles hang on the wall or lie at the chowki's edge; vessels and figures stand
-    if (!key && flat) key = (["wall-right", "chowki-drape"] as AnchorKey[]).find((k) => !used.has(k));
-    key ??= ANCHOR_ORDER.filter((k) => k !== "wall-right" && k !== "chowki-drape").find((k) => !used.has(k));
-    key ??= ANCHOR_ORDER.find((k) => !used.has(k));
-    if (!key) break;
-    used.add(key);
+    const k = isAnchor(wanted) ? take(wanted) : undefined;
+    if (k) placed.set(piece.slug, k);
+  }
+  // 2. flat works: the tallest hangs on the wall, the next stands on the bajot, then the chowki's edge
+  for (const { piece } of entries.filter((x) => isFlat(x.piece) && !placed.has(x.piece.slug)).sort((a, b) => b.piece.dimensionsCm.h - a.piece.dimensionsCm.h)) {
+    const k = take("wall-right") ?? take("bajot-right") ?? take("chowki-drape");
+    if (k) placed.set(piece.slug, k);
+  }
+  // 3. standing pieces: the first is the hero on the chowki, large ones on the plinth, small ones raised
+  for (const { piece } of entries.filter((x) => !isFlat(x.piece) && !placed.has(x.piece.slug))) {
+    const h = piece.dimensionsCm.h;
+    const k =
+      take("chowki-centre") ??
+      (h >= 28 ? (take("plinth-left") ?? take("bajot-right")) : undefined) ??
+      SMALL_ANCHORS.map((a) => (ANCHORS[a].kind === "raised" && h > 45 ? undefined : a)).reduce<AnchorKey | undefined>((acc, a) => acc ?? take(a), undefined);
+    if (k) placed.set(piece.slug, k);
+  }
+
+  for (const { piece } of entries) {
+    const key = placed.get(piece.slug);
+    if (!key) continue;
+    const flat = isFlat(piece);
     const maker = call<Maker | null>("getMaker", piece.makerSlug);
     const craft = call<Craft | null>("getCraft", piece.craftSlug);
     const d = piece.dimensionsCm;
@@ -157,8 +197,10 @@ export function getRoomHang(): RoomHang {
       editionLabel: editionLabel(piece),
       makingTime: `Made in ${piece.leadWeeks[0]}–${piece.leadWeeks[1]} weeks`,
       dimensions: `${d.h} × ${d.w} × ${d.d} cm (${inch(d.h)} × ${inch(d.w)} × ${inch(d.d)} in)`,
+      heightCm: d.h,
       heightM: Math.max(0.05, d.h / 100),
       widthM: Math.max(0.05, d.w / 100),
+      depthM: Math.max(0.003, d.d / 100),
       materials: piece.materials,
       story: piece.story,
       care: piece.care,

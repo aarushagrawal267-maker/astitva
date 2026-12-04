@@ -272,6 +272,13 @@
     }
   }
 
+  .cm-steps button,
+  .cm-steps li > span {
+    display: block;
+    inline-size: 100%;
+    line-height: inherit;
+  }
+
   .cm-steps button {
     padding: 0;
     border: 0;
@@ -322,6 +329,11 @@
     gap: 16px 24px;
     padding-block-start: 16px;
     border-block-start: var(--hairline) solid var(--line);
+  }
+
+  .cm-review + .cm-actions {
+    padding-block-start: 8px;
+    border-block-start: 0;
   }
 
   .cm-actions > .btn-primary {

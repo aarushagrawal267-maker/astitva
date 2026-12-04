@@ -30,9 +30,10 @@
     }
   }
 
-  @media (min-width: 90rem) {
-    .pc-top__buy {
-      grid-column: 9 / span 4;
+  /* From 1280 px the gallery takes six columns, so Plate 1 fits the first screen. */
+  @media (min-width: 80rem) {
+    .pc-top__gallery {
+      grid-column: 1 / span 6;
     }
   }
 
@@ -60,9 +61,8 @@
     display: flex;
     gap: 16px;
     align-items: flex-start;
-    margin-block-start: 20px;
     padding-block: 20px;
-    border-block: 1px solid var(--line);
+    border-block-end: 1px solid var(--line);
   }
 
   .pc-maker__portrait {
@@ -98,7 +98,7 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 6px;
-    margin-block-start: 28px;
+    margin-block-start: 12px;
   }
 
   .pc-price {
@@ -185,6 +185,10 @@
     margin-block-start: 16px;
     padding-block: 20px;
     border-block: 1px solid var(--line);
+  }
+
+  .pc-making__line > :last-child {
+    flex-basis: 100%;
   }
 
   .pc-making__line {

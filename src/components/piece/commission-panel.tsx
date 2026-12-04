@@ -39,15 +39,25 @@ export function CommissionPanel({ slug, title, makerLabel, priceLabel, leadWeeks
     const footer = document.querySelector("footer");
     if (!target) return;
     const seen = new Map<Element, boolean>();
-    const io = new IntersectionObserver((entries) => {
-      for (const e of entries) seen.set(e.target, e.isIntersecting);
+    // Desktop: the purchase column is in view on arrival, so the bar waits until it has scrolled away.
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    const update = () => {
       const buttonVisible = seen.get(target) ?? true;
       const footerVisible = footer ? (seen.get(footer) ?? false) : false;
-      setShowBar(!buttonVisible && !footerVisible);
+      const passed = target.getBoundingClientRect().bottom < 0;
+      setShowBar(!buttonVisible && !footerVisible && (passed || !desktop.matches));
+    };
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) seen.set(e.target, e.isIntersecting);
+      update();
     });
     io.observe(target);
     if (footer) io.observe(footer);
-    return () => io.disconnect();
+    desktop.addEventListener("change", update);
+    return () => {
+      io.disconnect();
+      desktop.removeEventListener("change", update);
+    };
   }, [state]);
 
   const commission = () => {

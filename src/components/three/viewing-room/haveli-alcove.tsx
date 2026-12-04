@@ -815,6 +815,8 @@ export interface HaveliAlcoveProps {
 /** Sun: 28° elevation from the west wall, angled a little towards the opening (§5B.8 greybox options). */
 export const SUN_DIR = new THREE.Vector3(1, -Math.tan((28 * Math.PI) / 180), 0.18).normalize();
 const JAALI_Z = 0.45;
+const DWAR_W = 1.0;
+const DWAR_H = 2.2;
 const JAALI_SILL = 1.05;
 
 export function HaveliAlcove({ daylight, occupied }: HaveliAlcoveProps) {
@@ -827,14 +829,17 @@ export function HaveliAlcove({ daylight, occupied }: HaveliAlcoveProps) {
   const dwarDepth = useDwarDepth();
   const jaali = useJaaliGeometry();
 
-  const walls = useMemo(
-    () => ({
-      back: texture(plasterWall(W, 7, { sootX: [0.133, 0.867] }), { wrap: false }),
-      left: texture(plasterWall(D, 19, { sootX: [0.62] }), { wrap: false }),
-      right: texture(plasterWall(D, 29, { warmX: 0.55 }), { wrap: false }),
-    }),
-    [],
-  );
+  const walls = useMemo(() => {
+    const back = texture(plasterWall(W, 7, { sootX: [0.133, 0.867] }), { wrap: false });
+    const left = texture(plasterWall(D, 19, { sootX: [0.36] }), { wrap: false });
+    const right = texture(plasterWall(D, 29, { warmX: 0.55 }), { wrap: false });
+    // shape geometries carry UVs in metres: map them onto the painted wall
+    back.repeat.set(1 / W, 1 / (H - DADO));
+    back.offset.set(0.5, -DADO / (H - DADO));
+    left.repeat.set(1 / D, 1 / (H - DADO));
+    left.offset.set(0.5, -DADO / (H - DADO));
+    return { back, left, right };
+  }, []);
 
   const m = useMemo<Mats & { wallBack: THREE.MeshStandardMaterial; wallLeft: THREE.MeshStandardMaterial; wallRight: THREE.MeshStandardMaterial; floor: THREE.MeshStandardMaterial; outer: THREE.MeshStandardMaterial }>(() => {
     const plasterOpts = { bumpMap: plasterBump, bumpScale: 0.6, roughness: 0.74, color: "#ffffff" };
@@ -884,10 +889,25 @@ export function HaveliAlcove({ daylight, occupied }: HaveliAlcoveProps) {
     return g;
   }, [jaali]);
 
+  const backWall = useMemo(() => {
+    const s = new THREE.Shape();
+    s.moveTo(-W / 2, DADO - 0.01);
+    s.lineTo(-DWAR_W / 2, DADO - 0.01);
+    s.lineTo(-DWAR_W / 2, DWAR_H);
+    s.lineTo(DWAR_W / 2, DWAR_H);
+    s.lineTo(DWAR_W / 2, DADO - 0.01);
+    s.lineTo(W / 2, DADO - 0.01);
+    s.lineTo(W / 2, H);
+    s.lineTo(-W / 2, H);
+    s.closePath();
+    return new THREE.ShapeGeometry(s);
+  }, []);
+
   const lamp = 1 - daylight;
   const occupiedNiches = ["niche-left", "niche-right"].filter((k) => occupied.has(k));
 
   const sunTarget = useMemo(() => new THREE.Object3D(), []);
+  const washTarget = useMemo(() => new THREE.Object3D(), []);
   const sunRef = useRef<THREE.DirectionalLight>(null);
   const hemi = useRef<THREE.HemisphereLight>(null);
   const wash = useRef<THREE.SpotLight>(null);
@@ -917,20 +937,21 @@ export function HaveliAlcove({ daylight, occupied }: HaveliAlcoveProps) {
         intensity={3.4}
         castShadow
         shadow-mapSize={[2048, 2048]}
-        shadow-camera-left={-2.6}
-        shadow-camera-right={2.6}
-        shadow-camera-top={2.6}
-        shadow-camera-bottom={-2.6}
+        shadow-camera-left={-4.6}
+        shadow-camera-right={4.6}
+        shadow-camera-top={4.6}
+        shadow-camera-bottom={-4.6}
         shadow-camera-near={1}
         shadow-camera-far={16}
         shadow-bias={-0.0006}
         shadow-normalBias={0.02}
       />
       {/* a warm wash across the back wall from the room's own lamps, high and to the right */}
+      <primitive object={washTarget} position={[-0.3, 1.5, BACK]} />
       <spotLight
         ref={wash}
+        target={washTarget}
         position={[1.6, 3.1, 1.4]}
-        target-position={[-0.2, 1.4, BACK]}
         color="#ffb877"
         intensity={5}
         angle={0.9}
@@ -962,10 +983,8 @@ export function HaveliAlcove({ daylight, occupied }: HaveliAlcoveProps) {
       </mesh>
 
       {/* ---------------- walls ---------------- */}
-      {/* back wall */}
-      <mesh position={[0, DADO + (H - DADO) / 2, BACK]} material={m.wallBack} receiveShadow>
-        <planeGeometry args={[W, H - DADO]} />
-      </mesh>
+      {/* back wall, cut for the dwar */}
+      <mesh geometry={backWall} position={[0, 0, BACK]} material={m.wallBack} receiveShadow />
       {/* right wall */}
       <mesh position={[W / 2, DADO + (H - DADO) / 2, 0]} rotation={[0, -Math.PI / 2, 0]} material={m.wallRight} receiveShadow>
         <planeGeometry args={[D, H - DADO]} />
@@ -975,7 +994,8 @@ export function HaveliAlcove({ daylight, occupied }: HaveliAlcoveProps) {
       {/* dados and cap mouldings */}
       {(
         [
-          { p: [0, 0, BACK] as const, r: 0, w: W },
+          { p: [-(W + DWAR_W) / 4, 0, BACK] as const, r: 0, w: (W - DWAR_W) / 2 },
+          { p: [(W + DWAR_W) / 4, 0, BACK] as const, r: 0, w: (W - DWAR_W) / 2 },
           { p: [-W / 2, 0, 0] as const, r: Math.PI / 2, w: D },
           { p: [W / 2, 0, 0] as const, r: -Math.PI / 2, w: D },
         ]
@@ -994,7 +1014,17 @@ export function HaveliAlcove({ daylight, occupied }: HaveliAlcoveProps) {
           <mesh position={[0, 0.06, 0.035]} material={m.stone} receiveShadow>
             <boxGeometry args={[w, 0.12, 0.012]} />
           </mesh>
-          {/* plaster cornice */}
+        </group>
+      ))}
+      {/* plaster cornice */}
+      {(
+        [
+          { p: [0, 0, BACK] as const, r: 0, w: W },
+          { p: [-W / 2, 0, 0] as const, r: Math.PI / 2, w: D },
+          { p: [W / 2, 0, 0] as const, r: -Math.PI / 2, w: D },
+        ]
+      ).map(({ p, r, w }, i) => (
+        <group key={i} position={[p[0], p[1], p[2]]} rotation={[0, r, 0]}>
           <mesh position={[0, H - 0.08, 0.05]} material={m.plaster} castShadow>
             <boxGeometry args={[w, 0.06, 0.1]} />
           </mesh>
@@ -1019,10 +1049,16 @@ export function HaveliAlcove({ daylight, occupied }: HaveliAlcoveProps) {
 
       {/* ---------------- the dwar: a dark central door in a stepped, carved teak frame ---------------- */}
       <group position={[0, 0, BACK]}>
-        <mesh position={[0, 1.1, 0.004]}>
-          <planeGeometry args={[1.0, 2.2]} />
-          <meshBasicMaterial map={dwarDepth} toneMapped />
+        {/* the passage beyond: a deep, dark reveal with a little light far back */}
+        <mesh position={[0, DWAR_H / 2, -0.9]}>
+          <boxGeometry args={[DWAR_W + 0.02, DWAR_H + 0.02, 1.8]} />
+          <meshStandardMaterial color="#3a2618" roughness={1} side={THREE.BackSide} />
         </mesh>
+        <mesh position={[0, DWAR_H / 2, -1.79]}>
+          <planeGeometry args={[DWAR_W, DWAR_H]} />
+          <meshBasicMaterial map={dwarDepth} />
+        </mesh>
+        <pointLight position={[0.2, 1.6, -1.4]} color="#ffb070" intensity={0.25} distance={2.2} decay={2} />
         {/* three stepped frames */}
         {[0, 1, 2].map((i) => {
           const inset = 0.5 + i * 0.07;
@@ -1051,7 +1087,7 @@ export function HaveliAlcove({ daylight, occupied }: HaveliAlcoveProps) {
         </mesh>
         {/* door leaves standing open into the dark, brass-studded */}
         {[-1, 1].map((s) => (
-          <group key={s} position={[s * 0.5, 0.12, -0.02]} rotation={[0, s * -1.25, 0]}>
+          <group key={s} position={[s * 0.48, 0.12, -0.04]} rotation={[0, s * 1.25, 0]}>
             <mesh position={[s * -0.24, 1.04, 0]} material={m.teakDark} castShadow>
               <boxGeometry args={[0.48, 2.08, 0.04]} />
             </mesh>
@@ -1108,7 +1144,7 @@ export function HaveliAlcove({ daylight, occupied }: HaveliAlcoveProps) {
       <Plinth m={m} position={[-1.45, 0, -0.85]} />
 
       {/* the dhurrie, inside the sun's pool in front of the chowki */}
-      <mesh position={[-0.15, 0.004, 0.55]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      <mesh position={[-0.1, 0.004, 0.72]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[1.7, 0.95]} />
         <meshStandardMaterial map={dhurrie} roughness={0.95} />
       </mesh>
@@ -1153,8 +1189,8 @@ export function HaveliAlcove({ daylight, occupied }: HaveliAlcoveProps) {
 function Niche({ x, m, lit }: { x: number; m: Mats; lit: boolean }) {
   const frame = useMemo(() => {
     const outer = new THREE.Shape();
-    outer.moveTo(-0.36, 0);
-    outer.lineTo(0.36, 0);
+    outer.moveTo(-0.36, -0.05);
+    outer.lineTo(0.36, -0.05);
     outer.lineTo(0.36, 0.78);
     outer.lineTo(-0.36, 0.78);
     outer.closePath();

@@ -8,19 +8,11 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useSavedCommissions } from "./commission-store";
 import { formatInr } from "./format";
+import { STAGES } from "./stages";
 import "./commerce.css";
 
 export const DEMO_ORDER_REF = "AST-DEMO01";
 const REF_FORMAT = /^AST-[A-Z0-9]{6}$/;
-
-/** The life of a commission, from request to the door. Also shown beside the form on /track. */
-export const STAGES = [
-  { name: "Request received", note: "The house has your request and writes within one working day to confirm it." },
-  { name: "With the maker", note: "Your maker has begun. Notes and photographs follow from the workshop." },
-  { name: "Signed and certified", note: "The piece is checked, signed, numbered and issued its certificate of provenance." },
-  { name: "Dispatched", note: "It leaves insured, with a tracking link from the courier." },
-  { name: "Delivered", note: "Signed for at your door." },
-] as const;
 
 const DEMO = {
   placed: "2 November 2026",

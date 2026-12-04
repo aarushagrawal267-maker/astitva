@@ -41,6 +41,7 @@ import {
   lockAxis,
   orbitLimits,
   orientation,
+  PIECE_STAGE_MARGINS,
   SLOW_TURN,
   slowTurnAllowed,
   slowTurnYaw,
@@ -163,6 +164,7 @@ export function PieceViewer3D({ model, active = true, fallback, fallbackName = "
         standDiameterM: model.stand?.diameterM ?? Math.max(model.piece.widthMm, model.piece.depthMm) / 1000,
         aspect,
         polarDeg: limits.defaultPolarDeg,
+        ...PIECE_STAGE_MARGINS,
       }),
     [model.piece.heightMm, model.piece.widthMm, model.piece.depthMm, model.stand?.topM, model.stand?.diameterM, aspect, limits.defaultPolarDeg],
   );
@@ -748,6 +750,8 @@ export function PieceViewer3D({ model, active = true, fallback, fallbackName = "
               disable-tap
               touch-action="pan-y"
               camera-orbit={cameraOrbit(0, framing.polarDeg, framing.radiusM / zoom)}
+              min-camera-orbit={`auto auto ${(framing.radiusM / maxZoom).toFixed(4)}m`}
+              max-camera-orbit={`auto auto ${framing.radiusM.toFixed(4)}m`}
               camera-target={`0m ${framing.targetY}m 0m`}
               field-of-view={`${framing.fovDeg}deg`}
               min-field-of-view={`${framing.fovDeg}deg`}

@@ -149,24 +149,6 @@ export default async function PiecePage({ params }: { params: Promise<Params> })
                 {editionLine ? ` · ${editionLine}` : ""}
               </p>
 
-              <section aria-labelledby="maker-heading" className="pc-maker">
-                {maker?.image ? (
-                  <div className="pc-maker__portrait">
-                    <Plate src={maker.image} alt={`Portrait of ${makerLabel}`} aspect="4:5" />
-                  </div>
-                ) : null}
-                <div className="pc-maker__body">
-                  <p className="m-0 type-caption">Made by</p>
-                  <h2 id="maker-heading" className="pc-maker__name type-card-title">
-                    {makerLabel}
-                  </h2>
-                  <p className="pc-maker__place type-small">
-                    {maker ? `${maker.district}, ${maker.state}${maker.since ? ` · making since ${maker.since}` : ""}` : "Your maker is named once they accept the commission."}
-                  </p>
-                  {maker ? <TextLink href={`/artisans/${maker.slug}`}>Meet the maker</TextLink> : null}
-                </div>
-              </section>
-
               {commissioned ? (
                 <p className="pc-record type-h3">Commissioned by a collector. This page stays as its record.</p>
               ) : soldOut ? (
@@ -189,6 +171,23 @@ export default async function PiecePage({ params }: { params: Promise<Params> })
                   Commission a variation from {maker.label}
                 </TextLink>
               ) : null}
+              <section aria-labelledby="maker-heading" className="pc-maker">
+                {maker?.image ? (
+                  <div className="pc-maker__portrait">
+                    <Plate src={maker.image} alt={`Portrait of ${makerLabel}`} aspect="4:5" />
+                  </div>
+                ) : null}
+                <div className="pc-maker__body">
+                  <p className="m-0 type-caption">Made by</p>
+                  <h2 id="maker-heading" className="pc-maker__name type-card-title">
+                    {makerLabel}
+                  </h2>
+                  <p className="pc-maker__place type-small">
+                    {maker ? `${maker.district}, ${maker.state}${maker.since ? ` · making since ${maker.since}` : ""}` : "Your maker is named once they accept the commission."}
+                  </p>
+                  {maker ? <TextLink href={`/artisans/${maker.slug}`}>Meet the maker</TextLink> : null}
+                </div>
+              </section>
             </div>
           </div>
         </div>

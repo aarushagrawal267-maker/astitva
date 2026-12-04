@@ -1,5 +1,6 @@
 "use client";
 
+import NextLink from "next/link";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode, type Ref } from "react";
 import { TextLink } from "@/components/system/text-link";
 import { Button } from "@/components/ui/button";
@@ -401,13 +402,13 @@ export function CheckoutFlow() {
                   label={
                     <>
                       I have read the{" "}
-                      <TextLink href="/legal/terms" plain target="_blank" rel="noopener">
+                      <NextLink href="/legal/terms" prefetch={false} className="link" target="_blank" rel="noopener">
                         terms of sale
-                      </TextLink>{" "}
+                      </NextLink>{" "}
                       and the{" "}
-                      <TextLink href="/legal/returns-and-cancellations" plain target="_blank" rel="noopener">
+                      <NextLink href="/legal/returns-and-cancellations" prefetch={false} className="link" target="_blank" rel="noopener">
                         returns and cancellations policy
-                      </TextLink>
+                      </NextLink>
                       .
                     </>
                   }
@@ -418,11 +419,11 @@ export function CheckoutFlow() {
                   </p>
                 ) : null}
               </div>
-              <div ref={errorBox} tabIndex={-1} aria-live="assertive" className="cm-error-slot outline-none">
+              <div ref={errorBox} tabIndex={-1} aria-live="assertive" className="outline-none empty:hidden">
                 {sendError ? (
                   <div className="cm-error" role="alert">
                     <p className="type-body m-0 font-medium">Your request has not reached the house yet.</p>
-                    <p className="type-small m-0">{sendError} Your bag and details are kept; you can try again.</p>
+                    <p className="type-small m-0">{sendError} Your bag and details are kept.</p>
                   </div>
                 ) : null}
               </div>

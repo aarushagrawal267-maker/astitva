@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PageHeader, Section, TextLink } from "@/components/system";
-import { STAGES, TrackForm, TrackFormFromQuery } from "@/components/commerce/track-form";
+import { STAGES } from "@/components/commerce/stages";
+import { TrackForm, TrackFormFromQuery } from "@/components/commerce/track-form";
 import "@/components/commerce/commerce.css";
 
 export const metadata: Metadata = { title: "Track a commission", robots: { index: false } };

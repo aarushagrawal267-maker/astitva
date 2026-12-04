@@ -35,7 +35,17 @@ export interface StageFramingInput {
   /** Frame aspect, width / height (the gallery plate is 4:5 = 0.8). */
   aspect: number;
   polarDeg: number;
+  /** Frame height over the piece's apparent height (1.3 by default: a tight still). */
+  marginV?: number;
+  /** Frame width over the piece's width (1.18 by default). */
+  marginH?: number;
 }
+
+/**
+ * The piece page's live stage: the piece fills about 60% of the frame height and never more than about
+ * 70% of its width (§5A.2.2a "40–65% of the frame height"), leaving room for the controls.
+ */
+export const PIECE_STAGE_MARGINS = { marginV: 1.65, marginH: 1.45 } as const;
 
 export interface StageFraming {
   /** model-viewer camera-target y (m). */
@@ -61,8 +71,8 @@ export function stageFraming(i: StageFramingInput): StageFraming {
   const halfH = halfV * i.aspect;
   const total = i.standTopM + i.pieceHeightM;
   const width = Math.max(i.standDiameterM, i.pieceRadiusM * 2);
-  const marginV = 1.3;
-  const marginH = 1.18;
+  const marginV = i.marginV ?? 1.3;
+  const marginH = i.marginH ?? 1.18;
   const elevation = ((90 - i.polarDeg) * Math.PI) / 180;
   // Vertical extent seen by a camera above the horizon: the height foreshortened plus the top's depth.
   const apparentH = total * Math.cos(elevation) + width * Math.sin(elevation);
