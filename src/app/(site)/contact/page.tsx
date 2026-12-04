@@ -10,7 +10,6 @@ import {
   TextLink,
 } from "@/components/system";
 import { findFaq, TOP_FAQ_IDS } from "../faq/faqs";
-import { ContactForm } from "./contact-form";
 import "./contact.css";
 
 export const metadata: Metadata = {
@@ -122,7 +121,7 @@ export default function ContactPage() {
                 id="enquiry-h"
                 label="Enquiry"
                 title="Write to us"
-                intro="Tell us a little about what you need and where you are. One message reaches the right person."
+                intro="Tell us a little about what you need and where you are. One email reaches the right person."
               />
               <dl className="contact-facts">
                 <div>
@@ -152,7 +151,19 @@ export default function ContactPage() {
             </div>
           }
         >
-          <ContactForm responseTime={RESPONSE_TIME} />
+          <div className="contact-write">
+            <p className="type-body-l m-0 max-w-[48ch] text-ink">
+              Write to the house by email. A person from the house replies to every message.
+            </p>
+            <p className="type-h3 mt-6 mb-0">
+              <a className="underline underline-offset-4" href="mailto:astitva.india23@gmail.com">
+                astitva.india23@gmail.com
+              </a>
+            </p>
+            <p className="type-small mt-4 mb-0 text-teak">
+              For a commission, a gift or trade, the forms on Bespoke, Gifting and Trade reach the right person directly.
+            </p>
+          </div>
         </Split>
       </Section>
 

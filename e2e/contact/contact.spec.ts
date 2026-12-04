@@ -2,9 +2,9 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 /**
- * Contact Us (RESTRUCTURE_PLAN §4): PageHeader "Contact Us"; three channel cards; the enquiry form
- * (name, email, country, topic, message); studio address placeholder; response time; FAQ link.
- * FRONTEND-ONLY preview: the form validates in the browser and shows a success state; nothing is sent.
+ * Contact Us (RESTRUCTURE_PLAN §4): PageHeader "Contact Us"; three channel cards; the house email
+ * (the founder removed the Contact form; the Bespoke, Gifting and Trade forms remain); studio address
+ * placeholder; response time; FAQ link.
  */
 
 test.beforeEach(async ({ context, baseURL }) => {
@@ -39,63 +39,11 @@ test("enquiry section: response time, studio address and the FAQ link", async ({
   await expect(enquiry.getByRole("link", { name: "Read the FAQ" })).toHaveAttribute("href", /\/faq$/);
 });
 
-test("a channel card jumps to the form", async ({ page }) => {
-  await page.goto("/contact");
-  await page.getByRole("link", { name: "Write to client care" }).click();
-  await expect(page).toHaveURL(/\/contact#enquiry$/);
-  await expect(page.getByRole("heading", { level: 2, name: "Write to us" })).toBeInViewport();
-});
-
-test("empty submit lists every missing answer", async ({ page }) => {
-  await page.goto("/contact");
-  const form = page.getByRole("form", { name: "Send a message to the house" });
-  await form.getByRole("button", { name: "Send message" }).click();
-  await expect(form.getByText("Check 5 answers below.")).toBeVisible();
-  for (const message of [
-    "Enter your name.",
-    "Enter your email address.",
-    "Choose your country.",
-    "Choose what your message is about.",
-    "Write at least 20 characters so we can reply properly.",
-  ]) {
-    await expect(form.getByRole("link", { name: message })).toBeVisible();
-  }
-  await expect(form.getByLabel("Name", { exact: true })).toHaveAttribute("aria-invalid", "true");
-});
-
-test("a short message and a malformed email are explained", async ({ page }) => {
-  await page.goto("/contact");
-  const form = page.getByRole("form", { name: "Send a message to the house" });
-  await form.getByLabel("Name", { exact: true }).fill("Asha Rao");
-  await form.getByLabel("Email", { exact: true }).fill("asha@");
-  await form.getByLabel("Country", { exact: true }).selectOption("India");
-  await form.getByLabel("Topic", { exact: true }).selectOption("Gifting");
-  await form.getByLabel("Message", { exact: true }).fill("Too short");
-  await form.getByRole("button", { name: "Send message" }).click();
-  await expect(form.getByText("Check 2 answers below.")).toBeVisible();
-  await expect(form.getByRole("link", { name: "Enter an email address in the form name@example.com." })).toBeVisible();
-});
-
-test("a valid message shows the preview success state with a reference", async ({ page }) => {
-  await page.goto("/contact");
-  const form = page.getByRole("form", { name: "Send a message to the house" });
-  await expect(form.getByText("Preview — messages are not sent yet.")).toBeVisible();
-  await form.getByLabel("Name", { exact: true }).fill("Asha Rao");
-  await form.getByLabel("Email", { exact: true }).fill("asha@example.test");
-  await form.getByLabel("Country", { exact: true }).selectOption("United Kingdom");
-  await form.getByLabel("Topic", { exact: true }).selectOption("Appointment or private viewing");
-  await form.getByLabel("Message", { exact: true }).fill("I would like to see the Dhokra pieces by video call next week.");
-  await form.getByRole("button", { name: "Send message" }).click();
-
-  const done = page.getByRole("status").filter({ hasText: "Your message is written down." });
-  await expect(done).toBeVisible();
-  await expect(done).toBeFocused();
-  await expect(done.getByRole("heading", { name: "Thank you, Asha. Your message is written down." })).toBeVisible();
-  await expect(done.getByText("Preview — messages are not sent yet")).toBeVisible();
-  await expect(done.getByTestId("contact-reference")).toHaveText(/^CNT-\d{4}-\d{4}$/);
-
-  await done.getByRole("button", { name: "Write another message" }).click();
-  await expect(page.getByRole("form", { name: "Send a message to the house" })).toBeVisible();
+test("the enquiry section offers the house email instead of a form", async ({ page }) => {
+  await page.goto("/contact#enquiry");
+  const enquiry = page.locator("#enquiry");
+  await expect(enquiry.getByRole("link", { name: "astitva.india23@gmail.com" })).toHaveAttribute("href", "mailto:astitva.india23@gmail.com");
+  await expect(page.locator("form[aria-label='Send a message to the house']")).toHaveCount(0);
 });
 
 test("Contact Us is the active section in the header", async ({ page, isMobile }) => {
