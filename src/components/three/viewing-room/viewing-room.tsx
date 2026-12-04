@@ -15,7 +15,7 @@ import { Component, useCallback, useEffect, useRef, useState, useSyncExternalSto
 import { createPortal } from "react-dom";
 import { withBasePath } from "@/lib/asset";
 import type { RoomStop } from "./hang";
-import { usePrefersCalm, useRoomCapability } from "./room-capability";
+import { reprobeRoomCapability, usePrefersCalm, useRoomCapability } from "./room-capability";
 import type { ViewState } from "./room-scene";
 import "./viewing-room.css";
 
@@ -345,9 +345,17 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
   const threshold = (
     <div className="vr-launch">
       {capability === "none" ? (
-        <p className="vr-notice" role="status">
-          3D is not available in this browser, so the room is shown as a list.
-        </p>
+        <div className="vr-launch-row">
+          <p className="vr-notice" role="status">
+            3D is switched off in this browser right now, so the room is shown as a list. If the room paused
+            earlier, Chrome may have turned 3D off for this site: close every Chrome window, reopen it and come
+            back. Also check that &ldquo;Use graphics acceleration when available&rdquo; is on in Chrome&apos;s
+            Settings → System.
+          </p>
+          <button type="button" className="vr-btn vr-btn-ivory" onClick={() => reprobeRoomCapability()}>
+            Try 3D again
+          </button>
+        </div>
       ) : capability === "constrained" && !optedIn ? (
         <div className="vr-launch-row">
           <p className="vr-notice">To save data, the room is shown as a list first.</p>

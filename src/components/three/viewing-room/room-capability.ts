@@ -37,13 +37,25 @@ export function prefersCalm(): boolean {
 
 /* ----- hydration-safe hooks: "unknown" / calm on the server, the real answer after hydration ----- */
 
-const noopSubscribe = () => () => undefined;
 let detected: RoomCapability | undefined;
 /** Probed once per page load (it creates and loses a WebGL context), then cached. */
 const capabilitySnapshot = (): RoomCapability => (detected ??= detectRoomCapability());
 
+const capabilityListeners = new Set<() => void>();
+function subscribeCapability(listener: () => void): () => void {
+  capabilityListeners.add(listener);
+  return () => capabilityListeners.delete(listener);
+}
+
+/** Probes WebGL again (for example after the visitor restarts hardware acceleration) and updates every reader. */
+export function reprobeRoomCapability(): RoomCapability {
+  detected = detectRoomCapability();
+  capabilityListeners.forEach((l) => l());
+  return detected;
+}
+
 export function useRoomCapability(): RoomCapability | "unknown" {
-  return useSyncExternalStore(noopSubscribe, capabilitySnapshot, () => "unknown");
+  return useSyncExternalStore(subscribeCapability, capabilitySnapshot, () => "unknown");
 }
 
 function subscribeCalm(listener: () => void): () => void {
