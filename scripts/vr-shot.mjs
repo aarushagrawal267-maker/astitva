@@ -2,15 +2,17 @@ import { chromium } from "@playwright/test";
 const OUT = process.env.OUT ?? "/tmp/claude-0/-home-user-astitva/0b0a9122-2acd-5cd6-b743-ba52a603cce4/scratchpad/vr";
 const tag = process.env.TAG ?? "a";
 const only = process.env.ONLY ?? "dm";
+const BASE = process.env.BASE ?? "http://localhost:3655";
+const PATH = process.env.VRPATH ?? "/viewing-room";
 const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 for (const [name, vp] of [["d", { width: 1440, height: 900 }], ["m", { width: 390, height: 844 }]]) {
   if (!only.includes(name)) continue;
   const ctx = await browser.newContext({ viewport: vp, deviceScaleFactor: 1, isMobile: name === "m", hasTouch: name === "m" });
-  await ctx.addInitScript(() => { try { localStorage.setItem("astitva.consent", JSON.stringify({ v: 1, analytics: false })); } catch {} });
+  await ctx.addCookies([{ name: "astitva_consent", value: "v1.a0", url: BASE }]);
   const page = await ctx.newPage();
   page.on("console", (m) => { if (m.type() === "error") console.log(name, "console:", m.text().slice(0, 200)); });
   page.on("pageerror", (e) => console.log(name, "pageerror:", e.message));
-  await page.goto("http://localhost:3610/astitva/viewing-room/", { waitUntil: "networkidle" });
+  await page.goto(`${BASE}${PATH}`, { waitUntil: "networkidle", timeout: 120000 });
   // dismiss cookies
   const rej = page.getByRole("button", { name: /Reject non-essential/ });
   if (await rej.count()) await rej.first().click().catch(() => {});
@@ -21,7 +23,7 @@ for (const [name, vp] of [["d", { width: 1440, height: 900 }], ["m", { width: 39
   await page.waitForTimeout(800);
   await page.screenshot({ path: `${OUT}/${tag}-${name}-1-loading.png` });
   // wait for loading to finish
-  for (let i = 0; i < 60; i++) { if (!(await page.locator(".vr-progress").count())) break; await page.waitForTimeout(1000); }
+  for (let i = 0; i < 90; i++) { if ((await page.locator('.vr-stage[data-ready="yes"]').count())) break; await page.waitForTimeout(1000); }
   await page.waitForTimeout(3500);
   await page.screenshot({ path: `${OUT}/${tag}-${name}-2-room.png` });
   const stops = Number(process.env.STOPS ?? 8);

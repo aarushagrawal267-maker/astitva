@@ -24,6 +24,7 @@ export interface ModelViewerElement extends HTMLElement {
   updateHotspot(config: { name: string; position?: string; normal?: string }): void;
   queryHotspot(name: string): { canvasPosition: { x: number; y: number; z: number }; facingCamera: boolean } | null;
   getDimensions(): { x: number; y: number; z: number };
+  getBoundingBoxCenter(): { x: number; y: number; z: number };
 }
 
 /** Static configuration read by model-viewer before the first model loads. */

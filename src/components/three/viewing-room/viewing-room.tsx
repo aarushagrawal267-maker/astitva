@@ -5,10 +5,14 @@
  * Threshold "Enter" → Lamp-down → the room: guided stops, index rail, Previous / Next, Details panel,
  * See in daylight, Hide labels, keyboard (only while the room region has focus), aria-live, the once-per-
  * browser 12° invitation turn, and every fallback (no WebGL 2, constrained device, load failure, lost context).
+ *
+ * Chrome is a solid frame (§5B.8 "a solid frame, no glass"): a 64 px top bar on --wine-deep, the live
+ * scene in the free rectangle, the label rail below it and the Details panel beside it on --wine. No text
+ * ever sits on the moving scene. The stage is portalled to <body> so it covers the site header.
  */
 import dynamic from "next/dynamic";
-import { Component, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { DemoBadge } from "@/components/ui/demo-badge";
+import { Component, useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { withBasePath } from "@/lib/asset";
 import type { RoomStop } from "./hang";
 import { usePrefersCalm, useRoomCapability } from "./room-capability";
@@ -18,13 +22,16 @@ import "./viewing-room.css";
 const RoomScene = dynamic(() => import("./room-scene"), { ssr: false });
 
 const STEP = Math.PI / 12; // 15°
+const RAKE = (25 * Math.PI) / 180;
 const INVITE_KEY = "astitva.vr.invited";
+const THEME_ROOM = "#22101A";
 
 type Phase = "threshold" | "lampdown" | "room";
 
 const noopSubscribe = () => () => undefined;
 /** The page's own query string at load, for the ?piece= deep link; null on the server and while hydrating. */
 const searchSnapshot = () => window.location.search;
+const mountedSnapshot = () => true;
 
 class SceneBoundary extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
   override state = { failed: false };
@@ -43,6 +50,8 @@ export interface ViewingRoomProps {
   stops: RoomStop[];
   makers: { slug: string; label: string }[];
   totalMB: number;
+  /** The establishing still shown while the live room prepares (same view, server-rendered on the threshold). */
+  poster?: { wide: string; tall: string };
 }
 
 function storage(): Storage | null {
@@ -53,10 +62,31 @@ function storage(): Storage | null {
   }
 }
 
-export function ViewingRoom({ stops, makers, totalMB }: ViewingRoomProps) {
+/* ----- small line icons, 20 px, currentColor ----- */
+
+function Icon({ d, label }: { d: string; label?: string }) {
+  return (
+    <svg className="vr-icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden={label ? undefined : true} fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
+      <path d={d} />
+    </svg>
+  );
+}
+const ICON = {
+  turnLeft: "M7 6.5H4.5V4M4.8 6.3A6 6 0 1 1 4 10.5",
+  turnRight: "M13 6.5h2.5V4M15.2 6.3A6 6 0 1 0 16 10.5",
+  zoomIn: "M9 4.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zM12.3 12.3 16 16M9 7v4M7 9h4",
+  zoomOut: "M9 4.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zM12.3 12.3 16 16M7 9h4",
+  reset: "M4.5 10a5.5 5.5 0 1 0 1.6-3.9M4.5 4v2.6h2.6",
+  sun: "M10 6.8a3.2 3.2 0 1 1 0 6.4 3.2 3.2 0 0 1 0-6.4zM10 2.5v1.6M10 15.9v1.6M2.5 10h1.6M15.9 10h1.6M4.7 4.7l1.1 1.1M14.2 14.2l1.1 1.1M4.7 15.3l1.1-1.1M14.2 5.8l1.1-1.1",
+  prev: "M12 4.5 6.5 10l5.5 5.5",
+  next: "M8 4.5l5.5 5.5L8 15.5",
+};
+
+export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps) {
   const n = stops.length;
   const capability = useRoomCapability();
   const calm = usePrefersCalm();
+  const mounted = useSyncExternalStore(noopSubscribe, mountedSnapshot, () => false);
   const [optedIn, setOptedIn] = useState(false);
   const [phase, setPhase] = useState<Phase>("threshold");
   const [view, setView] = useState<ViewState>({ stop: 0, turn: 0, pitch: 0, zoom: 1, glance: 0, daylight: false });
@@ -69,10 +99,11 @@ export function ViewingRoom({ stops, makers, totalMB }: ViewingRoomProps) {
   const [announce, setAnnounce] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
   const [progress, setProgress] = useState({ active: true, progress: 0 });
+  const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
   const [contextLost, setContextLost] = useState(false);
   const [sceneKey, setSceneKey] = useState(0);
-  const [dissolve, setDissolve] = useState(false);
+  const [dissolve, setDissolve] = useState({ on: false, ms: 120 });
   const [copied, setCopied] = useState(false);
   const regionRef = useRef<HTMLDivElement>(null);
   const enterRef = useRef<HTMLButtonElement>(null);
@@ -108,9 +139,12 @@ export function ViewingRoom({ stops, makers, totalMB }: ViewingRoomProps) {
   const go = useCallback(
     (stop: number) => {
       const s = Math.max(0, Math.min(n + 1, stop));
-      if (calm) {
-        setDissolve(true);
-        window.setTimeout(() => setDissolve(false), 120);
+      // Calm: every move is a 120 ms dissolve. Jumps of three or more stops: a 400 ms dissolve (§5B.8).
+      const jump = Math.abs(s - view.stop) >= 3;
+      if (s !== view.stop && (calm || jump)) {
+        const ms = calm ? 120 : 400;
+        setDissolve({ on: true, ms });
+        window.setTimeout(() => setDissolve({ on: false, ms }), 40);
       }
       setView((v) => ({ ...v, stop: s, pitch: 0, zoom: 1, glance: 0 }));
       setStory(false);
@@ -130,7 +164,7 @@ export function ViewingRoom({ stops, makers, totalMB }: ViewingRoomProps) {
       url.searchParams.delete("turn");
       window.history.replaceState(window.history.state, "", url);
     },
-    [n, stops, calm],
+    [n, stops, calm, view.stop],
   );
 
   const turnBy = useCallback(
@@ -139,8 +173,9 @@ export function ViewingRoom({ stops, makers, totalMB }: ViewingRoomProps) {
         if (view.stop === 0) setView((v) => ({ ...v, glance: Math.max(-0.14, Math.min(0.14, v.glance + delta * 0.3)) }));
         return;
       }
-      if (stops[view.stop - 1]?.flat) return;
-      setTurns((ts) => ts.map((t, i) => (i === view.stop - 1 ? t + delta : t)));
+      const flat = stops[view.stop - 1]?.flat;
+      // flat works never turn: the same input rakes the lamp across them, within ±25°
+      setTurns((ts) => ts.map((t, i) => (i === view.stop - 1 ? (flat ? Math.max(-RAKE, Math.min(RAKE, t + delta * 0.6)) : t + delta) : t)));
     },
     [view.stop, n, stops],
   );
@@ -151,6 +186,7 @@ export function ViewingRoom({ stops, makers, totalMB }: ViewingRoomProps) {
     setView((v) => ({ ...v, pitch: 0, zoom: 1, glance: 0 }));
     if (current) setTurns((ts) => ts.map((t, i) => (i === view.stop - 1 ? 0 : t)));
   };
+  const toggleDaylight = () => setView((v) => ({ ...v, daylight: !v.daylight }));
 
   /* ----- first-visit invitation turn: 12°, once per browser, never under Calm ----- */
 
@@ -165,43 +201,43 @@ export function ViewingRoom({ stops, makers, totalMB }: ViewingRoomProps) {
     window.setTimeout(() => setTurns((ts) => ts.map((t, k) => (k === i ? t - deg12 : t))), 900);
   }, [calm, view.stop, n, stops]);
 
-  /* ----- enter / leave ----- */
+  /* ----- enter / leave: Lamp-down through flat --wine-deep (280 ms), then the room ----- */
 
   const enter = () => {
+    setReady(false);
     setPhase("lampdown");
     setAnnounce("Loading the Viewing Room");
-    window.setTimeout(() => setPhase("room"), calm ? 120 : 600);
+    window.setTimeout(() => setPhase("room"), calm ? 0 : 280);
   };
 
   useEffect(() => {
-    if (phase === "room") {
-      document.documentElement.style.overflow = "hidden";
-      regionRef.current?.focus();
-      return () => {
-        document.documentElement.style.overflow = "";
-      };
-    }
+    if (phase === "threshold") return;
+    const root = document.documentElement;
+    root.style.overflow = "hidden";
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    const before = meta?.content;
+    if (meta) meta.content = THEME_ROOM;
+    if (phase === "room") regionRef.current?.focus();
+    return () => {
+      root.style.overflow = "";
+      if (meta && before !== undefined) meta.content = before;
+    };
   }, [phase]);
 
   const close = () => {
     setPhase("threshold");
     setPanel(false);
-    const last = view.stop >= 1 && view.stop <= n ? stops[view.stop - 1] : undefined;
-    requestAnimationFrame(() => {
-      const target = last && visited ? document.getElementById(`sheet-${last.slug}`) : null;
-      if (target) {
-        target.focus();
-        target.scrollIntoView({ block: "center" });
-      } else enterRef.current?.focus();
-    });
+    setControlsOpen(false);
+    requestAnimationFrame(() => enterRef.current?.focus());
   };
 
   const toList = () => {
     setPhase("threshold");
+    setPanel(false);
     requestAnimationFrame(() => {
       const el = document.getElementById("room-sheet");
       el?.scrollIntoView({ behavior: calm ? "auto" : "smooth" });
-      el?.focus();
+      el?.focus({ preventScroll: true });
     });
   };
 
@@ -212,14 +248,17 @@ export function ViewingRoom({ stops, makers, totalMB }: ViewingRoomProps) {
     requestAnimationFrame(() => document.getElementById("room-sheet")?.scrollIntoView());
   }, []);
 
-  // a stuck load times out rather than spinning (no retry loop)
+  // a stuck load falls back rather than spinning (no retry loop)
   useEffect(() => {
-    if (phase !== "room") return;
-    const t = window.setTimeout(() => {
-      if (progress.active && progress.progress < 100) fail("The 3D room could not load on this device — here are the same pieces.");
-    }, 45000);
+    if (phase !== "room" || ready) return;
+    const t = window.setTimeout(() => fail("The 3D room could not load on this device — here are the same pieces."), 60000);
     return () => window.clearTimeout(t);
-  }, [phase, progress, fail]);
+  }, [phase, ready, fail]);
+
+  const onReady = useCallback(() => {
+    setReady(true);
+    setAnnounce("The room is ready. Choose a piece, then drag to turn it.");
+  }, []);
 
   /* ----- keyboard (only while the room region has focus, WCAG 2.1.4) ----- */
 
@@ -265,7 +304,7 @@ export function ViewingRoom({ stops, makers, totalMB }: ViewingRoomProps) {
     d.x = e.clientX;
     d.y = e.clientY;
     turnBy(dx * 0.008);
-    if (current) tiltBy(dy * 0.002);
+    if (current && !current.flat) tiltBy(dy * 0.002);
   };
   const onPointerUp = () => {
     drag.current = null;
@@ -286,22 +325,17 @@ export function ViewingRoom({ stops, makers, totalMB }: ViewingRoomProps) {
   };
 
   const canvasLabel = `The Viewing Room, 3D view of ${n} pieces`;
-  const overline = `The Haveli Alcove · ${n} pieces by ${makers.length} makers · late afternoon light`;
-  const loadedMB = Math.round(((totalMB * progress.progress) / 100) * 10) / 10;
-  const loading = progress.active && progress.progress < 100;
-
-  const notices = useMemo(() => {
-    if (capability === "none") return "3D is not available in this browser, so the room is shown as a list.";
-    return null;
-  }, [capability]);
+  const overline = `The Haveli Alcove · ${n} pieces by ${makers.length} makers`;
+  const loadedMB = Math.min(totalMB, Math.round(((totalMB * progress.progress) / 100) * 10) / 10);
+  const pad = (i: number) => String(i).padStart(2, "0");
 
   /* ----- threshold controls (rendered into the lamp-light band) ----- */
 
   const threshold = (
     <div className="vr-launch">
-      {notices ? (
+      {capability === "none" ? (
         <p className="vr-notice" role="status">
-          {notices}
+          3D is not available in this browser, so the room is shown as a list.
         </p>
       ) : capability === "constrained" && !optedIn ? (
         <div className="vr-launch-row">
@@ -313,7 +347,7 @@ export function ViewingRoom({ stops, makers, totalMB }: ViewingRoomProps) {
       ) : (
         <div className="vr-launch-row">
           <button ref={enterRef} type="button" className="vr-btn vr-btn-ivory" onClick={enter} disabled={capability === "unknown"} aria-describedby="vr-how">
-            {visited ? `Return to the Viewing Room, piece ${Math.max(1, view.stop)} of ${n}` : "Enter the room"}
+            {visited ? `Return to the Viewing Room, piece ${Math.max(1, Math.min(n, view.stop))} of ${n}` : "Enter the room"}
           </button>
           <a className="vr-link" href="#room-sheet">
             View as list
@@ -327,12 +361,12 @@ export function ViewingRoom({ stops, makers, totalMB }: ViewingRoomProps) {
       ) : null}
       {notice && phase === "threshold" ? <p className="vr-notice">{notice}</p> : null}
       <p id="vr-how" className="vr-how">
-        Choose a piece, then drag to turn it.
+        {totalMB} MB · Choose a piece, then drag to turn it.
       </p>
     </div>
   );
 
-  if (phase === "threshold") {
+  if (phase === "threshold" || !mounted) {
     return (
       <>
         {threshold}
@@ -343,271 +377,350 @@ export function ViewingRoom({ stops, makers, totalMB }: ViewingRoomProps) {
     );
   }
 
+  const seat = current ? current.anchor.seat : isClosing ? "The room, from the outer hall" : "Seen seated, from the outer hall";
+
+  const stage = (
+    <div
+      className="vr-stage"
+      data-light="lamp"
+      data-phase={phase}
+      data-ready={ready ? "yes" : "no"}
+      data-labels={labels ? "on" : "off"}
+      data-panel={(panel && current) || controlsOpen ? "open" : "closed"}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="vr-dialog-title"
+    >
+      <div className="vr-lampdown" aria-hidden="true" />
+
+      {/* top bar replaces the site header (§4.3.1): wordmark (not a link), title, List view, Controls, Hide labels, Close */}
+      <header className="vr-top">
+        <span className="vr-wordmark" aria-hidden="true">
+          ASTITVA
+        </span>
+        <p className="vr-title">
+          <span id="vr-dialog-title" className="vr-title-main">
+            The Viewing Room
+          </span>
+          <span className="vr-overline">{overline}</span>
+        </p>
+        <nav className="vr-top-actions" aria-label="Viewing Room">
+          <button type="button" className="vr-chip vr-chip-quiet" onClick={toList}>
+            View as list
+          </button>
+          <button type="button" className="vr-chip vr-chip-quiet vr-desk" aria-expanded={controlsOpen} onClick={() => { setControlsOpen((o) => !o); setPanel(false); }}>
+            Controls
+          </button>
+          <button type="button" className="vr-chip vr-chip-quiet vr-desk" aria-pressed={!labels} onClick={() => setLabels((l) => !l)}>
+            {labels ? "Hide labels" : "Show labels"}
+          </button>
+          <button type="button" className="vr-chip vr-chip-quiet vr-mobile" aria-expanded={moreOpen} onClick={() => setMoreOpen((o) => !o)}>
+            More
+          </button>
+          <button type="button" className="vr-chip vr-close" onClick={close}>
+            Close
+          </button>
+        </nav>
+        {moreOpen ? (
+          <div className="vr-more">
+            <button type="button" className="vr-chip" onClick={() => { setControlsOpen(true); setPanel(false); setMoreOpen(false); }}>
+              Controls
+            </button>
+            <button type="button" className="vr-chip" aria-pressed={!labels} onClick={() => setLabels((l) => !l)}>
+              {labels ? "Hide labels" : "Show labels"}
+            </button>
+          </div>
+        ) : null}
+      </header>
+
+      {/* the free rectangle: only the scene, never text */}
+      {/* A custom keyboard surface (arrows turn, +/- zoom, R resets): ARIA "application" is the right
+          role, but jsx-a11y does not count it as interactive, so these two checks are off for it alone. */}
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- role="application" (see above) */}
+      <div
+        ref={regionRef}
+        className="vr-region"
+        role="application"
+        aria-roledescription="3D room"
+        aria-label="The Viewing Room. Arrow keys turn the piece, plus and minus zoom, R resets."
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- role="application" (see above)
+        tabIndex={0}
+        onKeyDown={onKeyDown}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+      >
+        {poster ? (
+          <picture className="vr-still" aria-hidden="true">
+            <source media="(max-aspect-ratio: 1/1)" srcSet={poster.tall} />
+            <img src={poster.wide} alt="" decoding="async" />
+          </picture>
+        ) : null}
+        {phase === "room" && !contextLost ? (
+          <div className="vr-canvas">
+            <SceneBoundary key={sceneKey} onError={() => fail("The 3D room could not load on this device — here are the same pieces.")}>
+              <RoomScene
+                stops={stops}
+                view={view}
+                turns={turns}
+                calm={calm}
+                label={canvasLabel}
+                onSelect={go}
+                onArrive={onArrive}
+                onProgress={setProgress}
+                onContextLost={() => setContextLost(true)}
+                onReady={onReady}
+              />
+            </SceneBoundary>
+          </div>
+        ) : null}
+        {contextLost ? (
+          <div className="vr-lost">
+            <p>The room paused to save this device&apos;s memory.</p>
+            <div className="vr-launch-row">
+              <button type="button" className="vr-btn vr-btn-ivory" onClick={() => { setContextLost(false); setReady(false); setSceneKey((k) => k + 1); }}>
+                Restore the room
+              </button>
+              <button type="button" className="vr-chip" onClick={toList}>
+                Continue in list view
+              </button>
+            </div>
+          </div>
+        ) : null}
+        <div className="vr-dissolve" data-on={dissolve.on ? "on" : "off"} style={{ transitionDuration: dissolve.on ? "0ms" : `${dissolve.ms}ms` }} aria-hidden="true" />
+        {phase === "room" && !ready && !contextLost ? (
+          <div className="vr-progress" role="status">
+            <span className="vr-progress-text">{progress.progress < 92 ? `Preparing the room — ${loadedMB} of ${totalMB} MB` : "Setting the light"}</span>
+            <span className="vr-progress-track">
+              <span className="vr-progress-line" style={{ transform: `scaleX(${Math.max(0.04, progress.progress / 100)})` }} />
+            </span>
+          </div>
+        ) : null}
+      </div>
+
+      {/* label rail: caption and handling, then the index and the way on */}
+      <div className="vr-rail">
+        <div className="vr-caption" aria-hidden={!labels}>
+          <p className="vr-seat">{seat}</p>
+          {current ? (
+            <>
+              <h2 className="vr-cap-title">{current.title}</h2>
+              <p className="vr-cap-meta">
+                <span>by {current.makerLabel}</span>
+                <span aria-hidden="true"> · </span>
+                <span>{current.craftName}</span>
+                <span aria-hidden="true"> · </span>
+                <span className="vr-cap-h">H {current.heightCm} cm</span>
+              </p>
+              <p className="vr-cap-note">{view.daylight ? "Shown in daylight, close to true colour." : "Shown in lamp-light. See in daylight for true colour."}</p>
+            </>
+          ) : isClosing ? (
+            <>
+              <h2 className="vr-cap-title">You have seen the room</h2>
+              <p className="vr-cap-meta">
+                {makers.map((m, i) => (
+                  <span key={m.slug}>
+                    {i ? " · " : ""}
+                    <a href={withBasePath(`/artisans/${m.slug}`)}>{m.label}</a>
+                  </span>
+                ))}
+              </p>
+            </>
+          ) : (
+            <>
+              <h2 className="vr-cap-title">The room</h2>
+              <p className="vr-cap-meta">A carved teak chowki, a hand-cut jaali and a brass deepak · demonstration environment</p>
+            </>
+          )}
+        </div>
+
+        <div className="vr-tools" role="toolbar" aria-label="Handle the piece" data-on={current ? "yes" : "no"}>
+          {current ? (
+            <>
+              <button type="button" className="vr-tool" onClick={() => turnBy(-STEP)} aria-label={current.flat ? "Move the light left" : "Turn left"} title={current.flat ? "Move the light left" : "Turn left"}>
+                <Icon d={ICON.turnLeft} />
+              </button>
+              <button type="button" className="vr-tool" onClick={() => turnBy(STEP)} aria-label={current.flat ? "Move the light right" : "Turn right"} title={current.flat ? "Move the light right" : "Turn right"}>
+                <Icon d={ICON.turnRight} />
+              </button>
+              <button type="button" className="vr-tool" onClick={() => zoomBy(-0.1)} aria-label="Zoom in" title="Zoom in" disabled={view.zoom <= 0.6}>
+                <Icon d={ICON.zoomIn} />
+              </button>
+              <button type="button" className="vr-tool" onClick={() => zoomBy(0.1)} aria-label="Zoom out" title="Zoom out" disabled={view.zoom >= 1}>
+                <Icon d={ICON.zoomOut} />
+              </button>
+              <button type="button" className="vr-tool" onClick={reset} aria-label="Reset" title="Reset the view">
+                <Icon d={ICON.reset} />
+              </button>
+              <span className="vr-tool-sep" aria-hidden="true" />
+              <button type="button" className="vr-tool vr-tool-text" aria-pressed={view.daylight} onClick={toggleDaylight}>
+                <Icon d={ICON.sun} />
+                <span>See in daylight</span>
+              </button>
+            </>
+          ) : null}
+        </div>
+
+        <ol className="vr-index" aria-label="Pieces in the room">
+          {stops.map((s) => (
+            <li key={s.slug}>
+              <button
+                type="button"
+                className="vr-num"
+                aria-current={view.stop === s.index ? "true" : undefined}
+                aria-label={`Piece ${s.index} of ${n}: ${s.title}`}
+                title={s.title}
+                onClick={() => go(s.index)}
+              >
+                {pad(s.index)}
+              </button>
+            </li>
+          ))}
+        </ol>
+
+        <div className="vr-nav">
+          <button type="button" className="vr-chip vr-arrow" onClick={() => go(view.stop - 1)} disabled={view.stop === 0} aria-label="Previous">
+            <Icon d={ICON.prev} />
+            <span className="vr-arrow-label">Previous</span>
+          </button>
+          <span className="vr-count" aria-hidden="true">
+            {current ? `${pad(view.stop)} / ${pad(n)}` : isClosing ? "End" : "Room"}
+          </span>
+          <button type="button" className="vr-chip vr-arrow" onClick={() => go(view.stop + 1)} disabled={view.stop === n + 1} aria-label="Next">
+            <span className="vr-arrow-label">Next</span>
+            <Icon d={ICON.next} />
+          </button>
+          {current ? (
+            <button type="button" className="vr-btn vr-btn-ivory vr-details" aria-expanded={panel} aria-controls="vr-panel" onClick={() => { setPanel((p) => !p); setControlsOpen(false); }}>
+              Details
+            </button>
+          ) : isClosing ? (
+            <>
+              <button type="button" className="vr-chip" onClick={() => void copyLink()}>
+                {copied ? "Link copied" : "Copy link"}
+              </button>
+              <button type="button" className="vr-btn vr-btn-ivory" onClick={close}>
+                Close the room
+              </button>
+            </>
+          ) : (
+            <button type="button" className="vr-btn vr-btn-ivory vr-details" onClick={() => go(1)}>
+              Begin
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* information panel: non-modal aside on --wine, beside the scene (desktop) or under it (mobile) */}
+      {panel && current ? (
+        <aside id="vr-panel" className="vr-panel" aria-label={`About ${current.title}`}>
+          <div className="vr-panel-head">
+            <p className="vr-panel-label">
+              {pad(current.index)} · {current.anchor.place}
+            </p>
+            <button type="button" className="vr-panel-close" onClick={() => setPanel(false)} aria-label="Close details">
+              <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round">
+                <path d="M5 5l10 10M15 5 5 15" />
+              </svg>
+            </button>
+          </div>
+          <h2 className="vr-panel-title">{current.title}</h2>
+          <p className="vr-honesty">{current.model ? "Demonstration model — representative, not this exact piece" : "Demonstration photograph — no model of this piece yet"}</p>
+          <p className="vr-panel-maker">
+            by <a href={withBasePath(`/artisans/${current.makerSlug}`)}>{current.makerLabel}</a>
+          </p>
+          <p className="vr-panel-price">{current.priceLabel}</p>
+          <dl className="vr-facts">
+            <div>
+              <dt>Craft</dt>
+              <dd>
+                <a href={withBasePath(`/crafts/${current.craftSlug}`)}>{current.craftName}</a>
+                {current.region ? `, ${current.region}` : ""}
+              </dd>
+            </div>
+            <div>
+              <dt>Edition</dt>
+              <dd>{current.editionLabel}</dd>
+            </div>
+            <div>
+              <dt>Making time</dt>
+              <dd>{current.makingTime}</dd>
+            </div>
+            <div>
+              <dt>Dimensions</dt>
+              <dd>{current.dimensions}</dd>
+            </div>
+            <div>
+              <dt>In the room</dt>
+              <dd>
+                Shown on a {current.anchor.surface} {current.anchor.surfaceCm} cm high
+              </dd>
+            </div>
+          </dl>
+          {story ? <p className="vr-story">{current.story}</p> : null}
+          <div className="vr-panel-actions">
+            <a className="vr-btn vr-btn-ivory" href={withBasePath(`/piece/${current.slug}`)}>
+              View the piece
+            </a>
+            <button type="button" className="vr-textbtn" aria-expanded={story} onClick={() => setStory((s) => !s)}>
+              {story ? "Hide the story" : "Read the story"}
+            </button>
+            <button type="button" className="vr-textbtn" onClick={() => void copyLink(current.slug)}>
+              {copied ? "Link copied" : "Copy link to this piece"}
+            </button>
+          </div>
+        </aside>
+      ) : null}
+
+      {controlsOpen ? (
+        <aside className="vr-panel vr-controls" aria-label="Controls">
+          <div className="vr-panel-head">
+            <p className="vr-panel-label">Help</p>
+            <button type="button" className="vr-panel-close" onClick={() => setControlsOpen(false)} aria-label="Close controls">
+              <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round">
+                <path d="M5 5l10 10M15 5 5 15" />
+              </svg>
+            </button>
+          </div>
+          <h2 className="vr-panel-title">Controls</h2>
+          <dl className="vr-facts vr-keys">
+            <div><dt>Drag</dt><dd>Turn the piece; on a painting or textile, move the light</dd></div>
+            <div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Turn the piece by 15°</dd></div>
+            <div><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Tilt a little</dd></div>
+            <div><dt><kbd>+</kbd> <kbd>−</kbd></dt><dd>Zoom</dd></div>
+            <div><dt><kbd>R</kbd></dt><dd>Reset the view</dd></div>
+            <div><dt><kbd>Esc</kbd></dt><dd>Close a panel</dd></div>
+            <div><dt><kbd>Tab</kbd> <kbd>Enter</kbd></dt><dd>Move between pieces</dd></div>
+          </dl>
+          <p className="vr-small">Keys work while the room has focus. Motion follows your Viewing preferences; under Calm every move is a short fade.</p>
+          <h3 className="vr-sub">About this room</h3>
+          <p className="vr-small">
+            A demonstration room built in code while the commissioned artist&apos;s room is made: lime plaster over a sandstone dado, a carved
+            teak chowki, a hand-cut jaali and a brass deepak. It reproduces no real building.
+          </p>
+        </aside>
+      ) : null}
+
+      {notice ? (
+        <p className="vr-toast" role="status">
+          {notice}{" "}
+          <button type="button" className="vr-linkbtn" onClick={() => setNotice(null)}>
+            Dismiss
+          </button>
+        </p>
+      ) : null}
+
+      <p className="sr-only" aria-live="polite">
+        {announce}
+      </p>
+    </div>
+  );
+
   return (
     <>
       {threshold}
-      <div className="vr-stage" data-light="lamp" data-phase={phase} data-labels={labels ? "on" : "off"}>
-        <div className="vr-lampdown" aria-hidden="true" />
-        {phase === "room" ? (
-          <>
-            {/* top bar replaces the site header (§4.3.1) */}
-            <header className="vr-top">
-              <span className="vr-wordmark" aria-hidden="true">
-                ASTITVA
-              </span>
-              <p className="vr-title">
-                <span className="vr-overline">{overline}</span>
-                <span>The Viewing Room</span>
-              </p>
-              <nav className="vr-top-actions" aria-label="Viewing Room">
-                <button type="button" className="vr-chip" onClick={toList}>
-                  View as list
-                </button>
-                <button type="button" className="vr-chip vr-desk" aria-expanded={controlsOpen} onClick={() => setControlsOpen((o) => !o)}>
-                  Controls
-                </button>
-                <button type="button" className="vr-chip vr-desk" aria-pressed={!labels} onClick={() => setLabels((l) => !l)}>
-                  {labels ? "Hide labels" : "Show labels"}
-                </button>
-                <button type="button" className="vr-chip vr-mobile" aria-expanded={moreOpen} onClick={() => setMoreOpen((o) => !o)}>
-                  More
-                </button>
-                <button type="button" className="vr-chip vr-close" onClick={close}>
-                  Close
-                </button>
-              </nav>
-              {moreOpen ? (
-                <div className="vr-more">
-                  <button type="button" className="vr-chip" onClick={() => { setControlsOpen(true); setMoreOpen(false); }}>
-                    Controls
-                  </button>
-                  <button type="button" className="vr-chip" aria-pressed={!labels} onClick={() => setLabels((l) => !l)}>
-                    {labels ? "Hide labels" : "Show labels"}
-                  </button>
-                </div>
-              ) : null}
-            </header>
-
-            {/* A custom keyboard surface (arrows turn, +/- zoom, R resets): ARIA "application" is the right
-                role, but jsx-a11y does not count it as interactive, so these two checks are off for it alone. */}
-            {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- role="application" (see above) */}
-            <div
-              ref={regionRef}
-              className="vr-region"
-              role="application"
-              aria-roledescription="3D room"
-              aria-label="The Viewing Room. Arrow keys turn the piece, plus and minus zoom, R resets."
-              // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- role="application" (see above)
-              tabIndex={0}
-              onKeyDown={onKeyDown}
-              onPointerDown={onPointerDown}
-              onPointerMove={onPointerMove}
-              onPointerUp={onPointerUp}
-              onPointerCancel={onPointerUp}
-            >
-              {contextLost ? (
-                <div className="vr-lost">
-                  <p>The room paused to save this device&apos;s memory.</p>
-                  <div className="vr-launch-row">
-                    <button type="button" className="vr-btn vr-btn-ivory" onClick={() => { setContextLost(false); setSceneKey((k) => k + 1); }}>
-                      Restore the room
-                    </button>
-                    <button type="button" className="vr-chip" onClick={toList}>
-                      Continue in list view
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <SceneBoundary key={sceneKey} onError={() => fail("The 3D room could not load on this device — here are the same pieces.")}>
-                  <RoomScene
-                    stops={stops}
-                    view={view}
-                    turns={turns}
-                    calm={calm}
-                    label={canvasLabel}
-                    onSelect={go}
-                    onArrive={onArrive}
-                    onProgress={setProgress}
-                    onContextLost={() => setContextLost(true)}
-                    onReady={() => undefined}
-                  />
-                </SceneBoundary>
-              )}
-              <div className="vr-dissolve" data-on={dissolve ? "on" : "off"} aria-hidden="true" />
-            </div>
-
-            {loading ? (
-              <div className="vr-progress" role="status">
-                <span className="vr-progress-line" style={{ transform: `scaleX(${progress.progress / 100})` }} />
-                <span className="vr-progress-text">
-                  {progress.progress < 90 ? `Preparing the room · ${loadedMB} of ${totalMB} MB` : "Setting the light"}
-                </span>
-              </div>
-            ) : null}
-
-            {notice ? (
-              <p className="vr-toast" role="status">
-                {notice}{" "}
-                <button type="button" className="vr-linkbtn" onClick={() => setNotice(null)}>
-                  Dismiss
-                </button>
-              </p>
-            ) : null}
-
-            {/* handling bar + label rail */}
-            <div className="vr-bottom">
-              {current ? (
-                <div className="vr-handling" role="toolbar" aria-label="Handle the piece">
-                  <button type="button" className="vr-tool" onClick={() => turnBy(-STEP)}>Turn left</button>
-                  <button type="button" className="vr-tool" onClick={() => turnBy(STEP)}>Turn right</button>
-                  <button type="button" className="vr-tool" onClick={() => zoomBy(-0.1)}>Zoom in</button>
-                  <button type="button" className="vr-tool" onClick={() => zoomBy(0.1)}>Zoom out</button>
-                  <button type="button" className="vr-tool" onClick={reset}>Reset</button>
-                  <button type="button" className="vr-tool" aria-pressed={view.daylight} onClick={() => setView((v) => ({ ...v, daylight: !v.daylight }))}>
-                    See in daylight
-                  </button>
-                </div>
-              ) : null}
-
-              <div className="vr-rail">
-                <div className="vr-caption" aria-hidden={!labels}>
-                  {current ? (
-                    <>
-                      <p className="vr-cap-title">
-                        {current.title} <DemoBadge />
-                      </p>
-                      <p className="vr-cap-meta">
-                        by {current.makerLabel} · {current.craftName}
-                      </p>
-                    </>
-                  ) : isClosing ? (
-                    <>
-                      <p className="vr-cap-title">You have seen the room</p>
-                      <p className="vr-cap-meta">
-                        {makers.map((m, i) => (
-                          <span key={m.slug}>
-                            {i ? " · " : ""}
-                            <a href={withBasePath(`/artisans/${m.slug}`)}>{m.label}</a>
-                          </span>
-                        ))}
-                      </p>
-                    </>
-                  ) : (
-                    <>
-                      <p className="vr-cap-title">The room</p>
-                      <p className="vr-cap-meta">The Haveli Alcove · chowki in new oiled teak · demo environment</p>
-                    </>
-                  )}
-                </div>
-
-                <ol className="vr-index" aria-label="Pieces in the room">
-                  {stops.map((s) => (
-                    <li key={s.slug}>
-                      <button
-                        type="button"
-                        className="vr-num"
-                        aria-current={view.stop === s.index ? "true" : undefined}
-                        aria-label={`Piece ${s.index} of ${n}: ${s.title}`}
-                        onClick={() => go(s.index)}
-                      >
-                        {String(s.index).padStart(2, "0")}
-                      </button>
-                    </li>
-                  ))}
-                </ol>
-
-                <div className="vr-nav">
-                  <button type="button" className="vr-chip" onClick={() => go(view.stop - 1)} disabled={view.stop === 0}>
-                    Previous
-                  </button>
-                  <button type="button" className="vr-chip" onClick={() => go(view.stop + 1)} disabled={view.stop === n + 1}>
-                    Next
-                  </button>
-                  {current ? (
-                    <button type="button" className="vr-btn vr-btn-ivory vr-details" aria-expanded={panel} aria-controls="vr-panel" onClick={() => setPanel((p) => !p)}>
-                      Details
-                    </button>
-                  ) : isClosing ? (
-                    <>
-                      <button type="button" className="vr-chip" onClick={() => copyLink()}>
-                        {copied ? "Link copied" : "Copy link"}
-                      </button>
-                      <button type="button" className="vr-btn vr-btn-ivory" onClick={close}>
-                        Close
-                      </button>
-                    </>
-                  ) : null}
-                </div>
-              </div>
-            </div>
-
-            {/* information panel: non-modal aside on wine */}
-            {panel && current ? (
-              <aside id="vr-panel" className="vr-panel" aria-label={`About ${current.title}`}>
-                <button type="button" className="vr-panel-close vr-chip" onClick={() => setPanel(false)}>
-                  Close details
-                </button>
-                <p className="vr-honesty">{current.model ? "Demo model — representative, not this exact piece" : "Representative stand-in — no model of this piece yet"}</p>
-                <h2 className="vr-panel-title">
-                  {current.title} <DemoBadge />
-                </h2>
-                <p className="vr-panel-maker">
-                  by <a href={withBasePath(`/artisans/${current.makerSlug}`)}>{current.makerLabel}</a>
-                </p>
-                <dl className="vr-facts">
-                  <div><dt>Craft</dt><dd><a href={withBasePath(`/crafts/${current.craftSlug}`)}>{current.craftName}</a>{current.region ? `, ${current.region}` : ""}</dd></div>
-                  <div><dt>Edition</dt><dd>{current.editionLabel}</dd></div>
-                  <div><dt>Making time</dt><dd>{current.makingTime}</dd></div>
-                  <div><dt>Dimensions</dt><dd>{current.dimensions}</dd></div>
-                  <div><dt>Price</dt><dd>{current.priceLabel}</dd></div>
-                </dl>
-                <p className="vr-small">
-                  Shown on a {current.anchor.surface} {current.anchor.surfaceCm} cm high.
-                </p>
-                {story ? <p className="vr-story">{current.story}</p> : null}
-                <div className="vr-panel-actions">
-                  <a className="vr-btn vr-btn-ivory" href={withBasePath(`/piece/${current.slug}`)}>
-                    View the piece
-                  </a>
-                  <button type="button" className="vr-chip" aria-expanded={story} onClick={() => setStory((s) => !s)}>
-                    {story ? "Hide the story" : "Read the story"}
-                  </button>
-                  <button type="button" className="vr-chip" onClick={() => copyLink(current.slug)}>
-                    {copied ? "Link copied" : "Copy link to this piece"}
-                  </button>
-                </div>
-              </aside>
-            ) : null}
-
-            {controlsOpen ? (
-              <aside className="vr-panel vr-controls" aria-label="Controls">
-                <button type="button" className="vr-panel-close vr-chip" onClick={() => setControlsOpen(false)}>
-                  Close controls
-                </button>
-                <h2 className="vr-panel-title">Controls</h2>
-                <dl className="vr-facts">
-                  <div><dt>Drag</dt><dd>Turn the piece</dd></div>
-                  <div><dt>← →</dt><dd>Turn the piece by 15°</dd></div>
-                  <div><dt>↑ ↓</dt><dd>Tilt a little</dd></div>
-                  <div><dt>+ −</dt><dd>Zoom</dd></div>
-                  <div><dt>R</dt><dd>Reset the view</dd></div>
-                  <div><dt>Esc</dt><dd>Close a panel</dd></div>
-                  <div><dt>Tab, Enter</dt><dd>Move between pieces</dd></div>
-                </dl>
-                <p className="vr-small">Keys work while the room has focus. Motion follows your Viewing preferences; under Calm every move is a short fade.</p>
-                <h3 className="vr-sub">About this room</h3>
-                <p className="vr-small">
-                  A demonstration room built in code while the commissioned artist&apos;s room is made: lime plaster over a sandstone dado,
-                  teak, a hand-cut jaali and a brass lamp. It reproduces no real building.
-                </p>
-              </aside>
-            ) : null}
-          </>
-        ) : null}
-        <p className="sr-only" aria-live="polite">
-          {announce}
-        </p>
-      </div>
+      {createPortal(stage, document.body)}
     </>
   );
 }

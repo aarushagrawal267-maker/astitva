@@ -201,7 +201,7 @@ export function PieceGallery({ title, plates, model, spin, heightCm, widthCm, de
         {chapters.length > 0 ? (
           <div className="pc-chapters">
             {chapters.map((ch) => (
-              <section key={ch.title} aria-label={ch.title} className="pc-chapter">
+              <section key={ch.title} aria-label={ch.title} className="pc-chapter" data-wide={ch.items.length > 1 ? "" : undefined}>
                 <h3 className="pc-chapter__title type-label">{ch.title}</h3>
                 <ol className="pc-chapter__plates">
                   {ch.items.map(({ p, i }) => (

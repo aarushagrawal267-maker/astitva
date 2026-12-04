@@ -181,7 +181,8 @@
   background: var(--paper);
   color: var(--wine);
 }
-.control[aria-pressed="true"] {
+.control[aria-pressed="true"],
+.bar > .control[aria-pressed="true"] {
   background: var(--ink);
   color: var(--paper);
 }

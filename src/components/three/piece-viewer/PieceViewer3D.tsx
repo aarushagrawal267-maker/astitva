@@ -155,19 +155,20 @@ export function PieceViewer3D({ model, active = true, fallback, fallbackName = "
   const [dimPoints, setDimPoints] = useState<DimPoints | null>(null);
 
   const limits = orbitLimits(model.displayType, isSacred);
-  const framing = useMemo(
-    () =>
-      stageFraming({
-        pieceHeightM: model.piece.heightMm / 1000,
-        pieceRadiusM: Math.max(model.piece.widthMm, model.piece.depthMm) / 2000,
-        standTopM: model.stand?.topM ?? 0,
-        standDiameterM: model.stand?.diameterM ?? Math.max(model.piece.widthMm, model.piece.depthMm) / 1000,
-        aspect,
-        polarDeg: limits.defaultPolarDeg,
-        ...PIECE_STAGE_MARGINS,
-      }),
-    [model.piece.heightMm, model.piece.widthMm, model.piece.depthMm, model.stand?.topM, model.stand?.diameterM, aspect, limits.defaultPolarDeg],
-  );
+  /** The loaded file's own bounds (m): framing follows the real model, whatever the catalogue says. */
+  const [bounds, setBounds] = useState<{ h: number; r: number; baseY: number } | null>(null);
+  const framing = useMemo(() => {
+    const f = stageFraming({
+      pieceHeightM: bounds?.h ?? model.piece.heightMm / 1000,
+      pieceRadiusM: bounds?.r ?? Math.max(model.piece.widthMm, model.piece.depthMm) / 2000,
+      standTopM: bounds ? 0 : (model.stand?.topM ?? 0),
+      standDiameterM: bounds ? bounds.r * 2 : (model.stand?.diameterM ?? Math.max(model.piece.widthMm, model.piece.depthMm) / 1000),
+      aspect,
+      polarDeg: limits.defaultPolarDeg,
+      ...PIECE_STAGE_MARGINS,
+    });
+    return bounds ? { ...f, targetY: Math.round((f.targetY + bounds.baseY) * 10000) / 10000 } : f;
+  }, [bounds, model.piece.heightMm, model.piece.widthMm, model.piece.depthMm, model.stand?.topM, model.stand?.diameterM, aspect, limits.defaultPolarDeg]);
   const maxZoom = clampZoom(model.maxZoom ?? ZOOM.max);
   const sizeLabel = formatSize(model.fileSizeBytes);
 
@@ -309,9 +310,20 @@ export function PieceViewer3D({ model, active = true, fallback, fallbackName = "
       setProgress(p);
     };
     const onLoad = () => {
+      // Frame the model by its measured bounds (display GLBs with a stand keep the catalogue framing).
+      if (!model.stand) {
+        try {
+          const d = el.getDimensions();
+          const c = el.getBoundingBoxCenter();
+          if (d.y > 0) setBounds({ h: d.y, r: Math.max(d.x, d.z) / 2, baseY: c.y - d.y / 2 });
+        } catch {
+          /* keep the catalogue framing */
+        }
+      }
       // Dismiss the poster after load plus two animation frames, then fade ours out (§6.9.1).
       requestAnimationFrame(() =>
         requestAnimationFrame(() => {
+          el.jumpCameraToGoal();
           el.dismissPoster();
           applyYaw(yawRef.current);
           setPhase("live");
@@ -1029,7 +1041,7 @@ function dimensionOverlay(p: DimPoints, model: PieceModel3D): ReactNode {
         {line(p.base, p.peak, "h")}
         {line(p.left, p.right, "w")}
       </svg>
-      <span className={styles.dimensionLabel} style={{ left: p.peak.x + 8, top: (p.base.y + p.peak.y) / 2 - 10 }}>
+      <span className={styles.dimensionLabel} style={{ left: p.peak.x + 8, top: Math.min(p.base.y, p.peak.y) - 2 }}>
         {formatDimension("H", model.piece.heightMm)}
       </span>
       <span className={styles.dimensionLabel} style={{ left: (p.left.x + p.right.x) / 2 - 60, top: p.left.y + 10 }}>

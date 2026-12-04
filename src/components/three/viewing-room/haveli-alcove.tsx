@@ -688,7 +688,7 @@ function Toda({ m, scale = 1 }: { m: THREE.Material; scale?: number }) {
 }
 
 /** The brass deepak: a footed bowl with a static, never-flickering flame (§3.28). */
-function Deepak({ position, lit }: { position: [number, number, number]; lit: number }) {
+function Deepak({ position, mix }: { position: [number, number, number]; mix: Mix }) {
   const flame = useRef<THREE.Mesh>(null);
   const halo = useRef<THREE.Mesh>(null);
   const light = useRef<THREE.PointLight>(null);
@@ -726,6 +726,7 @@ function Deepak({ position, lit }: { position: [number, number, number]; lit: nu
     [],
   );
   useFrame(() => {
+    const lit = 1 - mix.current;
     if (flame.current) flame.current.visible = lit > 0.02;
     if (halo.current) (halo.current.material as THREE.MeshBasicMaterial).opacity = 0.85 * lit;
     if (light.current) light.current.intensity = 1.4 * lit;
@@ -749,7 +750,7 @@ function Deepak({ position, lit }: { position: [number, number, number]; lit: nu
 }
 
 /** A soft additive volume from the jaali along the sun: the light's path, not dust (§5A.3). */
-function SunShaft({ from, size, dir, length, strength }: { from: THREE.Vector3; size: [number, number]; dir: THREE.Vector3; length: number; strength: number }) {
+function SunShaft({ from, size, dir, length, mix }: { from: THREE.Vector3; size: [number, number]; dir: THREE.Vector3; length: number; mix: Mix }) {
   const mat = useMemo(
     () =>
       new THREE.ShaderMaterial({
@@ -767,7 +768,7 @@ function SunShaft({ from, size, dir, length, strength }: { from: THREE.Vector3; 
   useEffect(() => () => mat.dispose(), [mat]);
   useFrame(() => {
     const u = mat.uniforms["uStrength"];
-    if (u) u.value = strength;
+    if (u) u.value = 0.022 * (0.35 + (1 - mix.current) * 0.65);
   });
   const geo = useMemo(() => {
     // a slab swept from the jaali opening along the sun direction, built from crossed quads
@@ -803,11 +804,23 @@ function SunShaft({ from, size, dir, length, strength }: { from: THREE.Vector3; 
   return <mesh geometry={geo} material={mat} renderOrder={5} />;
 }
 
+/** An occupied niche gets its own small lamp-pool; an empty one stays unlit (§5B.8). */
+function NicheLamp({ x, mix }: { x: number; mix: Mix }) {
+  const ref = useRef<THREE.PointLight>(null);
+  useFrame(() => {
+    if (ref.current) ref.current.intensity = 0.6 * (0.35 + (1 - mix.current) * 0.65);
+  });
+  return <pointLight ref={ref} position={[x, 1.55, BACK + 0.5]} color="#ffbf80" intensity={0.6} distance={1.5} decay={2} />;
+}
+
 /* ================================================================ the room */
 
+type Mix = { current: number };
+
 export interface HaveliAlcoveProps {
-  /** 0 = lamp-light, 1 = "See in daylight" (the room drops, the diya goes out). */
-  daylight: number;
+  /** "See in daylight": the room drops and the diya goes out, over 600 ms (instant under Calm). */
+  daylight: boolean;
+  calm: boolean;
   /** Which anchors hold a piece; empty ones stay unlit. */
   occupied: Set<string>;
 }
@@ -819,7 +832,7 @@ const DWAR_W = 1.0;
 const DWAR_H = 2.2;
 const JAALI_SILL = 1.05;
 
-export function HaveliAlcove({ daylight, occupied }: HaveliAlcoveProps) {
+export function HaveliAlcove({ daylight, calm, occupied }: HaveliAlcoveProps) {
   const plasterBump = usePlasterBump();
   const sand = useSandstone();
   const floor = useFloor();
@@ -903,7 +916,8 @@ export function HaveliAlcove({ daylight, occupied }: HaveliAlcoveProps) {
     return new THREE.ShapeGeometry(s);
   }, []);
 
-  const lamp = 1 - daylight;
+  /** 0 = lamp-light, 1 = daylight; eased in the frame loop, never through React state. */
+  const mix = useRef<number>(daylight ? 1 : 0);
   const occupiedNiches = ["niche-left", "niche-right"].filter((k) => occupied.has(k));
 
   const sunTarget = useMemo(() => new THREE.Object3D(), []);
@@ -912,16 +926,20 @@ export function HaveliAlcove({ daylight, occupied }: HaveliAlcoveProps) {
   const hemi = useRef<THREE.HemisphereLight>(null);
   const wash = useRef<THREE.SpotLight>(null);
   const bounce = useRef<THREE.PointLight>(null);
-  const day = useRef<THREE.DirectionalLight>(null);
-  // light levels ease, so "See in daylight" reads as a crossfade (instant under Calm via `daylight`)
-  useFrame(() => {
+  const dayLight = useRef<THREE.DirectionalLight>(null);
+  // light levels ease, so "See in daylight" reads as a 600 ms crossfade (a cut under Calm)
+  useFrame((_, dt) => {
+    mix.current = calm ? (daylight ? 1 : 0) : THREE.MathUtils.damp(mix.current, daylight ? 1 : 0, 6, dt);
+    const lamp = 1 - mix.current;
+    const day = mix.current;
     if (sunRef.current) sunRef.current.intensity = 3.4 * (0.45 + lamp * 0.55);
-    if (hemi.current) hemi.current.intensity = 0.55 + daylight * 0.55;
+    if (hemi.current) hemi.current.intensity = 0.55 + day * 0.55;
     if (wash.current) wash.current.intensity = 5 * (0.3 + lamp * 0.7);
     if (bounce.current) bounce.current.intensity = 0.7 * (0.4 + lamp * 0.6);
-    if (day.current) day.current.intensity = daylight * 1.1;
+    if (dayLight.current) dayLight.current.intensity = day * 1.1;
   });
 
+  const shaftFrom = useMemo(() => new THREE.Vector3(-W / 2 + 0.2, JAALI_SILL + jaali.h / 2, JAALI_Z), [jaali]);
   const jaaliCentre = useMemo(() => new THREE.Vector3(-W / 2 - 0.05, JAALI_SILL + jaali.h / 2, JAALI_Z), [jaali]);
 
   return (
@@ -962,12 +980,12 @@ export function HaveliAlcove({ daylight, occupied }: HaveliAlcoveProps) {
       {/* the sun's pool bouncing back up off the floor */}
       <pointLight ref={bounce} position={[-0.6, 0.25, 0.7]} color="#ffb47a" intensity={0.7} distance={4.5} decay={1.5} />
       {/* daylight from the opening, only under "See in daylight" */}
-      <directionalLight ref={day} position={[0.5, 3, 7]} color="#fff8ee" intensity={0} />
+      <directionalLight ref={dayLight} position={[0.5, 3, 7]} color="#fff8ee" intensity={0} />
       {/* empty niches stay unlit; an occupied one gets its own small lamp-pool */}
       {occupiedNiches.map((k) => (
-        <pointLight key={k} position={[k === "niche-left" ? -2.35 : 2.35, 1.5, BACK + 0.45]} color="#ffbf80" intensity={0.5 * (0.4 + lamp * 0.6)} distance={1.4} decay={2} />
+        <NicheLamp key={k} x={k === "niche-left" ? -2.35 : 2.35} mix={mix} />
       ))}
-      <SunShaft from={new THREE.Vector3(-W / 2 + 0.2, JAALI_SILL + jaali.h / 2, JAALI_Z)} size={[jaali.w * 0.9, jaali.h * 0.9]} dir={SUN_DIR} length={3.2} strength={0.05 * (0.4 + lamp * 0.6)} />
+      <SunShaft from={shaftFrom} size={[jaali.w * 0.9, jaali.h * 0.9]} dir={SUN_DIR} length={3.2} mix={mix} />
 
       {/* ---------------- floor ---------------- */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} material={m.floor} receiveShadow>
@@ -1136,7 +1154,7 @@ export function HaveliAlcove({ daylight, occupied }: HaveliAlcoveProps) {
         <planeGeometry args={[2.4, 2.4]} />
         <meshBasicMaterial color="#ffe1ae" toneMapped={false} />
       </mesh>
-      <Deepak position={[-W / 2 + 0.1, JAALI_SILL, JAALI_Z + jaali.w / 2 + 0.06]} lit={lamp} />
+      <Deepak position={[-W / 2 + 0.1, JAALI_SILL, JAALI_Z + jaali.w / 2 + 0.06]} mix={mix} />
 
       {/* ---------------- furniture ---------------- */}
       <Chowki m={m} position={[0, 0, -0.55]} />
