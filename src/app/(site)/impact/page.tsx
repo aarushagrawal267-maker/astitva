@@ -1,27 +1,76 @@
 import type { Metadata } from "next";
-import { ABOUT_CRUMB, ImpactFigure } from "@/components/editorial";
-import { PageHeader, Section } from "@/components/system";
-import { Prose } from "@/components/ui";
+import { ABOUT_CRUMB, AboutNav, ImpactFigure, NextChapter } from "@/components/editorial";
+import { PageHeader, Section, SectionHeading, Split, TextLink } from "@/components/system";
+
 export const metadata: Metadata = { title: "Impact", description: "What reaches makers, reported only from real records." };
-// Frontend-only: no verified records exist yet, so every figure is null and renders its honest empty state.
-const figures: { label: string; value: number | null }[] = [
-  { label: "Makers paid", value: null },
-  { label: "Share of price paid to makers", value: null },
-  { label: "Pieces delivered with certificates", value: null },
-  { label: "Districts reached", value: null },
+
+/**
+ * Frontend-only: no verified records exist yet, so every figure is null and renders its honest empty
+ * state. `method` says which record each figure will be computed from.
+ */
+const figures: { label: string; value: number | null; method: string }[] = [
+  { label: "Makers paid", value: null, method: "From settled payouts, recorded against each commission." },
+  { label: "Share of price paid to makers", value: null, method: "From each piece’s cost sheet and the payouts recorded against it." },
+  { label: "Pieces delivered with certificates", value: null, method: "From delivered orders whose certificate has been issued." },
+  { label: "Districts reached", value: null, method: "From the district on each maker’s record." },
 ];
-export default function Page() {
+
+/** /impact: four figures (empty until records exist), then how each will be calculated. */
+export default function ImpactPage() {
   return (
     <>
-      <PageHeader breadcrumb={[ABOUT_CRUMB]} label="Impact" title="What reaches the makers" standfirst="We publish numbers only from real orders and payouts. Until those exist, this page says so." />
-      <Section aria-label="Figures">
-        <dl className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">{figures.map((f) => <ImpactFigure key={f.label} {...f} />)}</dl>
+      <PageHeader
+        breadcrumb={[ABOUT_CRUMB]}
+        label="Impact"
+        title="What reaches the makers"
+        standfirst="We publish numbers only from real orders and payouts. Until those exist, this page says so."
+      />
+      <AboutNav current="/impact" />
+
+      <Section aria-labelledby="impact-figures">
+        <div className="mb-10 flex flex-wrap items-baseline justify-between gap-x-12 gap-y-3">
+          <h2 id="impact-figures" className="type-h3 m-0 text-text">
+            The figures
+          </h2>
+          <p className="type-small m-0 max-w-[52ch] text-text-muted">Not yet published: each figure appears once real, verified records exist.</p>
+        </div>
+        <dl className="m-0 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+          {figures.map((f) => (
+            <ImpactFigure key={f.label} label={f.label} value={f.value} />
+          ))}
+        </dl>
       </Section>
-      <Section heading={{ title: "How figures will be calculated" }}>
-        <Prose>
-          <p>Each figure comes from settled payouts and delivered orders, reviewed before publication. Every piece page shows its own price breakdown.</p>
-        </Prose>
+
+      <Section tone="sandstone" aria-labelledby="impact-method">
+        <Split
+          aside={
+            <SectionHeading
+              id="impact-method"
+              title="How figures will be calculated"
+              intro="Each figure comes from settled payouts and delivered orders, reviewed before publication. Every piece page shows its own price breakdown."
+            />
+          }
+        >
+          <dl className="m-0 border-t border-line">
+            {figures.map((f) => (
+              <div key={f.label} className="grid gap-1 border-b border-line py-5 sm:grid-cols-[14rem_1fr] sm:gap-6">
+                <dt className="type-card-title text-text">{f.label}</dt>
+                <dd className="type-body m-0 text-text-muted">{f.method}</dd>
+              </div>
+            ))}
+          </dl>
+          <ul className="m-0 mt-8 flex list-none flex-wrap gap-x-10 gap-y-4 p-0">
+            <li>
+              <TextLink href="/house/model">How a price is built</TextLink>
+            </li>
+            <li>
+              <TextLink href="/house/charter">Read the Maker Charter</TextLink>
+            </li>
+          </ul>
+        </Split>
       </Section>
+
+      <NextChapter current="/impact" />
     </>
   );
 }

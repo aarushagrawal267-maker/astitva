@@ -39,6 +39,12 @@ export type CspOptions = {
   allowSameOriginFraming?: boolean;
 };
 
+/**
+ * FormSubmit (https://formsubmit.co) relays website form submissions to the house inbox
+ * (src/lib/forms/submit.ts): fetch() to its AJAX endpoint with JavaScript, a plain form post without.
+ */
+export const FORMSUBMIT_ORIGIN = "https://formsubmit.co";
+
 /** Cloudflare Turnstile (§17.2 bot protection). */
 export const TURNSTILE_ORIGIN = "https://challenges.cloudflare.com";
 
@@ -126,8 +132,9 @@ export function buildDocumentCsp(config: SecurityConfig, options: CspOptions): s
   add(d, "media-src", "'self'", "blob:", ...media);
 
   // fetch/XHR: own API, media CDN (GLB/KTX2/HDR, §20.2A), blob:/data: URLs created by three.js
-  // loaders and model-viewer, Sentry ingest, payment and Turnstile APIs.
+  // loaders and model-viewer, the form-to-email relay, Sentry ingest, payment and Turnstile APIs.
   add(d, "connect-src", "'self'", "blob:", "data:", ...media);
+  add(d, "connect-src", FORMSUBMIT_ORIGIN);
   if (config.sentryBrowser) add(d, "connect-src", config.sentryBrowser.ingestOrigin);
   if (config.turnstile) add(d, "connect-src", TURNSTILE_ORIGIN);
   if (config.razorpay) add(d, "connect-src", ...RAZORPAY.connect);
@@ -146,7 +153,8 @@ export function buildDocumentCsp(config: SecurityConfig, options: CspOptions): s
   add(d, "manifest-src", "'self'");
   add(d, "object-src", "'none'");
   add(d, "base-uri", "'none'");
-  add(d, "form-action", "'self'");
+  // Website forms post to FormSubmit when JavaScript is not running.
+  add(d, "form-action", "'self'", FORMSUBMIT_ORIGIN);
   if (config.razorpay) add(d, "form-action", ...RAZORPAY.formAction);
   add(d, "frame-ancestors", options.allowSameOriginFraming ? "'self'" : "'none'");
   if (config.isHttps) add(d, "upgrade-insecure-requests");

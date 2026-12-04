@@ -5,8 +5,19 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import {
+  FallbackFields,
+  SENDING_LABEL,
+  THANK_YOU,
+  fallbackFormProps,
+  readHoneypot,
+  useHydrated,
+  useReturnedFromFallback,
+} from "@/lib/forms/house-form";
+import { submitToHouse } from "@/lib/forms/submit";
 
 const EMAIL_KEY = "astitva.preview.email-preferences";
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const LETTERS = [
   { id: "journal", label: "Making journal updates", hint: "A note when your maker reaches a new stage. Recommended." },
@@ -22,22 +33,65 @@ function readPrefs(): Record<string, boolean> {
   }
 }
 
+type SaveState = { status: "idle" | "sending" | "done" } | { status: "failed"; error: string };
+
+/**
+ * Email preferences. Saves the choices in this browser and emails them to the house (with the address
+ * they apply to) through submitToHouse, so the house can update its mailing lists by hand.
+ */
 export function EmailPreferencesForm() {
-  const [saved, setSaved] = useState("");
+  const [state, setState] = useState<SaveState>({ status: "idle" });
+  const [emailError, setEmailError] = useState<string | undefined>();
   const [initial] = useState(() => (typeof window === "undefined" ? {} : readPrefs()));
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
+  const [returned] = useReturnedFromFallback("email-preferences");
+  const hydrated = useHydrated();
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (state.status === "sending") return;
     const data = new FormData(event.currentTarget);
+    const email = String(data.get("email") ?? "").trim();
+    if (!EMAIL_PATTERN.test(email)) {
+      setEmailError("Enter the email address these preferences are for, in the form name@example.com.");
+      return;
+    }
+    setEmailError(undefined);
     const prefs = Object.fromEntries(LETTERS.map((l) => [l.id, data.get(l.id) === "on"]));
     try {
       window.localStorage.setItem(EMAIL_KEY, JSON.stringify(prefs));
     } catch {
       /* ignore */
     }
-    setSaved("Preferences saved in this browser. Order and receipt emails are always sent.");
+    setState({ status: "sending" });
+    const fields: Record<string, string> = { email };
+    for (const l of LETTERS) fields[l.label] = prefs[l.id] ? "Yes" : "No";
+    const sent = await submitToHouse({
+      form: "email-preferences",
+      subject: `Email preferences — ${email}`,
+      fields,
+      replyTo: email,
+      honeypot: readHoneypot(data),
+    });
+    setState(sent.ok ? { status: "done" } : { status: "failed", error: sent.error });
   }
+
+  const sending = state.status === "sending";
+  const status =
+    state.status === "done" || returned
+      ? `${THANK_YOU} Your preferences take effect within two working days. Order and receipt emails are always sent.`
+      : "";
   return (
-    <form onSubmit={onSubmit} className="grid max-w-[40rem] gap-6" data-testid="email-preferences">
+    <form
+      {...fallbackFormProps}
+      noValidate={hydrated}
+      onSubmit={(e) => void onSubmit(e)}
+      className="grid max-w-[40rem] gap-6"
+      data-testid="email-preferences"
+    >
+      <FallbackFields form="email-preferences" subject="Email preferences" />
+      <Field label="Email" hint="The address these preferences apply to." error={emailError} required>
+        <Input name="email" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} required />
+      </Field>
       <fieldset className="grid gap-5">
         <legend className="type-h4 mb-4">What we may write to you about</legend>
         {LETTERS.map((l) => (
@@ -50,12 +104,17 @@ export function EmailPreferencesForm() {
           />
         ))}
       </fieldset>
-      <Button type="submit" className="justify-self-start">
+      <Button type="submit" className="justify-self-start" pending={sending} pendingLabel={SENDING_LABEL} disabled={sending}>
         Save preferences
       </Button>
       <p role="status" className="type-small text-success">
-        {saved}
+        {status}
       </p>
+      {state.status === "failed" ? (
+        <p role="alert" className="type-small text-error">
+          {state.error}
+        </p>
+      ) : null}
     </form>
   );
 }

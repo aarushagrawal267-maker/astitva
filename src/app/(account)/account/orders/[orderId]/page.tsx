@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { AccountPage, ACCOUNT_CRUMB } from "@/components/account/account-page";
 import { DEMO_ORDERS, formatDate, formatInr } from "@/components/account/demo-data";
 import { MakingJournal } from "@/components/account/making-journal";
-import { Section, TextLink } from "@/components/system";
+import { Plate, Section, TextLink } from "@/components/system";
 import { getCraft, getPiece } from "@/content";
 
 type Params = Promise<{ orderId: string }>;
@@ -25,52 +25,70 @@ export default async function OrderPage({ params }: { params: Params }) {
   if (!order) notFound();
   const piece = getPiece(order.pieceSlug);
   const craft = piece ? getCraft(piece.craftSlug) : null;
+  // Workshop photographs to come: the craft's render and the piece's detail renders stand in, in turn.
+  const photos = [craft?.image, ...(piece?.images.details ?? [])].filter((src): src is string =>
+    Boolean(src),
+  );
+  const facts: [string, string][] = [
+    ["Order", order.reference],
+    ["Ordered", formatDate(order.placedOn)],
+    ["Craft", order.craft],
+    ["Total", formatInr(order.total)],
+  ];
   return (
     <AccountPage
       breadcrumb={[ACCOUNT_CRUMB, { label: "Your pieces", href: "/account/orders" }]}
       title={order.pieceTitle}
-      standfirst={order.statusLine}
+      standfirst={`${order.statusLine}.`}
     >
       <Section contained={false} aria-label="Order">
-        <dl className="grid grid-cols-2 gap-6 border-t border-line pt-8 lg:grid-cols-4">
-          {[
-            ["Order", order.reference],
-            ["Ordered", formatDate(order.placedOn)],
-            ["Craft", order.craft],
-            ["Total", formatInr(order.total)],
-          ].map(([k, v]) => (
-            <div key={k}>
-              <dt className="type-label text-text-muted">{k}</dt>
-              <dd className="mt-1 type-body">{v}</dd>
+        <div className="grid gap-8 sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] sm:gap-10">
+          <div className="max-w-[13rem]">
+            <Plate
+              src={piece?.images.hero}
+              fallbackSrc={craft?.image}
+              alt={order.pieceTitle}
+              aspect="4:5"
+              demo
+            />
+          </div>
+          <div className="grid content-start gap-8">
+            <dl className="grid grid-cols-2 gap-x-6 gap-y-5 border-t border-line pt-6">
+              {facts.map(([k, v]) => (
+                <div key={k}>
+                  <dt className="type-label text-text-muted">{k}</dt>
+                  <dd className={k === "Total" ? "mt-1 type-numerals type-body" : "mt-1 type-body"}>{v}</dd>
+                </div>
+              ))}
+            </dl>
+            <div className="grid justify-items-start gap-3">
+              {order.certificateId ? (
+                <TextLink href={`/account/certificates/${order.certificateId}`}>
+                  View the certificate
+                </TextLink>
+              ) : null}
+              <TextLink href={`/piece/${order.pieceSlug}`}>See the piece</TextLink>
             </div>
-          ))}
-        </dl>
+          </div>
+        </div>
       </Section>
       <Section
         contained={false}
         aria-labelledby="journal-heading"
         heading={{
           id: "journal-heading",
+          label: "Kept by the workshop",
           title: "Making journal",
-          intro: `Kept by the workshop: ${order.maker} (${order.makerDistrict}).${order.estimate ? ` ${order.estimate}.` : ""}`,
+          intro: `Notes from ${order.makerName} in ${order.makerDistrict}, stage by stage.${order.estimate ? ` ${order.estimate}.` : ""}`,
         }}
       >
-        <MakingJournal
-          entries={order.journal}
-          plate={{ src: piece?.images.hero, fallbackSrc: craft?.image, alt: `${order.pieceTitle}, demonstration render` }}
-        />
+        <MakingJournal entries={order.journal} photos={photos} />
       </Section>
-      {order.certificateId ? (
-        <Section contained={false} aria-labelledby="cert-heading" heading={{ id: "cert-heading", title: "Certificate" }}>
-          <TextLink href={`/account/certificates/${order.certificateId}`}>View the certificate</TextLink>
-        </Section>
-      ) : null}
       <Section contained={false}>
-        <p className="type-small text-text-muted">
-          A question about it? Write to the house; your maker reads every note.
+        <p className="max-w-[52ch] type-body">
+          A question about the piece? Write to the house; your maker reads every note.
         </p>
-        <div className="mt-3 flex flex-wrap gap-x-8 gap-y-2">
-          <TextLink href={`/piece/${order.pieceSlug}`}>See the piece</TextLink>
+        <div className="mt-4">
           <TextLink href="/contact">Write to the house</TextLink>
         </div>
       </Section>

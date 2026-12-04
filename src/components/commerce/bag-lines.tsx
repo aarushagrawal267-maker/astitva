@@ -1,53 +1,74 @@
 "use client";
 
 import NextLink from "next/link";
-import { getCraft, getPiece } from "@/content";
 import { Plate } from "@/components/system/plate";
-import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
+import { lineMeta } from "./piece-meta";
 import { removeFromBag, setQty, type BagLine } from "./bag-store";
 import { formatInr } from "./format";
+import "./commerce.css";
 
-/** One plate per line (1:1 thumbnail): the piece's hero, or its craft's render, so it is never empty. */
-function LinePlate({ slug, title }: { slug: string; title: string }) {
-  const piece = getPiece(slug);
-  const craft = piece ? getCraft(piece.craftSlug) : null;
-  return <Plate src={piece?.images.hero} fallbackSrc={craft?.image} alt={title} aspect="1:1" />;
-}
-
-export function BagLines({ lines }: { lines: BagLine[] }) {
+/**
+ * The pieces in the bag, as a ruled ledger: a 4:5 plate (the piece's hero, or its craft's render so it
+ * is never empty), the title, craft · region, edition and lead time, then quantity and Remove. A
+ * one-of-a-kind piece has no quantity control: there is only one.
+ */
+export function BagLines({ lines, variant = "page" }: { lines: BagLine[]; variant?: "page" | "drawer" }) {
   return (
-    <ul className="border-t border-line">
-      {lines.map((l) => (
-        <li key={l.slug} className="grid grid-cols-[5rem_minmax(0,1fr)] gap-x-5 gap-y-3 border-b border-line py-6">
-          <div className="row-span-2">
-            <LinePlate slug={l.slug} title={l.title} />
-          </div>
-          <div className="min-w-0">
-            <p className="type-card-title text-ink">
-              <NextLink href={`/piece/${l.slug}`} prefetch={false} className="no-underline">
-                {l.title}
-              </NextLink>
-            </p>
-            <p className="type-small text-teak">{formatInr(l.priceMinor)} each</p>
-          </div>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-            <div className="w-24">
-              <Select value={l.qty} onChange={(e) => setQty(l.slug, Number(e.target.value))} aria-label={`Quantity for ${l.title}`}>
-                {[1, 2, 3, 4, 5].map((n) => (
-                  <option key={n} value={n}>
-                    {n}
-                  </option>
-                ))}
-              </Select>
+    <ul className="cm-lines" data-variant={variant}>
+      {lines.map((l) => {
+        const meta = lineMeta(l.slug);
+        const qtyId = `qty-${variant}-${l.slug}`;
+        return (
+          <li key={l.slug} className="cm-line">
+            <NextLink href={`/piece/${l.slug}`} prefetch={false} tabIndex={-1} aria-hidden="true">
+              <Plate src={meta.image} fallbackSrc={meta.fallback} alt="" aspect="4:5" />
+            </NextLink>
+            <div className="cm-line__body">
+              <div className="cm-line__head">
+                <div className="min-w-0">
+                  <p className="cm-line__title type-card-title m-0 text-ink">
+                    <NextLink href={`/piece/${l.slug}`} prefetch={false}>
+                      {l.title}
+                    </NextLink>
+                  </p>
+                  <p className="cm-line__meta type-small text-text-muted">{meta.craft}</p>
+                  {variant === "page" ? (
+                    <p className="cm-line__meta type-small text-text-muted">
+                      {meta.edition} · {meta.lead}
+                    </p>
+                  ) : null}
+                </div>
+                <span className="cm-line__amount type-body">{formatInr(l.priceMinor * l.qty)}</span>
+              </div>
+              <div className="cm-line__controls">
+                {l.maxQty > 1 ? (
+                  <div className="cm-qty">
+                    <label htmlFor={qtyId} className="type-small text-text-muted">
+                      Quantity
+                    </label>
+                    <Select id={qtyId} value={l.qty} onChange={(e) => setQty(l.slug, Number(e.target.value))}>
+                      {Array.from({ length: l.maxQty }, (_, i) => i + 1).map((n) => (
+                        <option key={n} value={n}>
+                          {n}
+                        </option>
+                      ))}
+                    </Select>
+                  </div>
+                ) : (
+                  <span className="type-small text-text-muted">One of a kind · quantity 1</span>
+                )}
+                {l.qty > 1 ? (
+                  <span className="type-small text-text-muted tabular-nums">{formatInr(l.priceMinor)} each</span>
+                ) : null}
+                <button type="button" className="btn btn-text cm-line__remove type-small" onClick={() => removeFromBag(l.slug)}>
+                  Remove<span className="sr-only"> {l.title}</span>
+                </button>
+              </div>
             </div>
-            <span className="type-numerals tabular-nums">{formatInr(l.priceMinor * l.qty)}</span>
-            <Button variant="secondary" className="ms-auto" onClick={() => removeFromBag(l.slug)}>
-              Remove<span className="sr-only"> {l.title}</span>
-            </Button>
-          </div>
-        </li>
-      ))}
+          </li>
+        );
+      })}
     </ul>
   );
 }

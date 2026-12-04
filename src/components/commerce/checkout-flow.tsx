@@ -1,213 +1,448 @@
 "use client";
 
-import NextLink from "next/link";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode, type Ref } from "react";
 import { TextLink } from "@/components/system/text-link";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Field } from "@/components/ui/field";
+import { ChevronDownIcon } from "@/components/ui/icons";
 import { Input } from "@/components/ui/input";
-import { cn } from "@/lib/cn";
+import { submitToHouse } from "@/lib/forms/submit";
 import { clearBag, useBag, type BagLine } from "./bag-store";
+import { addressLines, CommissionLetter, type CheckoutDetails, type PlacedCommission } from "./commission-letter";
+import { newCommissionRef, saveCommission } from "./commission-store";
+import { EmptyBag } from "./empty-bag";
 import { formatInr } from "./format";
+import { Assurances, SummaryLines, SummarySheet, SummaryTotals } from "./order-summary";
+import { DELIVERY, type DeliveryKey } from "./piece-meta";
 import { TestModeBanner } from "./test-mode-banner";
+import "./commerce.css";
 
-const STEPS = ["Details", "Delivery", "Review", "Pay"] as const;
-type Details = { email: string; name: string; phone: string; line1: string; city: string; state: string; pin: string };
-const SHIPPING = {
-  standard: { label: "Insured standard (7–10 days)", minor: 0 },
-  express: { label: "Insured express (3–5 days)", minor: 150_000 },
-} as const;
-type ShipKey = keyof typeof SHIPPING;
-type Placed = { ref: string; lines: BagLine[]; totalMinor: number; details: Details; ship: ShipKey };
+const STEPS = ["Details", "Delivery", "Review", "Payment"] as const;
+type Errors = Partial<Record<keyof CheckoutDetails | "terms", string>>;
 
-function DetailField({ label, name, value, onChange, type = "text", autoComplete, pattern }: {
-  label: string; name: keyof Details; value: string; onChange: (n: keyof Details, v: string) => void;
-  type?: string; autoComplete?: string; pattern?: string;
-}) {
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const PHONE = /^\+?[\d\s()-]{8,}$/;
+const PIN = /^[1-9]\d{5}$/;
+
+function validate(step: number, d: CheckoutDetails, agreed: boolean): Errors {
+  const e: Errors = {};
+  if (step === 0) {
+    if (!d.email.trim()) e.email = "Enter your email address.";
+    else if (!EMAIL.test(d.email.trim())) e.email = "Enter an email address in the form name@example.com.";
+    if (!d.name.trim()) e.name = "Enter your full name.";
+    if (!d.phone.trim()) e.phone = "Enter a phone number for the courier.";
+    else if (!PHONE.test(d.phone.trim())) e.phone = "Enter a phone number with country code, for example +91 98200 00000.";
+  }
+  if (step === 1) {
+    if (!d.line1.trim()) e.line1 = "Enter the house or flat number and street.";
+    if (!d.city.trim()) e.city = "Enter the city.";
+    if (!d.state.trim()) e.state = "Enter the state.";
+    if (!PIN.test(d.pin.trim())) e.pin = "Enter the six-digit PIN code.";
+  }
+  if (step === 3 && !agreed) e.terms = "Confirm that you have read the terms of sale.";
+  return e;
+}
+
+/** Steps 1–4 under the page header. Completed steps can be revisited; later steps cannot be skipped to. */
+function Steps({ step, onGo }: { step: number; onGo: (n: number) => void }) {
   return (
-    <Field label={label} required>
-      <Input name={name} type={type} autoComplete={autoComplete} pattern={pattern} value={value} onChange={(e) => onChange(name, e.target.value)} />
-    </Field>
+    <nav aria-label="Checkout progress">
+      <p className="type-small mb-3 text-text-muted sm:sr-only">
+        Step {step + 1} of {STEPS.length} · {STEPS[step]}
+      </p>
+      <ol className="cm-steps">
+        {STEPS.map((s, i) => {
+          const state = i < step ? "done" : i === step ? "current" : "next";
+          const inner = (
+            <>
+              <span className="cm-steps__num type-label">{String(i + 1).padStart(2, "0")}</span>
+              <span className="cm-steps__name type-small">{s}</span>
+            </>
+          );
+          return (
+            <li key={s} data-state={state} aria-current={i === step ? "step" : undefined}>
+              {state === "done" ? (
+                <button type="button" onClick={() => onGo(i)} aria-label={`${s}, completed. Return to this step`}>
+                  {inner}
+                </button>
+              ) : (
+                <span aria-label={state === "next" ? `${s}, not yet` : s}>{inner}</span>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
   );
 }
 
-/** The four steps, directly under the page header. */
-function Steps({ step }: { step: number }) {
+function PaneHead({ title, intro, headingRef }: { title: string; intro?: ReactNode; headingRef: Ref<HTMLHeadingElement> }) {
   return (
-    <ol className="flex flex-wrap gap-x-8 gap-y-2 border-b border-line pb-4 type-small" aria-label="Checkout steps">
-      {STEPS.map((s, i) => (
-        <li
-          key={s}
-          aria-current={i === step ? "step" : undefined}
-          className={cn(i === step ? "text-ink underline decoration-wine decoration-1 underline-offset-8" : "text-teak")}
-        >
-          <span className="tabular-nums">{i + 1}.</span> {s}
-        </li>
-      ))}
-    </ol>
-  );
-}
-
-function Actions({ onBack, children }: { onBack?: () => void; children: ReactNode }) {
-  return (
-    <div className="flex flex-wrap items-center gap-4 pt-2">
-      {onBack ? (
-        <Button variant="secondary" onClick={onBack}>
-          Back
-        </Button>
-      ) : null}
-      {children}
+    <div className="cm-pane__head">
+      <h2 ref={headingRef} tabIndex={-1} className="type-h3 m-0 text-ink outline-none">
+        {title}
+      </h2>
+      {intro ? <p className="type-body m-0 text-text-muted">{intro}</p> : null}
     </div>
   );
+}
+
+function Actions({ onBack, backLabel = "Back", children }: { onBack?: () => void; backLabel?: string; children: ReactNode }) {
+  return (
+    <div className="cm-actions">
+      {children}
+      {onBack ? (
+        <Button variant="text" onClick={onBack}>
+          {backLabel}
+        </Button>
+      ) : null}
+    </div>
+  );
+}
+
+/** The emailed commission request: customer, delivery, pieces and totals. Never payment or card data. */
+function commissionEmail(ref: string, d: CheckoutDetails, lines: BagLine[], subtotalMinor: number, ship: DeliveryKey) {
+  const delivery = DELIVERY[ship];
+  const count = lines.reduce((n, l) => n + l.qty, 0);
+  return {
+    form: "commission-request" as const,
+    subject: `Commission request ${ref} · ${d.name.trim()}`,
+    replyTo: d.email.trim(),
+    fields: {
+      Reference: ref,
+      Name: d.name,
+      Email: d.email,
+      Phone: d.phone,
+      "Delivery address": addressLines(d).join("\n"),
+      "Postal code": d.pin,
+      "Delivery method": `${delivery.label} (${delivery.detail})`,
+      "Delivery charge": delivery.minor ? formatInr(delivery.minor) : "Complimentary",
+      Pieces: lines
+        .map((l) => `${l.title} (${l.slug}) × ${l.qty} at ${formatInr(l.priceMinor)} each = ${formatInr(l.priceMinor * l.qty)}`)
+        .join("\n"),
+      "Number of pieces": count,
+      Subtotal: formatInr(subtotalMinor),
+      "Total (incl. GST)": formatInr(subtotalMinor + delivery.minor),
+      Mode: "Test mode — no payment was taken",
+    },
+  };
 }
 
 export function CheckoutFlow() {
   const bag = useBag();
   const [step, setStep] = useState(0);
-  const [d, setD] = useState<Details>({ email: "", name: "", phone: "", line1: "", city: "", state: "", pin: "" });
-  const [ship, setShip] = useState<ShipKey>("standard");
-  const [placed, setPlaced] = useState<Placed | null>(null);
-  const [paying, setPaying] = useState(false);
-  const set = (n: keyof Details, v: string) => setD((p) => ({ ...p, [n]: v }));
-  const total = bag.subtotalMinor + SHIPPING[ship].minor;
+  const [d, setD] = useState<CheckoutDetails>({ email: "", name: "", phone: "", line1: "", line2: "", city: "", state: "", pin: "" });
+  const [ship, setShip] = useState<DeliveryKey>("standard");
+  const [agreed, setAgreed] = useState(false);
+  const [errors, setErrors] = useState<Errors>({});
+  const [placed, setPlaced] = useState<PlacedCommission | null>(null);
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const errorBox = useRef<HTMLDivElement>(null);
+  const moved = useRef(false);
+
+  // After a step change (not on first render), move focus to the new step's heading.
+  useEffect(() => {
+    if (!moved.current) return;
+    heading.current?.focus({ preventScroll: true });
+    heading.current?.closest(".cm-checkout")?.scrollIntoView({ block: "start" });
+  }, [step]);
 
   if (placed) return <CommissionLetter order={placed} />;
-  if (!bag.lines.length)
-    return (
-      <div className="grid max-w-md gap-3">
-        <h2 className="type-h3 text-ink">There is nothing to check out yet</h2>
-        <p className="type-body text-text-muted">Your bag is empty.</p>
-        <Button asChild variant="primary" className="mt-5 justify-self-start">
-          <NextLink href="/collections" prefetch={false}>
-            Return to the collection
-          </NextLink>
-        </Button>
-      </div>
-    );
+  if (!bag.lines.length) return <EmptyBag title="There is nothing to check out yet" />;
 
-  const next = (e: FormEvent) => { e.preventDefault(); setStep((s) => s + 1); };
-  const pay = (e: FormEvent) => {
-    e.preventDefault();
-    setPaying(true);
-    window.setTimeout(() => {
-      const ref = `AST-${Date.now().toString(36).toUpperCase().slice(-6)}`;
-      setPlaced({ ref, lines: bag.lines, totalMinor: total, details: d, ship });
-      clearBag();
-    }, 600);
+  const delivery = DELIVERY[ship];
+  const total = bag.subtotalMinor + delivery.minor;
+
+  const set = (n: keyof CheckoutDetails, v: string) => {
+    setD((p) => ({ ...p, [n]: v }));
+    if (errors[n]) setErrors((p) => ({ ...p, [n]: undefined }));
   };
 
+  const go = (n: number) => {
+    moved.current = true;
+    setErrors({});
+    setSendError(null);
+    setStep(n);
+  };
+
+  const check = (): boolean => {
+    const found = validate(step, d, agreed);
+    setErrors(found);
+    const first = Object.keys(found)[0];
+    if (first) {
+      document.getElementById(`co-${first}`)?.focus();
+      return false;
+    }
+    return true;
+  };
+
+  const next = (e: FormEvent) => {
+    e.preventDefault();
+    if (check()) go(step + 1);
+  };
+
+  const place = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!check() || sending) return;
+    setSending(true);
+    setSendError(null);
+    const ref = newCommissionRef();
+    const lines = bag.lines;
+    const subtotalMinor = bag.subtotalMinor;
+    const result = await submitToHouse(commissionEmail(ref, d, lines, subtotalMinor, ship));
+    if (!result.ok) {
+      setSending(false);
+      setSendError(result.error);
+      requestAnimationFrame(() => errorBox.current?.focus());
+      return;
+    }
+    const placedAt = new Date().toISOString();
+    saveCommission({ ref, placedAt, pieces: lines.map((l) => ({ slug: l.slug, title: l.title, qty: l.qty })), totalMinor: subtotalMinor + DELIVERY[ship].minor });
+    setPlaced({ ref, placedAt, lines, subtotalMinor, ship, details: d });
+    clearBag();
+  };
+
+  const field = (name: keyof CheckoutDetails, label: string, props: { type?: string; autoComplete?: string; inputMode?: "numeric" | "tel" | "email"; hint?: string; optional?: boolean; className?: string } = {}) => (
+    <Field
+      id={`co-${name}`}
+      label={label}
+      required={!props.optional}
+      optional={props.optional ?? false}
+      error={errors[name]}
+      {...(props.hint ? { hint: props.hint } : {})}
+      {...(props.className ? { className: props.className } : {})}
+    >
+      <Input
+        name={name}
+        type={props.type ?? "text"}
+        autoComplete={props.autoComplete}
+        inputMode={props.inputMode}
+        value={d[name]}
+        onChange={(e) => set(name, e.target.value)}
+      />
+    </Field>
+  );
+
+  const summaryBody = (
+    <>
+      <SummaryLines lines={bag.lines} />
+      <SummaryTotals subtotalMinor={bag.subtotalMinor} count={bag.count} delivery={step >= 1 ? delivery : "Chosen next"} />
+    </>
+  );
+
   return (
-    <div className="grid gap-10">
-      <Steps step={step} />
-      <div className="grid gap-12 lg:grid-cols-12 lg:gap-x-gutter">
-        <div className="lg:col-span-7">
-          <h2 className="type-h3 mb-6 text-ink">{STEPS[step]}</h2>
+    <div className="cm-checkout">
+      <Steps step={step} onGo={go} />
+      <div className="cm-layout">
+        <div className="cm-layout__main">
+          <details className="cm-disclosure">
+            <summary>
+              <span className="type-body text-ink">Order summary</span>
+              <span className="flex items-center gap-3">
+                <span className="type-body tabular-nums text-ink">{formatInr(step >= 1 ? total : bag.subtotalMinor)}</span>
+                <ChevronDownIcon aria-hidden="true" />
+              </span>
+            </summary>
+            <div className="cm-disclosure__body grid gap-4">
+              {summaryBody}
+              <TestModeBanner />
+            </div>
+          </details>
+
           {step === 0 && (
-            <form onSubmit={next} className="grid gap-5">
-              <p className="type-small text-text-muted">
-                Checking out as a guest.{" "}
-                <TextLink href="/login?next=/checkout" plain>
-                  Sign in
-                </TextLink>{" "}
-                to use a saved address.
-              </p>
-              <DetailField label="Email" name="email" type="email" autoComplete="email" value={d.email} onChange={set} />
-              <DetailField label="Full name" name="name" autoComplete="name" value={d.name} onChange={set} />
-              <DetailField label="Phone" name="phone" type="tel" autoComplete="tel" value={d.phone} onChange={set} />
+            <form noValidate onSubmit={next} className="cm-pane">
+              <PaneHead
+                headingRef={heading}
+                title="Your details"
+                intro={
+                  <>
+                    Checking out as a guest.{" "}
+                    <TextLink href="/login?next=/checkout" plain>
+                      Sign in
+                    </TextLink>{" "}
+                    to use a saved address.
+                  </>
+                }
+              />
+              {field("email", "Email", { type: "email", autoComplete: "email", inputMode: "email", hint: "Your Commission Letter and every update are sent here." })}
+              <div className="cm-pair">
+                {field("name", "Full name", { autoComplete: "name" })}
+                {field("phone", "Phone", { type: "tel", autoComplete: "tel", inputMode: "tel", hint: "With country code. For the courier only." })}
+              </div>
               <Actions>
-                <Button type="submit" variant="primary">Continue to delivery</Button>
+                <Button type="submit" variant="primary" size="tall">
+                  Continue to delivery
+                </Button>
+                <TextLink href="/bag">Return to your bag</TextLink>
               </Actions>
             </form>
           )}
+
           {step === 1 && (
-            <form onSubmit={next} className="grid gap-5">
-              <DetailField label="Address" name="line1" autoComplete="address-line1" value={d.line1} onChange={set} />
-              <div className="grid gap-5 sm:grid-cols-3">
-                <DetailField label="City" name="city" autoComplete="address-level2" value={d.city} onChange={set} />
-                <DetailField label="State" name="state" autoComplete="address-level1" value={d.state} onChange={set} />
-                <DetailField label="PIN code" name="pin" autoComplete="postal-code" pattern="[1-9][0-9]{5}" value={d.pin} onChange={set} />
+            <form noValidate onSubmit={next} className="cm-pane">
+              <PaneHead headingRef={heading} title="Delivery" intro="Every piece travels insured, door to door, and is signed for on arrival." />
+              {field("line1", "Address", { autoComplete: "address-line1", hint: "House or flat number, building and street." })}
+              {field("line2", "Area or landmark", { autoComplete: "address-line2", optional: true })}
+              <div className="cm-pair cm-trio">
+                {field("city", "City", { autoComplete: "address-level2" })}
+                {field("state", "State", { autoComplete: "address-level1" })}
+                {field("pin", "PIN code", { autoComplete: "postal-code", inputMode: "numeric" })}
               </div>
-              <fieldset className="grid gap-3">
-                <legend className="field-label mb-2">Shipping</legend>
-                {(Object.keys(SHIPPING) as ShipKey[]).map((k) => (
-                  <label key={k} className="flex min-h-11 items-center gap-3 type-body">
-                    <input type="radio" name="ship" checked={ship === k} onChange={() => setShip(k)} />
-                    {SHIPPING[k].label} — {SHIPPING[k].minor ? formatInr(SHIPPING[k].minor) : "Included"}
+              <p className="type-small m-0 text-text-muted">
+                Country: India. For delivery elsewhere,{" "}
+                <TextLink href="/contact" plain>
+                  write to the house
+                </TextLink>
+                .
+              </p>
+              <fieldset className="cm-options">
+                <legend className="field-label mb-3">Delivery</legend>
+                {(Object.keys(DELIVERY) as DeliveryKey[]).map((k) => (
+                  <label key={k} className="cm-option">
+                    <input type="radio" name="ship" value={k} checked={ship === k} onChange={() => setShip(k)} />
+                    <span>
+                      <span className="type-body block text-ink">{DELIVERY[k].label}</span>
+                      <span className="type-small block text-text-muted">{DELIVERY[k].detail}</span>
+                    </span>
+                    <span className="cm-option__price type-body">{DELIVERY[k].minor ? formatInr(DELIVERY[k].minor) : "Complimentary"}</span>
                   </label>
                 ))}
               </fieldset>
-              <Actions onBack={() => setStep(0)}>
-                <Button type="submit" variant="primary">Review order</Button>
+              <Actions onBack={() => go(0)} backLabel="Back to details">
+                <Button type="submit" variant="primary" size="tall">
+                  Review your commission
+                </Button>
               </Actions>
             </form>
           )}
+
           {step === 2 && (
-            <form onSubmit={next} className="grid gap-5">
-              <dl className="grid gap-4 border-t border-line pt-5">
+            <form noValidate onSubmit={next} className="cm-pane">
+              <PaneHead headingRef={heading} title="Review" intro="Please check each detail. Nothing is sent until you place your request." />
+              <dl className="cm-review type-body">
                 <div>
-                  <dt className="type-label text-text-muted">Contact</dt>
-                  <dd className="mt-1 type-body">{d.name} · {d.email} · {d.phone}</dd>
+                  <dt className="type-small">Contact</dt>
+                  <dd>
+                    {d.name}
+                    <span className="block break-all">{d.email}</span>
+                    <span className="block">{d.phone}</span>
+                  </dd>
+                  <Button variant="text" className="cm-review__edit type-small" onClick={() => go(0)}>
+                    Edit<span className="sr-only"> contact details</span>
+                  </Button>
                 </div>
                 <div>
-                  <dt className="type-label text-text-muted">Deliver to</dt>
-                  <dd className="mt-1 type-body">{d.line1}, {d.city}, {d.state} {d.pin}</dd>
+                  <dt className="type-small">Deliver to</dt>
+                  <dd>
+                    {addressLines(d).map((line) => (
+                      <span key={line} className="block">
+                        {line}
+                      </span>
+                    ))}
+                  </dd>
+                  <Button variant="text" className="cm-review__edit type-small" onClick={() => go(1)}>
+                    Edit<span className="sr-only"> delivery address</span>
+                  </Button>
                 </div>
                 <div>
-                  <dt className="type-label text-text-muted">Shipping</dt>
-                  <dd className="mt-1 type-body">{SHIPPING[ship].label}</dd>
+                  <dt className="type-small">Delivery</dt>
+                  <dd>
+                    {delivery.label} · {delivery.minor ? formatInr(delivery.minor) : "Complimentary"}
+                    <span className="type-small block text-text-muted">{delivery.detail}</span>
+                  </dd>
+                  <Button variant="text" className="cm-review__edit type-small" onClick={() => go(1)}>
+                    Edit<span className="sr-only"> delivery method</span>
+                  </Button>
+                </div>
+                <div>
+                  <dt className="type-small">Pieces</dt>
+                  <dd>
+                    {bag.lines.map((l) => (
+                      <span key={l.slug} className="block">
+                        {l.title}
+                        {l.qty > 1 ? <span className="tabular-nums"> × {l.qty}</span> : null}
+                      </span>
+                    ))}
+                  </dd>
+                  <TextLink href="/bag" plain className="cm-review__edit type-small">
+                    Edit<span className="sr-only"> pieces in your bag</span>
+                  </TextLink>
                 </div>
               </dl>
-              <Actions onBack={() => setStep(1)}>
-                <Button type="submit" variant="primary">Continue to payment</Button>
+              <Actions onBack={() => go(1)} backLabel="Back to delivery">
+                <Button type="submit" variant="primary" size="tall">
+                  Continue to payment
+                </Button>
               </Actions>
             </form>
           )}
+
           {step === 3 && (
-            <form onSubmit={pay} className="grid gap-5">
-              <p className="type-body border-t border-line pt-5">
-                Test mode. No card details are collected and no payment will be taken.
-              </p>
-              <Actions onBack={() => setStep(2)}>
-                <Button type="submit" variant="primary" pending={paying} pendingLabel="Placing order…">
-                  {`Place test order · ${formatInr(total)}`}
+            <form noValidate onSubmit={place} className="cm-pane">
+              <PaneHead headingRef={heading} title="Payment" />
+              <div className="cm-notice">
+                <p className="type-label m-0 text-ink">Test mode</p>
+                <p className="type-body m-0">
+                  No card details are collected and no payment will be taken. Placing your request sends it to
+                  the house, and a member of the house writes to you to confirm it.
+                </p>
+              </div>
+              <div id="co-terms" tabIndex={-1} className="outline-none">
+                <Checkbox
+                  checked={agreed}
+                  onChange={(e) => {
+                    setAgreed(e.target.checked);
+                    if (e.target.checked) setErrors((p) => ({ ...p, terms: undefined }));
+                  }}
+                  invalid={!!errors.terms}
+                  label={
+                    <>
+                      I have read the{" "}
+                      <TextLink href="/legal/terms" plain target="_blank" rel="noopener">
+                        terms of sale
+                      </TextLink>{" "}
+                      and the{" "}
+                      <TextLink href="/legal/returns-and-cancellations" plain target="_blank" rel="noopener">
+                        returns and cancellations policy
+                      </TextLink>
+                      .
+                    </>
+                  }
+                />
+                {errors.terms ? (
+                  <p className="field-error mt-1" role="alert">
+                    {errors.terms}
+                  </p>
+                ) : null}
+              </div>
+              <div ref={errorBox} tabIndex={-1} aria-live="assertive" className="cm-error-slot outline-none">
+                {sendError ? (
+                  <div className="cm-error" role="alert">
+                    <p className="type-body m-0 font-medium">Your request has not reached the house yet.</p>
+                    <p className="type-small m-0">{sendError} Your bag and details are kept; you can try again.</p>
+                  </div>
+                ) : null}
+              </div>
+              <Actions onBack={() => go(2)} backLabel="Back to review">
+                <Button type="submit" variant="primary" size="tall" pending={sending} pendingLabel="Sending to the house…">
+                  {`Place commission request · ${formatInr(total)}`}
                 </Button>
               </Actions>
             </form>
           )}
         </div>
-        <aside aria-label="Order summary" className="grid gap-3 self-start border-t border-line pt-6 type-small lg:col-span-4 lg:col-start-9">
-          <ul className="grid gap-2">
-            {bag.lines.map((l) => (
-              <li key={l.slug} className="flex justify-between gap-2"><span>{l.title} × {l.qty}</span><span className="tabular-nums">{formatInr(l.qty * l.priceMinor)}</span></li>
-            ))}
-          </ul>
-          <p className="flex justify-between"><span>Shipping</span><span>{SHIPPING[ship].minor ? formatInr(SHIPPING[ship].minor) : "Included"}</span></p>
-          <p className="flex justify-between border-t border-line pt-3 type-body text-ink"><span>Total (incl. GST)</span><span className="tabular-nums">{formatInr(total)}</span></p>
-          <TestModeBanner className="pt-2" />
+
+        <aside className="cm-layout__aside" data-collapse="mobile">
+          <SummarySheet title="Order summary" headingId="checkout-summary">
+            {summaryBody}
+            <Assurances />
+            <TestModeBanner />
+          </SummarySheet>
         </aside>
       </div>
     </div>
-  );
-}
-
-function CommissionLetter({ order }: { order: Placed }) {
-  return (
-    <article aria-labelledby="letter-title" className="grid max-w-2xl gap-4 border-t border-line pt-8 type-body">
-      <p role="status" className="type-small text-teak">Test mode — no payment was taken.</p>
-      <h2 id="letter-title" className="type-h2 text-ink">A Commission Letter</h2>
-      <p className="font-serif">Dear {order.details.name},</p>
-      <p className="font-serif">
-        Thank you. Your commission <strong>{order.ref}</strong> has been recorded. Each piece is made by hand, and we
-        will write to {order.details.email} as it moves from the workshop to your door.
-      </p>
-      <ul className="grid gap-1 font-serif">
-        {order.lines.map((l) => <li key={l.slug}>{l.title} × {l.qty}</li>)}
-      </ul>
-      <p className="font-serif">Total <span className="tabular-nums">{formatInr(order.totalMinor)}</span> · {SHIPPING[order.ship].label}</p>
-      <p className="font-serif">With gratitude,<br />The ASTITVA atelier</p>
-      <p className="pt-4">
-        <TextLink href={`/track?ref=${order.ref}`}>Track this commission</TextLink>
-      </p>
-    </article>
   );
 }

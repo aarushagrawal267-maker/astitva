@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import { CONTACT_CRUMB } from "@/components/editorial";
-import { RuledList, RuledSteps, ServiceEnquiry, ServiceSection, type EnquiryField } from "@/components/services";
-import { CardGrid, PageHeader, TextCard } from "@/components/system";
+import { RuledFacts, RuledList, RuledSteps, ServiceEnquiry, ServiceHeader, ServiceNote, ServiceSection, type EnquiryField } from "@/components/services";
+import { asset } from "@/lib/asset";
 
 export const metadata: Metadata = {
-  title: "Trade",
+  title: "Trade & interiors",
   description: "For hotels, restaurants, interior designers and architects: capabilities by craft, specification support and trade pricing.",
   alternates: { canonical: "/trade" },
 };
@@ -20,7 +19,7 @@ const FIELDS: readonly EnquiryField[] = [
 ];
 
 const CRAFTS = [
-  ["Textile and weaving", "Wall panels, upholstery cloth, runners. Up to 3 m widths on request."],
+  ["Textile and weaving", "Wall panels, upholstery cloth and runners. Up to 3 m widths on request."],
   ["Metalwork", "Bidri, dhokra and repoussé for hardware, lighting and objects."],
   ["Painting", "Pattachitra and Gond commissions for walls, suites and menus."],
   ["Woodwork and stone", "Carved panels, screens and inlay to drawing."],
@@ -29,32 +28,36 @@ const CRAFTS = [
 export default function TradePage() {
   return (
     <>
-      <PageHeader
-        breadcrumb={[CONTACT_CRUMB]}
+      <ServiceHeader
         label="Trade & interiors"
         title="Specify craft by named masters"
         standfirst="For interior designers, architects, hotels and restaurants. We help you specify, sample and schedule hand-made work, with trade pricing once your account is approved."
+        plate={{ src: asset("/demo/images/kalamkari-wall-hanging/detail-1.webp"), caption: "Kalamkari, hand-painted cotton. Detail." }}
+        enquire={{ label: "Apply for a trade account", href: "#apply" }}
+        secondary={{ label: "Capabilities by craft", href: "#capabilities" }}
       />
-      <ServiceSection id="capabilities" title="Capabilities by craft" intro="Every tolerance is stated. A handmade piece can differ slightly from its drawing.">
-        <CardGrid max={2}>
-          {CRAFTS.map(([t, d]) => (
-            <TextCard key={t} title={t}><p>{d}</p></TextCard>
-          ))}
-        </CardGrid>
+
+      <ServiceSection id="capabilities" label="Capabilities" title="What our makers can make for a space" intro="Every tolerance is stated. A handmade piece can differ slightly from its drawing.">
+        <RuledFacts items={CRAFTS} />
       </ServiceSection>
-      <ServiceSection id="projects" tone="sandstone" title="Project types" intro="Single pieces to full schemes.">
-        <RuledList columns={3} items={["Hotel suites and lobbies", "Restaurants and bars", "Private residences", "Offices and boardrooms", "Retail and galleries", "Public and cultural spaces"]} />
+
+      <ServiceSection id="projects" tone="sandstone" label="Projects" title="Single pieces to full schemes" intro="The kinds of space we take briefs for.">
+        <RuledList columns={2} items={["Hotel suites and lobbies", "Restaurants and bars", "Private residences", "Offices and boardrooms", "Retail and galleries", "Public and cultural spaces"]} />
       </ServiceSection>
-      <ServiceSection id="specification" title="Specification support">
-        <RuledSteps steps={[
-          { title: "Specification sheets", body: "Every piece page prints as a spec sheet: photograph, orthographic renders labelled as renders, dimensions, materials, making time and care." },
-          { title: "Samples", body: "Swatches and finish samples from the maker, posted within India in about two weeks." },
-          { title: "Shared lists and presentation view", body: "Save pieces, share the list with a client and present it full-screen." },
-        ]} />
+
+      <ServiceSection id="specification" label="Support" title="Specification support" intro="What a studio needs to put craft into a drawing set.">
+        <RuledSteps
+          steps={[
+            { title: "Specification sheets", body: "Every piece page prints as a spec sheet: photograph, orthographic renders labelled as renders, dimensions, materials, making time and care." },
+            { title: "Samples", body: "Swatches and finish samples from the maker.", meta: "About 2 weeks in India" },
+            { title: "Shared lists and presentation view", body: "Save pieces, share the list with a client and present it full-screen." },
+          ]}
+        />
+        <ServiceNote title="Trade pricing is shown only to approved accounts.">
+          <p>Once approved, you see trade prices across the collection when signed in. Makers are paid the same either way; the difference comes from the house&rsquo;s margin.</p>
+        </ServiceNote>
       </ServiceSection>
-      <ServiceSection id="pricing" title="Trade pricing" intro="Shown only to approved trade accounts.">
-        <p className="max-w-[60ch] text-body text-text">Once approved, you see trade prices across the collection when signed in. Makers are paid the same either way; the difference comes from the house&rsquo;s margin.</p>
-      </ServiceSection>
+
       <ServiceEnquiry id="apply" title="Apply for trade" intro="We review applications within three working days." kind="TRADE" fields={FIELDS} submitLabel="Apply for trade" responseTime="Within 3 working days" />
     </>
   );

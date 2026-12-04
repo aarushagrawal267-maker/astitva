@@ -20,7 +20,11 @@ export function CompareGrid({ pieces, lookups }: { pieces: Piece[]; lookups: Loo
   );
 }
 
-/** Hang mode (§5B.6): the pieces of a curated collection in sets, each followed by its maker's words. */
+/**
+ * Hang mode (§5B.6): the pieces of a curated collection in sets, each followed by its maker's words.
+ * The interlude needs the maker's own portrait: without one its plate would repeat a piece already
+ * hanging above, so the set closes on the grid alone.
+ */
 export function HangGrid({ sets, lookups }: { sets: HangSet[]; lookups: Lookups }) {
   return (
     <div className="cat-hang">
@@ -29,17 +33,26 @@ export function HangGrid({ sets, lookups }: { sets: HangSet[]; lookups: Lookups 
         const pieces = set.rows.flatMap((row) => row.pieces);
         return (
           <div key={si} className="cat-hang-set">
-            <CardGrid kind="pieces">
+            <CardGrid kind="pieces" aria-label={si === 0 ? "Pieces" : `Pieces, set ${si + 1}`}>
               {pieces.map((p, pi) => (
                 <PieceCard key={p.slug} piece={p} craft={lookups.crafts.get(p.craftSlug)} priority={si === 0 && pi < 4} />
               ))}
             </CardGrid>
-            {maker && maker.statement ? <MakerInterlude maker={maker} fallbackSrc={lookups.crafts.get(maker.craftSlug)?.image} /> : null}
+            {maker?.statement && maker.image ? <MakerInterlude maker={maker} fallbackSrc={lookups.crafts.get(maker.craftSlug)?.image} /> : null}
           </div>
         );
       })}
     </div>
   );
+}
+
+/** "Name, District, State" without repeating what the name already says. */
+function place(maker: Maker): string {
+  const parts: string[] = [maker.label];
+  for (const p of [maker.district, maker.state]) {
+    if (p && !parts.some((x) => x.includes(p))) parts.push(p);
+  }
+  return parts.join(", ");
 }
 
 /** The maker's words between two sets. The plate falls back to the craft's render (never empty). */
@@ -55,9 +68,7 @@ export function MakerInterlude({ maker, fallbackSrc }: { maker: Maker; fallbackS
           <blockquote>
             <p>{maker.statement}</p>
           </blockquote>
-          <figcaption>
-            {maker.label}, {maker.district}, {maker.state}
-          </figcaption>
+          <figcaption>{place(maker)}</figcaption>
         </figure>
         <TextLink href={`/artisans/${maker.slug}`} className="mt-4">
           Meet the maker
@@ -71,7 +82,7 @@ export function MakerInterlude({ maker, fallbackSrc }: { maker: Maker; fallbackS
 export function LoadMore({ shown, total, href }: { shown: number; total: number; href: string | null }) {
   if (shown >= total) return null;
   return (
-    <div className="cat-more">
+    <div className="cat-loadmore">
       <p>Showing {shown} of {total}</p>
       {href ? (
         <Button asChild variant="secondary">

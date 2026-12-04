@@ -207,17 +207,24 @@ html[data-header="lintel"] .hdr {
   }
 }
 
+/*
+ * The account panel hangs from the header's lower hairline, like the navigation dropdowns: the same
+ * paper, padding, open top edge and shadow. The trigger is 44 px, centred in the bar row, so the
+ * panel's top is 100% + the bar's remaining half + the navigation row.
+ */
 .account-menu__panel {
   position: absolute;
-  inset-block-start: calc(100% + 18px);
-  inset-inline-end: -24px;
+  inset-block-start: calc(100% + (var(--hdr-bar) - 44px) / 2 + var(--hdr-nav) + 1px);
+  inset-inline-end: -28px;
   z-index: 60;
-  min-inline-size: 220px;
-  padding: 12px 24px;
+  min-inline-size: 232px;
+  padding: 16px 28px 20px;
   border: 1px solid var(--line);
+  border-block-start: 0;
   background-color: var(--paper);
   color: var(--ink);
-  box-shadow: 0 16px 32px -24px color-mix(in srgb, var(--ink) 40%, transparent);
+  box-shadow: 0 24px 40px -32px color-mix(in srgb, var(--ink) 45%, transparent);
+  animation: hdr-dd-in var(--dur-ui) var(--ease-out);
   --focus: var(--wine);
   --focus-halo: var(--paper);
 }
@@ -235,17 +242,27 @@ html[data-header="lintel"] .hdr {
 .account-menu__link {
   display: flex;
   align-items: center;
-  min-block-size: 40px;
+  min-block-size: 38px;
   color: var(--ink);
+  font-family: var(--font-sans);
   font-size: 0.9375rem;
-  text-decoration: none;
+  line-height: 1.35;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  text-decoration-color: transparent;
+  transition: text-decoration-color var(--dur-micro) var(--ease-out);
   --focus-offset: 2px;
 }
 
-.account-menu__link:hover {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
+.account-menu__link:hover,
+.account-menu__link:focus-visible {
+  text-decoration-color: currentColor;
+}
+
+.account-menu__link[aria-current="page"] {
+  color: var(--wine);
+  text-decoration-color: var(--wine);
 }
 
 /* --------------------------------------------------------------------------------- nav row */
@@ -902,10 +919,6 @@ html[data-header="lintel"] .hdr {
   margin: 0;
 }
 
-.ftr__preview {
-  flex: 1;
-}
-
 @media (max-width: 39.99rem) {
   .ftr__base {
     flex-direction: column;
@@ -913,9 +926,19 @@ html[data-header="lintel"] .hdr {
   }
 }
 
-@media (min-width: 64rem) {
+/* Three parts on one line: copyright left, the preview note on the true centre, Return to top right. */
+@media (min-width: 40rem) {
+  .ftr__base {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+
   .ftr__preview {
     text-align: center;
+  }
+
+  .ftr__base > :last-child {
+    justify-self: end;
   }
 }
 
@@ -957,115 +980,50 @@ html[data-header="lintel"] .hdr {
   .consent-panel {
     inset-inline: auto max(1.5rem, env(safe-area-inset-right));
     inset-block-end: 1.5rem;
-    inline-size: 21rem;
-    padding: 1.125rem 1.25rem;
+    inline-size: 24rem;
+    padding: 1.25rem 1.5rem 1.5rem;
   }
 }
 
+/* Accept and Reject side by side at equal width, Choose below at full width: never a wrapped label. */
 .consent-panel__actions {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.5rem;
-  margin-block-start: 0.75rem;
+  margin-block-start: 1rem;
+}
+
+.consent-panel__actions .btn:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }
 
 .consent-panel__actions .btn {
-  min-block-size: 40px;
-  padding-inline: 0.75rem;
+  min-block-size: 44px;
+  padding-inline: 0.25rem;
   font-size: var(--type-small-size);
-  white-space: normal;
+  white-space: nowrap;
 }
 
 /* ---------------------------------------------------------------------- status pages */
+/* 404, 500 and maintenance use the system PageHeader and Section; these are their few extras. */
 
-.status-page {
-  padding-block: var(--rhythm-2) var(--rhythm-3);
-  row-gap: 3rem;
-}
-
-.status-page__main {
-  grid-column: 1 / -1;
-}
-
-.status-page__aside {
-  grid-column: 1 / -1;
-}
-
-@media (min-width: 64rem) {
-  .status-page {
-    min-block-size: calc(100svh - var(--header-h-full) - 6rem);
-    align-content: center;
-  }
-
-  .status-page__main {
-    grid-column: 2 / span 6;
-  }
-
-  .status-page__aside {
-    grid-column: 9 / -1;
-    align-self: end;
-  }
-}
-
-.status-page__rule {
-  inline-size: 4rem;
-  block-size: 1px;
-  margin-block: 2rem;
-  border: 0;
-  background-color: var(--teak);
-}
-
-.status-page__links {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-block-start: 1px solid var(--stone-line);
-}
-
-.status-page__links li {
-  border-block-end: 1px solid var(--stone-line);
-}
-
-.status-page__links a {
+.status-search {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  min-block-size: 3.5rem;
-  color: var(--ink);
-  font-family: var(--font-serif);
-  font-size: 1.25rem;
-  line-height: 1.3;
-  text-decoration: none;
-  --focus-offset: -2px;
+  gap: 12px;
+  inline-size: 100%;
+  max-inline-size: 36rem;
 }
 
-.status-page__links a svg {
-  flex: none;
-  inline-size: 1.25rem;
-  block-size: 1.25rem;
-  color: var(--teak);
-  transition: transform var(--dur-micro) var(--ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .status-page__links a:hover svg {
-    transform: translateX(calc(4px * var(--motion-scale)));
-  }
-}
-
-.status-page__search {
-  display: flex;
-  gap: 0.5rem;
-  max-inline-size: 30rem;
-}
-
-.status-page__search .input {
+.status-search .input {
   flex: 1;
   min-inline-size: 0;
 }
 
-.status-page__reference {
+.status-search .btn {
+  flex: none;
+}
+
+.status-reference {
   display: inline-block;
   padding: 0.25rem 0.5rem;
   border: 1px solid var(--stone-line);
@@ -1073,6 +1031,18 @@ html[data-header="lintel"] .hdr {
   font-variant-numeric: lining-nums tabular-nums;
   letter-spacing: var(--tracking-numerals);
   user-select: all;
+}
+
+.status-closing {
+  padding-block: 24px;
+  border-block-start: 1px solid var(--stone-line);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-lh);
+  color: var(--teak);
+}
+
+.status-closing p {
+  margin: 0;
 }
 
 /* ------------------------------------------------------------------- reduced shop shell */

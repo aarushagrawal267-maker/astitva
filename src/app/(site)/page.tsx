@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import NextLink from "next/link";
+import { ImageTile } from "@/components/catalogue/image-tile";
 import { Button, CardGrid, Page, PieceCard, Plate, Section, SectionHeading, Split, TextCard, TextLink } from "@/components/system";
 import { MAKING_STEPS, loadHome } from "@/components/home/home-data";
-import { CraftTile, JournalItem } from "@/components/home/home-tiles";
 import { VerifyField } from "@/components/home/verify-field";
 import { homeCopy } from "@/messages/en/shell";
 import "@/components/home/home.css";
@@ -24,10 +24,10 @@ export const metadata: Metadata = {
  * (eslint astitva/no-heavy-bundles-home-shop); the one client island is the verify field.
  */
 export default function HomePage() {
-  const { hero, pieces, crafts, journal, roomPoster, roomSizeMB } = loadHome();
+  const { hero, pieces, room, crafts, journal, roomSizeMB } = loadHome();
   return (
     <div className="home">
-      {/* Hero: one piece, the H1, two buttons */}
+      {/* Hero: one piece, the H1, two buttons. On phones the piece comes first (CSS order). */}
       <section className="home-hero" aria-labelledby="home-h1">
         <Page className="home-hero__grid">
           <div className="home-hero__text">
@@ -55,9 +55,9 @@ export default function HomePage() {
             <div className="home-hero__plate">
               <Plate
                 src={hero.piece.images.hero}
-                alt={`${hero.piece.title}, ${hero.craft.name}, resting on a teak plinth in daylight.`}
+                alt={`${hero.piece.title}, ${hero.craft.name}. ${hero.piece.story}`}
                 aspect="4:5"
-                caption={`${hero.piece.title} · ${hero.craft.name}, ${hero.craft.region}`}
+                caption={`${hero.piece.title} · ${hero.craft.region}`}
                 demo
                 priority
               />
@@ -98,7 +98,6 @@ export default function HomePage() {
             id: "pieces-h",
             label: "The collection",
             title: "Featured pieces",
-            intro: "Each is made for you after you order.",
             action: { label: "View all", href: "/collections" },
           }}
         >
@@ -110,7 +109,7 @@ export default function HomePage() {
         </Section>
       ) : null}
 
-      {/* 3D Viewing Room feature band (the page's one lamp section) */}
+      {/* 3D Viewing Room feature band (the page's one lamp section). On phones the plate leads. */}
       <Section tone="lamp" aria-labelledby="room-h" className="home-room">
         <Split
           aside={
@@ -135,13 +134,15 @@ export default function HomePage() {
             </div>
           }
         >
-          <Plate
-            src={roomPoster}
-            alt="A piece in the Viewing Room, a render from the 3D room."
-            aspect="3:2"
-            caption="The Viewing Room · a render"
-            demo
-          />
+          {room ? (
+            <Plate
+              src={room.piece.images.hero}
+              alt={`${room.piece.title}, ${room.craft.name}. ${room.piece.story}`}
+              aspect="3:2"
+              caption={`${room.piece.title} · one of the pieces in the room`}
+              demo
+            />
+          ) : null}
         </Split>
       </Section>
 
@@ -159,7 +160,7 @@ export default function HomePage() {
         >
           <CardGrid kind="pieces" max={3}>
             {crafts.map((c) => (
-              <CraftTile key={c.slug} craft={c} />
+              <ImageTile key={c.slug} href={`/crafts/${c.slug}`} title={c.title} meta={c.meta} image={c.image} fallbackSrc={c.fallbackSrc} alt={c.alt} />
             ))}
           </CardGrid>
         </Section>
@@ -213,7 +214,7 @@ export default function HomePage() {
         >
           <CardGrid max={3}>
             {journal.map((p) => (
-              <JournalItem key={p.slug} post={p} />
+              <ImageTile key={p.slug} href={`/journal/${p.slug}`} title={p.title} meta={p.meta} image={p.image} fallbackSrc={p.fallbackSrc} aspect="3:2" />
             ))}
           </CardGrid>
         </Section>
@@ -226,17 +227,16 @@ export default function HomePage() {
           label="Contact Us"
           title="Speak with the house"
           intro="A person from the house reads every message and replies within two working days."
-          action={{ label: "Contact Us", href: "/contact" }}
         />
         <CardGrid max={3}>
           <TextCard label="Appointment" title="A private viewing" link={{ label: "Request an appointment", href: "/contact#enquiry" }}>
             <p>See pieces with a member of the house, at the studio or by video call.</p>
           </TextCard>
           <TextCard label="Email" title="Client care" link={{ label: "Write to us", href: "/contact#enquiry" }}>
-            <p>[Client care email address]</p>
+            <p>Questions about a piece, a commission, delivery or care.</p>
           </TextCard>
           <TextCard label="WhatsApp" title="Message the house" link={{ label: "All the ways to reach us", href: "/contact" }}>
-            <p>[WhatsApp number, to be confirmed]</p>
+            <p>A WhatsApp line for clients opens with the first collection.</p>
           </TextCard>
         </CardGrid>
       </Section>

@@ -1,0 +1,257 @@
+/*
+ * Service pages (Bespoke, Gifting, Trade, Partners): ruled steps, lists, facts, examples and prose.
+ * Tokens only; the page system (src/styles/system.css) owns margins, sections and headings.
+ */
+
+@layer components {
+  /* The aside heading stays in view beside long content on desktop. */
+  @media (min-width: 64rem) {
+    .svc-aside {
+      position: sticky;
+      inset-block-start: 120px;
+    }
+  }
+
+  /* ---------------------------------------------------------- RuledSteps */
+
+  .svc-steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-block: 1px solid var(--line);
+  }
+
+  .svc-steps__item {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    column-gap: 16px;
+    row-gap: 8px;
+    padding-block: 24px;
+  }
+
+  .svc-steps__item + .svc-steps__item {
+    border-block-start: 1px solid var(--line);
+  }
+
+  .svc-steps__num {
+    font-family: var(--font-serif);
+    font-size: var(--type-card-title-size);
+    line-height: var(--type-card-title-lh);
+    color: var(--teak);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .svc-steps__title {
+    margin: 0;
+    color: var(--text);
+  }
+
+  .svc-steps__body {
+    margin-block-start: 8px;
+    max-inline-size: 52ch;
+    font-size: var(--type-body-size);
+    line-height: var(--type-body-lh);
+    color: var(--text-muted);
+  }
+
+  .svc-steps__body > * {
+    margin: 0;
+  }
+
+  .svc-steps__meta {
+    grid-column: 2;
+    margin: 0;
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-lh);
+    color: var(--teak);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  @media (min-width: 40rem) {
+    .svc-steps__item {
+      grid-template-columns: 3.5rem minmax(0, 1fr) 9.5rem;
+      column-gap: 24px;
+      padding-block: 28px;
+    }
+
+    .svc-steps__meta {
+      grid-column: 3;
+      grid-row: 1;
+      padding-block-start: 4px;
+      text-align: end;
+    }
+  }
+
+  /* ----------------------------------------------------------- RuledList */
+
+  .svc-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: var(--grid-gutter);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-block-end: 1px solid var(--line);
+  }
+
+  .svc-list__item {
+    padding-block: 16px;
+    border-block-start: 1px solid var(--line);
+    font-size: var(--type-body-size);
+    line-height: var(--type-body-lh);
+    color: var(--text);
+    text-wrap: pretty;
+  }
+
+  @media (min-width: 40rem) {
+    .svc-list[data-columns="2"] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      border-block-end: 0;
+    }
+
+    .svc-list[data-columns="3"] {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-block-end: 0;
+    }
+  }
+
+  /* ---------------------------------------------------------- RuledFacts */
+
+  .svc-facts {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0 var(--grid-gutter);
+    margin: 0;
+  }
+
+  .svc-facts__item {
+    display: grid;
+    gap: 8px;
+    padding-block: 20px 24px;
+    border-block-start: 1px solid var(--line);
+  }
+
+  .svc-facts__term {
+    margin: 0;
+    color: var(--text);
+  }
+
+  .svc-facts__desc {
+    margin: 0;
+    font-size: var(--type-body-size);
+    line-height: var(--type-body-lh);
+    color: var(--text-muted);
+    text-wrap: pretty;
+  }
+
+  @media (min-width: 40rem) {
+    .svc-facts[data-columns="2"] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* --------------------------------------------------------- ExampleCard */
+
+  .svc-example {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .svc-example__text {
+    display: grid;
+    gap: 4px;
+  }
+
+  .svc-example__title {
+    margin: 0;
+    color: var(--text);
+  }
+
+  .svc-example__caption {
+    margin: 0;
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-lh);
+    color: var(--text);
+  }
+
+  .svc-example__detail {
+    margin: 0;
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-lh);
+    color: var(--text-muted);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  /* ------------------------------------------------------- Prose and note */
+
+  .svc-prose {
+    max-inline-size: 60ch;
+    font-size: var(--type-body-size);
+    line-height: var(--type-body-lh);
+    color: var(--text);
+  }
+
+  .svc-prose > * {
+    margin: 0;
+    text-wrap: pretty;
+  }
+
+  .svc-prose > * + * {
+    margin-block-start: 1em;
+  }
+
+  .svc-prose strong {
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .svc-prose a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+
+  .svc-note {
+    margin-block-start: 40px;
+    padding-block-start: 24px;
+    border-block-start: 1px solid var(--line-strong);
+    max-inline-size: 60ch;
+  }
+
+  .svc-note__title {
+    margin: 0;
+    color: var(--text);
+  }
+
+  .svc-note__body {
+    margin-block-start: 8px;
+    font-size: var(--type-body-size);
+    line-height: var(--type-body-lh);
+    color: var(--text-muted);
+  }
+
+  .svc-note__body > * {
+    margin: 0;
+  }
+
+  .svc-note__body > * + * {
+    margin-block-start: 12px;
+  }
+
+  /* The figure that sits above facts (Gifting: how a gift arrives). */
+  .svc-figure + * {
+    margin-block-start: 40px;
+  }
+}
+
+@layer components {
+  /* A TextLink that follows a block inside a service section. */
+  .svc-prose + .sys-textlink,
+  .svc-list + .sys-textlink,
+  .svc-steps + .sys-textlink,
+  .svc-facts + .sys-textlink {
+    margin-block-start: 16px;
+  }
+}

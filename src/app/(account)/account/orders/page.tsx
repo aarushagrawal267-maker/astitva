@@ -1,33 +1,53 @@
 import type { Metadata } from "next";
 import { AccountPage } from "@/components/account/account-page";
 import { DEMO_ORDERS, formatDate, formatInr } from "@/components/account/demo-data";
-import { Section } from "@/components/system";
-import { Link } from "@/components/ui/link";
+import { RecordList } from "@/components/account/record-list";
+import { Section, TextLink } from "@/components/system";
+import { getCraft, getPiece } from "@/content";
 
 export const metadata: Metadata = { title: "Your pieces" };
 
 export default function OrdersPage() {
+  const records = DEMO_ORDERS.map((order) => {
+    const piece = getPiece(order.pieceSlug);
+    const craft = piece ? getCraft(piece.craftSlug) : null;
+    return {
+      id: order.id,
+      href: `/account/orders/${order.id}`,
+      title: order.pieceTitle,
+      label: (
+        <>
+          {order.status === "in-making" ? "In the making" : "Delivered"} · ordered{" "}
+          {formatDate(order.placedOn)}
+        </>
+      ),
+      detail: (
+        <>
+          <p>{order.statusLine}.</p>
+          <p className="type-small text-text-muted">
+            {order.craft} · <span translate="no">{order.reference}</span>
+          </p>
+        </>
+      ),
+      aside: <p className="type-numerals type-body text-ink">{formatInr(order.total)}</p>,
+      image: { src: piece?.images.hero, fallbackSrc: craft?.image, alt: order.pieceTitle },
+    };
+  });
   return (
-    <AccountPage title="Your pieces" standfirst="Every piece you have ordered, and the journal of its making.">
+    <AccountPage
+      title="Your pieces"
+      standfirst="Every piece you have ordered, and the journal of its making."
+    >
       <Section contained={false}>
-        <ul className="grid border-t border-line" data-testid="orders-list">
-          {DEMO_ORDERS.map((order) => (
-            <li key={order.id} className="grid gap-2 border-b border-line py-8 sm:grid-cols-[1fr_auto] sm:gap-x-8">
-              <div className="grid gap-2">
-                <p className="type-label text-text-muted">
-                  {order.reference} · ordered {formatDate(order.placedOn)}
-                </p>
-                <h2 className="type-card-title text-ink">
-                  <Link href={`/account/orders/${order.id}`} variant="plain">
-                    {order.pieceTitle}
-                  </Link>
-                </h2>
-                <p className="type-body">{order.statusLine}</p>
-              </div>
-              <p className="type-numerals type-body sm:text-right">{formatInr(order.total)}</p>
-            </li>
-          ))}
-        </ul>
+        <RecordList records={records} label="Your pieces" testId="orders-list" />
+      </Section>
+      <Section contained={false}>
+        <p className="type-small text-text-muted">
+          Ordered as a guest? Your order reference and email find it.
+        </p>
+        <TextLink href="/track" className="mt-3">
+          Track an order
+        </TextLink>
       </Section>
     </AccountPage>
   );

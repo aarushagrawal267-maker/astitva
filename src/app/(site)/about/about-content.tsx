@@ -3,6 +3,7 @@
  * §1 of ASTITVA_Final_Architecture_Specification.md (brand core, principles, what the house is not);
  * nothing here is a fact the house has not stated. Shared by /about and /house.
  */
+import { AboutNav, PullQuote } from "@/components/editorial";
 import { CardGrid, PageHeader, Plate, Section, SectionHeading, Split, TextCard, TextLink } from "@/components/system";
 import { homeCopy } from "@/messages/en/shell";
 
@@ -68,6 +69,7 @@ export function AboutContent() {
           demo: true,
         }}
       />
+      <AboutNav current="/about" />
 
       <Section aria-labelledby="about-idea">
         <Split
@@ -150,11 +152,9 @@ export function AboutContent() {
           }
         >
           <div className="flex h-full flex-col justify-center">
-            <p className="type-label m-0">The belief the house is built on</p>
-            <blockquote className="m-0 mt-6">
-              <p className="m-0 type-h2 text-text">If the maker is not named and fairly paid, it is not an ASTITVA piece.</p>
-            </blockquote>
-            <div className="mt-8">
+            <p className="type-label m-0 mb-8 text-text-muted">The belief the house is built on</p>
+            <PullQuote>If the maker is not named and fairly paid, it is not an ASTITVA piece.</PullQuote>
+            <div className="mt-10">
               <TextLink href="/house/charter">Read the Maker Charter</TextLink>
             </div>
           </div>

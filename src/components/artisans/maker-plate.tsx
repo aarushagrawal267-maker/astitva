@@ -1,15 +1,19 @@
 /**
  * The maker's image slot (§3.8 consent map, §3.8.1 "Withheld portrait"), in a 4:5 Plate
- * (RESTRUCTURE_PLAN §3). With a published portrait: the photograph. Without one: the craft's render
- * (`fallbackSrc`), so the plate is never empty; failing that, a typographic mount — craft, place and
- * year at the bench — that never imitates a photograph. No pill on the image.
+ * (RESTRUCTURE_PLAN §3). In order: the published portrait; a whole piece from the maker's bench
+ * (`work`), so a withheld portrait never leaves a crop of a painting in its place; the craft's render
+ * (`fallbackSrc`); failing all three, a typographic mount — craft, place and year at the bench — that
+ * never imitates a photograph. No pill on the image.
  */
 import { Plate } from "@/components/system/plate";
 import { cn } from "@/lib/cn";
+import { makerPlace } from "./maker-display";
 
 export interface MakerPlateProps {
   image: string | null;
-  /** The craft's render, shown when no portrait is published. */
+  /** A whole piece from this bench, shown when no portrait is published. */
+  work?: { src: string; title: string } | null | undefined;
+  /** The craft's render, shown when there is neither a portrait nor a piece. */
   fallbackSrc?: string | null | undefined;
   label: string;
   craftName: string;
@@ -24,13 +28,19 @@ export interface MakerPlateProps {
   className?: string;
 }
 
-export function MakerPlate({ image, fallbackSrc, label, craftName, district, state, since, isDemo, caption = false, size = "card", priority = false, className }: MakerPlateProps) {
-  const src = image || fallbackSrc;
+export function MakerPlate({ image, work, fallbackSrc, label, craftName, district, state, since, isDemo, caption = false, size = "card", priority = false, className }: MakerPlateProps) {
+  const place = makerPlace(district, state);
+  const src = image || work?.src || fallbackSrc;
   if (src) {
-    const alt = image ? `${label}, ${craftName}, ${district}, ${state}` : `${craftName}, the craft of ${district}, ${state}`;
+    const kind = image ? "photo" : work?.src ? "work" : "craft";
+    const alt = image
+      ? `${label}, ${craftName}, ${place}`
+      : kind === "work" && work
+        ? `${work.title}, ${craftName} from ${place}`
+        : `${craftName}, the craft of ${place}`;
     return (
-      <div className={className} data-testid="maker-plate" data-portrait={image ? "photo" : "craft"}>
-        <Plate src={src} alt={alt} aspect="4:5" demo={caption && isDemo} priority={priority} />
+      <div className={className} data-testid="maker-plate" data-portrait={kind}>
+        <Plate src={src} fallbackSrc={fallbackSrc} alt={alt} aspect="4:5" demo={caption && isDemo} priority={priority} />
       </div>
     );
   }
@@ -41,11 +51,7 @@ export function MakerPlate({ image, fallbackSrc, label, craftName, district, sta
           <span className="type-label text-text-muted">{since ? `At the bench since ${since}` : "A maker of"}</span>
           <span className={cn("font-serif text-ink text-balance", size === "hero" ? "type-h2" : "type-h3")}>{craftName}</span>
           <span className="flex items-end justify-between gap-4">
-            <span className="type-small text-text-muted">
-              {district}
-              <br />
-              {state}
-            </span>
+            <span className="type-small text-text-muted">{place}</span>
             <span className="block h-px w-12 bg-line-strong" />
           </span>
         </div>

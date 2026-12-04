@@ -51,7 +51,16 @@ export default async function CollectionPage({ params }: { params: Params }) {
         title={collection.title}
         standfirst={collection.summary}
         {...(hero && !isAll
-          ? { plate: { src: hero.images.hero, alt: `${hero.title}, from ${collection.title}`, caption: hero.title, demo: hero.isDemo } }
+          ? {
+              // A detail of the first piece: the grid below already shows it whole.
+              plate: {
+                src: hero.images.details[0] ?? hero.images.hero,
+                fallbackSrc: hero.images.hero,
+                alt: `${hero.title}, a detail, from ${collection.title}`,
+                caption: `${hero.title}, detail`,
+                demo: hero.isDemo,
+              },
+            }
           : {})}
         {...(standing >= 4
           ? {
@@ -65,11 +74,15 @@ export default async function CollectionPage({ params }: { params: Params }) {
           : {})}
       />
 
-      <Section aria-labelledby="pieces-heading" heading={{ title: `Pieces in ${collection.title}`, id: "pieces-heading" }}>
+      <Section className={pieces.length ? "cat-section" : undefined} aria-label={`Pieces in ${collection.title}`}>
         {pieces.length === 0 ? (
           <div className="cat-empty">
-            <p className="type-body-l">This collection is being made.</p>
-            <TextLink href="/bespoke">Commission something of your own</TextLink>
+            <h2 className="type-h3">This collection is being made.</h2>
+            <p>Its first pieces are with the makers now. Until they hang here, a master can make one to your brief.</p>
+            <p className="cat-empty-actions">
+              <TextLink href="/bespoke">Commission something of your own</TextLink>
+              <TextLink href="/collections">See every piece</TextLink>
+            </p>
           </div>
         ) : (
           <Suspense fallback={<ListingBody pieces={pieces} searchParams={{}} path={path} allowHang={!isAll} extendedFilters={isAll} />}>
@@ -85,11 +98,11 @@ export default async function CollectionPage({ params }: { params: Params }) {
           heading={{
             title: "Something of your own",
             id: "closing-heading",
-            intro: `That is every piece in ${collection.title}: made by ${makerCount} ${makerCount === 1 ? "master" : "masters"} in ${regionCount} ${regionCount === 1 ? "region" : "regions"}.`,
+            intro: `${isAll ? "That is every piece the house offers today" : `That is every piece in ${collection.title}`}: made by ${makerCount} ${makerCount === 1 ? "master" : "masters"} in ${regionCount} ${regionCount === 1 ? "region" : "regions"}. A master can also make one to your brief.`,
           }}
         >
           <Button asChild variant="secondary">
-            <Link href={`/bespoke${firstCraft ? `?craft=${firstCraft}` : ""}`}>Commission something of your own</Link>
+            <Link href={`/bespoke${firstCraft ? `?craft=${firstCraft}` : ""}`}>Begin a commission</Link>
           </Button>
         </Section>
       ) : null}

@@ -54,7 +54,7 @@ describe("buildDocumentCsp", () => {
     expect(d["frame-ancestors"]).toEqual(["'none'"]);
     expect(d["object-src"]).toEqual(["'none'"]);
     expect(d["base-uri"]).toEqual(["'none'"]);
-    expect(d["form-action"]).toEqual(["'self'"]);
+    expect(d["form-action"]).toEqual(["'self'", "https://formsubmit.co"]);
     expect(d["default-src"]).toEqual(["'self'"]);
   });
 
@@ -64,6 +64,7 @@ describe("buildDocumentCsp", () => {
     expect(d["worker-src"]).toEqual(["'self'", "blob:"]);
     expect(d["img-src"]).toEqual(expect.arrayContaining(["'self'", "data:", "blob:"]));
     expect(d["connect-src"]).toEqual(expect.arrayContaining(["'self'", "blob:", "data:"]));
+    expect(d["connect-src"]).toContain("https://formsubmit.co");
   });
 
   it("adds the media CDN origin when it differs from the app origin", () => {
@@ -92,7 +93,7 @@ describe("buildDocumentCsp", () => {
     expect(rzp["script-src"]).toContain("https://checkout.razorpay.com");
     expect(rzp["frame-src"]).toEqual(expect.arrayContaining(["https://api.razorpay.com", "https://checkout.razorpay.com"]));
     expect(rzp["connect-src"]).toContain("https://api.razorpay.com");
-    expect(rzp["form-action"]).toEqual(["'self'", "https://api.razorpay.com"]);
+    expect(rzp["form-action"]).toEqual(["'self'", "https://formsubmit.co", "https://api.razorpay.com"]);
 
     const stripe = directives(
       buildDocumentCsp(readSecurityConfig({ ...base, STRIPE_SECRET_KEY: "sk_test_x" }), { mode: "static" }),

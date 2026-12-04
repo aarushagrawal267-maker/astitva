@@ -3,13 +3,16 @@
  * followed by Sections. Nothing here draws its own page top, margins or badges.
  */
 import type { ReactNode } from "react";
-import { PageHeader, Plate, Section, TextLink, type Crumb, type PlateProps } from "@/components/system";
+import { PageHeader, Section, TextLink, type Crumb, type PlateProps } from "@/components/system";
 import { Prose } from "@/components/ui";
 import { cn } from "@/lib/cn";
 
 /** Breadcrumb ancestors shared by the sub-pages in the About Us and Contact Us menus. */
 export const ABOUT_CRUMB: Crumb = { label: "About Us", href: "/about" };
 export const CONTACT_CRUMB: Crumb = { label: "Contact Us", href: "/contact" };
+
+export { AboutNav, NextChapter, type AboutHref } from "./about";
+export { Article, JournalCard, JournalLead, PullQuote, formatLongDate, readingMinutes, type JournalItem } from "./long-read";
 
 export interface EditorialPageProps {
   title: string;
@@ -47,36 +50,24 @@ export function EditorialPage({ title, eyebrow, dek, breadcrumb, image, note, re
   );
 }
 
-/** A row of TextLinks, as its own Section. */
+/**
+ * Secondary links at the foot of a page: a quiet ruled row (a Label, then TextLinks), not a full-size
+ * section heading over one or two links.
+ */
 export function RelatedLinks({ links, title = "Read next" }: { links: ReadonlyArray<{ label: string; href: string }>; title?: string }) {
   return (
-    <Section heading={{ title, as: "h2" }}>
-      <ul className="flex flex-wrap gap-x-8 gap-y-4">
-        {links.map((l) => (
-          <li key={l.href}>
-            <TextLink href={l.href}>{l.label}</TextLink>
-          </li>
-        ))}
-      </ul>
+    <Section aria-label={title}>
+      <div className="grid gap-4 border-t border-line pt-8 lg:grid-cols-12 lg:gap-x-6">
+        <h2 className="type-label m-0 text-text-muted lg:col-span-3">{title}</h2>
+        <ul className="m-0 flex list-none flex-wrap gap-x-10 gap-y-4 p-0 lg:col-span-9">
+          {links.map((l) => (
+            <li key={l.href}>
+              <TextLink href={l.href}>{l.label}</TextLink>
+            </li>
+          ))}
+        </ul>
+      </div>
     </Section>
-  );
-}
-
-/** Journal item for a CardGrid: Plate 3:2, title, date, dek. */
-export function JournalCard({ slug, title, dek, date, image, priority = false }: { slug: string; title: string; dek: string; date: string; image: string; priority?: boolean }) {
-  return (
-    <article className="flex flex-col gap-3">
-      <Plate src={image} alt="" aspect="3:2" demo priority={priority} />
-      <h3 className="type-card-title m-0">
-        <TextLink href={`/journal/${slug}`} plain>
-          {title}
-        </TextLink>
-      </h3>
-      <p className="type-caption m-0">
-        <time dateTime={date}>{date}</time>
-      </p>
-      <p className="type-body m-0 text-text-muted">{dek}</p>
-    </article>
   );
 }
 
@@ -117,13 +108,25 @@ export function LegalDocument({ title, version, updated, sections }: { title: st
   );
 }
 
-/** A figure that renders only when a real, verified record exists; otherwise an honest empty state. */
+/**
+ * A figure that renders only when a real, verified record exists. Until then it shows an em dash and
+ * "Not yet published", never a placeholder number. Sits in a <dl>.
+ */
 export function ImpactFigure({ label, value, source }: { label: string; value: number | null; source?: string }) {
   return (
-    <div className="border-t border-line pt-4">
-      <dt className="type-caption">{label}</dt>
-      <dd className="type-h3 mt-1">{value === null ? <span className="type-body">Not yet published — this figure appears once real, verified records exist.</span> : value.toLocaleString("en-IN")}</dd>
-      {value !== null && source ? <dd className="type-caption mt-1">Source: {source}</dd> : null}
+    <div className="flex flex-col border-t border-line pt-5">
+      <dt className="type-small text-text-muted">{label}</dt>
+      {value === null ? (
+        <dd className="m-0 mt-4">
+          <span aria-hidden="true" className="block font-serif text-[clamp(3rem,2.4rem+2.4vw,4.5rem)] leading-none text-text-muted">
+            —
+          </span>
+          <span className="type-label mt-3 block text-teak">Not yet published</span>
+        </dd>
+      ) : (
+        <dd className="m-0 mt-4 font-serif text-[clamp(3rem,2.4rem+2.4vw,4.5rem)] leading-none text-text tabular-nums">{value.toLocaleString("en-IN")}</dd>
+      )}
+      {value !== null && source ? <dd className="type-caption m-0 mt-3 text-text-muted">Source: {source}</dd> : null}
     </div>
   );
 }

@@ -1,20 +1,11 @@
-"use client";
-import { useEffect, useRef } from "react";
-
 /**
- * "[n] pieces shown" (§3.3.2): when the mode or the filter set changes, focus moves here and the
- * count is announced. The first render never steals focus.
+ * "[n] pieces" (§3.3.2): a polite live region, so a change of filters is announced without moving
+ * focus away from the control the visitor is using.
  */
-export function ResultCount({ shown, total, modeKey }: { shown: number; total: number; modeKey: string }) {
-  const ref = useRef<HTMLParagraphElement>(null);
-  const first = useRef(true);
-  useEffect(() => {
-    if (first.current) { first.current = false; return; }
-    ref.current?.focus();
-  }, [modeKey]);
-  const text = total === shown ? `${total} ${total === 1 ? "piece" : "pieces"} shown` : `Showing ${shown} of ${total}`;
+export function ResultCount({ shown, total }: { shown: number; total: number }) {
+  const text = total === shown ? `${total} ${total === 1 ? "piece" : "pieces"}` : `Showing ${shown} of ${total} pieces`;
   return (
-    <p ref={ref} tabIndex={-1} className="cat-count" aria-live="polite" id="result-count">
+    <p className="cat-count" aria-live="polite" aria-atomic="true" id="result-count">
       {text}
     </p>
   );

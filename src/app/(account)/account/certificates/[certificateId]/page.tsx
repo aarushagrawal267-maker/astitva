@@ -21,23 +21,27 @@ export default async function CertificatePage({ params }: { params: Params }) {
     <AccountPage
       breadcrumb={[ACCOUNT_CRUMB, { label: "Your collection", href: "/account/certificates" }]}
       title={c.pieceTitle}
-      standfirst="Certificate of making · demonstration, not valid"
+      standfirst="Your certificate of making, signed by the maker and the house. Keep its code with the piece."
     >
       <Section contained={false} aria-label="Certificate">
-        <article className="grid gap-8 border border-line-strong bg-surface-raised px-6 py-10 sm:px-12 sm:py-14" data-testid="certificate">
+        <article
+          className="grid gap-8 border border-line-strong bg-surface-raised px-6 py-10 sm:px-12 sm:py-14"
+          data-testid="certificate"
+        >
           <div className="grid justify-items-center gap-4 text-center">
             <Seal size={72} label={null} />
             <p className="type-label text-text-muted">Certificate of making · demonstration, not valid</p>
             <h2 className="type-h2 text-ink">{c.pieceTitle}</h2>
-            <p className="type-label" translate="no">
+            <p className="type-label type-numerals" translate="no">
               {c.code}
             </p>
           </div>
-          <dl className="grid gap-6 border-t border-line pt-8 sm:grid-cols-2">
+          <dl className="grid gap-x-8 gap-y-6 border-t border-line pt-8 sm:grid-cols-2">
             {[
               ["Serial", c.serial],
               ["Craft", c.craft],
-              ["Made by", `${c.maker} (${c.makerDistrict})`],
+              ["Made by", c.makerName],
+              ["Workshop", c.makerDistrict],
               ["Materials", c.materials.join(", ")],
               ["Made", c.madeBetween],
               ["Signed", formatDate(c.signedOn)],
@@ -48,11 +52,21 @@ export default async function CertificatePage({ params }: { params: Params }) {
               </div>
             ))}
           </dl>
+          <div className="grid gap-8 pt-2 sm:grid-cols-2">
+            {["Signed by the maker", "Signed for the house"].map((line) => (
+              <div key={line}>
+                <div aria-hidden="true" className="h-12 border-b border-line-strong" />
+                <p className="mt-2 type-small text-text-muted">{line}</p>
+              </div>
+            ))}
+          </div>
         </article>
       </Section>
       <Section contained={false}>
-        <p className="type-small text-text-muted">Anyone can check a certificate on the verification page with its code.</p>
-        <div className="mt-3 flex flex-wrap gap-x-8 gap-y-2">
+        <p className="max-w-[52ch] type-small text-text-muted">
+          Anyone can check this certificate with its code, without signing in.
+        </p>
+        <div className="mt-3 flex flex-wrap gap-x-8 gap-y-3">
           <TextLink href={`/verify/${c.code}`}>Check this certificate</TextLink>
           <TextLink href={`/piece/${c.pieceSlug}`}>See the piece</TextLink>
         </div>

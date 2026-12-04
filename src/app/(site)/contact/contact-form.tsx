@@ -3,6 +3,18 @@
 import { useId, useRef, useState, type FormEvent } from "react";
 import { z } from "zod";
 import { Button, Field, Input, Select, Textarea } from "@/components/ui";
+import {
+  FallbackFields,
+  HOUSE_EMAIL_FALLBACK,
+  SENDING_LABEL,
+  THANK_YOU,
+  fallbackFormProps,
+  readHoneypot,
+  replySentence,
+  useHydrated,
+  useReturnedFromFallback,
+} from "@/lib/forms/house-form";
+import { submitToHouse } from "@/lib/forms/submit";
 
 const CONTACT_TOPICS = [
   "Client care: an order, delivery or certificate",
@@ -40,19 +52,23 @@ type FieldName = keyof z.infer<typeof schema>;
 const ORDER: FieldName[] = ["name", "email", "country", "topic", "message"];
 
 /**
- * The Contact Us enquiry form. FRONTEND-ONLY preview: validates in the browser and shows a success
- * state with a reference; nothing is sent.
+ * The Contact Us enquiry form. Validates in the browser, then emails the house through submitToHouse
+ * (src/lib/forms/submit.ts). Without JavaScript the same form posts straight to FormSubmit.
  */
 export function ContactForm({ responseTime }: { responseTime: string }) {
   const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({});
   const [done, setDone] = useState<{ ref: string; name: string } | null>(null);
   const [pending, setPending] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
+  const [returned, dismissReturned] = useReturnedFromFallback("contact");
+  const hydrated = useHydrated();
   const summaryRef = useRef<HTMLDivElement>(null);
   const doneRef = useRef<HTMLDivElement>(null);
   const headingId = useId();
 
-  function onSubmit(e: FormEvent<HTMLFormElement>) {
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (pending) return;
     const data = new FormData(e.currentTarget);
     const values = Object.fromEntries(ORDER.map((k) => [k, String(data.get(k) ?? "")]));
     const result = schema.safeParse(values);
@@ -63,43 +79,65 @@ export function ContactForm({ responseTime }: { responseTime: string }) {
         next[key] ??= issue.message;
       }
       setErrors(next);
+      setSendError(null);
       requestAnimationFrame(() => summaryRef.current?.focus());
       return;
     }
     setErrors({});
+    setSendError(null);
     setPending(true);
-    window.setTimeout(() => {
-      setDone({ ref: `CNT-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`, name: result.data.name });
-      setPending(false);
-      requestAnimationFrame(() => doneRef.current?.focus());
-    }, 600);
+    const ref = `CNT-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+    const { name, email, country, topic, message } = result.data;
+    const sent = await submitToHouse({
+      form: "contact",
+      subject: `Contact — ${topic} — ${name}`,
+      fields: { reference: ref, name, email, country, topic, message },
+      replyTo: email,
+      honeypot: readHoneypot(data),
+    });
+    setPending(false);
+    if (!sent.ok) {
+      setSendError(sent.error);
+      requestAnimationFrame(() => summaryRef.current?.focus());
+      return;
+    }
+    setDone({ ref, name });
+    requestAnimationFrame(() => doneRef.current?.focus());
   }
 
-  if (done) {
-    const first = done.name.split(" ")[0];
+  if (done || returned) {
+    const first = done?.name.split(" ")[0];
     return (
       <div ref={doneRef} tabIndex={-1} role="status" aria-labelledby={headingId} className="contact-done">
-        <p className="type-label m-0 text-teak">Preview — messages are not sent yet</p>
+        <p className="type-label m-0 text-teak">Message sent</p>
         <h3 id={headingId} className="type-h3 mt-4 mb-0 text-ink">
-          Thank you{first ? `, ${first}` : ""}. Your message is written down.
+          {first ? `Thank you, ${first} — your message has reached the house.` : THANK_YOU}
         </h3>
         <dl className="contact-done__facts">
-          <div>
-            <dt>Reference</dt>
-            <dd className="type-numerals" data-testid="contact-reference">
-              {done.ref}
-            </dd>
-          </div>
+          {done ? (
+            <div>
+              <dt>Reference</dt>
+              <dd className="type-numerals" data-testid="contact-reference">
+                {done.ref}
+              </dd>
+            </div>
+          ) : null}
           <div>
             <dt>Expected reply</dt>
             <dd>{responseTime}</dd>
           </div>
         </dl>
         <p className="type-body m-0 max-w-[56ch] text-text">
-          When messages go live, a copy is emailed to you and a person from the house replies. In this preview nothing has left your
-          browser.
+          {replySentence(responseTime)} A person from the house writes back to the address you gave.
         </p>
-        <Button className="mt-8" variant="secondary" onClick={() => setDone(null)}>
+        <Button
+          className="mt-8"
+          variant="secondary"
+          onClick={() => {
+            setDone(null);
+            dismissReturned();
+          }}
+        >
           Write another message
         </Button>
       </div>
@@ -108,7 +146,14 @@ export function ContactForm({ responseTime }: { responseTime: string }) {
 
   const errorList = ORDER.flatMap((k) => (errors[k] ? [[k, errors[k]] as const] : []));
   return (
-    <form noValidate onSubmit={onSubmit} aria-label="Send a message to the house" className="grid gap-6">
+    <form
+      {...fallbackFormProps}
+      noValidate={hydrated}
+      onSubmit={(e) => void onSubmit(e)}
+      aria-label="Send a message to the house"
+      className="grid gap-6"
+    >
+      <FallbackFields form="contact" subject="Contact — website enquiry" anchor="enquiry" />
       <div ref={summaryRef} tabIndex={-1} className="outline-none" aria-live="assertive">
         {errorList.length > 0 ? (
           <div className="border-l-2 border-error bg-surface-raised p-4">
@@ -125,17 +170,22 @@ export function ContactForm({ responseTime }: { responseTime: string }) {
               ))}
             </ul>
           </div>
+        ) : sendError ? (
+          <div className="border-l-2 border-error bg-surface-raised p-4" data-testid="contact-send-error">
+            <p className="m-0 text-body font-semibold text-error">Your message was not sent.</p>
+            <p className="mt-2 mb-0 text-small">{sendError}</p>
+          </div>
         ) : null}
       </div>
       <div className="grid gap-6 md:grid-cols-2">
         <Field id="contact-name" label="Name" error={errors.name} required>
-          <Input name="name" autoComplete="name" />
+          <Input name="name" autoComplete="name" required />
         </Field>
         <Field id="contact-email" label="Email" error={errors.email} required>
-          <Input name="email" type="email" autoComplete="email" spellCheck={false} />
+          <Input name="email" type="email" autoComplete="email" spellCheck={false} required />
         </Field>
         <Field id="contact-country" label="Country" error={errors.country} required>
-          <Select name="country" autoComplete="country-name" defaultValue="">
+          <Select name="country" autoComplete="country-name" defaultValue="" required>
             <option value="">Choose one</option>
             {COUNTRIES.map((c) => (
               <option key={c} value={c}>
@@ -145,7 +195,7 @@ export function ContactForm({ responseTime }: { responseTime: string }) {
           </Select>
         </Field>
         <Field id="contact-topic" label="Topic" error={errors.topic} required>
-          <Select name="topic" defaultValue="">
+          <Select name="topic" defaultValue="" required>
             <option value="">Choose one</option>
             {CONTACT_TOPICS.map((t) => (
               <option key={t} value={t}>
@@ -155,15 +205,16 @@ export function ContactForm({ responseTime }: { responseTime: string }) {
           </Select>
         </Field>
         <Field id="contact-message" label="Message" error={errors.message} required className="md:col-span-2">
-          <Textarea name="message" rows={6} />
+          <Textarea name="message" rows={6} required minLength={20} />
         </Field>
       </div>
-      <p className="m-0 text-small text-text-muted">We use your details only to reply to this message.</p>
+      <p className="m-0 text-small text-text-muted">
+        We use your details only to reply to this message. {HOUSE_EMAIL_FALLBACK}
+      </p>
       <div className="flex flex-wrap items-center gap-4">
-        <Button type="submit" size="tall" pending={pending} pendingLabel="Writing it down">
+        <Button type="submit" size="tall" pending={pending} pendingLabel={SENDING_LABEL} disabled={pending}>
           Send message
         </Button>
-        <p className="m-0 text-small text-text-muted">Preview — messages are not sent yet.</p>
       </div>
     </form>
   );

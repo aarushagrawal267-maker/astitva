@@ -77,10 +77,16 @@
     color: var(--text);
   }
 
+  /*
+   * The aside (the "Demonstration" label) hangs from the top of the H1's last line, level with the
+   * capitals. vertical-align: top never grows the line box, so a two-line title keeps its leading.
+   */
   .sys-ph__aside {
-    display: inline-block;
-    margin-inline-start: 16px;
-    vertical-align: 0.6em;
+    display: inline-flex;
+    margin-inline-start: 0.35em;
+    padding-block-start: calc(0.27em - 3px);
+    vertical-align: top;
+    white-space: nowrap;
   }
 
   .sys-ph__standfirst {
@@ -106,6 +112,22 @@
       padding-block: 64px 48px;
     }
 
+    /*
+     * With a plate: text in columns 1–7, the plate on the right edge. The text block sits on the foot
+     * of the image (not of its caption), so the standfirst's last line and the plate end together.
+     */
+    .sys-ph--plate {
+      --ph-cap: 0px;
+    }
+
+    .sys-ph--plate:has(.sys-plate__caption) {
+      --ph-cap: calc(12px + var(--type-caption-size) * var(--type-caption-lh));
+    }
+
+    .sys-ph--plate:has(.sys-plate__caption > :nth-child(2)) {
+      --ph-cap: calc(12px + 2 * var(--type-caption-size) * var(--type-caption-lh));
+    }
+
     .sys-ph--plate .sys-ph__inner {
       grid-template-columns: repeat(12, minmax(0, 1fr));
       column-gap: var(--grid-gutter);
@@ -114,12 +136,24 @@
 
     .sys-ph--plate .sys-ph__text {
       grid-column: 1 / span 7;
-      padding-block-end: 8px;
+      padding-block-end: var(--ph-cap);
+    }
+
+    /* Trim the standfirst's half-leading so its last line, not its line box, meets the image foot. */
+    .sys-ph--plate .sys-ph__standfirst:last-child {
+      margin-block-end: -0.3em;
     }
 
     .sys-ph__plate {
       display: block;
       grid-column: 9 / span 4;
+    }
+  }
+
+  /* Wide screens: a 3-column plate keeps the page top compact and the H1 above the fold. */
+  @media (min-width: 80rem) {
+    .sys-ph__plate {
+      grid-column: 10 / span 3;
     }
   }
 

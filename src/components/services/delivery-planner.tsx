@@ -96,7 +96,7 @@ export function DeliveryPlanner() {
                 <p className="text-small text-text-muted">{r.maker}</p>
               </div>
               <p className="text-small text-ink type-numerals">
-                {r.window ? `Estimated arrival ${fmt.format(r.window[0])} – ${fmt.format(r.window[1])}` : `Made by hand in up to ${r.makingMaxDays} days · Set delivery country`}
+                {r.window ? `Arrives ${fmt.format(r.window[0])} – ${fmt.format(r.window[1])}` : `Up to ${Math.ceil(r.makingMaxDays / 7)} weeks' making`}
               </p>
             </li>
           ))}

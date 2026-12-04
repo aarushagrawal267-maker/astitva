@@ -1,21 +1,80 @@
 /*
  * The account frame: inside the content column every block is a Section (contained={false}); the
- * column's own gap gives the rhythm, so the Sections drop their page-level padding here.
+ * column's own gap gives the rhythm, so the Sections drop their page-level padding here. Blocks after
+ * the first are divided by one hairline, so the column reads as a single ruled ledger.
  */
 @layer components {
   .account-main {
     display: grid;
-    gap: 48px;
+    gap: 40px;
     align-content: start;
-  }
-
-  @media (min-width: 64rem) {
-    .account-main {
-      gap: 64px;
-    }
   }
 
   .account-main > .sys-section {
     padding-block: 0;
+  }
+
+  .account-main > .sys-section + .sys-section {
+    padding-block-start: 40px;
+    border-block-start: var(--hairline) solid var(--line);
+  }
+
+  /* Headings inside the column sit closer to their content than page-level section headings. */
+  .account-main .sys-sh {
+    margin-block-end: 24px;
+  }
+
+  @media (min-width: 64rem) {
+    .account-main {
+      gap: 56px;
+    }
+
+    .account-main > .sys-section + .sys-section {
+      padding-block-start: 56px;
+    }
+
+    .account-main .sys-sh {
+      margin-block-end: 32px;
+    }
+  }
+
+  /* A record row: a 1:1 plate, the record, and a right-aligned figure (orders, certificates). */
+  .account-record {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    gap: 8px 24px;
+    align-items: start;
+    padding-block: 28px;
+    border-block-end: var(--hairline) solid var(--line);
+  }
+
+  .account-record__aside {
+    grid-column: 2;
+  }
+
+  @media (min-width: 40rem) {
+    .account-record {
+      grid-template-columns: 7.5rem minmax(0, 1fr) auto;
+      gap: 8px 32px;
+    }
+
+    .account-record__aside {
+      grid-column: 3;
+      text-align: end;
+    }
+  }
+
+  /* The Making Journal's photographs sit to the right of the note on wide screens. */
+  .account-journal-entry {
+    display: grid;
+    gap: 20px;
+  }
+
+  @media (min-width: 64rem) {
+    .account-journal-entry[data-photo] {
+      grid-template-columns: minmax(0, 1fr) 15rem;
+      gap: 32px;
+      align-items: start;
+    }
   }
 }

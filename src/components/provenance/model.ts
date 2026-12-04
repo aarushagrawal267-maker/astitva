@@ -10,6 +10,8 @@ export interface CertView {
   isDemo: boolean;
   serial?: string | undefined; serialLocation?: string | undefined; title?: string | undefined; craft?: string | undefined; region?: string | undefined;
   makers?: { name: string; role?: string | undefined; slug?: string | undefined }[];
+  /** The piece's hero image (or its craft's render) and its page, for the certificate plate. */
+  image?: string | undefined; pieceHref?: string | undefined;
   edition?: string | undefined; madeOn?: string | undefined; version?: number; enteredOn?: string | undefined; keyId?: string;
   reasonCategory?: string | undefined; reasonDate?: string | undefined;
   current?: CertView | undefined;
@@ -27,6 +29,7 @@ function fromRecord(r: Found): CertView {
   const view: CertView = {
     state: r.status, code: r.code, isDemo: true, serial: r.serial,
     serialLocation: "Underside, beside the maker's mark (demonstration)", title: piece.title, craft: craft.name,
+    image: piece.images.hero || craft.image || undefined, pieceHref: `/piece/${piece.slug}`,
     region: `${craft.region}, ${craft.state}`, makers: [{ name: maker.label, role: "Maker", slug: maker.slug }],
     edition: ed, madeOn: fmtDate(r.issued), version: 1, enteredOn: fmtDate(r.issued), keyId: KEY,
     payload: { publicCode: r.code, version: 1, serial: r.serial, piece: piece.title, craft: craft.name, issuedAt: r.issued, keyId: KEY, isDemo: true, note: r.note },

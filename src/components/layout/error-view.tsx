@@ -1,9 +1,16 @@
 "use client";
 
-/** The 500 body (§4.12): apology for our own fault, retry, and a reference matching the server log. */
+/**
+ * The 500 (§4.12) in the one page pattern: PageHeader with the apology, one primary "Try again" and
+ * TextLinks as its action row, then a Section with the reference that matches the server log. Used by
+ * the (site) boundary inside the site chrome, and by the root and global boundaries in the reduced shell.
+ */
 import { useEffect, useState } from "react";
+import { PageHeader } from "@/components/system/page-header";
+import { Section } from "@/components/system/section";
+import { TextLink } from "@/components/system/text-link";
+import { Button } from "@/components/ui/button";
 import { errorCopy } from "@/messages/en/shell";
-import { StatusPage } from "./status-page";
 
 export function ErrorView({ error, retry }: { error: unknown; retry: () => void }) {
   const [pending, setPending] = useState(false);
@@ -12,32 +19,40 @@ export function ErrorView({ error, retry }: { error: unknown; retry: () => void 
     console.error(error);
   }, [error]);
   return (
-    <StatusPage
-      kicker={errorCopy.kicker}
-      heading={errorCopy.heading}
-      body={<p>{errorCopy.body}</p>}
-      links={[errorCopy.contact, errorCopy.home]}
-    >
-      <button
-        type="button"
-        className="btn btn-primary"
-        aria-busy={pending || undefined}
-        onClick={() => {
-          setPending(true);
-          retry();
-        }}
-      >
-        {pending ? errorCopy.retrying : errorCopy.retry}
-      </button>
-      <p className="type-small mt-8 text-teak">
-        {digest ? (
+    <>
+      <PageHeader
+        label={errorCopy.kicker}
+        title={errorCopy.heading}
+        standfirst={errorCopy.body}
+        actions={
           <>
-            {errorCopy.referenceLabel}: <code className="status-page__reference">{digest}</code>
+            <Button
+              variant="primary"
+              pending={pending}
+              pendingLabel={errorCopy.retrying}
+              onClick={() => {
+                setPending(true);
+                retry();
+              }}
+            >
+              {errorCopy.retry}
+            </Button>
+            <TextLink href={errorCopy.contact.href}>{errorCopy.contact.label}</TextLink>
+            <TextLink href={errorCopy.home.href}>{errorCopy.home.label}</TextLink>
           </>
-        ) : (
-          errorCopy.noReference
-        )}
-      </p>
-    </StatusPage>
+        }
+      />
+      <Section aria-label={errorCopy.referenceLabel}>
+        <p className="type-small m-0 max-w-[60ch] text-teak">
+          {digest ? (
+            <>
+              {errorCopy.referenceLabel}: <code className="status-reference">{digest}</code>
+            </>
+          ) : (
+            errorCopy.noReference
+          )}
+        </p>
+      </Section>
+    </>
   );
 }

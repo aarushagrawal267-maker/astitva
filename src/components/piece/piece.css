@@ -1,0 +1,824 @@
+/*
+ * Piece page (RESTRUCTURE_PLAN §4, spec §5B.7): the gallery with its Photos / 3D / 360° tabs, the
+ * sticky purchase column, the mobile and desktop purchase bars, the price ledger, the details table
+ * and the shipping disclosures. Plates, sections, cards and links come from the page system
+ * (src/styles/system.css); this file only lays them out. Tokens only.
+ */
+
+@layer components {
+  /* ------------------------------------------------------------------ layout */
+
+  .pc-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 48px;
+  }
+
+  @media (min-width: 64rem) {
+    .pc-top {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--grid-gutter);
+      align-items: stretch;
+    }
+
+    .pc-top__gallery {
+      grid-column: 1 / span 7;
+    }
+
+    .pc-top__buy {
+      grid-column: 8 / span 5;
+    }
+  }
+
+  @media (min-width: 90rem) {
+    .pc-top__buy {
+      grid-column: 9 / span 4;
+    }
+  }
+
+  /* -------------------------------------------------------- purchase column */
+
+  .pc-buy {
+    display: flex;
+    flex-direction: column;
+  }
+
+  @media (min-width: 64rem) {
+    .pc-buy {
+      position: sticky;
+      inset-block-start: calc(var(--header-offset, 0px) + 32px);
+      transition: inset-block-start var(--dur-ui) var(--ease-out);
+    }
+  }
+
+  .pc-edition {
+    margin: 0;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .pc-maker {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    margin-block-start: 20px;
+    padding-block: 20px;
+    border-block: 1px solid var(--line);
+  }
+
+  .pc-maker__portrait {
+    flex: none;
+    inline-size: 64px;
+  }
+
+  .pc-maker__body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    min-inline-size: 0;
+  }
+
+  .pc-maker__name {
+    margin: 0;
+    color: var(--text);
+  }
+
+  .pc-maker__place {
+    margin: 0;
+    color: var(--text-muted);
+  }
+
+  .pc-maker .sys-textlink {
+    min-block-size: 0;
+    padding-block: 6px 0;
+  }
+
+  .pc-price-block {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    margin-block-start: 28px;
+  }
+
+  .pc-price {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 1.75rem;
+    line-height: 1.15;
+    font-weight: 400;
+    font-variant-numeric: lining-nums tabular-nums;
+    letter-spacing: var(--tracking-numerals);
+    color: var(--text);
+  }
+
+  .pc-price-note {
+    margin: 0;
+    max-inline-size: 40ch;
+    color: var(--text-muted);
+  }
+
+  .pc-price-block .sys-textlink {
+    min-block-size: 0;
+    padding-block: 4px 0;
+  }
+
+  .pc-record {
+    margin: 28px 0 0;
+    color: var(--text);
+  }
+
+  .pc-commission {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-block-start: 24px;
+  }
+
+  .pc-commission__status {
+    margin: 0;
+    min-block-size: 0;
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-lh);
+  }
+
+  .pc-commission__status:empty {
+    display: none;
+  }
+
+  .pc-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 24px;
+  }
+
+  .pc-actions .sys-textlink,
+  .pc-action {
+    min-block-size: 44px;
+    padding-block: 0;
+    align-items: center;
+  }
+
+  /* "Save" sits in the row of plain links; a button set like a TextLink. */
+  .pc-action {
+    display: inline-flex;
+    gap: 8px;
+    border: 0;
+    background: none;
+    padding-inline: 0;
+    font-family: var(--font-sans);
+    font-size: var(--type-small-size);
+    line-height: 1.5;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .pc-action svg {
+    flex: none;
+  }
+
+  .pc-making {
+    margin-block-start: 16px;
+    padding-block: 20px;
+    border-block: 1px solid var(--line);
+  }
+
+  .pc-making__line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 8px;
+    margin: 0;
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-lh);
+    color: var(--text);
+  }
+
+  .pc-making__arrow {
+    color: var(--text-muted);
+  }
+
+  .pc-making__week {
+    display: inline-block;
+    min-inline-size: 11ch;
+  }
+
+  .pc-making__caption {
+    margin: 6px 0 0;
+  }
+
+  .pc-making .sys-textlink {
+    min-block-size: 0;
+    padding-block: 10px 0;
+  }
+
+  /* ---------------------------------------------------------- purchase bars */
+
+  .pc-bar {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: 40;
+    border-block-start: 1px solid var(--line);
+    background-color: var(--surface);
+    padding-block-end: env(safe-area-inset-bottom);
+    transition:
+      translate var(--dur-ui) var(--ease-out),
+      visibility 0s linear var(--dur-ui);
+  }
+
+  .pc-bar[data-on="false"] {
+    translate: 0 100%;
+    visibility: hidden;
+  }
+
+  .pc-bar[data-on="true"] {
+    transition:
+      translate var(--dur-ui) var(--ease-out),
+      visibility 0s linear 0s;
+  }
+
+  .pc-bar__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    block-size: 76px;
+  }
+
+  .pc-bar__text {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  .pc-bar__title {
+    display: none;
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text);
+  }
+
+  .pc-bar__price {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.3;
+    font-variant-numeric: lining-nums tabular-nums;
+    letter-spacing: var(--tracking-numerals);
+    color: var(--text);
+  }
+
+  .pc-bar__meta {
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--type-caption-size);
+    line-height: var(--type-caption-lh);
+    color: var(--text-muted);
+  }
+
+  .pc-bar__action {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    flex: none;
+  }
+
+  .pc-bar__action .pc-bar__price {
+    display: none;
+  }
+
+  @media (min-width: 64rem) {
+    .pc-bar {
+      inset-block-start: var(--header-offset, 0px);
+      inset-block-end: auto;
+      border-block-start: 0;
+      border-block-end: 1px solid var(--line);
+      padding-block-end: 0;
+    }
+
+    .pc-bar[data-on="false"] {
+      translate: 0 calc(-100% - var(--header-offset, 0px));
+    }
+
+    .pc-bar__inner {
+      block-size: 64px;
+    }
+
+    .pc-bar__title {
+      display: block;
+    }
+
+    .pc-bar__text .pc-bar__price {
+      display: none;
+    }
+
+    .pc-bar__action .pc-bar__price {
+      display: block;
+    }
+  }
+
+  /* ------------------------------------------------------------------ gallery */
+
+  .pc-tabs {
+    display: flex;
+    gap: 32px;
+    margin-block-end: 24px;
+    border-block-end: 1px solid var(--line);
+  }
+
+  .pc-tab {
+    position: relative;
+    min-block-size: 44px;
+    margin-block-end: -1px;
+    padding: 0;
+    border: 0;
+    border-block-end: 2px solid transparent;
+    background: none;
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    letter-spacing: 0.01em;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: color var(--dur-micro) var(--ease-out);
+  }
+
+  .pc-tab:hover {
+    color: var(--text);
+  }
+
+  .pc-tab[aria-selected="true"] {
+    border-block-end-color: var(--wine);
+    color: var(--text);
+  }
+
+  .pc-tab:focus-visible {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  /*
+   * The stage: Plate 1, the 3D viewer and the 360° set all sit in the same 4:5 frame, capped at 88svh
+   * so the whole piece is seen at once (no layout shift between tabs).
+   */
+  .pc-stage {
+    inline-size: 100%;
+    max-inline-size: calc(88svh * 0.8);
+    margin-inline: auto;
+  }
+
+  .pc-zoom {
+    position: absolute;
+    inset: 0;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: zoom-in;
+  }
+
+  .pc-zoom > img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+  }
+
+  .pc-zoom:focus-visible {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: -4px;
+  }
+
+  .pc-plate-caption {
+    display: flex;
+    gap: 12px;
+  }
+
+  .pc-plate-number {
+    flex: none;
+    font-variant-numeric: lining-nums tabular-nums;
+    color: var(--text);
+  }
+
+  /* Desktop: further plates, grouped in chapters, one under another. */
+  .pc-chapters {
+    display: none;
+  }
+
+  @media (min-width: 64rem) {
+    .pc-chapters {
+      display: block;
+      margin-block-start: 64px;
+    }
+
+    .pc-chapter + .pc-chapter {
+      margin-block-start: 64px;
+    }
+
+    .pc-chapter__title {
+      margin: 0 0 24px;
+      padding-block-start: 16px;
+      border-block-start: 1px solid var(--line);
+    }
+
+    .pc-chapter__plates {
+      display: grid;
+      gap: 64px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+  }
+
+  /* Mobile and tablet: one strip, the next plate peeking, edge to edge. */
+  .pc-strip-wrap {
+    display: block;
+  }
+
+  .pc-strip {
+    display: flex;
+    gap: 12px;
+    margin-inline: calc(var(--grid-margin) * -1);
+    padding-inline: var(--grid-margin);
+    scroll-padding-inline: var(--grid-margin);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    list-style: none;
+  }
+
+  .pc-strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pc-strip__slide {
+    flex: 0 0 min(88%, calc((100svh - 260px) * 0.8));
+    scroll-snap-align: start;
+  }
+
+  @media (min-width: 40rem) {
+    .pc-strip__slide {
+      flex-basis: calc(50% - 6px);
+    }
+  }
+
+  .pc-strip__nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-block-start: 8px;
+  }
+
+  .pc-counter {
+    margin: 0;
+    font-size: var(--type-small-size);
+    font-variant-numeric: lining-nums tabular-nums;
+    letter-spacing: var(--tracking-numerals);
+    color: var(--text-muted);
+  }
+
+  .pc-arrows {
+    display: flex;
+    gap: 4px;
+  }
+
+  .pc-arrow {
+    display: grid;
+    place-items: center;
+    inline-size: 44px;
+    block-size: 44px;
+    padding: 0;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .pc-arrow:disabled {
+    color: var(--stone-strong);
+    cursor: default;
+  }
+
+  .pc-arrow:focus-visible {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .pc-hero--desktop {
+    display: none;
+  }
+
+  @media (min-width: 64rem) {
+    .pc-strip-wrap {
+      display: none;
+    }
+
+    .pc-hero--desktop {
+      display: block;
+    }
+  }
+
+  .pc-ar-line {
+    display: none;
+    margin: 24px 0 0;
+    color: var(--text-muted);
+  }
+
+  @media (min-width: 64rem) {
+    .pc-ar-line {
+      display: block;
+    }
+  }
+
+  /* Plate room: the enlarged plate on --paper. */
+  .pc-room {
+    inline-size: 100vw;
+    block-size: 100dvh;
+    max-inline-size: none;
+    max-block-size: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background-color: var(--paper);
+    color: var(--text);
+  }
+
+  .pc-room::backdrop {
+    background-color: var(--paper);
+  }
+
+  .pc-room__inner {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 16px;
+    block-size: 100%;
+    padding: 16px var(--grid-margin);
+    box-sizing: border-box;
+  }
+
+  .pc-room__head,
+  .pc-room__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .pc-room__img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+  }
+
+  .pc-room__caption {
+    margin: 0;
+    flex: 1;
+    text-align: center;
+  }
+
+  /* ------------------------------------------------------------- the story */
+
+  .pc-quote {
+    margin: 0;
+    padding-inline-start: 24px;
+    border-inline-start: 2px solid var(--wine);
+  }
+
+  .pc-quote p {
+    margin: 0;
+  }
+
+  .pc-quote footer {
+    margin-block-start: 12px;
+  }
+
+  /* --------------------------------------------------------------- ledger */
+
+  .pc-ledger-intro {
+    margin: 0;
+    max-inline-size: 44ch;
+  }
+
+  .pc-ledger-note {
+    margin: 24px 0 0;
+    max-inline-size: 44ch;
+    color: var(--text-muted);
+  }
+
+  .pc-ledger-bar {
+    display: flex;
+    gap: 2px;
+    block-size: 12px;
+  }
+
+  .pc-ledger-bar > span {
+    flex-shrink: 1;
+    min-inline-size: 2px;
+    transform-origin: left center;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-motion="reduced"]) .pc-ledger-bar > span {
+      animation: pc-grow var(--dur-reveal, 600ms) var(--ease-out) both;
+    }
+  }
+
+  @keyframes pc-grow {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  .pc-swatch {
+    display: inline-block;
+    flex: none;
+    inline-size: 10px;
+    block-size: 10px;
+  }
+
+  [data-part="artisan"] {
+    background-color: var(--wine);
+  }
+
+  [data-part="materials"] {
+    background-color: var(--teak);
+  }
+
+  [data-part="packaging"] {
+    background-color: var(--stone-strong);
+  }
+
+  [data-part="overhead"] {
+    background-color: var(--olive);
+  }
+
+  [data-part="taxes"] {
+    background-color: var(--sandstone);
+  }
+
+  .pc-ledger-table {
+    inline-size: 100%;
+    margin-block-start: 24px;
+    border-collapse: collapse;
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-lh);
+  }
+
+  .pc-ledger-table thead th {
+    padding-block: 0 10px;
+    border-block-end: 1px solid var(--line-strong);
+    font-weight: 500;
+    text-align: start;
+  }
+
+  .pc-ledger-table tbody th,
+  .pc-ledger-table tbody td {
+    padding-block: 14px;
+    border-block-end: 1px solid var(--line);
+    font-weight: 400;
+  }
+
+  .pc-ledger-table tfoot th,
+  .pc-ledger-table tfoot td {
+    padding-block: 16px 0;
+    font-weight: 500;
+  }
+
+  .pc-ledger-table .pc-num {
+    text-align: end;
+    font-variant-numeric: lining-nums tabular-nums;
+    letter-spacing: var(--tracking-numerals);
+    white-space: nowrap;
+  }
+
+  .pc-ledger-table .pc-share {
+    inline-size: 5.5rem;
+    color: var(--text-muted);
+  }
+
+  .pc-ledger-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    text-align: start;
+  }
+
+  /* --------------------------------------------------------------- details */
+
+  .pc-hand {
+    margin: 0;
+    max-inline-size: 44ch;
+  }
+
+  .pc-hand + .pc-hand {
+    margin-block-start: 16px;
+  }
+
+  .pc-spec {
+    margin: 0;
+  }
+
+  .pc-spec__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    padding-block: 16px;
+    border-block-start: 1px solid var(--line);
+  }
+
+  .pc-spec__row:last-child {
+    border-block-end: 1px solid var(--line);
+  }
+
+  @media (min-width: 40rem) {
+    .pc-spec__row {
+      grid-template-columns: 11rem minmax(0, 1fr);
+      gap: 24px;
+    }
+  }
+
+  .pc-spec dt {
+    margin: 0;
+  }
+
+  .pc-spec dd {
+    margin: 0;
+    font-variant-numeric: lining-nums tabular-nums;
+    color: var(--text);
+  }
+
+  .pc-spec ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* ------------------------------------------------------------- shipping */
+
+  .pc-disclosures {
+    max-inline-size: 56rem;
+    border-block-end: 1px solid var(--line);
+  }
+
+  .pc-disclosure {
+    border-block-start: 1px solid var(--line);
+  }
+
+  .pc-disclosure > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-block-size: 64px;
+    cursor: pointer;
+    list-style: none;
+    color: var(--text);
+  }
+
+  .pc-disclosure > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .pc-disclosure > summary::after {
+    content: "+";
+    flex: none;
+    font-family: var(--font-sans);
+    font-size: 1.25rem;
+    line-height: 1;
+    color: var(--text-muted);
+  }
+
+  .pc-disclosure[open] > summary::after {
+    content: "−";
+  }
+
+  .pc-disclosure > summary:focus-visible {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .pc-disclosure__body {
+    padding-block: 0 24px;
+    max-inline-size: 60ch;
+    color: var(--text-muted);
+  }
+
+  .pc-disclosure__body > * {
+    margin: 0;
+  }
+
+  .pc-disclosure__body > * + * {
+    margin-block-start: 12px;
+  }
+}

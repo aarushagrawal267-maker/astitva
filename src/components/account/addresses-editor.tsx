@@ -44,42 +44,50 @@ export function AddressesEditor({ initial }: { initial: DemoAddress[] }) {
 
   return (
     <div className="grid gap-10">
-      <p role="status" className="type-small text-success">
-        {status}
-      </p>
-      <ul className="grid gap-px border-t border-line sm:grid-cols-2" data-testid="address-list">
-        {addresses.map((a) => (
-          <li key={a.id} className="grid gap-2 border-b border-line py-6 sm:pr-8">
-            <p className="type-label text-text-muted">
-              {a.label}
-              {a.isDefault ? " · Default for delivery" : ""}
-            </p>
-            <address className="type-body not-italic" translate="no">
-              {a.name}
-              <br />
-              {a.lines.join(", ")}
-              <br />
-              {a.city} {a.postcode}
-              <br />
-              {a.country}
-            </address>
-            {!a.isDefault ? (
-              <button
-                type="button"
-                className="btn btn-secondary justify-self-start"
-                onClick={() => {
-                  setAddresses((list) => list.filter((x) => x.id !== a.id));
-                  setStatus("Address removed.");
-                }}
-              >
-                Remove {a.label}
-              </button>
-            ) : null}
-          </li>
-        ))}
-      </ul>
+      <div>
+        <p role="status" className="type-small text-success empty:sr-only [&:not(:empty)]:mb-6">
+          {status}
+        </p>
+        <ul className="grid border-t border-line sm:grid-cols-2 sm:gap-x-gutter" data-testid="address-list">
+          {addresses.map((a) => (
+            <li key={a.id} className="grid content-start gap-2 border-b border-line py-6">
+              <p className="type-label text-text-muted">
+                {a.label}
+                {a.isDefault ? <span className="text-wine"> · Default for delivery</span> : null}
+              </p>
+              <address className="type-body not-italic" translate="no">
+                {a.name}
+                <br />
+                {a.lines.join(", ")}
+                <br />
+                {a.city} {a.postcode}
+                <br />
+                {a.country}
+              </address>
+              {a.phone ? <p className="type-small text-text-muted">{a.phone}</p> : null}
+              {!a.isDefault ? (
+                <button
+                  type="button"
+                  className="mt-2 justify-self-start type-small text-text-muted underline decoration-line-strong underline-offset-4 hover:text-ink"
+                  onClick={() => {
+                    setAddresses((list) => list.filter((x) => x.id !== a.id));
+                    setStatus("Address removed.");
+                  }}
+                >
+                  Remove<span className="sr-only"> {a.label}</span>
+                </button>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      </div>
       {adding ? (
-        <form noValidate onSubmit={onSubmit} className="grid max-w-[34rem] gap-6" aria-labelledby="add-address-heading">
+        <form
+          noValidate
+          onSubmit={onSubmit}
+          className="grid max-w-[34rem] gap-6 border-t border-line pt-8"
+          aria-labelledby="add-address-heading"
+        >
           <h2 id="add-address-heading" className="type-h3">
             A new address
           </h2>
@@ -109,7 +117,12 @@ export function AddressesEditor({ initial }: { initial: DemoAddress[] }) {
           </div>
         </form>
       ) : (
-        <Button type="button" variant="secondary" className="justify-self-start" onClick={() => setAdding(true)}>
+        <Button
+          type="button"
+          variant="secondary"
+          className="justify-self-start"
+          onClick={() => setAdding(true)}
+        >
           Add an address
         </Button>
       )}

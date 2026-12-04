@@ -1,6 +1,6 @@
 /**
  * The account preview's demonstration customer (FRONTEND-ONLY MODE). Nothing here is a real person,
- * order or certificate; every page that renders it shows the DEMO badge and the preview band.
+ * order or certificate; the site chrome carries the preview notice and the account overview says it is a demonstration account.
  *
  * Pieces, makers, prices, serials and certificate codes come from the content layer (src/content), so
  * an order here names the same piece as /piece/<slug> and its certificate code resolves on /verify.
@@ -30,7 +30,11 @@ export interface DemoOrder {
   pieceSlug: string;
   pieceTitle: string;
   craft: string;
+  /** The maker's full label from the content layer (name · craft, region). */
   maker: string;
+  /** The maker's name alone, for "Made by". */
+  makerName: string;
+  /** Where the workshop is, without repeating the state. */
   makerDistrict: string;
   placedOn: string;
   status: "in-making" | "delivered";
@@ -52,6 +56,7 @@ export interface DemoCertificate {
   pieceTitle: string;
   craft: string;
   maker: string;
+  makerName: string;
   makerDistrict: string;
   materials: string[];
   madeBetween: string;
@@ -97,7 +102,10 @@ function pieceFacts(slug: string) {
     pieceTitle: piece.title,
     craft: craft.name,
     maker: maker.label,
-    makerDistrict: `${maker.district}, ${maker.state}`,
+    makerName: maker.label.split(" · ")[0] ?? maker.label,
+    makerDistrict: maker.district.includes(maker.state)
+      ? maker.district
+      : `${maker.district}, ${maker.state}`,
     total: { amountMinor: piece.price.amountMinor, currency: piece.price.currency },
   };
 }
@@ -143,8 +151,20 @@ export const DEMO_ORDERS: DemoOrder[] = [
         photo: { alt: "A small brick kiln with its door sealed in clay", tone: "teak" },
         done: true,
       },
-      { id: "j5", stage: "Inspection", date: "", note: "Checked in daylight for crazing and pinholes.", done: false },
-      { id: "j6", stage: "Certificate signed and dispatched", date: "", note: "Signed by the maker and the house, then sent to you insured.", done: false },
+      {
+        id: "j5",
+        stage: "Inspection",
+        date: "",
+        note: "Checked in daylight for crazing and pinholes.",
+        done: false,
+      },
+      {
+        id: "j6",
+        stage: "Certificate signed and dispatched",
+        date: "",
+        note: "Signed by the maker and the house, then sent to you insured.",
+        done: false,
+      },
     ],
   },
   {
@@ -157,8 +177,20 @@ export const DEMO_ORDERS: DemoOrder[] = [
     certificateId: "cert-demo-0987",
     journal: [
       { id: "k1", stage: "Accepted by the maker", date: "2026-08-13", note: "Accepted.", done: true },
-      { id: "k2", stage: "Hammered and polished", date: "2026-10-09", note: "Raised by hammer from a cast ingot, then scraped and polished on the lathe.", done: true },
-      { id: "k3", stage: "Certificate signed and dispatched", date: "2026-11-01", note: "Sent insured.", done: true },
+      {
+        id: "k2",
+        stage: "Hammered and polished",
+        date: "2026-10-09",
+        note: "Raised by hammer from a cast ingot, then scraped and polished on the lathe.",
+        done: true,
+      },
+      {
+        id: "k3",
+        stage: "Certificate signed and dispatched",
+        date: "2026-11-01",
+        note: "Sent insured.",
+        done: true,
+      },
     ],
   },
 ];
@@ -166,7 +198,8 @@ export const DEMO_ORDERS: DemoOrder[] = [
 /** Builds an account certificate from a content demo certificate code, so the code resolves on /verify. */
 function certificateFor(id: string, orderId: string, code: string, madeBetween: string): DemoCertificate {
   const cert = demoCertificate(code);
-  if (cert.status !== "DEMO") throw new Error(`Account demo data: certificate "${code}" is not a current demo certificate`);
+  if (cert.status !== "DEMO")
+    throw new Error(`Account demo data: certificate "${code}" is not a current demo certificate`);
   const facts = pieceFacts(cert.piece.slug);
   return {
     id,
@@ -177,6 +210,7 @@ function certificateFor(id: string, orderId: string, code: string, madeBetween: 
     pieceTitle: facts.pieceTitle,
     craft: facts.craft,
     maker: facts.maker,
+    makerName: facts.makerName,
     makerDistrict: facts.makerDistrict,
     materials: cert.piece.materials,
     madeBetween,
@@ -196,7 +230,8 @@ export const DEMO_COMMISSIONS: DemoCommission[] = [
     openedOn: "2026-11-08",
     deposit: { amountMinor: 2_400_000, currency: "INR", paid: true },
     balance: { amountMinor: 5_600_000, currency: "INR", due: "When the scroll is finished" },
-    lastMessage: "The painter has prepared the cloth with tamarind-seed paste and chalk. Drawing begins next week.",
+    lastMessage:
+      "The painter has prepared the cloth with tamarind-seed paste and chalk. Drawing begins next week.",
   },
 ];
 
@@ -215,15 +250,19 @@ export const DEMO_ADDRESSES: DemoAddress[] = [
 ];
 
 export function formatInr(money: DemoMoney): string {
-  return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(
-    money.amountMinor / 100,
-  );
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 0,
+  }).format(money.amountMinor / 100);
 }
 
 export function formatDate(iso: string): string {
   if (!iso) return "";
-  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(
-    new Date(`${iso}T00:00:00Z`),
-  );
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${iso}T00:00:00Z`));
 }
-

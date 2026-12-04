@@ -3,7 +3,8 @@
 import { useSyncExternalStore } from "react";
 import { getPiece } from "@/content";
 
-export type BagLine = { slug: string; qty: number; title: string; priceMinor: number };
+/** `maxQty` is what the house can make of this piece: 1 for a one-of-a-kind, the open places of an edition, else 5. */
+export type BagLine = { slug: string; qty: number; title: string; priceMinor: number; maxQty: number };
 export type Bag = { lines: BagLine[]; count: number; subtotalMinor: number; open: boolean };
 
 const KEY = "astitva.bag.v1";
@@ -17,11 +18,24 @@ let snapshot: Bag = build();
 const listeners = new Set<() => void>();
 const EMPTY: Bag = { lines: [], count: 0, subtotalMinor: 0, open: false };
 
+/** How many of a piece one commission may hold. */
+export function maxQtyFor(slug: string): number {
+  const piece = getPiece(slug);
+  if (!piece) return 0;
+  if (piece.edition.kind === "ONE_OF_A_KIND") return 1;
+  if (piece.edition.kind === "LIMITED" && piece.edition.size) {
+    return Math.max(1, Math.min(MAX_QTY, piece.edition.size - (piece.edition.taken ?? 0)));
+  }
+  return MAX_QTY;
+}
+
 function build(): Bag {
   // Prices and titles come from the content layer (single source of truth); unknown slugs are dropped.
   const lines = raw.flatMap((l): BagLine[] => {
     const piece = getPiece(l.slug);
-    return piece ? [{ ...l, title: piece.title, priceMinor: piece.price.amountMinor }] : [];
+    if (!piece) return [];
+    const maxQty = maxQtyFor(l.slug);
+    return [{ slug: l.slug, qty: Math.min(l.qty, maxQty), title: piece.title, priceMinor: piece.price.amountMinor, maxQty }];
   });
   return {
     lines,
@@ -70,8 +84,9 @@ export function useBag(): Bag {
 export function addToBag(slug: string, qty = 1): void {
   load();
   const existing = raw.find((l) => l.slug === slug);
-  if (existing) existing.qty = Math.min(MAX_QTY, existing.qty + qty);
-  else raw = [...raw, { slug, qty: Math.min(MAX_QTY, Math.max(1, qty)) }];
+  const max = maxQtyFor(slug);
+  if (existing) existing.qty = Math.min(max, existing.qty + qty);
+  else raw = [...raw, { slug, qty: Math.min(max, Math.max(1, qty)) }];
   raw = [...raw];
   open = true;
   commit();
@@ -79,7 +94,7 @@ export function addToBag(slug: string, qty = 1): void {
 
 export function setQty(slug: string, qty: number): void {
   load();
-  raw = qty <= 0 ? raw.filter((l) => l.slug !== slug) : raw.map((l) => (l.slug === slug ? { ...l, qty: Math.min(MAX_QTY, qty) } : l));
+  raw = qty <= 0 ? raw.filter((l) => l.slug !== slug) : raw.map((l) => (l.slug === slug ? { ...l, qty: Math.min(maxQtyFor(slug), qty) } : l));
   commit();
 }
 

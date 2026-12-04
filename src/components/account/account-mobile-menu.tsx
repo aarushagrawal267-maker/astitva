@@ -10,19 +10,29 @@ export function AccountMobileMenu() {
   const sections = readySections();
   return (
     <nav aria-label="Account" className="lg:hidden" data-testid="account-mobile-menu">
+      <p className="mb-4 type-label text-text-muted">Your account</p>
       {sections.length > 0 ? (
         <ul className="border-t border-line">
           {sections.map((section) => (
             <li key={section.href} className="border-b border-line">
-              <Link href={section.href} variant="plain" className="flex min-h-14 flex-col justify-center py-3 text-ink no-underline">
-                <span className="type-body">{section.label}</span>
-                <span className="type-small text-text-muted">{section.description}</span>
+              <Link
+                href={section.href}
+                variant="plain"
+                className="flex min-h-16 items-center justify-between gap-4 py-3 text-ink no-underline"
+              >
+                <span className="grid">
+                  <span className="type-body">{section.label}</span>
+                  <span className="type-small text-text-muted">{section.description}</span>
+                </span>
+                <span aria-hidden="true" className="text-text-muted">
+                  →
+                </span>
               </Link>
             </li>
           ))}
         </ul>
       ) : null}
-      <SignOutForm className={sections.length > 0 ? "pt-4" : "border-t border-line pt-4"} />
+      <SignOutForm className={sections.length > 0 ? "pt-6" : "border-t border-line pt-6"} />
     </nav>
   );
 }

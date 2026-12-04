@@ -1,37 +1,143 @@
-/* Verify a piece (§5B.12). The page top is the system PageHeader; these rules style the form and the record. */
-.verify-narrow { max-width: 40rem; }
-.verify-form { display: grid; gap: 12px; max-width: 35rem; }
-.verify-label { font-weight: 600; }
-.verify-hint, .muted { color: var(--text-muted); font-size: 15px; }
-.verify-input { font-size: 32px; font-variant-numeric: tabular-nums; letter-spacing: .06em; width: 100%; min-height: 56px; }
-.verify-error { min-height: 1.5em; color: var(--error, #9b2c2c); }
-.verify-form .btn { justify-self: start; }
-.verify-note { margin-top: 24px; display: grid; gap: 8px; justify-items: start; }
-.verify-again { margin-top: 48px; }
-.tabular { font-variant-numeric: tabular-nums; }
+/*
+ * Verify a piece (§5B.12). The page top is the system PageHeader and the layout is Section + Split;
+ * these rules style the entry form, the verdict meta, the certificate sheet and the ruled lists.
+ * Tokens only.
+ */
 
-/* The verdict: the Register label and its glyph carry the tone; the H1 stays ink. */
+.tabular { font-variant-numeric: lining-nums tabular-nums; letter-spacing: var(--tracking-numerals, 0.02em); }
+
+/* ------------------------------------------------------------ entry form */
+
+.verify-entry { display: grid; gap: 24px; justify-items: start; }
+.verify-form { display: grid; gap: 12px; inline-size: 100%; max-inline-size: 32rem; }
+.verify-label.field-label { margin: 0; }
+.verify-hint { margin: 0; max-inline-size: 44ch; }
+.verify-input.input {
+  min-block-size: 4rem;
+  padding-inline: 20px;
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 1.25rem + 0.9vw, 2rem);
+  letter-spacing: 0.08em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.verify-input.input::placeholder { color: var(--stone-strong, var(--teak)); }
+.verify-error { margin: 0; min-block-size: 1.5em; font-size: var(--type-small-size); color: var(--error); }
+.verify-error:empty { min-block-size: 0; }
+.verify-form .btn { justify-self: start; min-inline-size: 10rem; }
+
+/* "How the check works" and "Check it yourself": the house's numbered ruled list. */
+.verify-how, .cert-steps { margin: 0; padding: 0; list-style: none; border-block-start: 1px solid var(--line); }
+.verify-how > li, .cert-steps > li {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  gap: 16px;
+  padding-block: 24px;
+  border-block-end: 1px solid var(--line);
+}
+.verify-how__n, .cert-steps__n { font-family: var(--font-serif); font-size: var(--type-h3-size); line-height: 1; color: var(--teak); font-variant-numeric: lining-nums tabular-nums; }
+.verify-how__title, .cert-steps__title { margin: 0; font-family: var(--font-serif); font-size: var(--type-h4-size); line-height: var(--type-h4-lh); font-weight: 400; color: var(--text); }
+.verify-how__body, .cert-steps__body { margin: 8px 0 0; font-size: var(--type-body-size); line-height: var(--type-body-lh); color: var(--text); max-inline-size: 60ch; }
+.cert-steps__body code, .cert-payload code { font-size: 0.875em; overflow-wrap: anywhere; }
+
+/* Sample codes: a ruled index of codes, two columns from tablet up. */
+.verify-samples { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: var(--grid-gutter); margin: 0; padding: 0; list-style: none; }
+.verify-samples > li { border-block-start: 1px solid var(--line); }
+.verify-sample {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-block: 20px;
+  color: var(--text);
+  text-decoration: none;
+}
+.verify-sample__code { font-family: var(--font-serif); font-size: var(--type-h4-size); line-height: 1.3; text-decoration-line: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; text-decoration-color: var(--line-strong); }
+.verify-sample__label { font-size: var(--type-small-size); line-height: var(--type-small-lh); color: var(--text-muted); }
+.verify-sample:hover .verify-sample__code, .verify-sample:focus-visible .verify-sample__code { text-decoration-color: currentColor; }
+@media (min-width: 40rem) {
+  .verify-samples { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ------------------------------------------------------------------ verdict */
+
+/* The Register label and its glyph carry the tone; the H1 stays ink. */
 .verdict .sys-ph__label { display: inline-flex; align-items: center; gap: 10px; }
-.verdict-glyph { width: 28px; height: 28px; flex: none; }
-.verdict[data-tone="olive"] .sys-ph__label { color: var(--olive, inherit); }
-.verdict[data-tone="teak"] .sys-ph__label { color: var(--teak, inherit); }
-.verdict[data-tone="error"] .sys-ph__label { color: var(--error, inherit); }
-.verdict-meta { display: flex; gap: 24px; margin: 0; }
-.verdict-meta dt { font-size: 13px; color: var(--text-muted); }
-.verdict-meta dd { margin: 0; }
+.verdict-glyph { inline-size: 20px; block-size: 20px; flex: none; }
+.verdict[data-tone="olive"] .sys-ph__label { color: var(--olive); }
+.verdict[data-tone="teak"] .sys-ph__label { color: var(--teak); }
+.verdict[data-tone="error"] .sys-ph__label { color: var(--error); }
+.verdict .sys-ph__title { max-inline-size: 20ch; text-wrap: balance; }
+.verdict .sys-ph__actions { display: block; }
+.verdict-foot { display: grid; gap: 24px; max-inline-size: 60ch; }
+.verdict-meta { display: flex; flex-wrap: wrap; gap: 16px 48px; margin: 0; padding-block-start: 20px; border-block-start: 1px solid var(--line); }
+.verdict-meta dt { font-size: var(--type-caption-size); line-height: var(--type-caption-lh); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+.verdict-meta dd { margin: 6px 0 0; font-size: var(--type-body-size); color: var(--text); }
+.verdict-trust { margin: 0; font-size: var(--type-small-size); line-height: var(--type-small-lh); color: var(--text-muted); }
 
-.register-line { font-size: 13px; padding-block: 8px; margin-bottom: 16px; border-block: 1px solid var(--brass, currentColor); }
-.verify-warning { font-size: 15px; }
-.folio { margin-top: 40px; display: grid; gap: 16px; position: relative; }
-.folio-head { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
-.folio-seal { width: 56px; }
-.folio-grid { display: grid; gap: 8px; margin: 0; }
-.folio-row { display: grid; grid-template-columns: minmax(120px, 40%) 1fr; gap: 16px; }
-.folio-row dt { color: var(--text-muted); }
-.folio-row dd { margin: 0; }
-.folio-makers, .plain-list { padding-left: 1.2em; margin: 0; }
-.check-yourself { margin-top: 40px; border-top: 1px solid var(--line); padding-top: 16px; }
-.check-yourself summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
-.payload { overflow-x: auto; font-size: 13px; max-height: 320px; padding: 12px; background: var(--paper-2, transparent); }
-.demo-codes ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 16px; }
-@media (max-width: 480px) { .folio-row { grid-template-columns: 1fr; gap: 0; } .verdict-meta { flex-direction: column; gap: 8px; } }
+/* --------------------------------------------------------------- the record */
+
+.cert {
+  display: grid;
+  gap: 32px;
+  padding: 24px;
+  background-color: var(--surface-raised, var(--paper));
+  outline: 1px solid var(--line);
+  outline-offset: -8px;
+}
+@media (min-width: 40rem) { .cert { padding: 48px; outline-offset: -10px; } }
+.cert-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+.cert-kind { margin: 0 0 12px; color: var(--text-muted); }
+.cert-title { margin: 0; color: var(--text); }
+.cert-register { margin: 12px 0 0; font-size: var(--type-caption-size); line-height: var(--type-caption-lh); color: var(--text-muted); }
+.cert-seal { inline-size: 56px; block-size: 56px; }
+@media (min-width: 40rem) { .cert-seal { inline-size: 72px; block-size: 72px; } }
+.cert-rows { margin: 0; border-block-start: 1px solid var(--line); }
+.cert-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  padding-block: 14px;
+  border-block-end: 1px solid var(--line);
+}
+@media (min-width: 40rem) { .cert-row { grid-template-columns: 11rem minmax(0, 1fr); gap: 24px; } }
+.cert-row dt { font-size: var(--type-small-size); line-height: var(--type-body-lh); color: var(--text-muted); }
+.cert-row dd { margin: 0; font-size: var(--type-body-size); line-height: var(--type-body-lh); color: var(--text); }
+.cert-makers { margin: 0; padding: 0; list-style: none; }
+.cert-muted { color: var(--text-muted); }
+.cert-links { display: flex; flex-wrap: wrap; gap: 0 32px; }
+.cert--restricted { gap: 24px; }
+
+/* Plate beside the sheet: the sheet sits level with the plate's top. */
+@media (min-width: 64rem) { .cert-split { align-items: start; } }
+
+.cert-tips { margin: 0; padding: 0; list-style: none; border-block-start: 1px solid var(--line); }
+.cert-tips > li { padding-block: 16px; border-block-end: 1px solid var(--line); font-size: var(--type-body-size); line-height: var(--type-body-lh); color: var(--text); }
+.cert-retry { margin-block: 40px 16px; }
+
+.verify-record .sys-sh { margin-block-end: 32px; }
+.verify-again { margin-block-start: 48px; padding-block-start: 8px; border-block-start: 1px solid var(--line); }
+
+.cert-payload { margin-block-start: 24px; }
+.cert-payload summary {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  cursor: pointer;
+  font-size: var(--type-small-size);
+  font-weight: 500;
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+  text-decoration-color: var(--line-strong);
+}
+.cert-payload pre {
+  margin: 12px 0 0;
+  max-block-size: 320px;
+  overflow: auto;
+  padding: 16px;
+  font-size: var(--type-caption-size);
+  line-height: 1.6;
+  background-color: var(--surface-raised, var(--paper));
+  border: 1px solid var(--line);
+}
+.cert-steps + .cert-links, .cert-payload + .cert-links { margin-block-start: 16px; }

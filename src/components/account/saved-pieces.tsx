@@ -4,7 +4,6 @@ import { useSavedSlugs, writeSavedSlugs } from "@/components/catalogue/saved-sto
 import { CardGrid } from "@/components/system/card-grid";
 import { PieceCard } from "@/components/system/piece-card";
 import { TextLink } from "@/components/system/text-link";
-import { Button } from "@/components/ui/button";
 import { getPiece } from "@/content";
 import type { Piece } from "@/content/types";
 
@@ -28,13 +27,15 @@ export function SavedPieces() {
   if (pieces === null) return <p className="type-body text-text-muted">Reading what you kept…</p>;
   if (pieces.length === 0) {
     return (
-      <div className="grid gap-4 border-t border-line pt-8" data-testid="saved-empty">
+      <div className="grid justify-items-start gap-4 border-t border-line pt-8" data-testid="saved-empty">
+        <h2 className="type-h3 text-ink">Nothing kept yet</h2>
         <p className="max-w-[52ch] type-body">
-          Nothing kept yet. Save a piece from its page and it waits here, in this browser.
+          Save a piece from its page and it waits here for you, in this browser.
         </p>
-        <TextLink href="/viewing-room" className="justify-self-start">
-          Enter the Viewing Room
-        </TextLink>
+        <div className="mt-2 flex flex-wrap gap-x-8 gap-y-3">
+          <TextLink href="/collections">Browse the collection</TextLink>
+          <TextLink href="/viewing-room">Enter the 3D Viewing Room</TextLink>
+        </div>
       </div>
     );
   }
@@ -42,11 +43,16 @@ export function SavedPieces() {
     <div data-testid="saved-list">
       <CardGrid kind="pieces" max={3} aria-label="Saved pieces">
         {pieces.map((p) => (
-          <div key={p.slug} className="grid gap-4">
+          <div key={p.slug} className="grid gap-3">
             <PieceCard piece={p} saveable={false} />
-            <Button variant="secondary" className="justify-self-start" onClick={() => remove(p.slug)}>
+            <button
+              type="button"
+              className="justify-self-start type-small text-text-muted underline decoration-line-strong underline-offset-4 hover:text-ink"
+              onClick={() => remove(p.slug)}
+            >
               Remove from Saved
-            </Button>
+              <span className="sr-only">: {p.title}</span>
+            </button>
           </div>
         ))}
       </CardGrid>

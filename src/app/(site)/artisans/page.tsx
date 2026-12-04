@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   description: "Meet the verified master artisans working with the house, by craft and region.",
 };
 
-/** /artisans (§3.7, RESTRUCTURE_PLAN §4): how makers are chosen and verified, filters, the grid. */
+/** /artisans (§3.7, RESTRUCTURE_PLAN §4): how makers are chosen and verified, filters, the grid of MakerCards. */
 export default async function ArtisansPage() {
   const [makers, crafts] = [getMakers(), getCrafts()];
   const craftOf = new Map(crafts.map((c) => [c.slug, c]));
@@ -31,7 +31,7 @@ export default async function ArtisansPage() {
         heading={{
           title: "All makers",
           id: "makers-heading",
-          intro: "Portraits are published at each maker’s choice.",
+          intro: "Portraits are published at each maker’s choice. Until then, we show their work.",
           action: { label: "How we verify", href: "/authenticity" },
         }}
       >

@@ -1,4 +1,5 @@
 import NextLink from "next/link";
+import { benchPieces, makerName, makerPlace } from "./maker-display";
 import { MakerPlate } from "./maker-plate";
 
 export interface MakerCardData {
@@ -9,23 +10,29 @@ export interface MakerCardData {
   state: string;
   since: string;
   image: string | null;
-  /** The craft's render, shown when no portrait is published. */
+  /** The craft's render, shown when there is neither a portrait nor a piece from the bench. */
   craftImage?: string | null | undefined;
   isDemo: boolean;
 }
 
 /**
- * One maker in a grid (§3.7), built like the PieceCard: Plate 4:5 → name (Card title) → craft · place
- * (Small) → "Verified" (Small). One stretched link; no badges or pills.
+ * One maker in a grid (§3.7), built like the PieceCard: Plate 4:5 → name (Card title) → place (Small)
+ * → "Verified · n pieces" (Small). The plate is the portrait, or else a whole piece from the bench.
+ * One stretched link; no badges or pills.
  */
 export function MakerCard({ maker, priority = false }: { maker: MakerCardData; priority?: boolean }) {
   const titleId = `maker-${maker.slug}-title`;
+  const { name, namesCraft } = makerName(maker, maker.craftName);
+  const place = makerPlace(maker.district, maker.state);
+  const pieces = benchPieces(maker.slug);
+  const lead = pieces[0];
   return (
     <article className="sys-card" aria-labelledby={titleId} data-testid="maker-card">
       <MakerPlate
         image={maker.image}
+        work={lead ? { src: lead.images.hero, title: lead.title } : null}
         fallbackSrc={maker.craftImage}
-        label={maker.label}
+        label={name}
         craftName={maker.craftName}
         district={maker.district}
         state={maker.state}
@@ -36,13 +43,13 @@ export function MakerCard({ maker, priority = false }: { maker: MakerCardData; p
       <div className="sys-card__body">
         <h3 className="sys-card__title type-card-title text-balance" id={titleId}>
           <NextLink href={`/artisans/${maker.slug}`} prefetch={false} className="sys-card__link">
-            {maker.label}
+            {name}
           </NextLink>
         </h3>
+        <p className="sys-card__meta">{namesCraft || !maker.craftName ? place : `${maker.craftName} · ${place}`}</p>
         <p className="sys-card__meta">
-          {maker.craftName} · {maker.district}, {maker.state}
+          Verified{pieces.length ? ` · ${pieces.length === 1 ? "1 piece" : `${pieces.length} pieces`}` : ""}
         </p>
-        <p className="sys-card__meta">Verified</p>
       </div>
     </article>
   );

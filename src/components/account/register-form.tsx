@@ -5,35 +5,68 @@ import { Field } from "@/components/ui/field";
 import { AlertIcon } from "@/components/ui/icons";
 import { Input } from "@/components/ui/input";
 import { Link } from "@/components/ui/link";
-import { FormMessage, PreviewNote, PasswordField, SubmitButton } from "./form-parts";
-import { SentNotice } from "./sent-notice";
+import { useEffect, useOptimistic, useRef } from "react";
+import { Button } from "@/components/ui/button";
+import { HOUSE_EMAIL_FALLBACK, SENDING_LABEL, THANK_YOU } from "@/lib/forms/house-form";
+import { submitToHouse } from "@/lib/forms/submit";
+import { FormMessage, PasswordField } from "./form-parts";
 import { Turnstile } from "./turnstile";
-import { previewRegister, PREVIEW_LABEL } from "./preview-actions";
+import type { FormState } from "./preview-actions";
 import { useAuthForm } from "./use-auth-form";
-import { FIELD, NAME_MAX, PASSWORD_HINT, PASSWORD_MAX, PASSWORD_MIN, validateRegister } from "./validation";
-import { TextLink } from "@/components/system/text-link";
+import { FIELD, hasErrors, NAME_MAX, PASSWORD_HINT, PASSWORD_MAX, PASSWORD_MIN, validateRegister } from "./validation";
+
+const REPLY = "We reply within two working days.";
+
+/**
+ * Sends an "Account request" to the house: the name and email only. The password is checked here and
+ * never leaves the browser (it is not read from the form at all).
+ */
+async function requestAccount(_prev: FormState, form: FormData): Promise<FormState> {
+  const fieldErrors = validateRegister(form);
+  if (hasErrors(fieldErrors)) return { status: "error", message: "Some details need attention.", fieldErrors };
+  const name = String(form.get(FIELD.name) ?? "").trim();
+  const email = String(form.get(FIELD.email) ?? "").trim();
+  const sent = await submitToHouse({
+    form: "account-request",
+    subject: `Account request — ${name}`,
+    fields: { name, email },
+    replyTo: email,
+  });
+  if (!sent.ok) return { status: "error", message: sent.error };
+  return { status: "success", message: `${THANK_YOU} ${REPLY}` };
+}
+
+/** What replaces the form once the request has reached the house. Focus moves to the heading. */
+function RequestSent({ children }: { children: string | undefined }) {
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    headingRef.current?.focus();
+  }, []);
+  return (
+    <section aria-labelledby="sent-notice-heading" className="grid gap-4 border-t border-accent-line pt-6" data-testid="sent-notice">
+      <h2 id="sent-notice-heading" ref={headingRef} tabIndex={-1} className="type-h3 outline-offset-4">
+        Account request received
+      </h2>
+      <p className="type-body max-w-[46ch]">{children}</p>
+    </section>
+  );
+}
 
 /**
  * Create an account (§3.21): name, email, password, optional newsletter (unticked), terms
- * acknowledgement. An address that already has an account gets an email instead of an error (§10.2),
- * so success always reads the same: check your inbox.
+ * acknowledgement. While accounts are opened by hand, the form emails the house an "Account request"
+ * with the name and email only (requestAccount above); the password is never sent.
  */
 export function RegisterForm({ turnstileSiteKey }: { turnstileSiteKey: string | undefined }) {
-  const form = useAuthForm(previewRegister, validateRegister);
+  // Optimistic "sending" flag: true while the action's transition runs, false again when it settles.
+  const [sending, setSending] = useOptimistic(false, (_current: boolean, next: boolean) => next);
+  const form = useAuthForm(async (prev, data) => {
+    setSending(true);
+    return requestAccount(prev, data);
+  }, validateRegister);
 
   if (form.state.status === "success") {
-    return (
-      <SentNotice
-        heading="Details accepted"
-        action={
-          <TextLink href="/account">
-            See the demonstration account
-          </TextLink>
-        }
-      >
-        {form.state.message}
-      </SentNotice>
-    );
+    return <RequestSent>{form.state.message}</RequestSent>;
   }
 
   const termsErrors = form.errorFor(FIELD.terms) ?? [];
@@ -45,7 +78,10 @@ export function RegisterForm({ turnstileSiteKey }: { turnstileSiteKey: string | 
         Your details
       </h2>
       <FormMessage status={form.state.status} message={form.message} id={form.messageId} />
-      <PreviewNote>{PREVIEW_LABEL}. Your details are checked here and not sent or stored.</PreviewNote>
+      <p className="type-small text-text-muted" data-testid="account-request-note">
+        Accounts are opened by hand for now. We send the house your name and email only; your password never leaves
+        this page. {HOUSE_EMAIL_FALLBACK}
+      </p>
       <Field label="Name" hint="As you would like the house to address you." error={form.errorFor(FIELD.name)} required>
         <Input name={FIELD.name} autoComplete="name" maxLength={NAME_MAX} />
       </Field>
@@ -99,7 +135,9 @@ export function RegisterForm({ turnstileSiteKey }: { turnstileSiteKey: string | 
       </fieldset>
 
       {turnstileSiteKey ? <Turnstile siteKey={turnstileSiteKey} action="register" /> : null}
-      <SubmitButton pendingLabel="Creating your account…">Create account</SubmitButton>
+      <Button type="submit" variant="primary" block pending={sending} pendingLabel={SENDING_LABEL} disabled={sending}>
+        Create account
+      </Button>
     </form>
   );
 }

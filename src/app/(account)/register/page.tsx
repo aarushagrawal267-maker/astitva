@@ -13,7 +13,22 @@ export default function RegisterPage() {
     <AuthFrame
       title="Create an account"
       lede="An account is optional: you can commission a piece as a guest. With one, you can follow each piece from the workshop and keep its certificate in one place."
-      aside={<AuthAside items={[{ lead: "Already have an account?", href: "/login", label: "Sign in" }]} />}
+      aside={
+        <AuthAside
+          blocks={[
+            {
+              title: "Already have an account?",
+              text: "Sign in to follow your pieces and keep their certificates.",
+              link: { href: "/login", label: "Sign in" },
+            },
+            {
+              title: "Your information",
+              text: "How the house keeps your name, your email and the record of your pieces.",
+              link: { href: "/legal/privacy", label: "Read the privacy notice" },
+            },
+          ]}
+        />
+      }
     >
       <RegisterForm turnstileSiteKey={turnstileSiteKey} />
     </AuthFrame>

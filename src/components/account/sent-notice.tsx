@@ -7,13 +7,21 @@ import { PREVIEW_LABEL } from "./preview-actions";
  * What replaces a form once the house has sent an email (register, forgot password) or finished a
  * step. Focus moves to the heading so the change is announced; no ceremony, no icon (§5B.17 voice).
  */
-export function SentNotice({ heading, children, action }: { heading: string; children: ReactNode; action?: ReactNode }) {
+export function SentNotice({
+  heading,
+  children,
+  action,
+}: {
+  heading: string;
+  children: ReactNode;
+  action?: ReactNode;
+}) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     headingRef.current?.focus();
   }, []);
   return (
-    <section aria-labelledby="sent-notice-heading" className="grid gap-4 border-t border-accent-line pt-6" data-testid="sent-notice">
+    <section aria-labelledby="sent-notice-heading" className="grid gap-4" data-testid="sent-notice">
       <p className="type-label" data-testid="preview-label">
         {PREVIEW_LABEL}
       </p>

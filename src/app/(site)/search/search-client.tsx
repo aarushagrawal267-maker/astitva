@@ -17,7 +17,7 @@ import { withBasePath } from "@/lib/asset";
 const TABS = [
   { key: "pieces", label: "Pieces" },
   { key: "crafts", label: "Crafts" },
-  { key: "artisans", label: "Artisans" },
+  { key: "artisans", label: "Makers" },
   { key: "journal", label: "Journal" },
 ] as const;
 type Tab = (typeof TABS)[number]["key"];
@@ -66,7 +66,7 @@ export function SearchResults() {
   const [pieces, crafts, makers, journal] = [getPieces(), getCrafts(), getMakers(), getJournal()];
   const craftOf = new Map(crafts.map((c) => [c.slug, c]));
   const makerOf = new Map(makers.map((m) => [m.slug, m]));
-  if (!q) return <EmptySuggest crafts={crafts.slice(0, 4)} heading="Begin with a craft" />;
+  if (!q) return <EmptySuggest crafts={crafts.slice(0, 4)} heading="Begin with a craft" suggest />;
 
   const hits = {
     pieces: pieces.filter((p) => matches(q, p.title, p.materials.join(" "), craftOf.get(p.craftSlug)?.name, craftOf.get(p.craftSlug)?.region, makerOf.get(p.makerSlug)?.label)),
@@ -75,6 +75,7 @@ export function SearchResults() {
     journal: journal.filter((j) => matches(q, j.title, j.dek)),
   };
   const total = Object.values(hits).reduce((n, a) => n + a.length, 0);
+  const firstWithHits: Tab = TABS.find((t) => hits[t.key].length > 0)?.key ?? "pieces";
   const href = (t: Tab) => `/search?q=${encodeURIComponent(q)}${t === "pieces" ? "" : `&type=${t}`}`;
 
   return (
@@ -92,18 +93,27 @@ export function SearchResults() {
         </ul>
       </nav>
       {total === 0 ? (
-        <EmptySuggest crafts={crafts.slice(0, 4)} heading={`Nothing in the house matches “${q}” yet.`} />
+        <EmptySuggest crafts={crafts.slice(0, 4)} heading={`Nothing in the house matches “${q}” yet`} suggest />
       ) : tab === "pieces" ? (
         hits.pieces.length ? (
           <ListingView pieces={hits.pieces} path="/search" extendedFilters hidden={{ q }} />
         ) : (
-          <div className="flex flex-col items-start gap-3">
-            <p className="m-0">No pieces match. Try the other tabs, or ask a master to make it to your brief.</p>
-            <TextLink href="/bespoke">Bespoke commissions</TextLink>
+          <div className="cat-empty">
+            <h3 className="type-h3">No pieces match “{q}”</h3>
+            <p>The other tabs hold what the house found. A master can also make a piece to your brief.</p>
+            <p className="cat-empty-actions">
+              <TextLink href={href(firstWithHits)}>See {TABS.find((t) => t.key === firstWithHits)?.label.toLowerCase()}</TextLink>
+              <TextLink href="/bespoke">Bespoke commissions</TextLink>
+            </p>
           </div>
         )
       ) : hits[tab].length === 0 ? (
-        <p className="m-0">Nothing under {TABS.find((t) => t.key === tab)?.label} for this search.</p>
+        <div className="cat-empty">
+          <h3 className="type-h3">No {TABS.find((t) => t.key === tab)?.label.toLowerCase()} match “{q}”</h3>
+          <p className="cat-empty-actions">
+            <TextLink href={href(firstWithHits)}>See {TABS.find((t) => t.key === firstWithHits)?.label.toLowerCase()}</TextLink>
+          </p>
+        </div>
       ) : (
         <CardGrid aria-label={`${TABS.find((t) => t.key === tab)?.label ?? ""} results`}>
           {tab === "crafts" && hits.crafts.map((c) => <CraftTile key={c.slug} craft={c} />)}
@@ -125,11 +135,24 @@ export function SearchResults() {
   );
 }
 
-function EmptySuggest({ crafts, heading }: { crafts: Craft[]; heading: string }) {
+const SUGGESTIONS = ["Brass", "Bastar", "Pottery", "Textile", "Bidar"];
+
+function EmptySuggest({ crafts, heading, suggest = false }: { crafts: Craft[]; heading: string; suggest?: boolean }) {
   return (
     <div className="flex flex-col gap-8">
-      <SectionHeading id="results-heading" title={heading} action={{ label: "Or have a master make something to your brief", href: "/bespoke" }} />
-      <CardGrid aria-label="Crafts">
+      <SectionHeading id="results-heading" title={heading} action={{ label: "Commission to your brief", href: "/bespoke" }} />
+      {suggest ? (
+        <p className="cat-suggest">
+          Often searched:{" "}
+          {SUGGESTIONS.map((s, i) => (
+            <span key={s}>
+              {i > 0 ? " · " : null}
+              <Link href={`/search?q=${encodeURIComponent(s)}`}>{s}</Link>
+            </span>
+          ))}
+        </p>
+      ) : null}
+      <CardGrid kind="pieces" aria-label="Crafts">
         {crafts.map((c) => <CraftTile key={c.slug} craft={c} />)}
       </CardGrid>
     </div>

@@ -3,8 +3,9 @@ import { PageHeader, Section, TextLink } from "@/components/system";
 
 /**
  * The composition shared by the sign-in pages (§5.8, §5B.11; RESTRUCTURE_PLAN §3): the PageHeader
- * (title and one sentence), then one Section with the form on the right on a hairline and the
- * secondary links on the left. On mobile a single column in reading order: form, then the links.
+ * (label, title and one sentence), then one Section with two ruled columns: the form in columns 1–5
+ * and the aside (what an account is for, the other ways in, help) in columns 8–12. On mobile a single
+ * column in reading order: form, then the aside. Every page has an aside, so no column stands empty.
  */
 export function AuthFrame({
   title,
@@ -15,35 +16,68 @@ export function AuthFrame({
   title: string;
   lede: ReactNode;
   children: ReactNode;
-  aside?: ReactNode;
+  aside: ReactNode;
 }) {
   return (
     <>
-      <PageHeader title={title} standfirst={lede} />
+      <PageHeader label="Your account" title={title} standfirst={lede} />
       <Section>
-        <div className="grid gap-y-12 lg:grid-cols-12 lg:gap-x-gutter">
-          <div className="lg:col-span-5 lg:col-start-8 lg:row-start-1 lg:border-l lg:border-line lg:ps-12">
+        <div className="grid gap-y-14 lg:grid-cols-12 lg:gap-x-gutter">
+          <div className="border-t border-line-strong pt-8 lg:col-span-5">
             <div className="max-w-[28rem]">{children}</div>
           </div>
-          {aside ? <div className="type-body lg:col-span-5 lg:row-start-1 lg:self-start">{aside}</div> : null}
+          <div className="lg:col-span-4 lg:col-start-8">{aside}</div>
         </div>
       </Section>
     </>
   );
 }
 
-/** A short list of secondary routes under the title ("New to the house?" and so on). */
-export function AuthAside({ items }: { items: { lead: string; href: string; label: string }[] }) {
+export interface AuthAsideBlock {
+  title: string;
+  text?: ReactNode;
+  /** A short list of what the reader gains, set as quiet ruled lines. */
+  points?: string[];
+  link?: { href: string; label: string };
+}
+
+/** The aside: ruled blocks, each a small heading, a sentence, an optional list and one TextLink. */
+export function AuthAside({ blocks }: { blocks: AuthAsideBlock[] }) {
   return (
-    <ul className="grid gap-4 border-t border-line pt-6">
-      {items.map((item) => (
-        <li key={item.href} className="grid gap-0.5">
-          <span className="type-small text-text-muted">{item.lead}</span>
-          <span>
-            <TextLink href={item.href}>{item.label}</TextLink>
-          </span>
-        </li>
+    <div className="grid gap-10">
+      {blocks.map((block) => (
+        <section key={block.title} className="grid justify-items-start gap-3 border-t border-line pt-8">
+          <h2 className="type-h4 text-ink">{block.title}</h2>
+          {block.text ? <p className="max-w-[44ch] type-body text-text-muted">{block.text}</p> : null}
+          {block.points?.length ? (
+            <ul className="mt-1 grid w-full max-w-[44ch]">
+              {block.points.map((point) => (
+                <li
+                  key={point}
+                  className="flex gap-3 border-b border-line py-2.5 type-small text-text first:border-t"
+                >
+                  <span aria-hidden="true" className="text-wine">
+                    ·
+                  </span>
+                  {point}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {block.link ? (
+            <TextLink href={block.link.href} className="mt-2">
+              {block.link.label}
+            </TextLink>
+          ) : null}
+        </section>
       ))}
-    </ul>
+    </div>
   );
 }
+
+/** The help block every token page ends with. */
+export const HELP_BLOCK: AuthAsideBlock = {
+  title: "Need a hand?",
+  text: "Client care replies within two working days and can help with any account or order.",
+  link: { href: "/contact", label: "Write to the house" },
+};

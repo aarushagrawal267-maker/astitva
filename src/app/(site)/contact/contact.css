@@ -5,6 +5,71 @@
     scroll-margin-block-start: 96px;
   }
 
+  /* The ruled "how" lines at the foot of a channel card. */
+  .sys-textcard__body > .contact-channel {
+    margin-block-start: 20px;
+  }
+
+  .contact-channel {
+    display: grid;
+    margin: 0;
+    border-block-start: 1px solid var(--line);
+  }
+
+  .contact-channel > div {
+    display: grid;
+    gap: 2px;
+    padding-block: 12px;
+    border-block-end: 1px solid var(--line);
+  }
+
+  .contact-channel dt {
+    font-size: var(--type-caption-size);
+    line-height: var(--type-caption-lh);
+    letter-spacing: var(--type-caption-tracking);
+    color: var(--text-muted);
+  }
+
+  .contact-channel dd {
+    margin: 0;
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-lh);
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+
+  .contact-channel__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 20px;
+  }
+
+  .contact-channel__links .sys-textlink {
+    min-block-size: 0;
+    padding-block: 2px;
+  }
+
+  /* The aside beside the form stays in view on desktop. */
+  @media (min-width: 64rem) {
+    .contact-aside {
+      position: sticky;
+      inset-block-start: 120px;
+    }
+  }
+
+  /* Answers in the "What people ask first" cards. */
+  .contact-faq .sys-textcard__body a {
+    color: var(--text);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--line-strong);
+  }
+
+  .contact-faq .sys-textcard__body a:hover {
+    text-decoration-color: currentColor;
+  }
+
   .contact-facts {
     display: grid;
     gap: 24px;

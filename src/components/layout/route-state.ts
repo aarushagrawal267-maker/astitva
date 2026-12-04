@@ -14,7 +14,13 @@ import type { NavLink } from "./types";
 let currentPathname: string | null = null;
 const listeners = new Set<() => void>();
 
-export function publishPathname(pathname: string): void {
+/** "/crafts/dhokra/" and "/crafts/dhokra" are one page (the static export uses trailing slashes). */
+export function normalizePathname(pathname: string): string {
+  return pathname.length > 1 ? pathname.replace(/\/+$/, "") || "/" : pathname;
+}
+
+export function publishPathname(raw: string): void {
+  const pathname = normalizePathname(raw);
   if (pathname === currentPathname) return;
   currentPathname = pathname;
   for (const listener of listeners) listener();
@@ -36,7 +42,7 @@ export function useCurrentPathname(): string | null {
 /** Exact match, or a prefix match on a path boundary when the link asks for it. */
 export function isCurrentPath(pathname: string | null, href: string, matchPrefix = false): boolean {
   if (!pathname) return false;
-  const path = href.split(/[?#]/)[0] ?? href;
+  const path = normalizePathname(href.split(/[?#]/)[0] ?? href);
   if (pathname === path) return true;
   if (!matchPrefix || path === "/") return false;
   return pathname.startsWith(path.endsWith("/") ? path : `${path}/`);

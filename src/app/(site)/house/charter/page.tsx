@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { ABOUT_CRUMB, LegalDraftBanner, RelatedLinks } from "@/components/editorial";
+import { ABOUT_CRUMB, AboutNav, LegalDraftBanner, NextChapter, PullQuote } from "@/components/editorial";
 import { RuledSteps } from "@/components/services";
-import { PageHeader, Section } from "@/components/system";
+import { PageHeader, Section, SectionHeading, Split } from "@/components/system";
 
 export const metadata: Metadata = { title: "Maker Charter", description: "The public commitments the house makes to every maker, and how each one is evidenced." };
 
@@ -24,25 +24,44 @@ export default function MakerCharterPage() {
     <>
       <PageHeader
         breadcrumb={[ABOUT_CRUMB]}
-        label="The House"
+        label="Seven commitments"
         title="Maker Charter"
         standfirst="What the house commits to every maker, and how you can see that we keep it."
       />
-      <Section heading={{ title: "Our commitments" }}>
-        <LegalDraftBanner version={VERSION} updated={UPDATED} className="mb-12 max-w-[66ch]" />
-        <RuledSteps
-          steps={COMMITMENTS.map((c) => ({
-            title: c.title,
-            body: (
-              <>
-                <p>{c.promise}</p>
-                <p className="mt-2 text-text-muted"><em>How we evidence it:</em> {c.evidence}</p>
-              </>
-            ),
-          }))}
-        />
+      <AboutNav current="/house/charter" />
+      <Section aria-labelledby="charter-commitments">
+        <Split
+          aside={
+            <div className="lg:sticky lg:top-32">
+              <SectionHeading
+                id="charter-commitments"
+                title="Our commitments"
+                intro="Each commitment is paired with the record that shows it is kept."
+              />
+              <LegalDraftBanner version={VERSION} updated={UPDATED} />
+            </div>
+          }
+        >
+          <RuledSteps
+            steps={COMMITMENTS.map((c) => ({
+              title: c.title,
+              body: (
+                <>
+                  <p className="m-0">{c.promise}</p>
+                  <p className="type-small mt-3 mb-0 text-text-muted">
+                    <span className="type-label text-teak">How we evidence it</span>
+                    <span className="mt-1 block">{c.evidence}</span>
+                  </p>
+                </>
+              ),
+            }))}
+          />
+        </Split>
       </Section>
-      <RelatedLinks links={[{ label: "How made to order works", href: "/house/model" }, { label: "Impact", href: "/impact" }, { label: "Authenticity", href: "/authenticity" }]} />
+      <Section tone="lamp" aria-label="The belief the Charter rests on">
+        <PullQuote cite="The belief the house is built on">If the maker is not named and fairly paid, it is not an ASTITVA piece.</PullQuote>
+      </Section>
+      <NextChapter current="/house/charter" />
     </>
   );
 }

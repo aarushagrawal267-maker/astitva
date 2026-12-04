@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { CardGrid, PageHeader, Section, SectionHeading, Split, TextCard, TextLink } from "@/components/system";
+import { findFaq, TOP_FAQ_IDS } from "../faq/faqs";
 import { ContactForm } from "./contact-form";
 import "./contact.css";
 
@@ -11,11 +13,27 @@ export const metadata: Metadata = {
 
 const RESPONSE_TIME = "Within two working days";
 
+/** The ruled "how" lines at the foot of a channel card (email, number, hours). */
+function ChannelDetails({ rows }: { rows: ReadonlyArray<readonly [label: string, value: ReactNode]> }) {
+  return (
+    <dl className="contact-channel">
+      {rows.map(([label, value]) => (
+        <div key={label}>
+          <dt>{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 /**
- * Contact Us (RESTRUCTURE_PLAN §4): PageHeader; three channel cards; the enquiry form; the studio
- * address (a placeholder until confirmed), response time and the FAQ link.
+ * Contact Us (RESTRUCTURE_PLAN §4): PageHeader; three channel cards; the enquiry form beside the
+ * response time, studio address (a placeholder until confirmed) and the FAQ link; then the questions
+ * people ask first.
  */
 export default function ContactPage() {
+  const faqs = TOP_FAQ_IDS.map(findFaq).filter((f) => f !== undefined);
   return (
     <>
       <PageHeader
@@ -25,31 +43,43 @@ export default function ContactPage() {
       />
 
       <Section aria-labelledby="channels-h">
-        <SectionHeading id="channels-h" title="How to reach the house" />
+        <SectionHeading id="channels-h" label="Three ways in" title="How to reach the house" />
         <CardGrid max={3}>
           <TextCard label="Client care" title="Orders, delivery and certificates" link={{ label: "Write to client care", href: "#enquiry" }}>
-            <p>Questions about an order, its making, delivery, care of a piece or its certificate of provenance.</p>
-            <p>[Client care email address]</p>
+            <p>Questions about an order, its making, delivery, the care of a piece or its certificate of provenance.</p>
+            <ChannelDetails
+              rows={[
+                ["Email", "[Client care email address]"],
+                ["Hours", "Monday to Saturday, India Standard Time"],
+              ]}
+            />
           </TextCard>
-          <TextCard
-            label="Appointment"
-            title="A private viewing"
-            link={{ label: "Request an appointment", href: "#enquiry" }}
-          >
+          <TextCard label="Appointment" title="A private viewing" link={{ label: "Request an appointment", href: "#enquiry" }}>
             <p>See pieces with a member of the house, at the studio by appointment or by video call from anywhere.</p>
-            <p>[Appointment telephone or WhatsApp number]</p>
+            <ChannelDetails
+              rows={[
+                ["Telephone or WhatsApp", "[Appointment telephone or WhatsApp number]"],
+                ["Where", "The studio, or by video call"],
+              ]}
+            />
           </TextCard>
           <TextCard label="Bespoke & trade" title="Commissions and interiors" link={{ label: "Bespoke commissions", href: "/bespoke" }}>
-            <p>A piece made to your brief, gifts in number, or work for interiors and hospitality.</p>
-            <p>
-              <TextLink href="/trade" plain>
-                Trade &amp; interiors
-              </TextLink>{" "}
-              ·{" "}
-              <TextLink href="/gifting" plain>
-                Gifting
-              </TextLink>
-            </p>
+            <p>A piece made to your brief, gifts in number, or work for interiors and hospitality. Each has its own page and form.</p>
+            <ChannelDetails
+              rows={[
+                [
+                  "Also",
+                  <span key="also" className="contact-channel__links">
+                    <TextLink href="/trade" plain>
+                      Trade &amp; interiors
+                    </TextLink>
+                    <TextLink href="/gifting" plain>
+                      Gifting
+                    </TextLink>
+                  </span>,
+                ],
+              ]}
+            />
           </TextCard>
         </CardGrid>
       </Section>
@@ -57,8 +87,8 @@ export default function ContactPage() {
       <Section id="enquiry" tone="sandstone" aria-labelledby="enquiry-h" className="contact-enquiry">
         <Split
           aside={
-            <div>
-              <SectionHeading id="enquiry-h" label="Enquiry" title="Write to us" intro="Tell us a little about what you need and where you are." />
+            <div className="contact-aside">
+              <SectionHeading id="enquiry-h" label="Enquiry" title="Write to us" intro="Tell us a little about what you need and where you are. One message reaches the right person." />
               <dl className="contact-facts">
                 <div>
                   <dt>Response time</dt>
@@ -89,6 +119,17 @@ export default function ContactPage() {
         >
           <ContactForm responseTime={RESPONSE_TIME} />
         </Split>
+      </Section>
+
+      <Section aria-labelledby="questions-h">
+        <SectionHeading id="questions-h" label="Questions and answers" title="What people ask first" action={{ label: "All questions", href: "/faq" }} />
+        <CardGrid max={3}>
+          {faqs.map((f) => (
+            <TextCard key={f.id} title={f.question} className="contact-faq">
+              {f.answer}
+            </TextCard>
+          ))}
+        </CardGrid>
       </Section>
     </>
   );

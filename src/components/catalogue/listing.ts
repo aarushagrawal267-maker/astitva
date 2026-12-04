@@ -13,12 +13,21 @@ export const SORTS: { key: SortKey; label: string }[] = [
   { key: "making", label: "Shortest making time" },
 ];
 
-export const PRICE_BANDS = [
-  { key: "u25", label: "Under ₹25,000", min: 0, max: 25_000 },
+export type PriceBand = { key: string; label: string; min: number; max: number; /** Accepted in links, not offered. */ legacy?: boolean };
+export const PRICE_BANDS: readonly PriceBand[] = [
+  { key: "u10", label: "Under ₹10,000", min: 0, max: 10_000 },
+  { key: "10-25", label: "₹10,000 to ₹25,000", min: 10_000, max: 25_000 },
   { key: "25-75", label: "₹25,000 to ₹75,000", min: 25_000, max: 75_000 },
   { key: "75-200", label: "₹75,000 to ₹2,00,000", min: 75_000, max: 200_000 },
   { key: "o200", label: "Over ₹2,00,000", min: 200_000, max: Infinity },
-] as const;
+  { key: "u25", label: "Under ₹25,000", min: 0, max: 25_000, legacy: true },
+];
+
+/** True when a piece falls in a price band (major units). */
+export function inPriceBand(p: Piece, b: PriceBand): boolean {
+  const v = p.price.amountMinor / 100;
+  return v >= b.min && v < b.max;
+}
 
 export const SIZE_BANDS = [
   { key: "tabletop", label: "Tabletop, under 30 cm", min: 0, max: 30 },
@@ -103,8 +112,6 @@ export function media3d(p: Piece): "3D" | "360°" | null {
   return null;
 }
 
-const major = (p: Piece) => p.price.amountMinor / 100;
-
 type Ctx = { crafts: Map<string, Craft>; makers: Map<string, Maker> };
 
 function matchers(q: ListingQuery, ctx: Ctx): { key: string; label: string; test: (p: Piece) => boolean }[] {
@@ -113,7 +120,7 @@ function matchers(q: ListingQuery, ctx: Ctx): { key: string; label: string; test
   if (q.kind.length) out.push({ key: "kind", label: q.kind.map((k) => KINDS.find((x) => x.key === k)?.label ?? k).join(", "), test: (p) => q.kind.includes(p.edition.kind) });
   if (q.price.length) {
     const bands = PRICE_BANDS.filter((b) => q.price.includes(b.key));
-    out.push({ key: "price", label: bands.map((b) => b.label).join(", "), test: (p) => bands.some((b) => major(p) >= b.min && major(p) < b.max) });
+    out.push({ key: "price", label: bands.map((b) => b.label).join(", "), test: (p) => bands.some((b) => inPriceBand(p, b)) });
   }
   if (q.size.length) {
     const bands = SIZE_BANDS.filter((b) => q.size.includes(b.key));
@@ -127,6 +134,13 @@ function matchers(q: ListingQuery, ctx: Ctx): { key: string; label: string; test
   if (q.region.length) out.push({ key: "region", label: q.region.join(", "), test: (p) => q.region.includes(ctx.crafts.get(p.craftSlug)?.region ?? "") });
   if (q.material.length) out.push({ key: "material", label: q.material.join(", "), test: (p) => p.materials.some((m) => q.material.includes(m)) });
   if (q.maker.length) out.push({ key: "maker", label: q.maker.map((m) => ctx.makers.get(m)?.label ?? m).join(", "), test: (p) => q.maker.includes(p.makerSlug) });
+  return out;
+}
+
+/** The active filters, one per key, with a short label: the removable chips above the grid. */
+export function activeFilters(q: ListingQuery, ctx: Ctx): { key: string; label: string }[] {
+  const out = matchers(q, ctx).map(({ key, label }) => ({ key, label }));
+  if (q.includePrivate && !q.kind.length) out.push({ key: "private", label: "Including private collections" });
   return out;
 }
 
@@ -156,7 +170,6 @@ export function applyListing(all: Piece[], q: ListingQuery, ctx: Ctx): ListingRe
   return { pieces: sorted, total: sorted.length, shown: sorted.slice(0, q.show), suggestions };
 }
 
-/** Builds a query string from the current query with one key removed or replaced. */
 /** URLSearchParams (useSearchParams in a client island) as the record the helpers above read. */
 export function paramsFromSearch(search: Pick<URLSearchParams, "forEach"> | null | undefined): Params {
   const out: Params = {};
@@ -167,6 +180,7 @@ export function paramsFromSearch(search: Pick<URLSearchParams, "forEach"> | null
   return out;
 }
 
+/** Builds a URL from the current query with keys removed (null) or replaced. */
 export function hrefWith(path: string, sp: Params, changes: Record<string, string | null>): string {
   const u = new URLSearchParams();
   for (const [k, v] of Object.entries(sp)) for (const x of list(v)) if (!(k in changes)) u.append(k, x);

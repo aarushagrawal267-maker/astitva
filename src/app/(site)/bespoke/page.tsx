@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { CONTACT_CRUMB } from "@/components/editorial";
-import { ExampleCard, RuledList, RuledSteps, ServiceEnquiry, ServiceSection, type EnquiryField } from "@/components/services";
-import { CardGrid, PageHeader } from "@/components/system";
+import { ExampleCard, RuledList, RuledSteps, ServiceEnquiry, ServiceHeader, ServiceNote, ServiceProse, ServiceSection, type EnquiryField } from "@/components/services";
+import { CardGrid, TextLink } from "@/components/system";
 import { asset } from "@/lib/asset";
 
 export const metadata: Metadata = {
@@ -26,38 +25,59 @@ const FIELDS: readonly EnquiryField[] = [
 export default function BespokePage() {
   return (
     <>
-      <PageHeader
-        breadcrumb={[CONTACT_CRUMB]}
-        label="Bespoke"
+      <ServiceHeader
+        label="Bespoke commissions"
         title="Commission something that does not yet exist"
         standfirst="Tell us what you need. We introduce you to a master whose hands suit it, agree the drawing with you, and you follow the making week by week."
+        plate={{ src: asset("/demo/images/dhokra-horse/detail-1.webp"), caption: "Dhokra, lost-wax brass. Detail." }}
+        enquire={{ label: "Send your brief", href: "#enquire" }}
+        secondary={{ label: "How a commission is made", href: "#process" }}
       />
-      <ServiceSection id="process" title="How a commission is made" intro="Most commissions take eight to twenty weeks. The maker sets the pace, not the house.">
-        <RuledSteps steps={[
-          { title: "Send your brief", body: "Use the form below. A person from the house reads every brief.", meta: "Reply in 2 working days" },
-          { title: "Meet your maker", body: "We suggest one or two masters. You speak with them, with translation if needed.", meta: "1–2 weeks" },
-          { title: "Agree the drawing", body: "Sketches, samples and a fixed price. Nothing is made until you agree.", meta: "1–3 weeks" },
-          { title: "Pay the deposit", body: "Forty per cent secures the maker's time and materials.", meta: "On agreement" },
-          { title: "Follow the making", body: "Photographs and notes from the bench in your making journal.", meta: "6–16 weeks" },
-          { title: "Receive it", body: "Checked, certified and delivered with the maker's signed tag.", meta: "Balance on dispatch" },
-        ]} />
+
+      <ServiceSection id="process" label="The process" title="How a commission is made" intro="Most commissions take eight to twenty weeks. The maker sets the pace, not the house.">
+        <RuledSteps
+          steps={[
+            { title: "Send your brief", body: "Use the form below. A person from the house reads every brief.", meta: "Reply in 2 working days" },
+            { title: "Meet your maker", body: "We suggest one or two masters. You speak with them, with translation if needed.", meta: "1–2 weeks" },
+            { title: "Agree the drawing", body: "Sketches, samples and a fixed price. Nothing is made until you agree.", meta: "1–3 weeks" },
+            { title: "Pay the deposit", body: "Forty per cent secures the maker's time and materials.", meta: "On agreement" },
+            { title: "Follow the making", body: "Photographs and notes from the bench in your making journal.", meta: "6–16 weeks" },
+            { title: "Receive it", body: "Checked, certified and delivered with the maker's signed tag.", meta: "Balance on dispatch" },
+          ]}
+        />
       </ServiceSection>
-      <ServiceSection id="examples" tone="sandstone" wide title="Examples" intro="These are demonstration examples. Real commissions appear here only with the client's consent.">
+
+      <ServiceSection id="examples" tone="sandstone" wide label="Examples" title="What a commission can be" intro="Three demonstration briefs. Real commissions appear here only with the client's consent.">
         <CardGrid max={3}>
-          <ExampleCard title="Dining-room kanthā panel" caption="Textile, 240 × 90 cm" detail="Example · 14 weeks" image={asset("/demo/images/kalamkari-wall-hanging/hero-800.webp")} />
-          <ExampleCard title="Bidri inlay door pulls" caption="Metalwork, set of six" detail="Example · 10 weeks" image={asset("/demo/images/bidri-vase/hero-800.webp")} />
-          <ExampleCard title="Wedding pattachitra" caption="Painting, the couple's two villages" detail="Example · 9 weeks" image={asset("/demo/images/pattachitra-panel/hero-800.webp")} />
+          <ExampleCard title="Dining-room kalamkari panel" caption="Textile, 240 × 90 cm" detail="Example · 14 weeks" image={asset("/demo/images/kalamkari-wall-hanging/hero-800.webp")} />
+          <ExampleCard title="Bidri inlay door pulls" caption="Metalwork, a set of six" detail="Example · 10 weeks" image={asset("/demo/images/bidri-vase/hero-800.webp")} />
+          <ExampleCard title="A wedding pattachitra" caption="Painting, the couple's two villages" detail="Example · 9 weeks" image={asset("/demo/images/pattachitra-panel/hero-800.webp")} />
         </CardGrid>
       </ServiceSection>
-      <ServiceSection id="brief" title="What a brief needs" intro="A good brief is short. These five things help most.">
-        <RuledList items={["Where the piece will live, and the light there", "Rough size, even if it is a guess", "A budget band you are comfortable with", "Any date that matters", "Two or three images you like, and one you do not"]} />
+
+      <ServiceSection id="brief" label="Your brief" title="What a brief needs" intro="A good brief is short. These five things help most.">
+        <RuledList
+          items={[
+            "Where the piece will live, and the light there",
+            "Rough size, even if it is a guess",
+            "A budget band you are comfortable with",
+            "Any date that matters",
+            "Two or three images you like, and one you do not",
+          ]}
+        />
       </ServiceSection>
-      <ServiceSection id="deposit" title="The deposit" intro="Why we ask for one.">
-        <div className="max-w-[60ch] space-y-4 text-body text-text">
+
+      <ServiceSection id="deposit" label="Terms" title="The deposit" intro="Why we ask for one, and when it comes back.">
+        <ServiceProse>
           <p>A commission takes a master away from other work for weeks. The deposit pays for their time and materials from the first day, whatever happens next.</p>
-          <p>It is forty per cent of the agreed price, paid once the drawing is agreed. If the house cannot deliver what was agreed, the deposit is returned in full.</p>
-        </div>
+          <p>It is forty per cent of the agreed price, paid once the drawing is agreed. The balance is due on dispatch.</p>
+        </ServiceProse>
+        <ServiceNote title="If the house cannot deliver what was agreed, the deposit is returned in full.">
+          <p>Cancelling before the maker accepts is free. What applies after that is set out in the returns and cancellations terms.</p>
+          <TextLink href="/legal/returns-and-cancellations">Returns and cancellations</TextLink>
+        </ServiceNote>
       </ServiceSection>
+
       <ServiceEnquiry title="Send your brief" intro="A person from the house replies within two working days." kind="BESPOKE" fields={FIELDS} submitLabel="Send your brief" responseTime="Within 2 working days" />
     </>
   );

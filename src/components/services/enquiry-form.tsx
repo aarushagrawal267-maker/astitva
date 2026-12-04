@@ -3,6 +3,17 @@
 import { useId, useRef, useState, type FormEvent } from "react";
 import { z } from "zod";
 import { Button, Checkbox, Field, Input, Select, Textarea } from "@/components/ui";
+import {
+  FallbackFields,
+  HOUSE_EMAIL_FALLBACK,
+  SENDING_LABEL,
+  fallbackFormProps,
+  readHoneypot,
+  replySentence,
+  useHydrated,
+  useReturnedFromFallback,
+} from "@/lib/forms/house-form";
+import { isForbiddenKey, submitToHouse, type HouseFormName } from "@/lib/forms/submit";
 
 export type EnquiryKind = "BESPOKE" | "GIFTING" | "TRADE" | "ARTISAN_PARTNERSHIP";
 
@@ -13,6 +24,13 @@ export type EnquiryField =
   | { name: string; label: string; kind: "file"; hint?: string };
 
 const PREFIX: Record<EnquiryKind, string> = { BESPOKE: "BSP", GIFTING: "GFT", TRADE: "TRD", ARTISAN_PARTNERSHIP: "PTN" };
+const FORM_NAME: Record<EnquiryKind, HouseFormName> = { BESPOKE: "bespoke", GIFTING: "gifting", TRADE: "trade", ARTISAN_PARTNERSHIP: "partners" };
+const SUBJECT: Record<EnquiryKind, string> = {
+  BESPOKE: "Bespoke enquiry",
+  GIFTING: "Gifting request",
+  TRADE: "Trade application",
+  ARTISAN_PARTNERSHIP: "Artisan partnership interest",
+};
 
 function buildSchema(fields: readonly EnquiryField[]) {
   const shape: Record<string, z.ZodType> = {};
@@ -36,22 +54,33 @@ function buildSchema(fields: readonly EnquiryField[]) {
 }
 
 /**
- * Enquiry form (§3.15). FRONTEND-ONLY preview: validates on the client and shows a success state
- * with a reference; nothing is sent. Turnstile renders as a labelled placeholder.
+ * Enquiry form (§3.15). Validates on the client, then emails the house through submitToHouse
+ * (src/lib/forms/submit.ts). Without JavaScript the same form posts straight to FormSubmit.
+ * Photographs travel only with the no-JS post; with JavaScript their file names are listed and the
+ * house asks for the files by email.
  */
 export function EnquiryForm({ kind, fields, submitLabel, responseTime }: { kind: EnquiryKind; fields: readonly EnquiryField[]; submitLabel: string; responseTime: string }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [done, setDone] = useState<{ ref: string; name: string } | null>(null);
+  const [done, setDone] = useState<{ ref: string; name: string; files: number } | null>(null);
   const [pending, setPending] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
+  const [returned, dismissReturned] = useReturnedFromFallback(FORM_NAME[kind]);
+  const hydrated = useHydrated();
   const summaryRef = useRef<HTMLDivElement>(null);
   const doneRef = useRef<HTMLDivElement>(null);
   const headingId = useId();
 
-  function onSubmit(e: FormEvent<HTMLFormElement>) {
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const data = Object.fromEntries(new FormData(e.currentTarget).entries());
+    if (pending) return;
+    const formData = new FormData(e.currentTarget);
     const values: Record<string, string> = {};
-    for (const [k, v] of Object.entries(data)) if (typeof v === "string") values[k] = v;
+    const fileNames: Record<string, string[]> = {};
+    for (const [k, v] of formData.entries()) {
+      if (k.startsWith("_") || k === "form") continue;
+      if (typeof v === "string") values[k] = v;
+      else if (v.name) (fileNames[k] ??= []).push(v.name);
+    }
     const result = buildSchema(fields).safeParse(values);
     if (!result.success) {
       const next: Record<string, string> = {};
@@ -60,39 +89,70 @@ export function EnquiryForm({ kind, fields, submitLabel, responseTime }: { kind:
         next[key] ??= issue.message;
       }
       setErrors(next);
+      setSendError(null);
       requestAnimationFrame(() => summaryRef.current?.focus());
       return;
     }
     setErrors({});
+    setSendError(null);
     setPending(true);
-    window.setTimeout(() => {
-      const ref = `${PREFIX[kind]}-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
-      setDone({ ref, name: values.name ?? "" });
-      setPending(false);
-      requestAnimationFrame(() => doneRef.current?.focus());
-    }, 600);
+    const ref = `${PREFIX[kind]}-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+    const name = values["name"]?.trim() ?? "";
+    const emailField = fields.find((f) => f.kind === "email");
+    const email = emailField ? (values[emailField.name]?.trim() ?? "") : "";
+    // Fields in the order the visitor saw them, with their labels as keys so the email reads plainly.
+    const sentFields: Record<string, string> = { reference: ref };
+    for (const f of fields) {
+      if (isForbiddenKey(f.name)) continue;
+      if (f.kind === "file") {
+        const names = fileNames[f.name];
+        if (names?.length) sentFields[f.label] = `${names.join(", ")} (files not attached; ask the visitor to email them)`;
+        continue;
+      }
+      sentFields[f.label] = values[f.name] ?? "";
+    }
+    sentFields["Consent to contact"] = "Yes";
+    const files = Object.values(fileNames).reduce((n, list) => n + list.length, 0);
+    const sent = await submitToHouse({
+      form: FORM_NAME[kind],
+      subject: `${SUBJECT[kind]} — ${name || email || "website visitor"}`,
+      fields: sentFields,
+      replyTo: email,
+      honeypot: readHoneypot(formData),
+    });
+    setPending(false);
+    if (!sent.ok) {
+      setSendError(sent.error);
+      requestAnimationFrame(() => summaryRef.current?.focus());
+      return;
+    }
+    setDone({ ref, name, files });
+    requestAnimationFrame(() => doneRef.current?.focus());
   }
 
-  if (done) {
+  if (done || returned) {
+    const first = done?.name.split(" ")[0];
     return (
       <div ref={doneRef} tabIndex={-1} role="status" aria-labelledby={headingId} className="border border-line-strong bg-surface-raised p-8 md:p-12 outline-none">
-        <p className="type-label m-0 text-teak">Preview — enquiries are not sent yet</p>
-        <h3 id={headingId} className="mt-6 font-serif text-h3 text-ink">Thank you{done.name ? `, ${done.name.split(" ")[0]}` : ""}. Your enquiry is written down.</h3>
+        <p className="type-label m-0 text-teak">Enquiry sent</p>
+        <h3 id={headingId} className="mt-6 font-serif text-h3 text-ink">{first ? `Thank you, ${first} — your message has reached the house.` : "Thank you — your message has reached the house."}</h3>
         <dl className="mt-6 grid gap-4 border-y border-line py-6 sm:grid-cols-2">
-          <div><dt className="text-label text-text-muted">Reference</dt><dd className="mt-1 font-mono text-h4 text-ink" data-testid="enquiry-reference">{done.ref}</dd></div>
+          {done ? <div><dt className="text-label text-text-muted">Reference</dt><dd className="mt-1 font-mono text-h4 text-ink" data-testid="enquiry-reference">{done.ref}</dd></div> : null}
           <div><dt className="text-label text-text-muted">Expected reply</dt><dd className="mt-1 text-body text-ink">{responseTime}</dd></div>
         </dl>
         <p className="mt-6 max-w-[56ch] text-body text-text">
-          When enquiries go live, a copy is emailed to you and a person from the house replies. In this preview nothing has left your browser, so please write to us directly if your need is urgent.
+          {replySentence(responseTime)} A person from the house writes back to the address you gave.
+          {done && done.files > 0 ? " We will ask you to send your photographs by email when we reply." : ""}
         </p>
-        <Button className="mt-8" variant="secondary" onClick={() => setDone(null)}>Write another enquiry</Button>
+        <Button className="mt-8" variant="secondary" onClick={() => { setDone(null); dismissReturned(); }}>Write another enquiry</Button>
       </div>
     );
   }
 
   const errorList = Object.entries(errors);
   return (
-    <form noValidate onSubmit={onSubmit} aria-label={submitLabel} className="grid gap-6">
+    <form {...fallbackFormProps} encType="multipart/form-data" noValidate={hydrated} onSubmit={(e) => void onSubmit(e)} aria-label={submitLabel} className="grid gap-6">
+      <FallbackFields form={FORM_NAME[kind]} subject={`${SUBJECT[kind]} — website`} anchor="enquire" />
       <div ref={summaryRef} tabIndex={-1} className="outline-none" aria-live="assertive">
         {errorList.length > 0 ? (
           <div className="border-l-2 border-error bg-surface-raised p-4">
@@ -100,6 +160,11 @@ export function EnquiryForm({ kind, fields, submitLabel, responseTime }: { kind:
             <ul className="mt-2 list-disc pl-5 text-small">
               {errorList.map(([k, m]) => <li key={k}><a className="underline" href={`#enq-${k}`}>{m}</a></li>)}
             </ul>
+          </div>
+        ) : sendError ? (
+          <div className="border-l-2 border-error bg-surface-raised p-4" data-testid="enquiry-send-error">
+            <p className="text-body font-semibold text-error">Your enquiry was not sent.</p>
+            <p className="mt-2 text-small">{sendError}</p>
           </div>
         ) : null}
       </div>
@@ -127,16 +192,12 @@ export function EnquiryForm({ kind, fields, submitLabel, responseTime }: { kind:
         })}
       </div>
       <div id="enq-consent">
-        <Checkbox name="consent" label="You may contact me about this enquiry. Nothing else is sent." invalid={!!errors.consent} />
+        <Checkbox name="consent" label="You may contact me about this enquiry. Nothing else is sent." invalid={!!errors.consent} required />
         {errors.consent ? <p className="field-error mt-2" role="alert">{errors.consent}</p> : null}
       </div>
-      <div className="flex items-center gap-3 border border-dashed border-line-strong p-4 text-small text-text-muted" aria-label="Verification">
-        <span aria-hidden="true" className="inline-block size-4 border border-line-strong" />
-        A short human check (Cloudflare Turnstile) runs here once enquiries go live.
-      </div>
       <div className="flex flex-wrap items-center gap-4">
-        <Button type="submit" pending={pending} pendingLabel="Writing it down">{submitLabel}</Button>
-        <p className="text-small text-text-muted">Preview — enquiries are not sent yet.</p>
+        <Button type="submit" pending={pending} pendingLabel={SENDING_LABEL} disabled={pending}>{submitLabel}</Button>
+        <p className="text-small text-text-muted">{HOUSE_EMAIL_FALLBACK}</p>
       </div>
     </form>
   );

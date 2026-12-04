@@ -2,12 +2,12 @@
  * The account page frame (RESTRUCTURE_PLAN §3–§4): the PageHeader, then one Section holding the text
  * rail (desktop only) beside the content column. Inside the column each block is a
  * <Section contained={false}>. On mobile there is no rail; /account itself is the menu (§5B.11).
- * FRONTEND-ONLY MODE: no session guard; a demonstration customer, with one quiet preview line.
+ * FRONTEND-ONLY MODE: no session guard; a demonstration customer. The site chrome carries the preview
+ * notice; the overview adds the one account-specific line (PreviewBand), so subpages carry none.
  */
 import type { ReactNode } from "react";
 import { PageHeader, Section, type Crumb } from "@/components/system";
 import { AccountRail } from "./account-rail";
-import { PreviewBand } from "./preview";
 import "./account.css";
 
 export const ACCOUNT_CRUMB: Crumb = { label: "Your account", href: "/account" };
@@ -31,10 +31,7 @@ export function AccountPage({ title, standfirst, breadcrumb = [ACCOUNT_CRUMB], c
               <AccountRail />
             </div>
           </div>
-          <div className="account-main min-w-0 lg:col-span-8 lg:col-start-5">
-            <PreviewBand />
-            {children}
-          </div>
+          <div className="account-main min-w-0 lg:col-span-8 lg:col-start-5">{children}</div>
         </div>
       </Section>
     </>

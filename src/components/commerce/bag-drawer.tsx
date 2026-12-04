@@ -7,6 +7,8 @@ import { BagLines } from "./bag-lines";
 import { formatInr } from "./format";
 import { TextLink } from "@/components/system/text-link";
 import { Button } from "@/components/ui/button";
+import { CloseIcon } from "@/components/ui/icons";
+import "./commerce.css";
 
 /**
  * Bag drawer (§4.6): slides from the right with a CSS transition; Escape closes and focus returns to
@@ -55,22 +57,35 @@ export function BagDrawer() {
         inert={!isOpen}
         className={`absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-paper p-6 shadow-xl transition-transform duration-300 motion-reduce:transition-none ${isOpen ? "translate-x-0" : "translate-x-full"}`}
       >
-        <div className="flex items-center justify-between gap-4 border-b border-line pb-4">
-          <h2 className="type-h3 text-ink">Your bag</h2>
-          <Button variant="secondary" onClick={() => close()}>
+        <div className="flex items-center justify-between gap-4 pb-5">
+          <h2 className="type-h3 m-0 text-ink">
+            Your bag{bag.count ? <span className="type-small ms-3 align-middle text-text-muted tabular-nums">{bag.count} {bag.count === 1 ? "piece" : "pieces"}</span> : null}
+          </h2>
+          <button type="button" className="btn btn-text gap-2 no-underline" onClick={() => close()}>
+            <CloseIcon aria-hidden="true" />
             Close
-          </Button>
+          </button>
         </div>
-        <div className="flex-1 overflow-y-auto">
-          {bag.lines.length ? <BagLines lines={bag.lines} /> : <p className="type-body py-8 text-text-muted">Your bag is empty.</p>}
+        <div className="-mx-6 flex-1 overflow-y-auto px-6">
+          {bag.lines.length ? (
+            <BagLines lines={bag.lines} variant="drawer" />
+          ) : (
+            <div className="grid gap-4 border-t border-line py-10">
+              <p className="type-body m-0 text-text-muted">Your bag is empty. Each piece is made by a named maker; take your time.</p>
+              <TextLink href="/collections" onClick={close}>
+                Explore the collection
+              </TextLink>
+            </div>
+          )}
         </div>
         {bag.lines.length > 0 && (
-          <div className="grid gap-4 border-t border-line pt-4">
-            <p className="flex justify-between type-body">
+          <div className="grid gap-4 border-t border-line-strong pt-5">
+            <p className="m-0 flex items-baseline justify-between type-body text-ink">
               <span>Subtotal</span>
               <span className="tabular-nums">{formatInr(bag.subtotalMinor)}</span>
             </p>
-            <Button asChild variant="primary" block>
+            <p className="type-small m-0 -mt-2 text-text-muted">Insured delivery within India is complimentary. Prices include GST.</p>
+            <Button asChild variant="primary" size="tall" block>
               <NextLink href="/checkout" prefetch={false} onClick={close}>
                 Continue to checkout
               </NextLink>

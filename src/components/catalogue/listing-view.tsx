@@ -6,6 +6,7 @@
  * <ListingBody searchParams={{}}> as the fallback: the static HTML then holds the unfiltered listing,
  * and the browser applies the query string. Reads the demo content layer.
  */
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import type { Piece } from "@/content/types";
 import { getCrafts, getMakers } from "@/content";
@@ -13,7 +14,7 @@ import { Filters } from "./filters";
 import { CompareGrid, HangGrid, LoadMore, type Lookups } from "./grids";
 import { NoMatches } from "./empty-states";
 import { ResultCount } from "./result-count";
-import { PAGE_SIZE, SHOW_CAP, applyListing, buildHang, hrefWith, isRefined, paramsFromSearch, parseListingQuery } from "./listing";
+import { KINDS, PAGE_SIZE, PRICE_BANDS, SHOW_CAP, activeFilters, applyListing, buildHang, hrefWith, inPriceBand, isRefined, paramsFromSearch, parseListingQuery } from "./listing";
 
 export interface ListingViewProps {
   pieces: Piece[];
@@ -42,30 +43,55 @@ export function ListingBody({ pieces, searchParams, path, allowHang = false, ext
 
   const present = new Set(pieces.map((p) => p.craftSlug));
   const craftOptions = crafts.filter((c) => present.has(c.slug));
+  const priceBands = PRICE_BANDS.filter((b) => !b.legacy && pieces.some((p) => inPriceBand(p, b)));
+  const kinds = KINDS.filter((k) => pieces.some((p) => p.edition.kind === k.key));
   const regions = [...new Set(craftOptions.map((c) => c.region))].sort();
   const materials = [...new Set(pieces.flatMap((p) => p.materials))].sort();
   const makerOptions = makers.filter((m) => pieces.some((p) => p.makerSlug === m.slug));
-  const removeKey = (key: string) => hrefWith(path, searchParams, key === "kind" ? { kind: null, private: null } : { [key]: null, show: null });
+  const removeKey = (key: string) => hrefWith(path, searchParams, key === "kind" ? { kind: null, private: null, show: null } : { [key]: null, show: null });
   const clearHref = hidden?.q ? `${path}?q=${encodeURIComponent(hidden.q)}` : path;
   const nextShow = Math.min(SHOW_CAP, q.show + PAGE_SIZE);
   const stateKey = JSON.stringify(searchParams);
+  const active = activeFilters(q, lookups);
 
   return (
     <div className="cat-listing" data-mode={mode}>
       <div className="cat-toolbar">
-        <ResultCount shown={result.shown.length} total={result.total} modeKey={`${mode}:${stateKey}`} />
-        {/* Keyed by the query: the form's default values follow client-side navigation. */}
         <Filters
-          key={stateKey}
           action={path}
           query={q}
+          stateKey={stateKey}
           crafts={craftOptions}
+          priceBands={priceBands}
+          kinds={kinds}
           makers={makerOptions}
           regions={regions}
           materials={materials}
           extended={extendedFilters}
           hidden={hidden}
         />
+        <div className="cat-status">
+          <ResultCount shown={result.shown.length} total={result.total} />
+          {active.length ? (
+            <ul className="cat-chips" aria-label="Active filters">
+              {active.map((f) => (
+                <li key={f.key}>
+                  <Link href={removeKey(f.key)} scroll={false} className="cat-chip" aria-label={`Remove ${f.label}`}>
+                    <span>{f.label}</span>
+                    <svg viewBox="0 0 12 12" width={10} height={10} aria-hidden="true">
+                      <path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" strokeWidth="1.25" fill="none" />
+                    </svg>
+                  </Link>
+                </li>
+              ))}
+              {active.length > 1 ? (
+                <li>
+                  <Link href={clearHref} scroll={false} className="cat-chip-clear">Clear all</Link>
+                </li>
+              ) : null}
+            </ul>
+          ) : null}
+        </div>
       </div>
       {result.total === 0 ? (
         <NoMatches suggestions={result.suggestions} hrefWithout={removeKey} clearHref={clearHref} craftSlug={q.craft[0]} />
