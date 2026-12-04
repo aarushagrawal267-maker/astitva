@@ -122,19 +122,19 @@ export function Article({
   image?: { src: string; alt: string };
   /** The opening paragraph, set larger. */
   lede?: ReactNode;
-  /** A pull quote set after the lede. */
+  /** A line from the essay, set in the margin on desktop (under the meta) and after the text on a phone. */
   quote?: ReactNode;
   children?: ReactNode;
 }) {
   return (
-    <div className="grid gap-y-8 lg:grid-cols-12 lg:gap-x-6">
+    <div className="grid gap-y-8 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-6 lg:gap-y-16">
       {image ? (
         <div className="lg:hidden">
           <Plate src={image.src} alt={image.alt} aspect="3:2" demo priority />
         </div>
       ) : null}
-      <aside aria-label="About this essay" className="lg:col-span-3">
-        <dl className="m-0 flex flex-wrap gap-x-6 gap-y-2 border-y border-line py-4 lg:sticky lg:top-32 lg:flex-col lg:gap-y-5 lg:border-b-0 lg:py-0 lg:pt-5">
+      <aside aria-label="About this essay" className="lg:col-span-3 lg:row-start-1">
+        <dl className="m-0 flex flex-wrap gap-x-6 gap-y-2 border-y border-line py-4 lg:flex-col lg:gap-y-5 lg:border-b-0 lg:py-0 lg:pt-5">
           <div>
             <dt className="type-caption text-text-muted max-lg:sr-only">Published</dt>
             <dd className="type-small m-0 text-text lg:mt-1">
@@ -147,13 +147,17 @@ export function Article({
           </div>
         </dl>
       </aside>
-      <div className="lg:col-span-7 lg:col-start-5">
+      <div className="lg:col-span-7 lg:col-start-5 lg:row-span-2 lg:row-start-1">
         <Prose>
           {lede ? <p className="m-0 font-serif text-[clamp(1.375rem,1.25rem+0.55vw,1.625rem)] leading-[1.45] text-text">{lede}</p> : null}
-          {quote ? <PullQuote size="h3" className="my-12! lg:my-14!">{quote}</PullQuote> : null}
           {children}
         </Prose>
       </div>
+      {quote ? (
+        <div className="max-lg:mt-4 lg:col-span-3 lg:row-start-2">
+          <PullQuote size="h3">{quote}</PullQuote>
+        </div>
+      ) : null}
     </div>
   );
 }

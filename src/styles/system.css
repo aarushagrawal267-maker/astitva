@@ -84,7 +84,7 @@
    */
   .sys-ph__aside {
     display: flex;
-    margin-block-start: 14px;
+    margin: 14px 0 0;
     font-size: var(--type-caption-size);
     line-height: var(--type-caption-lh);
     letter-spacing: 0;

@@ -26,7 +26,7 @@ import { Page, PageHeader, Section, SectionHeading, Plate, PieceCard, CardGrid, 
 
 - The site chrome renders `PreviewNotice` once, under the header. Pages never add ribbons.
 - No DEMO pill in menus, lists, filters, indexes, cards or footers.
-- Piece and maker pages only: one `<DemoLabel />` beside the title (`PageHeader titleAside`).
+- Piece and maker pages only: one `<DemoLabel />` on its own small line under the title (`PageHeader titleAside`).
 - Images: `<Plate demo />` adds a tiny "Demonstration render" caption; never a pill on the image.
 
 `DemoBadge`, `DemoRibbon` and `PreviewEnvironmentStrip` in `ui` are kept for old imports: the badge is

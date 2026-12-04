@@ -56,6 +56,7 @@ export function SearchForm({ q, tab }: { q: string; tab: Tab }) {
       </datalist>
       {tab !== "pieces" ? <input type="hidden" name="type" value={tab} /> : null}
       <Button type="submit">Search</Button>
+      {q ? null : <Suggestions />}
     </form>
   );
 }
@@ -66,7 +67,7 @@ export function SearchResults() {
   const [pieces, crafts, makers, journal] = [getPieces(), getCrafts(), getMakers(), getJournal()];
   const craftOf = new Map(crafts.map((c) => [c.slug, c]));
   const makerOf = new Map(makers.map((m) => [m.slug, m]));
-  if (!q) return <EmptySuggest crafts={crafts.slice(0, 4)} heading="Begin with a craft" suggest />;
+  if (!q) return <EmptySuggest crafts={crafts.slice(0, 4)} heading="Begin with a craft" />;
 
   const hits = {
     pieces: pieces.filter((p) => matches(q, p.title, p.materials.join(" "), craftOf.get(p.craftSlug)?.name, craftOf.get(p.craftSlug)?.region, makerOf.get(p.makerSlug)?.label)),
@@ -135,26 +136,30 @@ export function SearchResults() {
   );
 }
 
-const SUGGESTIONS = ["Brass", "Bastar", "Pottery", "Textile", "Bidar"];
-
 function EmptySuggest({ crafts, heading, suggest = false }: { crafts: Craft[]; heading: string; suggest?: boolean }) {
   return (
     <div className="flex flex-col gap-8">
       <SectionHeading id="results-heading" title={heading} action={{ label: "Commission to your brief", href: "/bespoke" }} />
-      {suggest ? (
-        <p className="cat-suggest">
-          Often searched:{" "}
-          {SUGGESTIONS.map((s, i) => (
-            <span key={s}>
-              {i > 0 ? " · " : null}
-              <Link href={`/search?q=${encodeURIComponent(s)}`}>{s}</Link>
-            </span>
-          ))}
-        </p>
-      ) : null}
+      {suggest ? <Suggestions /> : null}
       <CardGrid kind="pieces" aria-label="Crafts">
         {crafts.map((c) => <CraftTile key={c.slug} craft={c} />)}
       </CardGrid>
     </div>
+  );
+}
+
+const SUGGESTIONS = ["Brass", "Bastar", "Pottery", "Textile", "Bidar"];
+
+function Suggestions() {
+  return (
+    <p className="cat-suggest">
+      Often searched:{" "}
+      {SUGGESTIONS.map((s, i) => (
+        <span key={s}>
+          {i > 0 ? " · " : null}
+          <Link href={`/search?q=${encodeURIComponent(s)}`}>{s}</Link>
+        </span>
+      ))}
+    </p>
   );
 }

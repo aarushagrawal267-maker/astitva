@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return post ? { title: post.title, description: post.dek } : { title: "Not found" };
 }
 
-/** /journal/[slug]: PageHeader, the essay (lede, pull quote, text), then more from the Journal. */
+/** /journal/[slug]: PageHeader, the essay (lede, text, a margin pull quote), then more from the Journal. */
 export default async function JournalPostPage({ params }: Props) {
   const post = getPost((await params).slug);
   if (!post) notFound();
@@ -46,7 +46,7 @@ export default async function JournalPostPage({ params }: Props) {
             minutes={readingMinutes(post.body)}
             image={{ src: post.image, alt: "" }}
             lede={lede}
-            {...(quote && body.length ? { quote } : {})}
+            {...(quote ? { quote } : {})}
           >
             {body.map((para) => (
               <p key={para}>{para}</p>
