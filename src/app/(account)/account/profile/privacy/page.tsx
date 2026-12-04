@@ -1,23 +1,28 @@
 import type { Metadata } from "next";
+import { AccountPage } from "@/components/account/account-page";
 import { PrivacyActions } from "@/components/account/preference-forms";
-import { AccountPageHeader } from "@/components/account/preview";
-import { Link } from "@/components/ui/link";
+import { Section, TextLink } from "@/components/system";
 
 export const metadata: Metadata = { title: "Privacy" };
 
 export default function PrivacyPage() {
   return (
-    <div className="grid gap-12">
-      <AccountPageHeader
-        title="Privacy"
-        lede={
-          <>
-            Your information is yours. Read how the house keeps it in the <Link href="/legal/privacy">privacy notice</Link>.
-          </>
-        }
-        demo={false}
-      />
-      <PrivacyActions />
-    </div>
+    <AccountPage
+      breadcrumb={[{ label: "Your account", href: "/account" }, { label: "Details", href: "/account/profile" }]}
+      title="Privacy"
+      standfirst={
+        <>
+          Your information is yours. Read how the house keeps it in the{" "}
+          <TextLink href="/legal/privacy" plain>
+            privacy notice
+          </TextLink>
+          .
+        </>
+      }
+    >
+      <Section contained={false}>
+        <PrivacyActions />
+      </Section>
+    </AccountPage>
   );
 }

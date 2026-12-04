@@ -4,7 +4,7 @@ import { useId, useRef, useState, type FormEvent } from "react";
 import { z } from "zod";
 import { Button, Field, Input, Select, Textarea } from "@/components/ui";
 
-export const CONTACT_TOPICS = [
+const CONTACT_TOPICS = [
   "Client care: an order, delivery or certificate",
   "Appointment or private viewing",
   "Bespoke commission",

@@ -1,0 +1,84 @@
+/* Contact Us: the facts beside the enquiry form and the preview success state. Tokens only. */
+
+@layer components {
+  .contact-enquiry {
+    scroll-margin-block-start: 96px;
+  }
+
+  .contact-facts {
+    display: grid;
+    gap: 24px;
+    margin: 0;
+  }
+
+  .contact-facts > div {
+    display: grid;
+    gap: 4px;
+    padding-block-start: 16px;
+    border-block-start: 1px solid var(--line);
+  }
+
+  .contact-facts dt {
+    font-size: var(--type-label-size);
+    line-height: var(--type-label-lh);
+    font-weight: var(--type-label-weight);
+    letter-spacing: var(--type-label-tracking);
+    color: var(--text-muted);
+  }
+
+  .contact-facts dd {
+    margin: 0;
+    font-size: var(--type-body-size);
+    line-height: var(--type-body-lh);
+    color: var(--text);
+  }
+
+  .contact-facts address {
+    font-style: normal;
+  }
+
+  .contact-facts__note {
+    display: block;
+    margin-block-start: 4px;
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-lh);
+    color: var(--text-muted);
+  }
+
+  .contact-done {
+    padding: 32px;
+    border: 1px solid var(--line-strong);
+    background-color: var(--surface-raised);
+    outline: none;
+  }
+
+  .contact-done__facts {
+    display: grid;
+    gap: 16px;
+    margin: 24px 0;
+    padding-block: 24px;
+    border-block: 1px solid var(--line);
+  }
+
+  .contact-done__facts dt {
+    font-size: var(--type-label-size);
+    color: var(--text-muted);
+  }
+
+  .contact-done__facts dd {
+    margin: 4px 0 0;
+    color: var(--text);
+  }
+
+  @media (min-width: 40rem) {
+    .contact-done__facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .contact-done {
+      padding: 48px;
+    }
+  }
+}
