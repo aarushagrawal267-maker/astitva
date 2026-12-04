@@ -2,6 +2,7 @@
 /** Verify entry (§5B.12): real GET form that works without JS; this island adds masking and inline check feedback. */
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { classifyCode, formatCode, normaliseCode, HELP } from "./code";
+import { Button } from "@/components/ui/button";
 import { withBasePath } from "@/lib/asset";
 
 export function VerifyForm({ initial = "" }: { initial?: string }) {
@@ -37,7 +38,7 @@ export function VerifyForm({ initial = "" }: { initial?: string }) {
         className="input verify-input" placeholder="XXXX-XXXX-XXXX-X"
       />
       <p id={errId} className="verify-error" role="alert">{shown}</p>
-      <button type="submit" className="btn btn-primary">Verify</button>
+      <Button type="submit" variant="primary">Verify</Button>
     </form>
   );
 }

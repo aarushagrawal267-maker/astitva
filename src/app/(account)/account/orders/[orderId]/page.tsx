@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { AccountPage, ACCOUNT_CRUMB } from "@/components/account/account-page";
 import { DEMO_ORDERS, formatDate, formatInr } from "@/components/account/demo-data";
 import { MakingJournal } from "@/components/account/making-journal";
-import { Section, SectionHeading, TextLink } from "@/components/system";
+import { Section, TextLink } from "@/components/system";
 import { getCraft, getPiece } from "@/content";
 
 type Params = Promise<{ orderId: string }>;

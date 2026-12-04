@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PageHeader, Section, TextLink } from "@/components/system";
+import { Button } from "@/components/ui/button";
 import { SkipLink } from "@/components/ui/skip-link";
 import { ShopFooter, ShopHeader } from "@/components/layout/shop-shell";
 import { withBasePath } from "@/lib/asset";
@@ -26,9 +27,9 @@ export default function RootNotFound() {
                 {notFoundCopy.searchLabel}
               </label>
               <input id="nf-q" name="q" type="search" className="input min-w-0 flex-1" placeholder={notFoundCopy.searchLabel} />
-              <button type="submit" className="btn btn-primary">
+              <Button type="submit" variant="primary">
                 {notFoundCopy.searchButton}
-              </button>
+              </Button>
             </form>
             <nav aria-label={notFoundCopy.linksHeading} className="lg:col-span-5 lg:col-start-8">
               <p className="type-label mb-4">{notFoundCopy.linksHeading}</p>
