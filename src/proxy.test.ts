@@ -69,6 +69,27 @@ describe("proxy", () => {
     expect(res.headers.get("x-request-id")).toBe("upstream-12345678");
   });
 
+  it("pages that can show 3D allow workers, blob:/data: media and WebAssembly", async () => {
+    for (const env of [baseEnv, backendEnv]) {
+      const proxy = await loadProxy(env);
+      for (const path of ["/piece/dhokra-horse", "/viewing-room", "/lab/3d"]) {
+        const csp = proxy(req(path)).headers.get("content-security-policy") ?? "";
+        expect(csp, path).toContain("worker-src 'self' blob:");
+        expect(csp, path).toMatch(/img-src [^;]*data:[^;]*blob:/);
+        expect(csp, path).toMatch(/connect-src [^;]*blob: data:/);
+        expect(csp, path).toMatch(/script-src [^;]*'wasm-unsafe-eval'/);
+      }
+    }
+  });
+
+  it("demo and lab models answer CORS for allowed origins", async () => {
+    const proxy = await loadProxy(baseEnv);
+    for (const path of ["/demo/models/dhokra-horse.glb", "/lab/models/demo-lota.glb"]) {
+      const res = proxy(req(path, { headers: { origin: "http://localhost:3000" } }));
+      expect(res.headers.get("access-control-allow-origin"), path).toBe("http://localhost:3000");
+    }
+  });
+
   it("API routes get a locked-down CSP", async () => {
     const proxy = await loadProxy(baseEnv);
     const res = proxy(req("/api/v1/cart", { headers: { accept: "application/json" } }));

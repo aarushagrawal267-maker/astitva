@@ -88,6 +88,14 @@ describe("next.config headers() rules", () => {
   it("caches content-hashed 3D files and versioned decoders immutably, nothing else", () => {
     expect(headersFor(rules, "/media/m3d/glb/0123456789abcdef.glb").get("Cache-Control")).toBe(IMMUTABLE);
     expect(headersFor(rules, "/vendor/3d/draco-1.5.7/draco_decoder.wasm").get("Cache-Control")).toBe(IMMUTABLE);
+    for (const path of ["/demo/models/dhokra-horse.glb", "/lab/models/demo-lota.glb"]) {
+      expect(headersFor(rules, path).get("Cache-Control"), path).toBe(IMMUTABLE);
+      expect(headersFor(rules, path).get("Content-Type"), path).toBe("model/gltf-binary");
+      expect(headersFor(rules, path).get("Cross-Origin-Resource-Policy"), path).toBe("cross-origin");
+    }
+    expect(headersFor(rules, "/demo/models/x.usdz").get("Content-Type")).toBe("model/vnd.usdz+zip");
+    expect(headersFor(rules, "/lab/models/x.ktx2").get("Content-Type")).toBe("image/ktx2");
+    expect(headersFor(rules, "/lab/models/three-r187/x.wasm").get("Content-Type")).toBe("application/wasm");
     expect(headersFor(rules, "/media/products/x.jpg").has("Cache-Control")).toBe(false);
     expect(headersFor(rules, "/").has("Cache-Control")).toBe(false);
   });

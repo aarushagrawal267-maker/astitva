@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 import { existsSync } from "node:fs";
 import sharp from "sharp";
 import { chromium } from "@playwright/test";
-import { PIECES } from "./pieces/index.mjs";
+import { PIECES, CRAFT_HEROES } from "./pieces/index.mjs";
 import { startOnFreePort } from "./lib/static-server.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -159,6 +159,22 @@ try {
       }
       console.log(`  ${F} ${flat ? "light-sweep" : "turntable"} frames in ${(total / 1000).toFixed(0)} s`);
       entry.spin = { kind: flat ? "LIGHT_SWEEP" : "TURNTABLE", frames: F, width: Q.spin.width, height: Q.spin.height };
+    }
+    if (want("craft")) {
+      for (const [craftSlug, pieceSlug] of Object.entries(CRAFT_HEROES)) {
+        if (pieceSlug !== piece.slug) continue;
+        const d0 = piece.camera.details[0];
+        const view = piece.camera.craft ?? (flat ? { ...d0, height: d0.height * 1.7, fov: 18 } : { ...hero, azimuth: hero.azimuth + (hero.azimuth < 0 ? 48 : -48), elevation: hero.elevation + 5 });
+        const r = await renderOne(view, Q.hero);
+        console.log(`  craft hero (${craftSlug}) in ${(r.ms / 1000).toFixed(1)} s`);
+        if (preview) await writeFile(path.join(dir, `craft-${craftSlug}.png`), r.png);
+        else {
+          const cdir = path.join(imagesDir, craftSlug);
+          await mkdir(cdir, { recursive: true });
+          await encodeSet(r.png, path.join(cdir, "hero"), { sizes: [800] });
+          stats[`craft:${craftSlug}`] = { pieceSlug, width: Q.hero.width, height: Q.hero.height, dominantColour: await dominantColour(r.png) };
+        }
+      }
     }
     console.log(`  done in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
     if (!preview) {

@@ -84,9 +84,11 @@ export function isLabRoute(pathname: string): boolean {
   return underPrefix(pathname, "/lab");
 }
 
-/** Public 3D files that are fetched cross-origin by viewers (CORS, §20.2A). */
+/** Public 3D files that are fetched cross-origin by viewers (CORS, §20.2A), demo and lab models included. */
+const PUBLIC_3D_PREFIXES = ["/vendor/3d", "/media", "/demo/models", "/lab/models"] as const;
+
 export function isPublic3dPath(pathname: string): boolean {
-  return underPrefix(pathname, "/vendor/3d") || underPrefix(pathname, "/media");
+  return underAny(pathname, PUBLIC_3D_PREFIXES);
 }
 
 /**

@@ -30,8 +30,11 @@ export const IMMUTABLE = "public, max-age=31536000, immutable";
  *   (e.g. /vendor/3d/basis-1.50/…, §20.2A "Same origin, versioned path"). A new decoder version
  *   is a new directory, never an overwrite.
  * - /media/m3d/** : content-hashed public 3D files (`m3d/<kind>/<16 hex>.<ext>`, §8.5).
+ * - /demo/models/** and /lab/models/** : the demo GLBs and lab prototype models (public/). Their
+ *   names are NOT content-hashed, so a re-rendered model must ship under a new file name (or a
+ *   `?v=` query) to reach returning visitors; never overwrite one in place.
  */
-export const IMMUTABLE_SOURCES = ["/vendor/3d/:path*", "/media/m3d/:path*"] as const;
+export const IMMUTABLE_SOURCES = ["/vendor/3d/:path*", "/media/m3d/:path*", "/demo/models/:path*", "/lab/models/:path*"] as const;
 
 export function buildHeaderRules(config: SecurityConfig): HeaderRule[] {
   const rules: HeaderRule[] = [{ source: "/:path*", headers: baselineSecurityHeaders(config) }];
