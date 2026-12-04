@@ -1,0 +1,36 @@
+/**
+ * Demonstration labelling: one rule for the whole site (RESTRUCTURE_PLAN §2).
+ *
+ * 1. One site-wide notice, a slim line under the header on every page: <PreviewNotice />. The site
+ *    chrome renders it; pages never add their own ribbon.
+ * 2. No DEMO pill in menus, lists, filters, craft indexes, cards or footers. Shared components do not
+ *    label individual items.
+ * 3. On a piece page and a maker page only: one small <DemoLabel /> next to the title.
+ * 4. Image plates: a tiny "Demonstration render" caption under the image (<Plate demo />), never a pill
+ *    on top of the image.
+ *
+ * Everything here is quiet type: Small or Caption size, --teak, no fill, no border.
+ */
+import { cn } from "@/lib/cn";
+
+export const PREVIEW_NOTICE = "Preview site · all pieces, makers and prices are demonstrations";
+export const PREVIEW_SHORT = "Preview — demonstration content";
+export const DEMO_RENDER_CAPTION = "Demonstration render";
+
+/** The site-wide line under the header. Rendered once by the site chrome. */
+export function PreviewNotice({ className }: { className?: string }) {
+  return (
+    <div className={cn("sys-preview", className)} role="note" data-preview-notice="">
+      <p className="sys-page">{PREVIEW_NOTICE}</p>
+    </div>
+  );
+}
+
+/** The single label beside a piece or maker title. Nowhere else. */
+export function DemoLabel({ className }: { className?: string }) {
+  return (
+    <span className={cn("sys-demo-label", className)} data-demo-label="">
+      Demonstration
+    </span>
+  );
+}

@@ -1,0 +1,74 @@
+/**
+ * PieceCard: the one piece card (RESTRUCTURE_PLAN §3), used everywhere a piece is listed.
+ *
+ *   Plate 4:5 → title (Card title) → craft · region (Small, --teak) → price (tabular).
+ *
+ * No badges or pills on the image (the site-wide preview notice covers demonstration content), no
+ * border, radius, shadow or zoom. One stretched link to the piece plus Save: two tab stops. On a fine
+ * pointer the first detail image fades in on hover.
+ */
+import NextLink from "next/link";
+import { getCraft } from "@/content";
+import type { Craft, Maker, Piece } from "@/content/types";
+import { Price } from "@/components/catalogue/price";
+import { SaveButton } from "@/components/catalogue/save-button";
+import { DemoImage } from "@/components/ui/demo-image";
+import { cn } from "@/lib/cn";
+
+export interface PieceCardProps {
+  piece: Piece;
+  /** Looked up from the content layer when not passed. */
+  craft?: Craft | null | undefined;
+  /** Accepted for compatibility; the card does not show the maker. */
+  maker?: Maker | null | undefined;
+  /** Accepted for compatibility; there is one card style. */
+  variant?: "standard" | "feature";
+  priority?: boolean;
+  /** Hide the Save control (e.g. inside the bag). */
+  saveable?: boolean;
+  className?: string;
+}
+
+function soldToCollector(p: Piece): boolean {
+  const { kind, size, taken = 0 } = p.edition;
+  if (kind === "ONE_OF_A_KIND") return taken >= 1;
+  if (kind === "LIMITED" && size !== undefined) return taken >= size;
+  return false;
+}
+
+export function PieceCard({ piece, craft, priority = false, saveable = true, className }: PieceCardProps) {
+  const c = craft ?? getCraft(piece.craftSlug);
+  const meta = [c?.name, c?.region].filter(Boolean).join(" · ");
+  const titleId = `piece-${piece.slug}-title`;
+  const hero = piece.images.hero || c?.image || "";
+  const second = piece.images.details[0];
+  return (
+    <article className={cn("sys-card", className)} aria-labelledby={titleId} data-piece={piece.slug}>
+      <div className="sys-card__plate">
+        <DemoImage
+          src={hero}
+          alt={piece.title}
+          caption={piece.title}
+          loading={priority ? "eager" : "lazy"}
+          decoding="async"
+          className="sys-card__img"
+        />
+        {second ? (
+          <DemoImage src={second} alt="" aria-hidden="true" loading="lazy" decoding="async" className="sys-card__img sys-card__img--second" />
+        ) : null}
+        {saveable ? <SaveButton slug={piece.slug} title={piece.title} /> : null}
+      </div>
+      <div className="sys-card__body">
+        <h3 className="sys-card__title type-card-title" id={titleId}>
+          <NextLink href={`/piece/${piece.slug}`} prefetch={false} className="sys-card__link">
+            {piece.title}
+          </NextLink>
+        </h3>
+        {meta ? <p className="sys-card__meta">{meta}</p> : null}
+        <p className="sys-card__price">
+          {soldToCollector(piece) ? <span>In a private collection</span> : <Price value={piece.price} from={false} />}
+        </p>
+      </div>
+    </article>
+  );
+}

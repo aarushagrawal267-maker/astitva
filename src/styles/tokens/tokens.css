@@ -150,8 +150,8 @@
   --lh-bengali: 1.75;
   --lh-nastaliq: 2.1;
   --grid-columns: 4;
-  --grid-gutter: 16px;
-  --grid-margin: 20px;
+  --grid-gutter: 24px;
+  --grid-margin: 24px;
   --rhythm-1: 48px;
   --rhythm-2: 64px;
   --rhythm-3: 96px;
@@ -361,8 +361,8 @@ html[data-grid="1"] {
   :root,
   html[data-grid] {
     --grid-columns: 8;
-    --grid-gutter: 20px;
-    --grid-margin: 40px;
+    --grid-gutter: 24px;
+    --grid-margin: 48px;
     --card-title-size: 1.25rem;
   }
 }
@@ -372,7 +372,7 @@ html[data-grid="1"] {
   html[data-grid] {
     --grid-columns: 12;
     --grid-gutter: 24px;
-    --grid-margin: 64px;
+    --grid-margin: 80px;
     --rhythm-1: 96px;
     --rhythm-2: 128px;
     --rhythm-3: 192px;

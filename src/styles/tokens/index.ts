@@ -201,11 +201,15 @@ export const rhythm = {
 /** Breakpoints (§5.4, §5.11), px. `sidenote` is where sidenotes move into columns 10–12. */
 export const breakpoints = { sm: 640, lg: 1024, sidenote: 1180, xl: 1280, "2xl": 1536 } as const;
 
-/** Grid by breakpoint (§5.4): columns, gutter and outer margin, px. */
+/**
+ * Grid by breakpoint: columns, gutter and outer margin, px. The page system (RESTRUCTURE_PLAN §3):
+ * 24 px gutter everywhere; side margins 24 (mobile) / 48 (tablet) / 80 (desktop); max page width 1440 px
+ * (the 1280 px content track plus two 80 px margins).
+ */
 export const grid = {
-  base: { columns: 4, gutter: 16, margin: 20 },
-  sm: { columns: 8, gutter: 20, margin: 40 },
-  lg: { columns: 12, gutter: 24, margin: 64 },
+  base: { columns: 4, gutter: 24, margin: 24 },
+  sm: { columns: 8, gutter: 24, margin: 48 },
+  lg: { columns: 12, gutter: 24, margin: 80 },
   "2xl": { columns: 12, gutter: 24, margin: 80 },
 } as const;
 
