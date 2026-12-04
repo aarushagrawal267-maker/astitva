@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
+import NextLink from "next/link";
 import { Suspense } from "react";
-import { PageHeader, Section } from "@/components/system";
+import { PageHeader, Section, TextLink } from "@/components/system";
+import { Button } from "@/components/ui/button";
+import { getCraft, getPiece } from "@/content";
 import { formatInr } from "@/components/commerce/format";
+import { Assurances } from "@/components/commerce/order-summary";
 import { TestModeBanner } from "@/components/commerce/test-mode-banner";
+import "@/components/commerce/commerce.css";
 
 export const metadata: Metadata = { title: "Your bespoke quote", robots: { index: false } };
 
@@ -22,10 +27,16 @@ async function QuoteReference({ params }: { params: Params }) {
   return <>Quote {token.slice(0, 12)}</>;
 }
 
-const ROWS: [string, string][] = [
-  ["Piece", "Hand-painted Pattachitra scroll, 120 × 60 cm"],
-  ["Lead time", "10–12 weeks"],
-  ["Price (incl. GST)", formatInr(6_500_000)],
+const PRICE_MINOR = 6_500_000;
+const reference = getPiece("pattachitra-panel");
+const craft = getCraft("pattachitra");
+
+const TERMS: [string, string][] = [
+  ["Piece", "Hand-painted Pattachitra scroll"],
+  ["Size", "120 × 60 cm, on treated cotton"],
+  ["Craft", craft ? `${craft.name} · ${craft.region}, ${craft.state}` : "Pattachitra"],
+  ["Maker", "A named Pattachitra master, introduced on confirmation"],
+  ["Lead time", "10–12 weeks from confirmation"],
   ["Valid until", "14 days from issue"],
 ];
 
@@ -40,19 +51,72 @@ export default function QuotePage({ params }: { params: Params }) {
           </Suspense>
         }
         title="Your bespoke quote"
+        standfirst="A scroll painted for you alone in the Puri tradition: natural pigments on chalk-primed cloth, with a narrative of your choosing."
+        plate={{ src: reference?.images.hero, fallbackSrc: craft?.image, alt: "A Pattachitra panel, shown for reference", caption: "For reference: a Pattachitra panel", demo: true }}
       />
       <Section>
-        <div className="grid max-w-2xl gap-8">
-          <dl className="grid gap-x-8 gap-y-5 border-t border-line pt-6 sm:grid-cols-2">
-            {ROWS.map(([k, v]) => (
-              <div key={k}>
-                <dt className="type-label text-text-muted">{k}</dt>
-                <dd className="mt-1 type-body tabular-nums">{v}</dd>
+        <div className="cm-layout">
+          <section aria-labelledby="quote-terms" className="cm-layout__main cm-quote">
+            <div className="grid gap-6">
+              <h2 id="quote-terms" className="type-h3 m-0 text-ink">
+                The commission
+              </h2>
+              <dl className="cm-review type-body">
+                {TERMS.map(([k, v]) => (
+                  <div key={k}>
+                    <dt className="type-small">{k}</dt>
+                    <dd>{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+            <div className="grid gap-4">
+              <h2 className="type-h4 m-0 text-ink">Included</h2>
+              <Assurances />
+              <p className="type-small m-0 text-text-muted">
+                Sketches for your approval before painting begins, and photographs from the workshop as it
+                takes shape.
+              </p>
+            </div>
+          </section>
+          <aside className="cm-layout__aside">
+            <section aria-labelledby="quote-price" className="cm-sheet">
+              <h2 id="quote-price" className="cm-sheet__title type-h4 text-ink">
+                Your quote
+              </h2>
+              <div className="grid gap-6">
+                <dl className="cm-rows type-body">
+                  <div>
+                    <dt>Commission</dt>
+                    <dd>{formatInr(PRICE_MINOR)}</dd>
+                  </div>
+                  <div>
+                    <dt>Insured delivery</dt>
+                    <dd>Complimentary</dd>
+                  </div>
+                  <div className="cm-rows__total">
+                    <dt>
+                      Total <span className="type-small text-text-muted">incl. GST</span>
+                    </dt>
+                    <dd>{formatInr(PRICE_MINOR)}</dd>
+                  </div>
+                </dl>
+                <p className="type-small m-0 text-text-muted">
+                  This is a demonstration quote. Accepting a quote online opens when payments go live; until
+                  then, the house confirms each commission in writing.
+                </p>
+                <Button asChild variant="primary" size="tall" block>
+                  <NextLink href="/contact" prefetch={false}>
+                    Discuss this quote
+                  </NextLink>
+                </Button>
+                <TextLink href="/bespoke" className="justify-self-center">
+                  About bespoke commissions
+                </TextLink>
+                <TestModeBanner />
               </div>
-            ))}
-          </dl>
-          <p className="type-body">This is a demonstration quote. Accepting quotes opens when payments go live.</p>
-          <TestModeBanner />
+            </section>
+          </aside>
         </div>
       </Section>
     </>

@@ -74,10 +74,10 @@ export function PieceGallery({ title, plates, model, spin, heightCm, widthCm, de
   const scrollTo = useCallback(
     (i: number) => {
       const strip = stripRef.current;
+      const first = strip?.children[0] as HTMLElement | undefined;
       const n = Math.max(0, Math.min(plates.length - 1, i));
-      const child = strip?.children[n] as HTMLElement | undefined;
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (strip && child) strip.scrollTo({ left: child.offsetLeft - strip.firstElementChild!.getBoundingClientRect().left + strip.getBoundingClientRect().left, behavior: reduce ? "auto" : "smooth" });
+      if (strip && first) strip.scrollTo({ left: n * (first.getBoundingClientRect().width + 12), behavior: reduce ? "auto" : "smooth" });
       setIndex(n);
     },
     [plates.length],

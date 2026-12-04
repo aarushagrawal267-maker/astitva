@@ -483,11 +483,14 @@ html[data-header="lintel"] .hdr {
   }
 }
 
-/* The sheet's title row ("Menu" + Close) lines up with the 60 px header. */
+/*
+ * The sheet's title row ("Menu" + Close) is the 60 px header row: 8 px padding + 44 px + 8 px, so
+ * "Menu" sits where the wordmark was and the list's first hairline falls on the header's own hairline.
+ */
 .mnav > div:first-child {
   align-items: center;
-  min-block-size: 52px;
-  margin-block-end: 16px;
+  min-block-size: 44px;
+  margin-block-end: 8px;
 }
 
 .mnav > div:first-child h2 {
