@@ -181,13 +181,16 @@ export async function submitToHouse(input: {
       body: JSON.stringify(body),
       ...(controller ? { signal: controller.signal } : {}),
     });
-    if (!res.ok) return { ok: false, error: SEND_ERROR };
+    if (!res.ok) {
+      const text = await res.text().catch(() => "");
+      return { ok: false, error: `${SEND_ERROR} (FormSubmit replied ${res.status}${text ? `: ${text.slice(0, 160)}` : ""})` };
+    }
     // FormSubmit answers 200 with { success: "false" } when it refuses (for example before activation).
     const data = (await res.json().catch(() => null)) as { success?: unknown; message?: unknown } | null;
     if (data && (data.success === false || data.success === "false")) {
       const message = typeof data.message === "string" ? data.message : "";
       if (/activat/i.test(message)) return { ok: false, error: ACTIVATION_ERROR };
-      return { ok: false, error: SEND_ERROR };
+      return { ok: false, error: message ? `${SEND_ERROR} (FormSubmit: ${message.slice(0, 200)})` : SEND_ERROR };
     }
     return { ok: true };
   } catch {
