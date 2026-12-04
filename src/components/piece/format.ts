@@ -26,7 +26,7 @@ const SHIP_DAYS_MAX = 7;
 const BUFFER_DAYS = 4;
 
 /** Making maximum + QC + shipping maximum + buffer (§3.4 item 6), rounded to the Monday of that week. */
-export function estimatedWeekOf(p: Piece, from: Date = new Date()): string {
+export function estimatedWeekOf(p: Pick<Piece, "leadWeeks">, from: Date = new Date()): string {
   const d = new Date(from);
   d.setDate(d.getDate() + p.leadWeeks[1] * 7 + QC_DAYS + SHIP_DAYS_MAX + BUFFER_DAYS);
   d.setDate(d.getDate() - ((d.getDay() + 6) % 7));

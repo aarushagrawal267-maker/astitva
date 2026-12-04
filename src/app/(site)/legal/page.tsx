@@ -24,7 +24,11 @@ export default function LegalIndexPage() {
         <Split
           aside={
             <div className="legal-aside">
-              <SectionHeading id="legal-docs-h" title="Documents" intro="Every document here is a working draft pending counsel review. The approved version will replace it at the same address." />
+              <SectionHeading
+                id="legal-docs-h"
+                title="Documents"
+                intro="Every document here is a working draft pending counsel review. The approved version will replace it at the same address."
+              />
               <TextLink href="/contact">Ask the house about these terms</TextLink>
             </div>
           }
@@ -40,7 +44,8 @@ export default function LegalIndexPage() {
                     <span className="legal-index__title type-card-title">{d.title}</span>
                     <span className="legal-index__summary">{d.summary}</span>
                     <span className="legal-index__meta">
-                      Draft {d.version} · Revised <time dateTime={d.updated}>{formatLegalDate(d.updated)}</time>
+                      Draft {d.version} · Revised{" "}
+                      <time dateTime={d.updated}>{formatLegalDate(d.updated)}</time>
                     </span>
                   </span>
                   <span aria-hidden="true" className="legal-index__arrow">

@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Your bag", robots: { index: false } 
 export default function BagPage() {
   return (
     <>
-      <PageHeader title="Your bag" />
+      <PageHeader title="Your bag" standfirst="Each piece is made by a named maker, signed and numbered, and travels insured to your door." />
       <Section>
         <BagView />
       </Section>

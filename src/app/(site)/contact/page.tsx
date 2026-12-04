@@ -1,13 +1,22 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { CardGrid, PageHeader, Section, SectionHeading, Split, TextCard, TextLink } from "@/components/system";
+import {
+  CardGrid,
+  PageHeader,
+  Section,
+  SectionHeading,
+  Split,
+  TextCard,
+  TextLink,
+} from "@/components/system";
 import { findFaq, TOP_FAQ_IDS } from "../faq/faqs";
 import { ContactForm } from "./contact-form";
 import "./contact.css";
 
 export const metadata: Metadata = {
   title: "Contact Us",
-  description: "Write to the house: client care, appointments and private viewings, bespoke commissions and trade.",
+  description:
+    "Write to the house: client care, appointments and private viewings, bespoke commissions and trade.",
   alternates: { canonical: "/contact" },
 };
 
@@ -45,8 +54,15 @@ export default function ContactPage() {
       <Section aria-labelledby="channels-h">
         <SectionHeading id="channels-h" label="Three ways in" title="How to reach the house" />
         <CardGrid max={3}>
-          <TextCard label="Client care" title="Orders, delivery and certificates" link={{ label: "Write to client care", href: "#enquiry" }}>
-            <p>Questions about an order, its making, delivery, the care of a piece or its certificate of provenance.</p>
+          <TextCard
+            label="Client care"
+            title="Orders, delivery and certificates"
+            link={{ label: "Write to client care", href: "#enquiry" }}
+          >
+            <p>
+              Questions about an order, its making, delivery, the care of a piece or its certificate of
+              provenance.
+            </p>
             <ChannelDetails
               rows={[
                 ["Email", "[Client care email address]"],
@@ -54,8 +70,15 @@ export default function ContactPage() {
               ]}
             />
           </TextCard>
-          <TextCard label="Appointment" title="A private viewing" link={{ label: "Request an appointment", href: "#enquiry" }}>
-            <p>See pieces with a member of the house, at the studio by appointment or by video call from anywhere.</p>
+          <TextCard
+            label="Appointment"
+            title="A private viewing"
+            link={{ label: "Request an appointment", href: "#enquiry" }}
+          >
+            <p>
+              See pieces with a member of the house, at the studio by appointment or by video call from
+              anywhere.
+            </p>
             <ChannelDetails
               rows={[
                 ["Telephone or WhatsApp", "[Appointment telephone or WhatsApp number]"],
@@ -63,8 +86,15 @@ export default function ContactPage() {
               ]}
             />
           </TextCard>
-          <TextCard label="Bespoke & trade" title="Commissions and interiors" link={{ label: "Bespoke commissions", href: "/bespoke" }}>
-            <p>A piece made to your brief, gifts in number, or work for interiors and hospitality. Each has its own page and form.</p>
+          <TextCard
+            label="Bespoke & trade"
+            title="Commissions and interiors"
+            link={{ label: "Bespoke commissions", href: "/bespoke" }}
+          >
+            <p>
+              A piece made to your brief, gifts in number, or work for interiors and hospitality. Each has its
+              own page and form.
+            </p>
             <ChannelDetails
               rows={[
                 [
@@ -88,7 +118,12 @@ export default function ContactPage() {
         <Split
           aside={
             <div className="contact-aside">
-              <SectionHeading id="enquiry-h" label="Enquiry" title="Write to us" intro="Tell us a little about what you need and where you are. One message reaches the right person." />
+              <SectionHeading
+                id="enquiry-h"
+                label="Enquiry"
+                title="Write to us"
+                intro="Tell us a little about what you need and where you are. One message reaches the right person."
+              />
               <dl className="contact-facts">
                 <div>
                   <dt>Response time</dt>
@@ -122,7 +157,12 @@ export default function ContactPage() {
       </Section>
 
       <Section aria-labelledby="questions-h">
-        <SectionHeading id="questions-h" label="Questions and answers" title="What people ask first" action={{ label: "All questions", href: "/faq" }} />
+        <SectionHeading
+          id="questions-h"
+          label="Questions and answers"
+          title="What people ask first"
+          action={{ label: "All questions", href: "/faq" }}
+        />
         <CardGrid max={3}>
           {faqs.map((f) => (
             <TextCard key={f.id} title={f.question} className="contact-faq">

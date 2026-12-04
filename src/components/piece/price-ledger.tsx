@@ -1,50 +1,71 @@
 import type { Piece } from "@/content/types";
+import { Split } from "@/components/system";
 import { formatMoney, ledgerRows } from "./format";
+import "./piece.css";
 
 /**
- * §3.4 item 7, set as a ruled ledger: aria-hidden bar, data in a real table. The page wraps it in a
- * Section headed "Where the price goes" (id="ledger").
+ * Where the price goes (§5B.7 the ledger): a bahi-khata ruled panel. A 12 px bar (artisan pay --wine,
+ * materials --teak, packaging & insurance --stone-strong, ASTITVA overhead & margin --olive, taxes
+ * --sandstone) with 2 px gaps; the bar is decoration (aria-hidden) and a real table carries the data,
+ * each row keyed to its segment by a swatch. The page wraps it in a sandstone Section (id="ledger").
  */
 export function PriceLedger({ piece }: { piece: Piece }) {
   const { rows, total, artisanShare } = ledgerRows(piece);
   const fmt = (minor: number) => formatMoney({ amountMinor: minor, currency: "INR" });
+  const pct = (minor: number) => `${Math.round((minor / total) * 100)}%`;
   return (
-    <div className="max-w-[56rem]">
-      <div aria-hidden="true" className="flex h-3 w-full overflow-hidden">
-        {rows.map((r, i) => (
-          <span
-            key={r.key}
-            style={{ width: `${(r.minor / total) * 100}%`, opacity: 1 - i * 0.16 }}
-            className={r.key === "artisan" ? "bg-[var(--color-wine)]" : "bg-[var(--color-teak)]"}
-          />
+    <Split
+      aside={
+        <>
+          <p className="pc-ledger-intro type-body-l">Every commission is priced from a cost sheet agreed with the maker before work begins. This is how {fmt(total)} divides.</p>
+          <p className="pc-ledger-note type-small">
+            Agreed artisan pay for this piece is {fmt(piece.ledger.artisan)}: {artisanShare}% of the price before tax and delivery. Cost sheet version 1, demonstration figures. Delivery is shown separately at checkout.
+          </p>
+        </>
+      }
+    >
+      <div aria-hidden="true" className="pc-ledger-bar">
+        {rows.map((r) => (
+          <span key={r.key} data-part={r.key} style={{ flexGrow: r.minor, flexBasis: 0 }} />
         ))}
       </div>
-      <table className="mt-6 w-full border-collapse text-[length:var(--text-small)]">
+      <table className="pc-ledger-table">
         <caption className="sr-only">Price components for {piece.title}, in Indian rupees</caption>
         <thead>
-          <tr className="border-b border-[var(--color-line-strong)] text-left text-[length:var(--text-label)] uppercase tracking-[0.12em] text-[var(--color-text-muted)]">
-            <th scope="col" className="py-2 font-normal">Component</th>
-            <th scope="col" className="py-2 text-right font-normal">Amount</th>
+          <tr className="type-label">
+            <th scope="col">Component</th>
+            <th scope="col" className="pc-num pc-share">
+              Share
+            </th>
+            <th scope="col" className="pc-num">
+              Amount
+            </th>
           </tr>
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={r.key} className="border-b border-[var(--color-line)]">
-              <th scope="row" className="py-3 text-left font-normal">{r.label}</th>
-              <td className="py-3 text-right font-[family-name:var(--font-mono)] tabular-nums">{fmt(r.minor)}</td>
+            <tr key={r.key}>
+              <th scope="row">
+                <span className="pc-ledger-label">
+                  <span className="pc-swatch" data-part={r.key} aria-hidden="true" />
+                  {r.label}
+                </span>
+              </th>
+              <td className="pc-num pc-share">{pct(r.minor)}</td>
+              <td className="pc-num">{fmt(r.minor)}</td>
             </tr>
           ))}
         </tbody>
         <tfoot>
           <tr>
-            <th scope="row" className="py-3 text-left">Price</th>
-            <td className="py-3 text-right font-[family-name:var(--font-mono)] tabular-nums">{fmt(total)}</td>
+            <th scope="row" className="text-start">
+              Price
+            </th>
+            <td className="pc-num pc-share" />
+            <td className="pc-num">{fmt(total)}</td>
           </tr>
         </tfoot>
       </table>
-      <p className="mt-4 max-w-[60ch] text-[length:var(--text-small)]">
-        Agreed artisan pay for this piece: {fmt(piece.ledger.artisan)} ({artisanShare}% of the price excluding tax and shipping), from cost sheet version 1 (demonstration figures). Delivery is shown separately at checkout.
-      </p>
-    </div>
+    </Split>
   );
 }

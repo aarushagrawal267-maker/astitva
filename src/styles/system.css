@@ -78,15 +78,16 @@
   }
 
   /*
-   * The aside (the "Demonstration" label) hangs from the top of the H1's last line, level with the
-   * capitals. vertical-align: top never grows the line box, so a two-line title keeps its leading.
+   * The aside (the "Demonstration" label) is its own Caption line directly under the H1, so a long
+   * title wraps on its own measure and never leaves a gap beside a hanging label. It stays inside the
+   * <h1> (the heading still names the piece as a demonstration); flex avoids the H1-sized strut.
    */
   .sys-ph__aside {
-    display: inline-flex;
-    margin-inline-start: 0.35em;
-    padding-block-start: calc(0.27em - 3px);
-    vertical-align: top;
-    white-space: nowrap;
+    display: flex;
+    margin-block-start: 14px;
+    font-size: var(--type-caption-size);
+    line-height: var(--type-caption-lh);
+    letter-spacing: 0;
   }
 
   .sys-ph__standfirst {

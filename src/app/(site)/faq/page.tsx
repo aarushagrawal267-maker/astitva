@@ -6,7 +6,8 @@ import "./faq.css";
 
 export const metadata: Metadata = {
   title: "Questions and answers",
-  description: "Lead times, delivery, returns, certificates, care, commissions and trade: answers from the house.",
+  description:
+    "Lead times, delivery, returns, certificates, care, commissions and trade: answers from the house.",
   alternates: { canonical: "/faq" },
 };
 
@@ -67,7 +68,10 @@ export default function FaqPage() {
       <Section tone="sandstone" aria-labelledby="faq-more-h">
         <Split aside={<SectionHeading id="faq-more-h" label="Still asking?" title="Write to the house" />}>
           <div className="faq-more">
-            <p className="type-body-l faq-more__text">A person from the house reads every message and replies within two working days, Monday to Saturday.</p>
+            <p className="type-body-l faq-more__text">
+              A person from the house reads every message and replies within two working days, Monday to
+              Saturday.
+            </p>
             <div className="faq-more__links">
               <TextLink href="/contact#enquiry">Write to us</TextLink>
               <TextLink href="/contact">All the ways to reach us</TextLink>

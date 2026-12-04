@@ -20,7 +20,13 @@ const PIECES = getPieces().map((p) => ({
 
 const QC_DAYS = 3;
 const BUFFER_DAYS = 4;
-const SHIPPING: Record<string, number> = { India: 6, "United Kingdom": 9, "United States": 10, "United Arab Emirates": 8, Singapore: 9 };
+const SHIPPING: Record<string, number> = {
+  India: 6,
+  "United Kingdom": 9,
+  "United States": 10,
+  "United Arab Emirates": 8,
+  Singapore: 9,
+};
 
 const fmt = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short" });
 const DAY_MS = 864e5;
@@ -53,7 +59,8 @@ export function DeliveryPlanner() {
   }
 
   const rows = PIECES.filter((p) => !p.overCapacity).map((p) => {
-    if (shipping === undefined || today === null) return { ...p, window: null as null | [Date, Date], fits: true };
+    if (shipping === undefined || today === null)
+      return { ...p, window: null as null | [Date, Date], fits: true };
     const min = new Date(today + (Math.round(p.makingMaxDays * 0.7) + QC_DAYS + 2) * DAY_MS);
     const max = new Date(today + (p.makingMaxDays + QC_DAYS + shipping + BUFFER_DAYS) * DAY_MS);
     return { ...p, window: [min, max] as [Date, Date], fits: target ? max <= target : true };
@@ -63,17 +70,25 @@ export function DeliveryPlanner() {
 
   return (
     <div>
-      <form onSubmit={onSubmit} className="grid items-end gap-4 border-y border-line py-6 md:grid-cols-[1fr_1fr_auto]" aria-label="Delivery planner">
+      <form
+        onSubmit={onSubmit}
+        className="grid items-end gap-4 border-y border-line py-6 md:grid-cols-[1fr_1fr_auto]"
+        aria-label="Delivery planner"
+      >
         <Field label="Deliver to" id="planner-to">
           <Select name="to" defaultValue={to}>
             <option value="">Choose a country</option>
-            {Object.keys(SHIPPING).map((c) => <option key={c}>{c}</option>)}
+            {Object.keys(SHIPPING).map((c) => (
+              <option key={c}>{c}</option>
+            ))}
           </Select>
         </Field>
         <Field label="Arrive by" id="planner-arrive" optional>
           <Input type="date" name="arrive" defaultValue={arrive} />
         </Field>
-        <Button type="submit" variant="secondary">Show what can arrive</Button>
+        <Button type="submit" variant="secondary">
+          Show what can arrive
+        </Button>
       </form>
       <p id={statusId} role="status" className="mt-4 text-small text-text-muted">
         {shipping === undefined
@@ -85,7 +100,10 @@ export function DeliveryPlanner() {
       {shown.length === 0 ? (
         <div className="mt-6 border border-line bg-surface-raised p-6">
           <p className="font-serif text-h4 text-ink">No piece here can arrive by that date.</p>
-          <p className="mt-2 text-body text-text">Give it as a commission. A letter names the maker once they accept (&ldquo;Awaiting your maker&rdquo; before that), with a QR code to the making journal. The piece follows later.</p>
+          <p className="mt-2 text-body text-text">
+            Give it as a commission. A letter names the maker once they accept (&ldquo;Awaiting your
+            maker&rdquo; before that), with a QR code to the making journal. The piece follows later.
+          </p>
         </div>
       ) : (
         <ul className="mt-6 divide-y divide-line border-y border-line" aria-describedby={statusId}>
@@ -96,13 +114,18 @@ export function DeliveryPlanner() {
                 <p className="text-small text-text-muted">{r.maker}</p>
               </div>
               <p className="text-small text-ink type-numerals">
-                {r.window ? `Arrives ${fmt.format(r.window[0])} – ${fmt.format(r.window[1])}` : `Up to ${Math.ceil(r.makingMaxDays / 7)} weeks' making`}
+                {r.window
+                  ? `Arrives ${fmt.format(r.window[0])} – ${fmt.format(r.window[1])}`
+                  : `Up to ${Math.ceil(r.makingMaxDays / 7)} weeks' making`}
               </p>
             </li>
           ))}
         </ul>
       )}
-      <p className="mt-4 text-caption text-text-muted">Estimate = longest making time + {QC_DAYS} days quality check + longest shipping time + a {BUFFER_DAYS}-day house buffer. Makers whose queue is full are left out.</p>
+      <p className="mt-4 text-caption text-text-muted">
+        Estimate = longest making time + {QC_DAYS} days quality check + longest shipping time + a{" "}
+        {BUFFER_DAYS}-day house buffer. Makers whose queue is full are left out.
+      </p>
     </div>
   );
 }

@@ -1,5 +1,14 @@
 import type { ReactNode } from "react";
-import { PageHeader, Plate, Section, SectionHeading, Split, TextLink, type Crumb, type SectionTone } from "@/components/system";
+import {
+  PageHeader,
+  Plate,
+  Section,
+  SectionHeading,
+  Split,
+  TextLink,
+  type Crumb,
+  type SectionTone,
+} from "@/components/system";
 import "./services.css";
 
 /**
@@ -30,7 +39,15 @@ export interface ServiceHeaderProps {
  * repeats in it; the Label names the service. Links are TextLinks: the form's submit is the page's one
  * primary button.
  */
-export function ServiceHeader({ label, title, standfirst, plate, enquire, secondary, parent = CONTACT }: ServiceHeaderProps) {
+export function ServiceHeader({
+  label,
+  title,
+  standfirst,
+  plate,
+  enquire,
+  secondary,
+  parent = CONTACT,
+}: ServiceHeaderProps) {
   return (
     <PageHeader
       breadcrumb={[parent]}
@@ -69,7 +86,14 @@ export function ServiceSection({
   wide?: boolean;
   children: ReactNode;
 }) {
-  const heading = <SectionHeading id={`${id}-title`} title={title} {...(label ? { label } : {})} {...(intro ? { intro } : {})} />;
+  const heading = (
+    <SectionHeading
+      id={`${id}-title`}
+      title={title}
+      {...(label ? { label } : {})}
+      {...(intro ? { intro } : {})}
+    />
+  );
   return (
     <Section id={id} tone={tone} aria-labelledby={`${id}-title`} className="svc-section">
       {wide ? (
@@ -85,7 +109,11 @@ export function ServiceSection({
 }
 
 /** Numbered ruled list: the house's way of showing a sequence. `meta` is a timing or a condition. */
-export function RuledSteps({ steps }: { steps: ReadonlyArray<{ title: string; body: ReactNode; meta?: string }> }) {
+export function RuledSteps({
+  steps,
+}: {
+  steps: ReadonlyArray<{ title: string; body: ReactNode; meta?: string }>;
+}) {
   return (
     <ol className="svc-steps">
       {steps.map((s, i) => (
@@ -105,7 +133,17 @@ export function RuledSteps({ steps }: { steps: ReadonlyArray<{ title: string; bo
 }
 
 /** A demonstration example: Plate 4:5 (with the "Demonstration render" line), title, caption, detail. */
-export function ExampleCard({ title, caption, detail, image }: { title: string; caption: string; detail: string; image: string }) {
+export function ExampleCard({
+  title,
+  caption,
+  detail,
+  image,
+}: {
+  title: string;
+  caption: string;
+  detail: string;
+  image: string;
+}) {
   return (
     <article className="svc-example">
       <Plate src={image} alt="" aspect="4:5" demo />
@@ -132,7 +170,13 @@ export function RuledList({ items, columns = 1 }: { items: readonly string[]; co
 }
 
 /** Ruled term-and-description pairs (what arrives in the box, capabilities by craft). */
-export function RuledFacts({ items, columns = 2 }: { items: ReadonlyArray<readonly [term: string, description: ReactNode]>; columns?: 1 | 2 }) {
+export function RuledFacts({
+  items,
+  columns = 2,
+}: {
+  items: ReadonlyArray<readonly [term: string, description: ReactNode]>;
+  columns?: 1 | 2;
+}) {
   return (
     <dl className="svc-facts" data-columns={columns}>
       {items.map(([term, description]) => (

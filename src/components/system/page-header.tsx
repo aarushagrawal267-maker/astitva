@@ -26,7 +26,7 @@ export interface PageHeaderProps {
   standfirst?: ReactNode;
   /** Ancestors only; the current page is added from `title` when it is a string. Omit on top-level pages. */
   breadcrumb?: Crumb[];
-  /** Sits on the H1's baseline, e.g. <DemoLabel /> on piece and maker pages. */
+  /** Its own small line directly under the H1 (inside it), e.g. <DemoLabel /> on piece and maker pages. */
   titleAside?: ReactNode;
   /** Desktop-only plate on the right (4:5). */
   plate?: Omit<PlateProps, "aspect">;
@@ -57,7 +57,12 @@ export function PageHeader({ title, label, standfirst, breadcrumb, titleAside, p
           {label ? <p className="sys-ph__label type-label">{label}</p> : null}
           <h1 className="sys-ph__title type-h1">
             {title}
-            {titleAside ? <span className="sys-ph__aside">{titleAside}</span> : null}
+            {titleAside ? (
+              <>
+                {" "}
+                <span className="sys-ph__aside">{titleAside}</span>
+              </>
+            ) : null}
           </h1>
           {standfirst ? <p className="sys-ph__standfirst type-body-l">{standfirst}</p> : null}
           {actions ? <div className="sys-ph__actions">{actions}</div> : null}

@@ -8,7 +8,12 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-const ALWAYS_SENT = ["Order confirmations and receipts", "Delivery updates", "Your certificate of provenance", "Replies to your messages"] as const;
+const ALWAYS_SENT = [
+  "Order confirmations and receipts",
+  "Delivery updates",
+  "Your certificate of provenance",
+  "Replies to your messages",
+] as const;
 
 /**
  * Email preferences, reached from the foot of every letter: PageHeader, then the optional letters
@@ -26,7 +31,11 @@ export default function EmailPreferencesPage() {
         <Split
           aside={
             <div>
-              <SectionHeading id="email-prefs-h" title="Your letters" intro="Change these at any time. Each letter also carries a one-click link to stop it." />
+              <SectionHeading
+                id="email-prefs-h"
+                title="Your letters"
+                intro="Change these at any time. Each letter also carries a one-click link to stop it."
+              />
               <dl className="grid gap-3 border-t border-line pt-4">
                 <dt className="type-label">Always sent</dt>
                 <dd className="m-0">

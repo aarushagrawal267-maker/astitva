@@ -19,7 +19,7 @@ import { TestModeBanner } from "./test-mode-banner";
 import "./commerce.css";
 
 const STEPS = ["Details", "Delivery", "Review", "Payment"] as const;
-type Errors = Partial<Record<keyof CheckoutDetails | "terms", string>>;
+type Errors = Partial<Record<keyof CheckoutDetails | "terms", string | undefined>>;
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE = /^\+?[\d\s()-]{8,}$/;

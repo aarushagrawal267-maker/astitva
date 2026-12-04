@@ -142,8 +142,9 @@
     line-height: var(--type-small-lh);
   }
 
+  /* Kept in the tree (a live region) but takes no room until it speaks. */
   .pc-commission__status:empty {
-    display: none;
+    margin-block-start: -12px;
   }
 
   .pc-actions {

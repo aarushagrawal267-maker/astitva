@@ -26,10 +26,10 @@ function moreCrafts(craft: Craft, all: Craft[]): Craft[] {
   return [...others.filter((c) => c.family === craft.family), ...others.filter((c) => c.family !== craft.family)].slice(0, 4);
 }
 
-/** A whole piece from the maker's bench that is not the craft's own render, so the page never shows one image twice. */
+/** A whole piece from the maker's bench, the last first, so the workshop is not pictured with the craft's own render or the first piece card. */
 function benchWork(maker: Maker, craft: Craft, pieces: Piece[]): { src: string; title: string } | null {
   const bench = pieces.filter((p) => p.makerSlug === maker.slug);
-  const piece = bench.find((p) => p.images.hero !== craft.image) ?? bench[0];
+  const piece = [...bench].reverse().find((p) => p.images.hero !== craft.image) ?? bench[0];
   return piece ? { src: piece.images.hero, title: piece.title } : null;
 }
 

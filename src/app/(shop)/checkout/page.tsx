@@ -8,7 +8,11 @@ export const metadata: Metadata = { title: "Checkout", robots: { index: false } 
 export default function CheckoutPage() {
   return (
     <>
-      <PageHeader breadcrumb={[{ label: "Your bag", href: "/bag" }]} title="Checkout" />
+      <PageHeader
+        breadcrumb={[{ label: "Your bag", href: "/bag" }]}
+        title="Checkout"
+        standfirst="Four short steps. The house confirms every commission in writing before your maker begins."
+      />
       <Section>
         <CheckoutFlow />
       </Section>

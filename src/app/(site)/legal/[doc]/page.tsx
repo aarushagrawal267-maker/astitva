@@ -14,7 +14,9 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { doc } = await params;
   const d = legalDocs[doc];
-  return d ? { title: `${d.title} (draft)`, description: d.summary, robots: { index: false } } : { title: "Not found", robots: { index: false } };
+  return d
+    ? { title: `${d.title} (draft)`, description: d.summary, robots: { index: false } }
+    : { title: "Not found", robots: { index: false } };
 }
 
 /**
@@ -30,7 +32,12 @@ export default async function LegalDocumentPage({ params }: Props) {
 
   return (
     <>
-      <PageHeader breadcrumb={[{ label: "Legal", href: "/legal" }]} label={`Draft ${d.version} · Revised ${revised}`} title={d.title} standfirst={d.summary} />
+      <PageHeader
+        breadcrumb={[{ label: "Legal", href: "/legal" }]}
+        label={`Draft ${d.version} · Revised ${revised}`}
+        title={d.title}
+        standfirst={d.summary}
+      />
 
       <Section aria-label={d.title}>
         <div className="legal-doc">
@@ -56,12 +63,18 @@ export default async function LegalDocumentPage({ params }: Props) {
             <div role="note" className="legal-draft">
               <p className="type-label legal-draft__label">Draft — pending counsel review</p>
               <p className="legal-draft__body">
-                Version {d.version}, last revised <time dateTime={d.updated}>{revised}</time>. This text is a working draft and is not yet binding. The approved version will replace it here.
+                Version {d.version}, last revised <time dateTime={d.updated}>{revised}</time>. This text is a
+                working draft and is not yet binding. The approved version will replace it here.
               </p>
             </div>
 
             {d.sections.map((s, i) => (
-              <section key={s.heading} id={`s${i + 1}`} aria-labelledby={`s${i + 1}-h`} className="legal-clause">
+              <section
+                key={s.heading}
+                id={`s${i + 1}`}
+                aria-labelledby={`s${i + 1}-h`}
+                className="legal-clause"
+              >
                 <h2 id={`s${i + 1}-h`} className="legal-clause__heading type-h3">
                   <span className="legal-clause__num">{i + 1}.</span> {s.heading}
                 </h2>
@@ -74,7 +87,9 @@ export default async function LegalDocumentPage({ params }: Props) {
             ))}
 
             <footer className="legal-end">
-              <p className="legal-end__text">Questions about this document? A person from the house will answer.</p>
+              <p className="legal-end__text">
+                Questions about this document? A person from the house will answer.
+              </p>
               <TextLink href="/contact">Contact Us</TextLink>
             </footer>
           </article>

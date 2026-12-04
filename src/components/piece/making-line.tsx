@@ -1,30 +1,44 @@
 "use client";
 
-import { TextLink } from "@/components/system/text-link";
 import { useSyncExternalStore } from "react";
-import type { Piece } from "@/content/types";
+import { TextLink } from "@/components/system/text-link";
 import { estimatedWeekOf } from "./format";
+import "./piece.css";
 
 const noopSubscribe = () => () => undefined;
 
 /** The delivery week depends on today, so it is computed on the client (keeps the page static). */
-export function MakingLine({ piece }: { piece: Piece }) {
-  const week = useSyncExternalStore(noopSubscribe, () => estimatedWeekOf(piece), () => null);
-  const [a, b] = piece.leadWeeks;
+export function useDeliveryWeek(leadWeeks: [number, number]): string | null {
+  return useSyncExternalStore(
+    noopSubscribe,
+    () => estimatedWeekOf({ leadWeeks }),
+    () => null,
+  );
+}
+
+/**
+ * The Making line before payment (§5B.7 item 7): end points only, "Commissioned today → Estimated
+ * delivery, week of [date]", captioned with the making time.
+ */
+export function MakingLine({ leadWeeks }: { leadWeeks: [number, number] }) {
+  const week = useDeliveryWeek(leadWeeks);
+  const [a, b] = leadWeeks;
   return (
-    <div className="border-y border-[var(--color-line)] py-4">
-      <p className="flex flex-wrap items-baseline gap-x-2 text-[length:var(--text-small)]">
+    <div className="pc-making">
+      <p className="pc-making__line">
         <span>Commissioned today</span>
-        <span aria-hidden="true">→</span>
+        <span className="pc-making__arrow" aria-hidden="true">
+          →
+        </span>
         <span className="sr-only">then</span>
-        <span>Estimated delivery, week of <span className="inline-block min-w-[9ch]">{week ?? "…"}</span></span>
+        <span>
+          Estimated delivery, week of <span className="pc-making__week">{week ?? "…"}</span>
+        </span>
       </p>
-      <p className="mt-1 text-[length:var(--text-caption)] text-[var(--color-text-muted)]">
+      <p className="pc-making__caption type-caption">
         Made by hand over {a}–{b} weeks, then checked and shipped.
       </p>
-      <p className="mt-2">
-        <TextLink href="/house/model">How made to order works</TextLink>
-      </p>
+      <TextLink href="/house/model">How made to order works</TextLink>
     </div>
   );
 }
