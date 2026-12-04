@@ -1,422 +1,1064 @@
 "use client";
 
 /**
- * The Haveli Alcove (§5B.8): a 6.4 × 3.4 m baithak seen through a trabeated opening on toda brackets.
- * Demo environment, art-directed in code while the commissioned artist's room is pending:
- * araish lime plaster over a sandstone dado to 1.0 m, a dark central dwar, a hand-cut jaali on the left
- * wall throwing its pool in front of the chowki (never on an anchor), a brass deepak at ~1900 K on the sill,
- * a new oiled-teak chowki and bajot. All surface detail is painted procedurally into canvas textures so the
- * light reads "baked": soft, warm, no hard CG edges. No text or logos are drawn inside the scene.
+ * The Haveli Alcove (§5B.8, §5A.3.1a): the plain inner receiving room (baithak) of a western Rajasthan
+ * merchant haveli, 6.4 × 3.4 m, seen through a trabeated opening on carved toda brackets.
+ *
+ * Demonstration environment, art-directed in code while the commissioned artist's room is made:
+ * - hand-laid araish lime plaster above a buff Jodhpur sandstone dado to 1.0 m, with an artist-style
+ *   "baked" wear map painted into each wall (corner occlusion, a floor-wash line, niche soot);
+ * - a dark central dwar in a stepped, carved teak frame, ledges either side, raised niches with cusped
+ *   plaster heads (cusping only in plaster, no multifoil arches);
+ * - a hand-cut, irregular jaali in the left wall: the late sun (28°) lays its pool in front of the
+ *   chowki, never on an anchor; a brass deepak burns steadily on its sill at about 1900 K;
+ * - a carved, oiled teak chowki (turned legs, lotus-and-bead apron with a cusped lower edge, brass
+ *   corner plates) and a matching low bajot.
+ * Every surface is painted procedurally into canvas textures, so nothing is downloaded. No text, logos,
+ * deity imagery, garlands, bells, smoke or dust are drawn in the scene.
  */
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 
-const W = 6.4; // room width
+const W = 6.4; // room width (x: -3.2 … 3.2)
 const D = 4.0; // room depth (back wall z = -2, opening z = +2)
-const H = 3.4;
+const H = 3.4; // ceiling
 const BACK = -D / 2;
 const FRONT = D / 2;
+const DADO = 1.0;
+const PX_PER_M = 170;
 
-/* ---------- procedural textures ---------- */
+/* ================================================================ textures */
 
 function rng(seed: number) {
   let s = seed >>> 0;
-  return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+  return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
 }
 
-function canvasTexture(size: number, paint: (g: CanvasRenderingContext2D, s: number) => void, repeat: [number, number] = [1, 1]) {
+type Paint = (g: CanvasRenderingContext2D, w: number, h: number) => void;
+
+function makeCanvas(w: number, h: number, paint: Paint) {
   const c = document.createElement("canvas");
-  c.width = c.height = size;
+  c.width = w;
+  c.height = h;
   const g = c.getContext("2d");
-  if (g) paint(g, size);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(repeat[0], repeat[1]);
-  t.anisotropy = 4;
+  if (g) paint(g, w, h);
+  return c;
+}
+
+function texture(canvas: HTMLCanvasElement, opts: { repeat?: [number, number]; colour?: boolean; wrap?: boolean } = {}) {
+  const t = new THREE.CanvasTexture(canvas);
+  if (opts.colour !== false) t.colorSpace = THREE.SRGBColorSpace;
+  if (opts.wrap !== false) t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  if (opts.repeat) t.repeat.set(opts.repeat[0], opts.repeat[1]);
+  t.anisotropy = 8;
   return t;
 }
 
-function mottle(g: CanvasRenderingContext2D, s: number, seed: number, colours: string[], count: number, rMin: number, rMax: number, alpha: number) {
+/** Soft radial blotches, wrapped so a tile stays seamless. */
+function mottle(g: CanvasRenderingContext2D, w: number, h: number, seed: number, colours: string[], count: number, rMin: number, rMax: number, alpha: number) {
   const r = rng(seed);
   for (let i = 0; i < count; i++) {
-    const x = r() * s;
-    const y = r() * s;
+    const x = r() * w;
+    const y = r() * h;
     const rad = rMin + r() * (rMax - rMin);
-    const grad = g.createRadialGradient(x, y, 0, x, y, rad);
     const col = colours[Math.floor(r() * colours.length)] ?? "#000";
-    grad.addColorStop(0, col);
-    grad.addColorStop(1, "rgba(0,0,0,0)");
-    g.globalAlpha = alpha * (0.4 + r() * 0.6);
-    g.fillStyle = grad;
-    // draw wrapped so the tile is seamless
-    for (const dx of [-s, 0, s]) for (const dy of [-s, 0, s]) {
-      g.save();
-      g.translate(dx, dy);
-      g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
-      g.restore();
-    }
+    g.globalAlpha = alpha * (0.35 + r() * 0.65);
+    for (const dx of [-w, 0, w])
+      for (const dy of [-h, 0, h]) {
+        const grad = g.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, rad);
+        grad.addColorStop(0, col);
+        grad.addColorStop(1, "rgba(0,0,0,0)");
+        g.fillStyle = grad;
+        g.fillRect(x + dx - rad, y + dy - rad, rad * 2, rad * 2);
+      }
   }
   g.globalAlpha = 1;
 }
 
-function usePlaster() {
+/** Fine grain noise for bump maps (grey = flat). */
+function grain(g: CanvasRenderingContext2D, w: number, h: number, seed: number, amount: number, size = 1) {
+  const r = rng(seed);
+  for (let y = 0; y < h; y += size)
+    for (let x = 0; x < w; x += size) {
+      const v = Math.floor(128 + (r() - 0.5) * amount);
+      g.fillStyle = `rgb(${v},${v},${v})`;
+      g.fillRect(x, y, size, size);
+    }
+}
+
+/** Vertical gradient band helper. */
+function band(g: CanvasRenderingContext2D, x: number, y0: number, w: number, y1: number, from: string, to: string) {
+  const grad = g.createLinearGradient(0, y0, 0, y1);
+  grad.addColorStop(0, from);
+  grad.addColorStop(1, to);
+  g.fillStyle = grad;
+  g.fillRect(x, Math.min(y0, y1), w, Math.abs(y1 - y0));
+}
+
+/**
+ * One plastered wall above the dado, painted as an artist's baked look-dev pass: araish mottling,
+ * occlusion into the corners and under the cornice, and wear with a reason (soot above lamps and niches).
+ */
+function plasterWall(widthM: number, seed: number, wear: { sootX?: number[]; warmX?: number } = {}) {
+  const w = Math.round(widthM * PX_PER_M);
+  const h = Math.round((H - DADO) * PX_PER_M);
+  return makeCanvas(w, h, (g) => {
+    g.fillStyle = "#ece1cc";
+    g.fillRect(0, 0, w, h);
+    mottle(g, w, h, seed, ["#f6eddc", "#e2d3b8", "#efe4cf", "#dccaa9", "#f2e6cf"], Math.round(widthM * 60), 20, 120, 0.4);
+    mottle(g, w, h, seed + 3, ["#cdb895"], Math.round(widthM * 30), 3, 10, 0.25); // trowel pits
+    // burnished araish: faint horizontal trowel sweeps
+    const r = rng(seed + 7);
+    for (let i = 0; i < widthM * 18; i++) {
+      const y = r() * h;
+      g.globalAlpha = 0.05 + r() * 0.05;
+      g.fillStyle = r() > 0.5 ? "#fffaf0" : "#d8c6a6";
+      g.fillRect(r() * w - 60, y, 80 + r() * 220, 1 + r() * 2);
+    }
+    g.globalAlpha = 1;
+    // occlusion under the cornice and into the corners
+    band(g, 0, 0, w, h * 0.22, "rgba(70,44,24,0.42)", "rgba(70,44,24,0)");
+    band(g, 0, h, w, h * 0.9, "rgba(90,60,34,0.18)", "rgba(90,60,34,0)");
+    for (const [x0, dir] of [[0, 1], [w, -1]] as const) {
+      const grad = g.createLinearGradient(x0, 0, x0 + dir * w * 0.12, 0);
+      grad.addColorStop(0, "rgba(64,40,22,0.38)");
+      grad.addColorStop(1, "rgba(64,40,22,0)");
+      g.fillStyle = grad;
+      g.fillRect(0, 0, w, h);
+    }
+    // soot: faint, tall plumes with a reason (above the deepak, above niche lamps of the past)
+    for (const sx of wear.sootX ?? []) {
+      const x = sx * w;
+      const grad = g.createRadialGradient(x, h * 0.45, 4, x, h * 0.3, h * 0.42);
+      grad.addColorStop(0, "rgba(60,36,20,0.22)");
+      grad.addColorStop(1, "rgba(60,36,20,0)");
+      g.fillStyle = grad;
+      g.fillRect(x - h * 0.45, 0, h * 0.9, h);
+    }
+    // the late sun warms one side of the wall a little (baked bounce)
+    if (wear.warmX !== undefined) {
+      const x = wear.warmX * w;
+      const grad = g.createRadialGradient(x, h, 10, x, h, w * 0.5);
+      grad.addColorStop(0, "rgba(255,196,128,0.18)");
+      grad.addColorStop(1, "rgba(255,196,128,0)");
+      g.fillStyle = grad;
+      g.fillRect(0, 0, w, h);
+    }
+  });
+}
+
+function usePlasterBump() {
   return useMemo(
     () =>
-      canvasTexture(
-        512,
-        (g, s) => {
-          g.fillStyle = "#e9dcc4";
-          g.fillRect(0, 0, s, s);
-          mottle(g, s, 7, ["#f4ead6", "#dccbb0", "#efe2c9", "#d6c3a4"], 160, 30, 140, 0.35);
-          mottle(g, s, 19, ["#c9b393"], 40, 4, 18, 0.18); // trowel pits
-        },
-        [3, 1.6],
+      texture(
+        makeCanvas(256, 256, (g, w, h) => {
+          grain(g, w, h, 5, 26, 2);
+          mottle(g, w, h, 9, ["#9a9a9a", "#b8b8b8"], 50, 8, 40, 0.3);
+        }),
+        { repeat: [6, 3], colour: false },
       ),
     [],
   );
 }
 
 function useSandstone() {
-  return useMemo(
-    () =>
-      canvasTexture(
-        512,
-        (g, s) => {
-          g.fillStyle = "#c79a62";
-          g.fillRect(0, 0, s, s);
-          const r = rng(3);
-          for (let y = 0; y < s; y += 2) {
-            const v = Math.sin(y * 0.045) * 0.5 + Math.sin(y * 0.17 + 1.3) * 0.3 + (r() - 0.5) * 0.4;
-            g.fillStyle = v > 0 ? `rgba(226,180,120,${v * 0.25})` : `rgba(140,92,50,${-v * 0.22})`;
-            g.fillRect(0, y, s, 2);
-          }
-          mottle(g, s, 11, ["#b5834d", "#dcb07a"], 90, 10, 60, 0.25);
-          // ashlar joints
-          g.strokeStyle = "rgba(96,62,32,0.35)";
-          g.lineWidth = 2;
+  return useMemo(() => {
+    const paint: Paint = (g, w, h) => {
+      g.fillStyle = "#cfa772";
+      g.fillRect(0, 0, w, h);
+      const r = rng(3);
+      for (let y = 0; y < h; y += 2) {
+        const v = Math.sin(y * 0.05) * 0.45 + Math.sin(y * 0.19 + 1.3) * 0.25 + (r() - 0.5) * 0.5;
+        g.fillStyle = v > 0 ? `rgba(234,196,140,${v * 0.22})` : `rgba(150,102,58,${-v * 0.2})`;
+        g.fillRect(0, y, w, 2);
+      }
+      mottle(g, w, h, 11, ["#b98a52", "#e2bb86", "#c4955c"], 70, 10, 60, 0.28);
+      // ashlar courses: two per tile, staggered joints
+      g.strokeStyle = "rgba(92,60,32,0.55)";
+      g.lineWidth = 2;
+      g.beginPath();
+      g.moveTo(0, 1);
+      g.lineTo(w, 1);
+      g.moveTo(0, h / 2);
+      g.lineTo(w, h / 2);
+      for (const [x, y0, y1] of [[w * 0.18, 0, h / 2], [w * 0.68, 0, h / 2], [w * 0.43, h / 2, h], [w * 0.93, h / 2, h]] as const) {
+        g.moveTo(x, y0);
+        g.lineTo(x, y1);
+      }
+      g.stroke();
+      g.strokeStyle = "rgba(255,230,190,0.25)";
+      g.lineWidth = 1;
+      g.beginPath();
+      g.moveTo(0, h / 2 + 2);
+      g.lineTo(w, h / 2 + 2);
+      g.stroke();
+    };
+    const map = texture(makeCanvas(512, 256, paint), { repeat: [1 / 1.2, 1 / 0.5] });
+    const bump = texture(
+      makeCanvas(512, 256, (g, w, h) => {
+        grain(g, w, h, 17, 60, 2);
+        g.strokeStyle = "#202020";
+        g.lineWidth = 4;
+        g.beginPath();
+        g.moveTo(0, 1);
+        g.lineTo(w, 1);
+        g.moveTo(0, h / 2);
+        g.lineTo(w, h / 2);
+        for (const [x, y0, y1] of [[w * 0.18, 0, h / 2], [w * 0.68, 0, h / 2], [w * 0.43, h / 2, h], [w * 0.93, h / 2, h]] as const) {
+          g.moveTo(x, y0);
+          g.lineTo(x, y1);
+        }
+        g.stroke();
+      }),
+      { repeat: [1 / 1.2, 1 / 0.5], colour: false },
+    );
+    return { map, bump };
+  }, []);
+}
+
+function grainPaint(seed: number, base: string): Paint {
+  return (g, w, h) => {
+    g.fillStyle = base;
+    g.fillRect(0, 0, w, h);
+    const r = rng(seed);
+    for (let i = 0; i < 220; i++) {
+      const y0 = r() * h;
+      const amp = 3 + r() * 10;
+      const ph = r() * 6;
+      g.strokeStyle = r() > 0.45 ? `rgba(52,26,10,${0.12 + r() * 0.22})` : `rgba(176,116,64,${0.08 + r() * 0.16})`;
+      g.lineWidth = 0.5 + r() * 2;
+      g.beginPath();
+      for (let x = -10; x <= w + 10; x += 6) {
+        const y = y0 + Math.sin(x * 0.011 + ph) * amp + Math.sin(x * 0.047 + ph * 2) * 1.6;
+        if (x === -10) g.moveTo(x, y);
+        else g.lineTo(x, y);
+      }
+      g.stroke();
+    }
+    mottle(g, w, h, seed + 9, ["#8a5530", "#4e2a12", "#a06a3a"], 26, 20, 90, 0.18);
+  };
+}
+
+/** Oiled teak: grain along the board (u), a darker, hand-polished edge tone. */
+function useTeak() {
+  return useMemo(() => {
+    const map = texture(makeCanvas(512, 512, grainPaint(5, "#7a4724")), { repeat: [1.6, 1.6] });
+    const dark = texture(makeCanvas(512, 512, grainPaint(13, "#4a2814")), { repeat: [1.4, 1.4] });
+    const bump = texture(
+      makeCanvas(256, 256, (g, w, h) => {
+        grain(g, w, h, 21, 18, 2);
+        const r = rng(4);
+        for (let i = 0; i < 60; i++) {
+          g.strokeStyle = `rgba(40,40,40,${0.2 + r() * 0.3})`;
+          g.lineWidth = 1;
+          const y = r() * h;
           g.beginPath();
-          g.moveTo(0, s / 2);
-          g.lineTo(s, s / 2);
-          for (const [x, y0, y1] of [[s * 0.25, 0, s / 2], [s * 0.75, 0, s / 2], [0, s / 2, s], [s * 0.5, s / 2, s]] as const) {
-            g.moveTo(x, y0);
-            g.lineTo(x, y1);
-          }
+          g.moveTo(0, y);
+          g.bezierCurveTo(w * 0.3, y + 4, w * 0.6, y - 4, w, y);
           g.stroke();
-        },
-        [4, 1],
-      ),
-    [],
-  );
+        }
+      }),
+      { repeat: [1.6, 1.6], colour: false },
+    );
+    return { map, dark, bump };
+  }, []);
 }
 
-function useTeak(seed = 5) {
-  return useMemo(
-    () =>
-      canvasTexture(
-        512,
-        (g, s) => {
-          g.fillStyle = "#7a4a26";
-          g.fillRect(0, 0, s, s);
-          const r = rng(seed);
-          for (let i = 0; i < 140; i++) {
-            const x0 = r() * s;
-            const amp = 4 + r() * 14;
-            const ph = r() * 6;
-            g.strokeStyle = r() > 0.5 ? `rgba(60,32,14,${0.15 + r() * 0.25})` : `rgba(168,110,62,${0.1 + r() * 0.2})`;
-            g.lineWidth = 0.6 + r() * 2.2;
-            g.beginPath();
-            for (let y = -10; y <= s + 10; y += 8) {
-              const x = x0 + Math.sin(y * 0.012 + ph) * amp + Math.sin(y * 0.05 + ph * 2) * 2;
-              if (y === -10) g.moveTo(x, y);
-              else g.lineTo(x, y);
-            }
-            g.stroke();
-          }
-          mottle(g, s, seed + 9, ["#8e5a30", "#5d3518"], 30, 20, 90, 0.2);
-        },
-        [1, 1],
-      ),
-    [seed],
-  );
+/**
+ * The chowki's carved apron: a lotus-petal frieze between two bead rows, in relief. Colour and bump are
+ * painted from the same drawing so the carving catches the lamp.
+ */
+function carving(kind: "colour" | "bump"): Paint {
+  return (g, w, h) => {
+    if (kind === "colour") grainPaint(31, "#7c4826")(g, w, h);
+    else {
+      g.fillStyle = "#808080";
+      g.fillRect(0, 0, w, h);
+    }
+    const hi = kind === "colour" ? "rgba(196,132,78,0.55)" : "#e8e8e8";
+    const lo = kind === "colour" ? "rgba(30,14,4,0.7)" : "#1a1a1a";
+    // bead rows
+    for (const y of [h * 0.12, h * 0.88]) {
+      for (let x = 6; x < w; x += 14) {
+        g.fillStyle = lo;
+        g.beginPath();
+        g.arc(x + 1, y + 1, 5, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = hi;
+        g.beginPath();
+        g.arc(x, y, 4, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
+    // lotus petals (alternating large and small), each cut with a central rib
+    const step = 36;
+    for (let x = step / 2, i = 0; x < w + step; x += step / 2, i++) {
+      const big = i % 2 === 0;
+      const ph = big ? h * 0.3 : h * 0.22;
+      const cy = h * 0.5;
+      g.fillStyle = lo;
+      g.beginPath();
+      g.ellipse(x + 1.5, cy + 1.5, big ? 12 : 7, ph, 0, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = hi;
+      g.beginPath();
+      g.ellipse(x, cy, big ? 10 : 5.5, ph * 0.9, 0, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = lo;
+      g.lineWidth = 1.5;
+      g.beginPath();
+      g.moveTo(x, cy - ph * 0.7);
+      g.lineTo(x, cy + ph * 0.7);
+      g.stroke();
+    }
+  };
 }
 
+function useCarving() {
+  return useMemo(() => {
+    const map = texture(makeCanvas(1024, 96, carving("colour")), { repeat: [1 / 0.5, 1 / 0.075] });
+    const bump = texture(makeCanvas(1024, 96, carving("bump")), { repeat: [1 / 0.5, 1 / 0.075], colour: false });
+    return { map, bump };
+  }, []);
+}
+
+/** Lime-washed sandstone floor slabs (60 cm), with a polished path worn towards the chowki. */
 function useFloor() {
+  return useMemo(() => {
+    const slabs = (g: CanvasRenderingContext2D, w: number, h: number, colour: boolean) => {
+      const r = rng(23);
+      const n = 4;
+      const c = w / n;
+      for (let i = 0; i < n; i++)
+        for (let j = 0; j < n; j++) {
+          const l = 172 + Math.floor(r() * 22);
+          g.fillStyle = colour ? `rgb(${l + 26},${l + 2},${l - 30})` : `rgb(150,150,150)`;
+          g.fillRect(i * c, j * c, c, c);
+        }
+      g.strokeStyle = colour ? "rgba(110,80,50,0.55)" : "#303030";
+      g.lineWidth = colour ? 3 : 5;
+      for (let i = 0; i <= n; i++) {
+        g.beginPath();
+        g.moveTo(i * c, 0);
+        g.lineTo(i * c, h);
+        g.moveTo(0, i * c);
+        g.lineTo(w, i * c);
+        g.stroke();
+      }
+    };
+    const map = texture(
+      makeCanvas(1024, 1024, (g, w, h) => {
+        slabs(g, w, h, true);
+        mottle(g, w, h, 29, ["#e0c9a2", "#a88760", "#cfb38a", "#b99a72"], 220, 16, 110, 0.28);
+      }),
+      { repeat: [1 / 2.4, 1 / 2.4] },
+    );
+    const bump = texture(
+      makeCanvas(512, 512, (g, w, h) => {
+        slabs(g, w, h, false);
+        mottle(g, w, h, 33, ["#a0a0a0", "#8a8a8a"], 120, 6, 40, 0.35);
+      }),
+      { repeat: [1 / 2.4, 1 / 2.4], colour: false },
+    );
+    return { map, bump };
+  }, []);
+}
+
+/** A flat-woven cotton dhurrie in madder and undyed cotton, quiet enough to sit inside the sun's pool. */
+function useDhurrie() {
   return useMemo(
     () =>
-      canvasTexture(
-        1024,
-        (g, s) => {
-          // lime-washed Jodhpur stone slabs, 4 × 4 per tile, slightly irregular
-          g.fillStyle = "#bfa07a";
-          g.fillRect(0, 0, s, s);
-          const r = rng(23);
-          const n = 4;
-          const c = s / n;
-          for (let i = 0; i < n; i++)
-            for (let j = 0; j < n; j++) {
-              const l = 168 + Math.floor(r() * 26);
-              g.fillStyle = `rgb(${l + 22},${l},${l - 34})`;
-              g.fillRect(i * c + 3, j * c + 3, c - 6, c - 6);
-            }
-          mottle(g, s, 29, ["#d8c09a", "#a98a62", "#cdb28a"], 260, 20, 120, 0.25);
-          // a worn path toward the chowki: lighter, polished
-          const grad = g.createRadialGradient(s / 2, s * 0.7, 10, s / 2, s * 0.7, s * 0.4);
-          grad.addColorStop(0, "rgba(240,224,196,0.25)");
-          grad.addColorStop(1, "rgba(240,224,196,0)");
-          g.fillStyle = grad;
-          g.fillRect(0, 0, s, s);
-        },
-        [2, 1.3],
+      texture(
+        makeCanvas(512, 288, (g, w, h) => {
+          g.fillStyle = "#8c3b2a";
+          g.fillRect(0, 0, w, h);
+          const stripes: [number, number, string][] = [
+            [0.08, 0.03, "#e8d8bb"],
+            [0.13, 0.012, "#2e3550"],
+            [0.85, 0.012, "#2e3550"],
+            [0.89, 0.03, "#e8d8bb"],
+            [0.3, 0.008, "#d6a35a"],
+            [0.7, 0.008, "#d6a35a"],
+          ];
+          for (const [y, t, c] of stripes) {
+            g.fillStyle = c;
+            g.fillRect(0, y * h, w, t * h);
+          }
+          // the weave
+          g.globalAlpha = 0.12;
+          for (let x = 0; x < w; x += 3) {
+            g.fillStyle = x % 6 ? "#000" : "#fff";
+            g.fillRect(x, 0, 1, h);
+          }
+          g.globalAlpha = 1;
+          mottle(g, w, h, 41, ["#5c2216", "#b05a40"], 30, 20, 70, 0.2);
+        }),
+        { wrap: false },
       ),
     [],
   );
 }
 
-/* ---------- jaali (hand-cut, irregular) ---------- */
+/** The dark of the dwar: a corridor seen beyond, catching a little light far back. */
+function useDwarDepth() {
+  return useMemo(
+    () =>
+      texture(
+        makeCanvas(128, 256, (g, w, h) => {
+          g.fillStyle = "#120806";
+          g.fillRect(0, 0, w, h);
+          const grad = g.createRadialGradient(w * 0.55, h * 0.95, 4, w * 0.55, h * 0.9, h * 0.6);
+          grad.addColorStop(0, "rgba(120,70,36,0.55)");
+          grad.addColorStop(1, "rgba(120,70,36,0)");
+          g.fillStyle = grad;
+          g.fillRect(0, 0, w, h);
+          band(g, 0, h * 0.82, w, h, "rgba(40,22,12,0)", "rgba(70,40,20,0.6)");
+        }),
+        { wrap: false },
+      ),
+    [],
+  );
+}
 
+/* ================================================================ geometry */
+
+/** Rounded-rectangle slab, lying flat, top face at y = 0. */
+function slabGeometry(w: number, d: number, t: number, r: number, bevel: number) {
+  const s = new THREE.Shape();
+  const x = -w / 2 + bevel;
+  const y = -d / 2 + bevel;
+  const iw = w - bevel * 2;
+  const id = d - bevel * 2;
+  s.moveTo(x + r, y);
+  s.lineTo(x + iw - r, y);
+  s.quadraticCurveTo(x + iw, y, x + iw, y + r);
+  s.lineTo(x + iw, y + id - r);
+  s.quadraticCurveTo(x + iw, y + id, x + iw - r, y + id);
+  s.lineTo(x + r, y + id);
+  s.quadraticCurveTo(x, y + id, x, y + id - r);
+  s.lineTo(x, y + r);
+  s.quadraticCurveTo(x, y, x + r, y);
+  const g = new THREE.ExtrudeGeometry(s, { depth: t - bevel * 2, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 3, curveSegments: 6 });
+  g.rotateX(-Math.PI / 2);
+  g.translate(0, -t + bevel, 0);
+  return g;
+}
+
+/** Apron board with a cusped lower edge: `n` shallow arches whose points hang down at the joins. */
+function apronGeometry(len: number, h: number, n: number, depth: number) {
+  const s = new THREE.Shape();
+  s.moveTo(-len / 2, 0);
+  s.lineTo(-len / 2, h);
+  s.lineTo(len / 2, h);
+  s.lineTo(len / 2, 0);
+  const step = len / n;
+  for (let i = n - 1; i >= 0; i--) {
+    const x0 = -len / 2 + (i + 1) * step;
+    const x1 = -len / 2 + i * step;
+    const mid = (x0 + x1) / 2;
+    // a cusp at each join: two quarter-curves rising to the arch crown
+    s.quadraticCurveTo(x0 - step * 0.05, h * 0.42, mid, h * 0.46);
+    s.quadraticCurveTo(x1 + step * 0.05, h * 0.42, x1, 0);
+  }
+  const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.002, bevelSegments: 1, curveSegments: 8 });
+  g.translate(0, 0, -depth / 2);
+  return g;
+}
+
+/** A turned teak leg: ring, kumbha (pot) bulb, waist, rings and a small foot. Height `h`. */
+function legGeometry(h: number, scale = 1) {
+  const p: [number, number][] = [
+    [0.0, 0.0],
+    [0.026, 0.0],
+    [0.034, 0.008],
+    [0.032, 0.018],
+    [0.022, 0.03],
+    [0.024, 0.04],
+    [0.036, 0.06],
+    [0.043, 0.085],
+    [0.04, 0.11],
+    [0.028, 0.128],
+    [0.019, 0.142],
+    [0.018, 0.155],
+    [0.028, 0.163],
+    [0.028, 0.172],
+    [0.019, 0.18],
+    [0.022, 0.19],
+    [0.03, 0.2],
+    [0.031, 0.21],
+    [0.0, 0.21],
+  ];
+  const k = h / 0.21;
+  return new THREE.LatheGeometry(
+    p.map(([r, y]) => new THREE.Vector2(r * scale, y * k)),
+    20,
+  );
+}
+
+/** Cusped arch outline (plaster), for the niche heads and the jaali frame. Origin at the sill centre. */
+function cuspedArch(w: number, h: number, springAt: number, cusps: number): THREE.Shape {
+  const s = new THREE.Shape();
+  s.moveTo(-w / 2, 0);
+  s.lineTo(w / 2, 0);
+  s.lineTo(w / 2, springAt);
+  const rise = h - springAt;
+  const pts: THREE.Vector2[] = [];
+  const N = cusps * 8;
+  for (let i = 0; i <= N; i++) {
+    const t = i / N; // 0 at right spring, 1 at left spring
+    const a = t * Math.PI;
+    const baseX = (Math.cos(a) * w) / 2;
+    const baseY = springAt + Math.sin(a) * rise * (1 - 0.18 * Math.abs(Math.cos(a))) + (a > Math.PI / 2 ? 0 : 0);
+    // gentle cusps: inward scallops along the arch
+    const scallop = Math.abs(Math.sin(t * Math.PI * cusps)) * 0.035 * w;
+    const nx = Math.cos(a);
+    const ny = Math.sin(a);
+    pts.push(new THREE.Vector2(baseX - nx * scallop, baseY - ny * scallop));
+  }
+  // pointed crown: pull the centre up slightly
+  const mid = pts[Math.floor(N / 2)];
+  if (mid) mid.y += rise * 0.06;
+  for (const pt of pts) s.lineTo(pt.x, pt.y);
+  s.lineTo(-w / 2, 0);
+  return s;
+}
+
+/** The jaali: a sandstone screen of hand-cut, slightly irregular eight-pointed stars in a lattice. */
 function useJaaliGeometry() {
   return useMemo(() => {
-    const w = 1.1;
-    const h = 1.5;
-    const shape = new THREE.Shape();
-    // pointed-arch outline
-    shape.moveTo(-w / 2, 0);
-    shape.lineTo(w / 2, 0);
-    shape.lineTo(w / 2, h * 0.72);
-    shape.quadraticCurveTo(w / 2, h * 0.95, 0, h);
-    shape.quadraticCurveTo(-w / 2, h * 0.95, -w / 2, h * 0.72);
-    shape.closePath();
+    const w = 1.0;
+    const h = 1.4;
+    const outline = new THREE.Shape();
+    outline.moveTo(-w / 2, 0);
+    outline.lineTo(w / 2, 0);
+    outline.lineTo(w / 2, h);
+    outline.lineTo(-w / 2, h);
+    outline.closePath();
     const r = rng(41);
-    const cols = 7;
-    const cell = (w - 0.12) / cols;
-    for (let row = 0; row < 12; row++) {
-      const y = 0.08 + row * cell + cell / 2;
-      const offset = row % 2 ? cell / 2 : 0;
+    const cols = 8;
+    const cell = (w - 0.1) / cols;
+    const rows = Math.floor((h - 0.1) / cell);
+    for (let row = 0; row < rows; row++) {
+      const y = 0.05 + row * cell + cell / 2;
       for (let col = 0; col < cols; col++) {
-        const x = -w / 2 + 0.06 + col * cell + cell / 2 + offset;
-        if (x > w / 2 - 0.08) continue;
-        // stay inside the arch
-        const limit = y < h * 0.72 ? w / 2 - 0.07 : (w / 2 - 0.07) * (1 - (y - h * 0.72) / (h * 0.28)) - 0.03;
-        if (Math.abs(x) > limit || y > h - 0.1) continue;
-        // eight-pointed star, each hand-cut slightly differently
+        const x = -w / 2 + 0.05 + col * cell + cell / 2;
         const hole = new THREE.Path();
-        const rad = cell * (0.36 + r() * 0.05);
-        const inner = rad * (0.55 + r() * 0.06);
-        const rot = (r() - 0.5) * 0.12;
+        const rad = cell * (0.44 + r() * 0.035);
+        const inner = rad * (0.62 + r() * 0.05);
+        const rot = Math.PI / 8 + (r() - 0.5) * 0.08;
+        const jx = (r() - 0.5) * cell * 0.04;
+        const jy = (r() - 0.5) * cell * 0.04;
         for (let k = 0; k < 16; k++) {
           const a = rot + (k / 16) * Math.PI * 2;
           const rr = k % 2 ? inner : rad;
-          const px = x + Math.cos(a) * rr;
-          const py = y + Math.sin(a) * rr;
+          const px = x + jx + Math.cos(a) * rr;
+          const py = y + jy + Math.sin(a) * rr;
           if (k === 0) hole.moveTo(px, py);
           else hole.lineTo(px, py);
         }
         hole.closePath();
-        shape.holes.push(hole);
+        outline.holes.push(hole);
       }
     }
-    const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.08, bevelEnabled: false, curveSegments: 6 });
-    geo.translate(0, 0, -0.04);
-    return geo;
+    const geo = new THREE.ExtrudeGeometry(outline, { depth: 0.07, bevelEnabled: false, curveSegments: 4 });
+    geo.translate(0, 0, -0.035);
+    return { geo, w, h };
   }, []);
 }
 
-/* ---------- pieces of furniture ---------- */
+/* ================================================================ furniture */
 
-function Chowki({ teak }: { teak: THREE.Texture }) {
-  // ~90 × 60 cm, 35 cm high, new oiled teak with turned legs and a carved apron
-  const mat = useMemo(() => new THREE.MeshStandardMaterial({ map: teak, roughness: 0.42, metalness: 0.0, color: "#c98b55" }), [teak]);
-  const legs: [number, number][] = [[-0.4, -0.25], [0.4, -0.25], [-0.4, 0.25], [0.4, 0.25]];
-  return (
-    <group position={[0, 0, -0.55]}>
-      <mesh material={mat} position={[0, 0.33, 0]} castShadow receiveShadow>
-        <boxGeometry args={[0.9, 0.04, 0.6]} />
-      </mesh>
-      <mesh material={mat} position={[0, 0.285, 0]} castShadow>
-        <boxGeometry args={[0.84, 0.05, 0.54]} />
-      </mesh>
-      {legs.map(([x, z]) => (
-        <mesh key={`${x}${z}`} material={mat} position={[x, 0.135, z]} castShadow>
-          <latheGeometry args={[[0.025, 0.035, 0.03, 0.04, 0.028, 0.03, 0.022].map((r, i) => new THREE.Vector2(r, i * 0.044)), 16]} />
-        </mesh>
-      ))}
-    </group>
-  );
+interface Mats {
+  teak: THREE.Material;
+  teakDark: THREE.Material;
+  apron: THREE.Material;
+  brass: THREE.Material;
+  stone: THREE.Material;
+  stoneLight: THREE.Material;
+  plaster: THREE.Material;
 }
 
-function Bajot({ teak }: { teak: THREE.Texture }) {
-  const mat = useMemo(() => new THREE.MeshStandardMaterial({ map: teak, roughness: 0.5, color: "#b07848" }), [teak]);
-  return (
-    <group position={[1.45, 0, -0.85]}>
-      <mesh material={mat} position={[0, 0.285, 0]} castShadow receiveShadow>
-        <boxGeometry args={[0.55, 0.03, 0.4]} />
-      </mesh>
-      {([[-0.24, -0.16], [0.24, -0.16], [-0.24, 0.16], [0.24, 0.16]] as const).map(([x, z]) => (
-        <mesh key={`${x}${z}`} material={mat} position={[x, 0.135, z]} castShadow>
-          <boxGeometry args={[0.04, 0.27, 0.04]} />
-        </mesh>
-      ))}
-    </group>
-  );
-}
-
-function Diya({ position }: { position: [number, number, number] }) {
+/**
+ * The carved chowki: about 90 × 60 cm and 35 cm high, new oiled teak (§5A.3.1a), turned kumbha legs,
+ * a lotus-and-bead apron with a cusped lower edge, a thumb-moulded top and small brass corner plates.
+ */
+function Chowki({ m, position }: { m: Mats; position: [number, number, number] }) {
+  const top = useMemo(() => slabGeometry(0.9, 0.6, 0.045, 0.03, 0.01), []);
+  const frontApron = useMemo(() => apronGeometry(0.78, 0.075, 6, 0.022), []);
+  const sideApron = useMemo(() => apronGeometry(0.48, 0.075, 4, 0.022), []);
+  const leg = useMemo(() => legGeometry(0.235), []);
+  const corners: [number, number][] = [[-0.39, -0.24], [0.39, -0.24], [-0.39, 0.24], [0.39, 0.24]];
   return (
     <group position={position}>
-      <mesh castShadow>
-        <sphereGeometry args={[0.045, 24, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2]} />
-        <meshStandardMaterial color="#b5862f" metalness={0.9} roughness={0.32} side={THREE.DoubleSide} />
+      <mesh geometry={top} material={m.teak} position={[0, 0.35, 0]} castShadow receiveShadow />
+      {/* a thin under-moulding, darker with handling */}
+      <mesh material={m.teakDark} position={[0, 0.3, 0]} castShadow>
+        <boxGeometry args={[0.85, 0.012, 0.55]} />
       </mesh>
-      {/* static flame: an emissive teardrop, never flickers (§3.28) */}
-      <mesh position={[0, 0.035, 0]} scale={[0.6, 1.4, 0.6]}>
-        <sphereGeometry args={[0.012, 12, 12]} />
-        <meshBasicMaterial color="#ffd9a0" toneMapped={false} />
-      </mesh>
-      <pointLight position={[0, 0.07, 0.04]} color="#ff9a3d" intensity={0.9} distance={2.4} decay={2} />
+      {/* aprons */}
+      {[-1, 1].map((s) => (
+        <mesh key={`fa${s}`} geometry={frontApron} material={m.apron} position={[0, 0.218, s * 0.255]} rotation={[0, s < 0 ? Math.PI : 0, 0]} castShadow />
+      ))}
+      {[-1, 1].map((s) => (
+        <mesh key={`sa${s}`} geometry={sideApron} material={m.apron} position={[s * 0.405, 0.218, 0]} rotation={[0, (s * Math.PI) / 2, 0]} castShadow />
+      ))}
+      {corners.map(([x, z]) => (
+        <group key={`${x}${z}`} position={[x, 0, z]}>
+          {/* square leg block at the apron, then the turned leg */}
+          <mesh material={m.teak} position={[0, 0.265, 0]} castShadow>
+            <boxGeometry args={[0.064, 0.075, 0.064]} />
+          </mesh>
+          <mesh geometry={leg} material={m.teak} castShadow receiveShadow />
+          {/* brass corner plate on the top's edge */}
+          <mesh material={m.brass} position={[x > 0 ? 0.052 : -0.052, 0.333, z > 0 ? 0.052 : -0.052]}>
+            <boxGeometry args={[0.03, 0.03, 0.03]} />
+          </mesh>
+        </group>
+      ))}
     </group>
   );
 }
 
-/* ---------- the room ---------- */
+/** A low bajot in the same language: 55 × 40 cm, 30 cm high. */
+function Bajot({ m, position }: { m: Mats; position: [number, number, number] }) {
+  const top = useMemo(() => slabGeometry(0.55, 0.4, 0.035, 0.02, 0.008), []);
+  const apron = useMemo(() => apronGeometry(0.44, 0.06, 4, 0.018), []);
+  const sideApron = useMemo(() => apronGeometry(0.3, 0.06, 3, 0.018), []);
+  const leg = useMemo(() => legGeometry(0.205, 0.82), []);
+  const corners: [number, number][] = [[-0.235, -0.16], [0.235, -0.16], [-0.235, 0.16], [0.235, 0.16]];
+  return (
+    <group position={position}>
+      <mesh geometry={top} material={m.teak} position={[0, 0.3, 0]} castShadow receiveShadow />
+      {[-1, 1].map((s) => (
+        <mesh key={`a${s}`} geometry={apron} material={m.apron} position={[0, 0.205, s * 0.168]} rotation={[0, s < 0 ? Math.PI : 0, 0]} castShadow />
+      ))}
+      {[-1, 1].map((s) => (
+        <mesh key={`b${s}`} geometry={sideApron} material={m.apron} position={[s * 0.243, 0.205, 0]} rotation={[0, (s * Math.PI) / 2, 0]} castShadow />
+      ))}
+      {corners.map(([x, z]) => (
+        <group key={`${x}${z}`} position={[x, 0, z]}>
+          <mesh material={m.teak} position={[0, 0.235, 0]} castShadow>
+            <boxGeometry args={[0.05, 0.06, 0.05]} />
+          </mesh>
+          <mesh geometry={leg} material={m.teak} castShadow />
+        </group>
+      ))}
+    </group>
+  );
+}
+
+/** A sandstone plinth with a moulded base and cap, 45 cm high. */
+function Plinth({ m, position }: { m: Mats; position: [number, number, number] }) {
+  return (
+    <group position={position}>
+      <mesh material={m.stone} position={[0, 0.03, 0]} castShadow receiveShadow>
+        <boxGeometry args={[0.5, 0.06, 0.44]} />
+      </mesh>
+      <mesh material={m.stone} position={[0, 0.07, 0]} castShadow receiveShadow>
+        <boxGeometry args={[0.46, 0.03, 0.4]} />
+      </mesh>
+      <mesh material={m.stone} position={[0, 0.235, 0]} castShadow receiveShadow>
+        <boxGeometry args={[0.4, 0.3, 0.34]} />
+      </mesh>
+      <mesh material={m.stone} position={[0, 0.4, 0]} castShadow receiveShadow>
+        <boxGeometry args={[0.44, 0.03, 0.38]} />
+      </mesh>
+      <mesh material={m.stone} position={[0, 0.435, 0]} castShadow receiveShadow>
+        <boxGeometry args={[0.48, 0.03, 0.42]} />
+      </mesh>
+    </group>
+  );
+}
+
+/** Stepped carved brackets (toda) under a stone ledge or lintel. */
+function Toda({ m, scale = 1 }: { m: THREE.Material; scale?: number }) {
+  return (
+    <group scale={scale}>
+      {[0, 1, 2].map((i) => (
+        <mesh key={i} material={m} position={[0, -0.05 - i * 0.07, 0.08 - i * 0.035]} castShadow>
+          <boxGeometry args={[0.16 - i * 0.025, 0.07, 0.16 - i * 0.07]} />
+        </mesh>
+      ))}
+      <mesh material={m} position={[0, -0.25, 0.005]} castShadow>
+        <sphereGeometry args={[0.03, 12, 8]} />
+      </mesh>
+    </group>
+  );
+}
+
+/** The brass deepak: a footed bowl with a static, never-flickering flame (§3.28). */
+function Deepak({ position, lit }: { position: [number, number, number]; lit: number }) {
+  const flame = useRef<THREE.Mesh>(null);
+  const halo = useRef<THREE.Mesh>(null);
+  const light = useRef<THREE.PointLight>(null);
+  const bowl = useMemo(
+    () =>
+      new THREE.LatheGeometry(
+        ([
+          [0.0, 0.0],
+          [0.03, 0.0],
+          [0.032, 0.006],
+          [0.012, 0.016],
+          [0.012, 0.03],
+          [0.046, 0.04],
+          [0.054, 0.054],
+          [0.05, 0.058],
+          [0.0, 0.05],
+        ] as const).map(([r, y]) => new THREE.Vector2(r, y)),
+        28,
+      ),
+    [],
+  );
+  const glow = useMemo(
+    () =>
+      texture(
+        makeCanvas(128, 128, (g, w) => {
+          const grad = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
+          grad.addColorStop(0, "rgba(255,214,150,0.9)");
+          grad.addColorStop(0.2, "rgba(255,170,80,0.35)");
+          grad.addColorStop(1, "rgba(255,140,50,0)");
+          g.fillStyle = grad;
+          g.fillRect(0, 0, w, w);
+        }),
+        { wrap: false },
+      ),
+    [],
+  );
+  useFrame(() => {
+    if (flame.current) flame.current.visible = lit > 0.02;
+    if (halo.current) (halo.current.material as THREE.MeshBasicMaterial).opacity = 0.85 * lit;
+    if (light.current) light.current.intensity = 1.4 * lit;
+  });
+  return (
+    <group position={position}>
+      <mesh geometry={bowl} castShadow>
+        <meshStandardMaterial color="#b88a3c" metalness={0.92} roughness={0.3} />
+      </mesh>
+      <mesh ref={flame} position={[0, 0.078, 0]} scale={[0.55, 1.5, 0.55]}>
+        <sphereGeometry args={[0.012, 14, 10]} />
+        <meshBasicMaterial color="#ffe2b0" toneMapped={false} />
+      </mesh>
+      {/* the baked glow: a camera-facing card */}
+      <sprite ref={halo} position={[0, 0.08, 0]} scale={[0.34, 0.34, 1]}>
+        <spriteMaterial map={glow} transparent depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
+      </sprite>
+      <pointLight ref={light} position={[0.05, 0.12, 0]} color="#ff9548" intensity={1.4} distance={2.6} decay={2} />
+    </group>
+  );
+}
+
+/** A soft additive volume from the jaali along the sun: the light's path, not dust (§5A.3). */
+function SunShaft({ from, size, dir, length, strength }: { from: THREE.Vector3; size: [number, number]; dir: THREE.Vector3; length: number; strength: number }) {
+  const mat = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        side: THREE.DoubleSide,
+        uniforms: { uStrength: { value: 0.06 }, uColour: { value: new THREE.Color("#ffcf96") } },
+        vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
+        fragmentShader:
+          "uniform float uStrength; uniform vec3 uColour; varying vec2 vUv; void main(){ float along = pow(1.0 - vUv.y, 1.4); float edge = smoothstep(0.0, 0.25, vUv.x) * smoothstep(1.0, 0.75, vUv.x); gl_FragColor = vec4(uColour * uStrength * along * edge, 1.0); }",
+      }),
+    [],
+  );
+  useEffect(() => () => mat.dispose(), [mat]);
+  useFrame(() => {
+    const u = mat.uniforms["uStrength"];
+    if (u) u.value = strength;
+  });
+  const geo = useMemo(() => {
+    // a slab swept from the jaali opening along the sun direction, built from crossed quads
+    const g = new THREE.BufferGeometry();
+    const pos: number[] = [];
+    const uv: number[] = [];
+    const idx: number[] = [];
+    const [sw, sh] = size;
+    const end = dir.clone().multiplyScalar(length);
+    const slices = 5;
+    for (let i = 0; i < slices; i++) {
+      const t = (i + 0.5) / slices - 0.5;
+      // vertical sheets across the jaali's width
+      const a = new THREE.Vector3(0, -sh / 2, t * sw).add(from);
+      const b = new THREE.Vector3(0, sh / 2, t * sw).add(from);
+      const base = pos.length / 3;
+      for (const [p, u, v] of [
+        [a, 0, 0],
+        [b, 1, 0],
+        [a.clone().add(end), 0, 1],
+        [b.clone().add(end), 1, 1],
+      ] as const) {
+        pos.push(p.x, p.y, p.z);
+        uv.push(u, v);
+      }
+      idx.push(base, base + 2, base + 1, base + 1, base + 2, base + 3);
+    }
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+    g.setIndex(idx);
+    return g;
+  }, [from, size, dir, length]);
+  return <mesh geometry={geo} material={mat} renderOrder={5} />;
+}
+
+/* ================================================================ the room */
 
 export interface HaveliAlcoveProps {
-  /** 0 = lamp-light, 1 = "See in daylight". */
+  /** 0 = lamp-light, 1 = "See in daylight" (the room drops, the diya goes out). */
   daylight: number;
   /** Which anchors hold a piece; empty ones stay unlit. */
   occupied: Set<string>;
 }
 
-export function HaveliAlcove({ daylight }: HaveliAlcoveProps) {
-  const plaster = usePlaster();
-  const sandstone = useSandstone();
+/** Sun: 28° elevation from the west wall, angled a little towards the opening (§5B.8 greybox options). */
+export const SUN_DIR = new THREE.Vector3(1, -Math.tan((28 * Math.PI) / 180), 0.18).normalize();
+const JAALI_Z = 0.45;
+const JAALI_SILL = 1.05;
+
+export function HaveliAlcove({ daylight, occupied }: HaveliAlcoveProps) {
+  const plasterBump = usePlasterBump();
+  const sand = useSandstone();
   const floor = useFloor();
-  const teak = useTeak(5);
-  const teakDark = useTeak(13);
+  const teak = useTeak();
+  const carve = useCarving();
+  const dhurrie = useDhurrie();
+  const dwarDepth = useDwarDepth();
   const jaali = useJaaliGeometry();
 
-  const plasterMat = useMemo(() => new THREE.MeshStandardMaterial({ map: plaster, roughness: 0.62, color: "#fff4e4" }), [plaster]);
-  const stoneMat = useMemo(() => new THREE.MeshStandardMaterial({ map: sandstone, roughness: 0.85 }), [sandstone]);
-  const floorMat = useMemo(() => new THREE.MeshStandardMaterial({ map: floor, roughness: 0.7 }), [floor]);
-  const darkTeakMat = useMemo(() => new THREE.MeshStandardMaterial({ map: teakDark, roughness: 0.55, color: "#6a3f22" }), [teakDark]);
-  const jaaliMat = useMemo(() => new THREE.MeshStandardMaterial({ map: sandstone, roughness: 0.9, color: "#e8c08a" }), [sandstone]);
+  const walls = useMemo(
+    () => ({
+      back: texture(plasterWall(W, 7, { sootX: [0.133, 0.867] }), { wrap: false }),
+      left: texture(plasterWall(D, 19, { sootX: [0.62] }), { wrap: false }),
+      right: texture(plasterWall(D, 29, { warmX: 0.55 }), { wrap: false }),
+    }),
+    [],
+  );
 
-  const dado = 1.0;
-  // left wall with the jaali opening cut through, so the sun enters only through the jaali
+  const m = useMemo<Mats & { wallBack: THREE.MeshStandardMaterial; wallLeft: THREE.MeshStandardMaterial; wallRight: THREE.MeshStandardMaterial; floor: THREE.MeshStandardMaterial; outer: THREE.MeshStandardMaterial }>(() => {
+    const plasterOpts = { bumpMap: plasterBump, bumpScale: 0.6, roughness: 0.74, color: "#ffffff" };
+    return {
+      wallBack: new THREE.MeshStandardMaterial({ map: walls.back, ...plasterOpts }),
+      wallLeft: new THREE.MeshStandardMaterial({ map: walls.left, ...plasterOpts }),
+      wallRight: new THREE.MeshStandardMaterial({ map: walls.right, ...plasterOpts }),
+      plaster: new THREE.MeshStandardMaterial({ color: "#e6d8bd", bumpMap: plasterBump, bumpScale: 0.6, roughness: 0.78 }),
+      stone: new THREE.MeshStandardMaterial({ map: sand.map, bumpMap: sand.bump, bumpScale: 1.2, roughness: 0.82 }),
+      stoneLight: new THREE.MeshStandardMaterial({ map: sand.map, bumpMap: sand.bump, bumpScale: 1.2, roughness: 0.8, color: "#f3e2c6" }),
+      floor: new THREE.MeshStandardMaterial({ map: floor.map, bumpMap: floor.bump, bumpScale: 0.8, roughness: 0.58, color: "#efe2cc" }),
+      outer: new THREE.MeshStandardMaterial({ map: floor.map, roughness: 0.8, color: "#6a5440" }),
+      teak: new THREE.MeshPhysicalMaterial({ map: teak.map, bumpMap: teak.bump, bumpScale: 0.3, roughness: 0.52, clearcoat: 0.35, clearcoatRoughness: 0.35, color: "#d49a68" }),
+      teakDark: new THREE.MeshStandardMaterial({ map: teak.dark, bumpMap: teak.bump, bumpScale: 0.3, roughness: 0.6, color: "#a8775a" }),
+      apron: new THREE.MeshPhysicalMaterial({ map: carve.map, bumpMap: carve.bump, bumpScale: 3, roughness: 0.55, clearcoat: 0.25, clearcoatRoughness: 0.4, color: "#d6a070" }),
+      brass: new THREE.MeshStandardMaterial({ color: "#b8893e", metalness: 0.9, roughness: 0.34 }),
+    };
+  }, [plasterBump, sand, floor, teak, carve, walls]);
+
+  useEffect(
+    () => () => {
+      for (const mat of Object.values(m)) mat.dispose();
+      for (const t of Object.values(walls)) t.dispose();
+    },
+    [m, walls],
+  );
+
+  /* ---- left wall with the jaali opening (a thick wall, so the sun enters only through the jaali) ---- */
   const leftWall = useMemo(() => {
     const sh = new THREE.Shape();
-    sh.moveTo(-D / 2, dado);
-    sh.lineTo(D / 2, dado);
-    sh.lineTo(D / 2, H);
-    sh.lineTo(-D / 2, H);
+    sh.moveTo(-D / 2 - 0.3, 0);
+    sh.lineTo(D / 2 + 0.3, 0);
+    sh.lineTo(D / 2 + 0.3, H + 0.3);
+    sh.lineTo(-D / 2 - 0.3, H + 0.3);
     sh.closePath();
     const hole = new THREE.Path();
-    hole.moveTo(-1.1, 1.05);
-    hole.lineTo(0, 1.05);
-    hole.lineTo(0, 2.55);
-    hole.lineTo(-1.1, 2.55);
+    const hw = jaali.w / 2;
+    // shape x runs along -z in world after the rotation below, so mirror the jaali's z
+    const cx = -JAALI_Z;
+    hole.moveTo(cx - hw, JAALI_SILL);
+    hole.lineTo(cx + hw, JAALI_SILL);
+    hole.lineTo(cx + hw, JAALI_SILL + jaali.h);
+    hole.lineTo(cx - hw, JAALI_SILL + jaali.h);
     hole.closePath();
     sh.holes.push(hole);
-    const g = new THREE.ShapeGeometry(sh);
-    const thick = new THREE.ExtrudeGeometry(sh, { depth: 0.2, bevelEnabled: false });
-    thick.translate(0, 0, -0.2);
-    g.dispose();
-    return thick;
-  }, []);
+    const g = new THREE.ExtrudeGeometry(sh, { depth: 0.36, bevelEnabled: false });
+    return g;
+  }, [jaali]);
+
   const lamp = 1 - daylight;
+  const occupiedNiches = ["niche-left", "niche-right"].filter((k) => occupied.has(k));
+
+  const sunTarget = useMemo(() => new THREE.Object3D(), []);
+  const sunRef = useRef<THREE.DirectionalLight>(null);
+  const hemi = useRef<THREE.HemisphereLight>(null);
+  const wash = useRef<THREE.SpotLight>(null);
+  const bounce = useRef<THREE.PointLight>(null);
+  const day = useRef<THREE.DirectionalLight>(null);
+  // light levels ease, so "See in daylight" reads as a crossfade (instant under Calm via `daylight`)
+  useFrame(() => {
+    if (sunRef.current) sunRef.current.intensity = 3.4 * (0.45 + lamp * 0.55);
+    if (hemi.current) hemi.current.intensity = 0.55 + daylight * 0.55;
+    if (wash.current) wash.current.intensity = 5 * (0.3 + lamp * 0.7);
+    if (bounce.current) bounce.current.intensity = 0.7 * (0.4 + lamp * 0.6);
+    if (day.current) day.current.intensity = daylight * 1.1;
+  });
+
+  const jaaliCentre = useMemo(() => new THREE.Vector3(-W / 2 - 0.05, JAALI_SILL + jaali.h / 2, JAALI_Z), [jaali]);
 
   return (
     <group>
-      {/* light: baked-feeling late afternoon, exposure fixed by the renderer (§5B.8) */}
-      <hemisphereLight args={["#ffe9cc", "#5a3a22", 0.35 + daylight * 0.9]} />
-      <ambientLight color="#ffd8b0" intensity={0.12 + daylight * 0.25} />
-      {/* the sun through the jaali (left wall) — its pool falls in front of the chowki */}
+      {/* ---------------- light ---------------- */}
+      <hemisphereLight ref={hemi} args={["#f6dcb8", "#5a3a22", 0.55]} />
+      <primitive object={sunTarget} position={jaaliCentre.clone().addScaledVector(SUN_DIR, 5)} />
       <directionalLight
-        position={[-7.5, 4.2, 1.6]}
-        target-position={[-0.5, 0, 0.3]}
-        color="#ffcf8f"
-        intensity={2.6 * (0.55 + lamp * 0.45)}
+        ref={sunRef}
+        position={jaaliCentre.clone().addScaledVector(SUN_DIR, -6)}
+        target={sunTarget}
+        color="#ffc98c"
+        intensity={3.4}
         castShadow
         shadow-mapSize={[2048, 2048]}
-        shadow-camera-left={-4}
-        shadow-camera-right={4}
-        shadow-camera-top={4}
-        shadow-camera-bottom={-4}
-        shadow-camera-far={20}
-        shadow-bias={-0.0004}
-        shadow-radius={4}
+        shadow-camera-left={-2.6}
+        shadow-camera-right={2.6}
+        shadow-camera-top={2.6}
+        shadow-camera-bottom={-2.6}
+        shadow-camera-near={1}
+        shadow-camera-far={16}
+        shadow-bias={-0.0006}
+        shadow-normalBias={0.02}
       />
-      {/* warm bounce from the floor pool onto the back wall */}
-      <pointLight position={[-0.4, 0.4, 0.4]} color="#ffb070" intensity={0.6 * lamp + 0.2} distance={5} decay={2} />
-      {/* daylight fill from the opening */}
-      <directionalLight position={[0, 2.5, 6]} color="#fff6ea" intensity={0.25 + daylight * 1.4} />
+      {/* a warm wash across the back wall from the room's own lamps, high and to the right */}
+      <spotLight
+        ref={wash}
+        position={[1.6, 3.1, 1.4]}
+        target-position={[-0.2, 1.4, BACK]}
+        color="#ffb877"
+        intensity={5}
+        angle={0.9}
+        penumbra={1}
+        distance={9}
+        decay={1.6}
+      />
+      {/* the sun's pool bouncing back up off the floor */}
+      <pointLight ref={bounce} position={[-0.6, 0.25, 0.7]} color="#ffb47a" intensity={0.7} distance={4.5} decay={1.5} />
+      {/* daylight from the opening, only under "See in daylight" */}
+      <directionalLight ref={day} position={[0.5, 3, 7]} color="#fff8ee" intensity={0} />
+      {/* empty niches stay unlit; an occupied one gets its own small lamp-pool */}
+      {occupiedNiches.map((k) => (
+        <pointLight key={k} position={[k === "niche-left" ? -2.35 : 2.35, 1.5, BACK + 0.45]} color="#ffbf80" intensity={0.5 * (0.4 + lamp * 0.6)} distance={1.4} decay={2} />
+      ))}
+      <SunShaft from={new THREE.Vector3(-W / 2 + 0.2, JAALI_SILL + jaali.h / 2, JAALI_Z)} size={[jaali.w * 0.9, jaali.h * 0.9]} dir={SUN_DIR} length={3.2} strength={0.05 * (0.4 + lamp * 0.6)} />
 
-      {/* floor */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} material={floorMat} receiveShadow>
-        <planeGeometry args={[W, D + 1.2]} />
+      {/* ---------------- floor ---------------- */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} material={m.floor} receiveShadow>
+        <planeGeometry args={[W, D]} />
+      </mesh>
+      {/* the outer hall, darker, where the visitor sits */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.005, FRONT + 1.6]} material={m.outer} receiveShadow>
+        <planeGeometry args={[W + 2, 3.2]} />
+      </mesh>
+      {/* dished threshold stone */}
+      <mesh position={[0, 0.02, FRONT]} material={m.stoneLight} receiveShadow castShadow>
+        <boxGeometry args={[4.2, 0.04, 0.34]} />
       </mesh>
 
-      {/* walls: plaster above, sandstone dado below */}
+      {/* ---------------- walls ---------------- */}
+      {/* back wall */}
+      <mesh position={[0, DADO + (H - DADO) / 2, BACK]} material={m.wallBack} receiveShadow>
+        <planeGeometry args={[W, H - DADO]} />
+      </mesh>
+      {/* right wall */}
+      <mesh position={[W / 2, DADO + (H - DADO) / 2, 0]} rotation={[0, -Math.PI / 2, 0]} material={m.wallRight} receiveShadow>
+        <planeGeometry args={[D, H - DADO]} />
+      </mesh>
+      {/* left wall: plaster face above the dado, cut for the jaali; a thick shell behind for the shadow */}
+      <mesh geometry={leftWall} position={[-W / 2 - 0.36, 0, 0]} rotation={[0, Math.PI / 2, 0]} material={m.wallLeft} castShadow receiveShadow />
+      {/* dados and cap mouldings */}
       {(
         [
-          { pos: [0, 0, BACK] as const, rot: 0, w: W },
-          { pos: [-W / 2, 0, 0] as const, rot: Math.PI / 2, w: D },
-          { pos: [W / 2, 0, 0] as const, rot: -Math.PI / 2, w: D },
+          { p: [0, 0, BACK] as const, r: 0, w: W },
+          { p: [-W / 2, 0, 0] as const, r: Math.PI / 2, w: D },
+          { p: [W / 2, 0, 0] as const, r: -Math.PI / 2, w: D },
         ]
-      ).map(({ pos, rot, w }, i) => (
-        <group key={i} position={[pos[0], pos[1], pos[2]]} rotation={[0, rot, 0]}>
-          {i === 1 ? (
-            <mesh geometry={leftWall} material={plasterMat} receiveShadow castShadow />
-          ) : (
-            <mesh position={[0, dado + (H - dado) / 2, 0]} material={plasterMat} receiveShadow castShadow>
-              <planeGeometry args={[w, H - dado]} />
-            </mesh>
-          )}
-          <mesh position={[0, dado / 2, 0.012]} material={stoneMat} receiveShadow castShadow>
-            <boxGeometry args={[w, dado, 0.024]} />
+      ).map(({ p, r, w }, i) => (
+        <group key={i} position={[p[0], p[1], p[2]]} rotation={[0, r, 0]}>
+          <mesh position={[0, DADO / 2, 0.015]} material={m.stone} receiveShadow castShadow>
+            <boxGeometry args={[w, DADO, 0.03]} />
           </mesh>
-          {/* dado cap moulding */}
-          <mesh position={[0, dado + 0.02, 0.03]} material={stoneMat} castShadow>
+          <mesh position={[0, DADO + 0.025, 0.04]} material={m.stoneLight} castShadow receiveShadow>
+            <boxGeometry args={[w, 0.05, 0.05]} />
+          </mesh>
+          <mesh position={[0, DADO - 0.015, 0.032]} material={m.stoneLight} castShadow>
+            <boxGeometry args={[w, 0.02, 0.03]} />
+          </mesh>
+          {/* floor-wash line: a slightly darker plinth course */}
+          <mesh position={[0, 0.06, 0.035]} material={m.stone} receiveShadow>
+            <boxGeometry args={[w, 0.12, 0.012]} />
+          </mesh>
+          {/* plaster cornice */}
+          <mesh position={[0, H - 0.08, 0.05]} material={m.plaster} castShadow>
+            <boxGeometry args={[w, 0.06, 0.1]} />
+          </mesh>
+          <mesh position={[0, H - 0.14, 0.03]} material={m.plaster}>
             <boxGeometry args={[w, 0.04, 0.06]} />
           </mesh>
         </group>
       ))}
 
-      {/* ceiling with teak beams */}
-      <mesh position={[0, H, 0]} rotation={[Math.PI / 2, 0, 0]} material={plasterMat}>
-        <planeGeometry args={[W, D]} />
+      {/* ---------------- ceiling: teak joists on a main beam ---------------- */}
+      <mesh position={[0, H, 0]} rotation={[Math.PI / 2, 0, 0]} material={m.teakDark} castShadow>
+        <planeGeometry args={[W + 0.6, D + 0.6]} />
       </mesh>
-      {[-1.5, -0.5, 0.5, 1.5].map((z) => (
-        <mesh key={z} position={[0, H - 0.09, z]} material={darkTeakMat} castShadow>
-          <boxGeometry args={[W, 0.18, 0.14]} />
+      <mesh position={[0, H - 0.13, -0.2]} material={m.teakDark} castShadow>
+        <boxGeometry args={[W, 0.26, 0.24]} />
+      </mesh>
+      {Array.from({ length: 13 }, (_, i) => -2.88 + i * 0.48).map((x) => (
+        <mesh key={x} position={[x, H - 0.05, 0]} material={m.teakDark}>
+          <boxGeometry args={[0.1, 0.1, D]} />
         </mesh>
       ))}
 
-      {/* the dwar: a dark central door in a carved teak frame */}
-      <group position={[0, 0, BACK + 0.01]}>
-        <mesh position={[0, 1.05, 0.005]}>
-          <planeGeometry args={[1.0, 2.1]} />
-          <meshStandardMaterial color="#2a170c" roughness={0.9} />
+      {/* ---------------- the dwar: a dark central door in a stepped, carved teak frame ---------------- */}
+      <group position={[0, 0, BACK]}>
+        <mesh position={[0, 1.1, 0.004]}>
+          <planeGeometry args={[1.0, 2.2]} />
+          <meshBasicMaterial map={dwarDepth} toneMapped />
         </mesh>
-        {[-0.56, 0.56].map((x) => (
-          <mesh key={x} position={[x, 1.1, 0.04]} material={darkTeakMat} castShadow>
-            <boxGeometry args={[0.12, 2.2, 0.08]} />
-          </mesh>
-        ))}
-        <mesh position={[0, 2.24, 0.04]} material={darkTeakMat} castShadow>
-          <boxGeometry args={[1.36, 0.14, 0.1]} />
+        {/* three stepped frames */}
+        {[0, 1, 2].map((i) => {
+          const inset = 0.5 + i * 0.07;
+          const depth = 0.05 + i * 0.025;
+          const mat = i === 1 ? m.apron : m.teak;
+          return (
+            <group key={i}>
+              {[-1, 1].map((s) => (
+                <mesh key={s} position={[s * (inset + 0.035), 1.15 + i * 0.035, depth / 2]} material={mat} castShadow receiveShadow>
+                  <boxGeometry args={[0.07, 2.3 + i * 0.07, depth]} />
+                </mesh>
+              ))}
+              <mesh position={[0, 2.3 + i * 0.07 + 0.035, depth / 2]} material={mat} castShadow receiveShadow>
+                <boxGeometry args={[(inset + 0.07) * 2, 0.07, depth]} />
+              </mesh>
+            </group>
+          );
+        })}
+        {/* lintel above, with a carved frieze */}
+        <mesh position={[0, 2.6, 0.06]} material={m.apron} castShadow>
+          <boxGeometry args={[1.7, 0.12, 0.12]} />
         </mesh>
-        {/* door leaves with brass studs */}
-        {[-0.25, 0.25].map((x) => (
-          <group key={x} position={[x, 1.05, 0.02]}>
-            <mesh material={darkTeakMat}>
-              <boxGeometry args={[0.48, 2.06, 0.03]} />
+        {/* raised threshold (dehri) */}
+        <mesh position={[0, 0.06, 0.08]} material={m.stoneLight} castShadow receiveShadow>
+          <boxGeometry args={[1.2, 0.12, 0.16]} />
+        </mesh>
+        {/* door leaves standing open into the dark, brass-studded */}
+        {[-1, 1].map((s) => (
+          <group key={s} position={[s * 0.5, 0.12, -0.02]} rotation={[0, s * -1.25, 0]}>
+            <mesh position={[s * -0.24, 1.04, 0]} material={m.teakDark} castShadow>
+              <boxGeometry args={[0.48, 2.08, 0.04]} />
             </mesh>
-            {[-0.7, -0.2, 0.3, 0.8].map((y) =>
-              [-0.15, 0.15].map((sx) => (
-                <mesh key={`${y}${sx}`} position={[sx, y, 0.02]}>
-                  <sphereGeometry args={[0.012, 8, 6]} />
-                  <meshStandardMaterial color="#9c7a3a" metalness={0.8} roughness={0.4} />
+            {[0.3, 0.8, 1.3, 1.8].map((y) =>
+              [-0.12, -0.36].map((sx) => (
+                <mesh key={`${y}${sx}`} position={[s * sx, y, s > 0 ? 0.025 : 0.025]} material={m.brass}>
+                  <sphereGeometry args={[0.012, 10, 6]} />
                 </mesh>
               )),
             )}
@@ -424,91 +1066,149 @@ export function HaveliAlcove({ daylight }: HaveliAlcoveProps) {
         ))}
       </group>
 
-      {/* ledges either side of the dwar (0.95 m) */}
+      {/* ---------------- ledges either side of the dwar (0.95 m) on small toda ---------------- */}
       {[-1.0, 1.0].map((x) => (
-        <mesh key={x} position={[x, 0.93, BACK + 0.14]} material={stoneMat} castShadow receiveShadow>
-          <boxGeometry args={[0.6, 0.04, 0.28]} />
-        </mesh>
-      ))}
-
-      {/* raised niches (sill 1.10 m), recessed with cusped heads */}
-      {[-2.35, 2.35].map((x) => (
-        <group key={x} position={[x, 0, BACK]}>
-          <mesh position={[0, 1.38, 0.02]}>
-            <planeGeometry args={[0.52, 0.6]} />
-            <meshStandardMaterial color="#c9b190" roughness={0.9} />
+        <group key={x} position={[x, 0.95, BACK]}>
+          <mesh position={[0, -0.025, 0.15]} material={m.stoneLight} castShadow receiveShadow>
+            <boxGeometry args={[0.62, 0.05, 0.3]} />
           </mesh>
-          <mesh position={[0, 1.08, 0.1]} material={stoneMat} castShadow receiveShadow>
-            <boxGeometry args={[0.62, 0.05, 0.22]} />
-          </mesh>
-          {[-0.28, 0.28].map((sx) => (
-            <mesh key={sx} position={[sx, 1.38, 0.08]} material={plasterMat}>
-              <boxGeometry args={[0.06, 0.62, 0.16]} />
-            </mesh>
+          {[-0.22, 0.22].map((tx) => (
+            <group key={tx} position={[tx, -0.02, 0.02]}>
+              <Toda m={m.stone} scale={0.6} />
+            </group>
           ))}
-          <mesh position={[0, 1.74, 0.08]} material={plasterMat}>
-            <boxGeometry args={[0.62, 0.12, 0.16]} />
-          </mesh>
         </group>
       ))}
 
-      {/* sandstone plinth, left */}
-      <mesh position={[-1.45, 0.225, -0.85]} material={stoneMat} castShadow receiveShadow>
-        <boxGeometry args={[0.5, 0.45, 0.4]} />
+      {/* ---------------- raised niches (sill 1.10 m) with cusped plaster heads ---------------- */}
+      {[-2.35, 2.35].map((x) => (
+        <Niche key={x} x={x} m={m} lit={occupied.has(x < 0 ? "niche-left" : "niche-right")} />
+      ))}
+
+      {/* ---------------- the jaali, its deep reveal and sill, and the deepak ---------------- */}
+      <group position={[-W / 2 - 0.18, JAALI_SILL, JAALI_Z]} rotation={[0, Math.PI / 2, 0]}>
+        <mesh geometry={jaali.geo} material={m.stoneLight} castShadow receiveShadow />
+      </group>
+      {/* sill projecting into the room */}
+      <mesh position={[-W / 2 + 0.08, JAALI_SILL - 0.03, JAALI_Z]} material={m.stoneLight} castShadow receiveShadow>
+        <boxGeometry args={[0.2, 0.06, jaali.w + 0.3]} />
+      </mesh>
+      {/* a cusped plaster frame around the jaali */}
+      <JaaliFrame m={m} w={jaali.w} h={jaali.h} />
+      {/* the bright evening beyond, seen through the cells */}
+      <mesh position={[-W / 2 - 0.9, JAALI_SILL + jaali.h / 2, JAALI_Z]} rotation={[0, Math.PI / 2, 0]}>
+        <planeGeometry args={[2.4, 2.4]} />
+        <meshBasicMaterial color="#ffe1ae" toneMapped={false} />
+      </mesh>
+      <Deepak position={[-W / 2 + 0.1, JAALI_SILL, JAALI_Z + jaali.w / 2 + 0.06]} lit={lamp} />
+
+      {/* ---------------- furniture ---------------- */}
+      <Chowki m={m} position={[0, 0, -0.55]} />
+      <Bajot m={m} position={[1.45, 0, -0.85]} />
+      <Plinth m={m} position={[-1.45, 0, -0.85]} />
+
+      {/* the dhurrie, inside the sun's pool in front of the chowki */}
+      <mesh position={[-0.15, 0.004, 0.55]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[1.7, 0.95]} />
+        <meshStandardMaterial map={dhurrie} roughness={0.95} />
       </mesh>
 
-      <Chowki teak={teak} />
-      <Bajot teak={teak} />
-
-      {/* the jaali in the left wall, with its sill and the deepak */}
-      <group position={[-W / 2 + 0.02, 1.05, 0.55]} rotation={[0, Math.PI / 2, 0]}>
-        <mesh geometry={jaali} material={jaaliMat} castShadow />
-        <mesh position={[0, -0.03, 0.12]} material={stoneMat} castShadow receiveShadow>
-          <boxGeometry args={[1.25, 0.06, 0.26]} />
-        </mesh>
-        {/* the bright sky beyond, seen through the holes */}
-        <mesh position={[0, 0.75, -0.2]}>
-          <planeGeometry args={[1.4, 1.8]} />
-          <meshBasicMaterial color="#ffe2b0" toneMapped={false} />
-        </mesh>
-      </group>
-      {/* wall around the jaali is solid: cut the plaster in front with a thin reveal */}
-      <Diya position={[-W / 2 + 0.16, 1.05, 0.95]} />
-
-      {/* trabeated opening on toda brackets — the visitor stands just outside */}
-      <group position={[0, 0, FRONT]}>
+      {/* ---------------- the trabeated opening on toda brackets; the visitor sits just outside ---------------- */}
+      <group position={[0, 0, FRONT + 0.15]}>
         {[-2.2, 2.2].map((x) => (
           <group key={x} position={[x, 0, 0]}>
-            <mesh position={[0, 1.35, 0]} material={stoneMat} castShadow>
-              <boxGeometry args={[0.26, 2.7, 0.26]} />
+            {/* pillar: base, shaft, capital */}
+            <mesh position={[0, 0.08, 0]} material={m.stone} castShadow receiveShadow>
+              <boxGeometry args={[0.38, 0.16, 0.38]} />
             </mesh>
-            {/* toda bracket */}
-            <mesh position={[x < 0 ? 0.22 : -0.22, 2.58, 0]} rotation={[0, 0, x < 0 ? -0.6 : 0.6]} material={stoneMat}>
-              <boxGeometry args={[0.36, 0.12, 0.22]} />
+            <mesh position={[0, 1.35, 0]} material={m.stone} castShadow receiveShadow>
+              <boxGeometry args={[0.28, 2.5, 0.28]} />
             </mesh>
+            <mesh position={[0, 2.62, 0]} material={m.stoneLight} castShadow>
+              <boxGeometry args={[0.36, 0.08, 0.36]} />
+            </mesh>
+            {/* toda bracket reaching into the opening */}
+            <group position={[x < 0 ? 0.2 : -0.2, 2.86, 0]} rotation={[0, x < 0 ? Math.PI / 2 : -Math.PI / 2, 0]}>
+              <Toda m={m.stone} />
+            </group>
           </group>
         ))}
-        <mesh position={[0, 2.82, 0]} material={stoneMat} castShadow>
-          <boxGeometry args={[4.8, 0.24, 0.32]} />
+        <mesh position={[0, 2.92, 0]} material={m.stone} castShadow receiveShadow>
+          <boxGeometry args={[4.9, 0.22, 0.34]} />
         </mesh>
-        {/* front wall returns */}
+        {/* front wall returns and the wall over the lintel (dark from outside) */}
         {[-1, 1].map((s) => (
-          <mesh key={s} position={[s * (2.33 + 0.43), H / 2, 0]} material={plasterMat}>
-            <boxGeometry args={[0.86, H, 0.3]} />
+          <mesh key={s} position={[s * 2.82, H / 2, 0]} material={m.plaster} castShadow>
+            <boxGeometry args={[1.0, H + 0.4, 0.34]} />
           </mesh>
         ))}
-        <mesh position={[0, 3.1, 0]} material={plasterMat}>
-          <boxGeometry args={[W, 0.6, 0.3]} />
+        <mesh position={[0, 3.27, 0]} material={m.plaster} castShadow>
+          <boxGeometry args={[W, 0.5, 0.34]} />
         </mesh>
       </group>
+    </group>
+  );
+}
 
-      {/* a dhurrie in front of the chowki, inside the jaali's pool */}
-      <mesh position={[-0.2, 0.004, 0.45]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[1.6, 0.9]} />
-        <meshStandardMaterial color="#8a3a2c" roughness={0.95} />
+function Niche({ x, m, lit }: { x: number; m: Mats; lit: boolean }) {
+  const frame = useMemo(() => {
+    const outer = new THREE.Shape();
+    outer.moveTo(-0.36, 0);
+    outer.lineTo(0.36, 0);
+    outer.lineTo(0.36, 0.78);
+    outer.lineTo(-0.36, 0.78);
+    outer.closePath();
+    const arch = cuspedArch(0.5, 0.66, 0.42, 5);
+    outer.holes.push(new THREE.Path(arch.getPoints(6)));
+    return new THREE.ExtrudeGeometry(outer, { depth: 0.07, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 2, curveSegments: 6 });
+  }, []);
+  const back = useMemo(() => new THREE.ShapeGeometry(cuspedArch(0.5, 0.66, 0.42, 5), 6), []);
+  const sootTex = useMemo(
+    () =>
+      texture(
+        makeCanvas(128, 160, (g, w, h) => {
+          g.fillStyle = "#cdb898";
+          g.fillRect(0, 0, w, h);
+          band(g, 0, 0, w, h * 0.7, "rgba(70,46,26,0.65)", "rgba(70,46,26,0)");
+          band(g, 0, h, w, h * 0.75, "rgba(255,220,170,0.25)", "rgba(255,220,170,0)");
+        }),
+        { wrap: false },
+      ),
+    [],
+  );
+  return (
+    <group position={[x, 1.1, BACK]}>
+      {/* recess back, slightly sooted from lamps of the past */}
+      <mesh geometry={back} position={[0, 0, 0.006]}>
+        <meshStandardMaterial map={sootTex} roughness={0.9} color={lit ? "#ffffff" : "#bba98c"} />
+      </mesh>
+      <mesh geometry={frame} material={m.plaster} position={[0, 0, 0]} castShadow receiveShadow />
+      {/* sill */}
+      <mesh position={[0, -0.025, 0.11]} material={m.stoneLight} castShadow receiveShadow>
+        <boxGeometry args={[0.7, 0.05, 0.24]} />
       </mesh>
     </group>
   );
+}
+
+function JaaliFrame({ m, w, h }: { m: Mats; w: number; h: number }) {
+  const geo = useMemo(() => {
+    const outer = new THREE.Shape();
+    outer.moveTo(-w / 2 - 0.16, -0.04);
+    outer.lineTo(w / 2 + 0.16, -0.04);
+    outer.lineTo(w / 2 + 0.16, h + 0.2);
+    outer.lineTo(-w / 2 - 0.16, h + 0.2);
+    outer.closePath();
+    const hole = new THREE.Path();
+    hole.moveTo(-w / 2, 0);
+    hole.lineTo(w / 2, 0);
+    hole.lineTo(w / 2, h);
+    hole.lineTo(-w / 2, h);
+    hole.closePath();
+    outer.holes.push(hole);
+    return new THREE.ExtrudeGeometry(outer, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.01, bevelSegments: 2 });
+  }, [w, h]);
+  return <mesh geometry={geo} material={m.stoneLight} position={[-W / 2, JAALI_SILL, JAALI_Z]} rotation={[0, Math.PI / 2, 0]} castShadow receiveShadow />;
 }
 
 export const ROOM_BOUNDS = { W, D, H, BACK, FRONT };
