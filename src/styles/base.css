@@ -1,0 +1,193 @@
+/*
+ * Base element styles (§5.2.1 native chrome, §5.3 rules, §5.12 focus).
+ * Colours come only from the semantic layer so a [data-light="lamp"] scope re-lights everything.
+ */
+
+@layer base {
+  html {
+    color-scheme: light;
+    background-color: var(--surface);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-synthesis: none;
+    font-kerning: normal;
+    font-optical-sizing: auto;
+    font-variant-numeric: lining-nums;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    caret-color: var(--wine);
+    accent-color: var(--wine);
+    hanging-punctuation: first allow-end;
+    hyphens: manual;
+    scroll-padding-block-start: var(--header-offset, 0px);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    min-block-size: 100svh;
+    background-color: var(--surface);
+    color: var(--text);
+    font-size: var(--type-body-size);
+    line-height: var(--type-body-lh);
+  }
+
+  /* A lit scope paints its own ground; the two lights meet at a hard edge, never a gradient. */
+  [data-light],
+  [data-ground="teak"] {
+    background-color: var(--surface);
+    color: var(--text);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    text-wrap: balance;
+  }
+
+  p,
+  li,
+  dd,
+  figcaption,
+  blockquote,
+  td {
+    text-wrap: pretty;
+  }
+
+  strong,
+  b {
+    font-weight: 600;
+  }
+
+  em,
+  i {
+    font-style: italic;
+  }
+
+  /* Names never hyphenate or truncate (§5.3). */
+  [translate="no"] {
+    hyphens: none;
+  }
+
+  ::selection {
+    background-color: var(--sandstone-tint);
+    color: var(--ink);
+  }
+
+  /*
+   * Focus (§5.12): a 2 px ring in --focus with a halo in --focus-halo filling the offset, so at least
+   * one layer reaches 3:1 against every adjacent pixel. Grounds remap both via data-light / data-ground.
+   * Never removed.
+   */
+  :focus-visible {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+    box-shadow: 0 0 0 var(--focus-offset) var(--focus-halo);
+  }
+
+  /* Plain links in rich text: always underlined (§5.8). */
+  a:not([class]) {
+    --focus-offset: 2px;
+    color: var(--link);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+
+  a:not([class]):hover {
+    text-decoration-thickness: 2px;
+  }
+
+  abbr[title] {
+    text-decoration: underline dotted 1px;
+    text-underline-offset: 0.25em;
+    cursor: help;
+  }
+
+  hr {
+    border: 0;
+    border-block-start: var(--hairline) solid var(--line);
+  }
+
+  /* Autofill paints --paper with --ink text (§5.2.1). */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  textarea:-webkit-autofill,
+  select:-webkit-autofill {
+    -webkit-text-fill-color: var(--ink);
+    -webkit-box-shadow: 0 0 0 1000px var(--paper) inset;
+    caret-color: var(--wine);
+  }
+
+  /*
+   * Native scripts (§5.3, §5B.13): reserved line boxes, never tracked, uppercased or synthesised.
+   * --script-scale is applied by NativeName (.script-text); plain [lang] runs keep the surrounding size.
+   */
+  :lang(hi),
+  :lang(mr),
+  :lang(ne),
+  :lang(sa),
+  :lang(mai),
+  :lang(bho),
+  :lang(kok),
+  :lang(doi) {
+    --script-scale: 1.1;
+    line-height: var(--lh-indic);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  :lang(or) {
+    --script-scale: 1.12;
+    line-height: var(--lh-odia);
+    letter-spacing: 0;
+    text-transform: none;
+    font-family: "Noto Serif Oriya", "Noto Sans Oriya", serif;
+  }
+
+  :lang(kn) {
+    --script-scale: 1.08;
+    line-height: var(--lh-kannada);
+    letter-spacing: 0;
+    text-transform: none;
+    font-family: "Noto Serif Kannada", "Noto Sans Kannada", serif;
+  }
+
+  :lang(bn),
+  :lang(as) {
+    --script-scale: 1.08;
+    line-height: var(--lh-bengali);
+    letter-spacing: 0;
+    text-transform: none;
+    font-family: "Noto Serif Bengali", "Noto Sans Bengali", serif;
+  }
+
+  :lang(ur),
+  :lang(ks) {
+    --script-scale: 1.25;
+    line-height: var(--lh-nastaliq);
+    letter-spacing: 0;
+    text-transform: none;
+    font-family: "Gulzar", "Noto Nastaliq Urdu", serif;
+  }
+
+  /* Kashmiri in Devanagari is Devanagari, not Nastaliq (declared after :lang(ks) so it wins). */
+  :lang(ks-Deva) {
+    --script-scale: 1.1;
+    line-height: var(--lh-indic);
+    font-family: var(--font-devanagari);
+  }
+
+  @media (forced-colors: active) {
+    :focus-visible {
+      outline-color: Highlight;
+      box-shadow: none;
+    }
+  }
+}

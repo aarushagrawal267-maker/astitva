@@ -1,0 +1,96 @@
+/*
+ * Layout utilities (§5.4): containers, the 4/8/12-column house grid, named tracks and section rhythm.
+ * Grid columns, gutters and margins are tokens that change at 640 / 1024 / 1536 px (tokens.css).
+ */
+
+/* Page containers: margins honour the safe area (pages use viewport-fit=cover). */
+@utility container-content {
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: calc(var(--width-content) + 2 * var(--grid-margin));
+  margin-inline: auto;
+  padding-inline: max(var(--grid-margin), env(safe-area-inset-left)) max(var(--grid-margin), env(safe-area-inset-right));
+}
+
+@utility container-wide {
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: calc(var(--width-wide) + 2 * var(--grid-margin));
+  margin-inline: auto;
+  padding-inline: max(var(--grid-margin), env(safe-area-inset-left)) max(var(--grid-margin), env(safe-area-inset-right));
+}
+
+@utility container-text {
+  box-sizing: content-box;
+  max-inline-size: var(--width-text);
+  margin-inline: auto;
+  padding-inline: max(var(--grid-margin), env(safe-area-inset-left)) max(var(--grid-margin), env(safe-area-inset-right));
+}
+
+/* Full-bleed: photography and lamp bands only. */
+@utility container-full {
+  inline-size: 100%;
+}
+
+@utility grid-house {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+  column-gap: var(--grid-gutter);
+}
+
+/* The text track: columns 1–7 on tablet, 3–9 at 1024 px, 4–9 at 1280 px; always ≤ 66ch (§5.4). */
+@utility col-text {
+  grid-column: 1 / -1;
+  max-inline-size: var(--width-text);
+
+  @media (min-width: 40rem) {
+    grid-column: 1 / span 7;
+  }
+
+  @media (min-width: 64rem) {
+    grid-column: 3 / 10;
+  }
+
+  @media (min-width: 80rem) {
+    grid-column: 4 / 10;
+  }
+}
+
+/* Sidenotes sit in columns 10–12 from 1180 px; below that they flow inline (§5.4). */
+@utility col-sidenote {
+  grid-column: 1 / -1;
+
+  @media (min-width: 73.75rem) {
+    grid-column: 10 / 13;
+  }
+}
+
+@utility measure {
+  max-inline-size: var(--width-text);
+}
+
+/* Tabular lining numerals for prices, serials, codes and editions (§5.3). */
+@utility type-numerals {
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: var(--tracking-numerals);
+}
+
+/* Native-script text inside NativeName: scaled per script, never tracked (§5B.13). */
+@utility script-text {
+  font-size: calc(var(--script-scale, 1) * 1em);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+@utility hairline-top {
+  border-block-start: var(--hairline) solid var(--line);
+}
+
+@utility hairline-bottom {
+  border-block-end: var(--hairline) solid var(--line);
+}
+
+/* Variants keyed to the viewing preferences written by the head script (§4.14, §6.14). */
+@custom-variant lamp (&:where([data-light="lamp"], [data-light="lamp"] *));
+@custom-variant calm (&:where(html[data-motion="reduced"], html[data-motion="reduced"] *));
+@custom-variant motion-full (&:where(html[data-motion="full"], html[data-motion="full"] *));

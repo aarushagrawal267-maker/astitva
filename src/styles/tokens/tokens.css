@@ -1,0 +1,574 @@
+/*
+ * GENERATED from src/styles/tokens/index.ts by `pnpm exec tsx src/styles/tokens/build.ts`.
+ * Do not edit by hand: src/styles/tokens/tokens.test.ts fails when this file drifts.
+ * Spec: §5.2 colour, §5.3 type, §5.4 grid and spacing, §5.9 / §5B.14 motion.
+ */
+
+@theme static {
+  --color-*: initial;
+  --font-*: initial;
+  --text-*: initial;
+  --ease-*: initial;
+  --spacing: 0.25rem;
+  --radius-badge: 2px;
+  --container-text: 66ch;
+  --container-content: 80rem;
+  --container-wide: 100rem;
+  --breakpoint-sm: 40rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+  --breakpoint-2xl: 96rem;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+  --ease-house: cubic-bezier(0.32, 0.08, 0.12, 1);
+  --ease-linear: cubic-bezier(0, 0, 1, 1);
+}
+
+@theme inline {
+  --color-ivory-lime: var(--ivory-lime);
+  --color-sandstone: var(--sandstone);
+  --color-teak: var(--teak);
+  --color-brass-patina: var(--brass-patina);
+  --color-wine: var(--wine);
+  --color-olive: var(--olive);
+  --color-marigold: var(--marigold);
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --color-sandstone-tint: var(--sandstone-tint);
+  --color-stone-line: var(--stone-line);
+  --color-stone-strong: var(--stone-strong);
+  --color-wine-deep: var(--wine-deep);
+  --color-error: var(--error);
+  --color-success: var(--success);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-band: var(--surface-band);
+  --color-surface-band-strong: var(--surface-band-strong);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent-line: var(--accent-line);
+  --color-action-bg: var(--action-bg);
+  --color-action-text: var(--action-text);
+  --color-action-bg-hover: var(--action-bg-hover);
+  --color-link: var(--link);
+  --color-focus: var(--focus);
+  --color-focus-halo: var(--focus-halo);
+  --color-marker: var(--marker);
+  --font-serif: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
+  --font-sans: var(--font-anek-latin), var(--font-anek-devanagari), Mukta, ui-sans-serif, system-ui, sans-serif;
+  --font-devanagari: var(--font-tiro-devanagari), var(--font-anek-devanagari), serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --text-threshold: var(--type-threshold-size);
+  --text-threshold--line-height: var(--type-threshold-lh);
+  --text-threshold--letter-spacing: var(--type-threshold-tracking);
+  --text-threshold--font-weight: var(--type-threshold-weight);
+  --text-display: var(--type-display-size);
+  --text-display--line-height: var(--type-display-lh);
+  --text-display--letter-spacing: var(--type-display-tracking);
+  --text-display--font-weight: var(--type-display-weight);
+  --text-h1: var(--type-h1-size);
+  --text-h1--line-height: var(--type-h1-lh);
+  --text-h1--letter-spacing: var(--type-h1-tracking);
+  --text-h1--font-weight: var(--type-h1-weight);
+  --text-piece-title: var(--type-piece-title-size);
+  --text-piece-title--line-height: var(--type-piece-title-lh);
+  --text-piece-title--letter-spacing: var(--type-piece-title-tracking);
+  --text-piece-title--font-weight: var(--type-piece-title-weight);
+  --text-h2: var(--type-h2-size);
+  --text-h2--line-height: var(--type-h2-lh);
+  --text-h2--letter-spacing: var(--type-h2-tracking);
+  --text-h2--font-weight: var(--type-h2-weight);
+  --text-h3: var(--type-h3-size);
+  --text-h3--line-height: var(--type-h3-lh);
+  --text-h3--letter-spacing: var(--type-h3-tracking);
+  --text-h3--font-weight: var(--type-h3-weight);
+  --text-card-title: var(--type-card-title-size);
+  --text-card-title--line-height: var(--type-card-title-lh);
+  --text-card-title--letter-spacing: var(--type-card-title-tracking);
+  --text-card-title--font-weight: var(--type-card-title-weight);
+  --text-h4: var(--type-h4-size);
+  --text-h4--line-height: var(--type-h4-lh);
+  --text-h4--letter-spacing: var(--type-h4-tracking);
+  --text-h4--font-weight: var(--type-h4-weight);
+  --text-body-l: var(--type-body-l-size);
+  --text-body-l--line-height: var(--type-body-l-lh);
+  --text-body-l--letter-spacing: var(--type-body-l-tracking);
+  --text-body-l--font-weight: var(--type-body-l-weight);
+  --text-body: var(--type-body-size);
+  --text-body--line-height: var(--type-body-lh);
+  --text-body--letter-spacing: var(--type-body-tracking);
+  --text-body--font-weight: var(--type-body-weight);
+  --text-small: var(--type-small-size);
+  --text-small--line-height: var(--type-small-lh);
+  --text-small--letter-spacing: var(--type-small-tracking);
+  --text-small--font-weight: var(--type-small-weight);
+  --text-label: var(--type-label-size);
+  --text-label--line-height: var(--type-label-lh);
+  --text-label--letter-spacing: var(--type-label-tracking);
+  --text-label--font-weight: var(--type-label-weight);
+  --text-caption: var(--type-caption-size);
+  --text-caption--line-height: var(--type-caption-lh);
+  --text-caption--letter-spacing: var(--type-caption-tracking);
+  --text-caption--font-weight: var(--type-caption-weight);
+  --text-sm: var(--type-small-size);
+  --text-sm--line-height: var(--type-small-lh);
+  --text-base: var(--type-body-size);
+  --text-base--line-height: var(--type-body-lh);
+  --text-lg: var(--type-body-l-size);
+  --text-lg--line-height: var(--type-body-l-lh);
+  --spacing-rhythm-1: var(--rhythm-1);
+  --spacing-rhythm-2: var(--rhythm-2);
+  --spacing-rhythm-3: var(--rhythm-3);
+  --spacing-gutter: var(--grid-gutter);
+  --spacing-margin: var(--grid-margin);
+}
+
+:root {
+  --ivory-lime: #F3ECDF;
+  --sandstone: #D6BF9F;
+  --teak: #5B3A24;
+  --brass-patina: #9C7B45;
+  --wine: #3B0E24;
+  --olive: #625C26;
+  --marigold: #F28C28;
+  --ink: #1E1719;
+  --paper: #FBF8F2;
+  --sandstone-tint: #E9DDCB;
+  --stone-line: #CDBFAB;
+  --stone-strong: #8A7A66;
+  --wine-deep: #22101A;
+  --error: #A12A22;
+  --success: #3F5A2A;
+  --tracking-numerals: 0.02em;
+  --tracking-button: 0.04em;
+  --lh-indic: 1.7;
+  --lh-odia: 1.8;
+  --lh-kannada: 1.75;
+  --lh-bengali: 1.75;
+  --lh-nastaliq: 2.1;
+  --grid-columns: 4;
+  --grid-gutter: 16px;
+  --grid-margin: 20px;
+  --rhythm-1: 48px;
+  --rhythm-2: 64px;
+  --rhythm-3: 96px;
+  --width-content: 80rem;
+  --width-wide: 100rem;
+  --width-text: 66ch;
+  --focus-width: 2px;
+  --focus-offset: 4px;
+  --hairline: 1px;
+  --dur-micro: 120ms;
+  --dur-exit: 160ms;
+  --dur-ui: 240ms;
+  --dur-page: 280ms;
+  --dur-settle-short: 320ms;
+  --dur-sheet: 360ms;
+  --dur-morph: 360ms;
+  --dur-morph-back: 240ms;
+  --dur-reveal: 480ms;
+  --dur-settle: 480ms;
+  --dur-stage: 480ms;
+  --dur-exposure: 600ms;
+  --dur-lamp-warm: 600ms;
+  --dur-dissolve: 400ms;
+  --dur-lamp-out: 300ms;
+  --dur-lamp-in: 600ms;
+  --dur-atlas-move: 560ms;
+  --dur-atlas-move-max: 900ms;
+  --dur-cinematic: 800ms;
+  --dur-cinematic-max: 1200ms;
+  --dur-camera: 1000ms;
+  --dur-camera-max: 1400ms;
+  --dur-camera-turn-piece: 400ms;
+  --dur-camera-turn-room: 600ms;
+  --dur-reduced: 120ms;
+  --rate-turn: 11;
+  --motion-scale: 1;
+}
+
+:root,
+[data-light="daylight"] {
+  --surface: var(--ivory-lime);
+  --surface-raised: var(--paper);
+  --surface-band: var(--sandstone-tint);
+  --surface-band-strong: var(--sandstone);
+  --text: var(--ink);
+  --text-muted: var(--teak);
+  --line: var(--stone-line);
+  --line-strong: var(--stone-strong);
+  --accent-line: var(--brass-patina);
+  --action-bg: var(--wine);
+  --action-text: var(--ivory-lime);
+  --action-bg-hover: var(--wine-deep);
+  --link: var(--wine);
+  --focus: var(--wine);
+  --focus-halo: var(--paper);
+  --marker: var(--wine);
+  --type-threshold-size: min(clamp(3rem, 2rem + 4.4444vw, 6rem), 9.5svh);
+  --type-threshold-lh: 1;
+  --type-threshold-tracking: -0.02em;
+  --type-threshold-weight: 400;
+  --type-display-size: min(clamp(3rem, 2rem + 4.4444vw, 6rem), 9.5svh);
+  --type-display-lh: 1;
+  --type-display-tracking: -0.02em;
+  --type-display-weight: 350;
+  --type-h1-size: clamp(2.5rem, 2rem + 2.2222vw, 4rem);
+  --type-h1-lh: 1.05;
+  --type-h1-tracking: -0.015em;
+  --type-h1-weight: 400;
+  --type-piece-title-size: clamp(1.75rem, 1.3333rem + 1.8519vw, 3rem);
+  --type-piece-title-lh: 1.08;
+  --type-piece-title-tracking: -0.01em;
+  --type-piece-title-weight: 400;
+  --type-h2-size: clamp(2rem, 1.75rem + 1.1111vw, 2.75rem);
+  --type-h2-lh: 1.1;
+  --type-h2-tracking: -0.01em;
+  --type-h2-weight: 400;
+  --type-h3-size: clamp(1.5rem, 1.375rem + 0.5556vw, 1.875rem);
+  --type-h3-lh: 1.2;
+  --type-h3-tracking: 0;
+  --type-h3-weight: 400;
+  --type-card-title-size: var(--card-title-size);
+  --type-card-title-lh: 1.22;
+  --type-card-title-tracking: 0;
+  --type-card-title-weight: 400;
+  --type-h4-size: clamp(1.125rem, 1.0833rem + 0.1852vw, 1.25rem);
+  --type-h4-lh: 1.3;
+  --type-h4-tracking: 0;
+  --type-h4-weight: 500;
+  --type-body-l-size: clamp(1.125rem, 1.0833rem + 0.1852vw, 1.25rem);
+  --type-body-l-lh: 1.6;
+  --type-body-l-tracking: 0;
+  --type-body-l-weight: 400;
+  --type-body-size: clamp(1rem, 0.9792rem + 0.0926vw, 1.0625rem);
+  --type-body-lh: 1.58;
+  --type-body-tracking: 0;
+  --type-body-weight: 400;
+  --type-small-size: clamp(0.875rem, 0.8542rem + 0.0926vw, 0.9375rem);
+  --type-small-lh: 1.5;
+  --type-small-tracking: 0;
+  --type-small-weight: 400;
+  --type-label-size: clamp(0.8125rem, 0.7917rem + 0.0926vw, 0.875rem);
+  --type-label-lh: 1.3;
+  --type-label-tracking: 0.01em;
+  --type-label-weight: 500;
+  --type-caption-size: 0.8125rem;
+  --type-caption-lh: 1.42;
+  --type-caption-tracking: 0.01em;
+  --type-caption-weight: 400;
+}
+
+[data-light="lamp"] {
+  --surface: var(--wine-deep);
+  --surface-raised: var(--wine);
+  --surface-band: var(--wine);
+  --surface-band-strong: var(--wine);
+  --text: var(--ivory-lime);
+  --text-muted: var(--sandstone);
+  --line: var(--teak);
+  --line-strong: var(--stone-strong);
+  --accent-line: var(--brass-patina);
+  --action-bg: var(--ivory-lime);
+  --action-text: var(--wine);
+  --action-bg-hover: var(--paper);
+  --link: var(--ivory-lime);
+  --focus: var(--marigold);
+  --focus-halo: var(--wine-deep);
+  --marker: var(--marigold);
+  --type-threshold-size: min(clamp(3rem, 2.3333rem + 2.963vw, 5rem), 9.5svh);
+  --type-threshold-lh: 1.04;
+  --type-threshold-tracking: -0.02em;
+  --type-threshold-weight: 400;
+  --type-display-size: min(clamp(3rem, 2.3333rem + 2.963vw, 5rem), 9.5svh);
+  --type-display-lh: 1.04;
+  --type-display-tracking: -0.02em;
+  --type-display-weight: 400;
+  --type-h1-size: clamp(2.5rem, 2rem + 2.2222vw, 4rem);
+  --type-h1-lh: 1.09;
+  --type-h1-tracking: -0.015em;
+  --type-h1-weight: 400;
+  --type-piece-title-size: clamp(1.75rem, 1.3333rem + 1.8519vw, 3rem);
+  --type-piece-title-lh: 1.12;
+  --type-piece-title-tracking: -0.01em;
+  --type-piece-title-weight: 400;
+  --type-h2-size: clamp(2rem, 1.75rem + 1.1111vw, 2.75rem);
+  --type-h2-lh: 1.14;
+  --type-h2-tracking: -0.01em;
+  --type-h2-weight: 400;
+  --type-h3-size: clamp(1.5rem, 1.375rem + 0.5556vw, 1.875rem);
+  --type-h3-lh: 1.24;
+  --type-h3-tracking: 0;
+  --type-h3-weight: 400;
+  --type-card-title-size: var(--card-title-size);
+  --type-card-title-lh: 1.26;
+  --type-card-title-tracking: 0;
+  --type-card-title-weight: 400;
+  --type-h4-size: clamp(1.125rem, 1.0833rem + 0.1852vw, 1.25rem);
+  --type-h4-lh: 1.34;
+  --type-h4-tracking: 0;
+  --type-h4-weight: 500;
+  --type-body-l-size: clamp(1.125rem, 1.0833rem + 0.1852vw, 1.25rem);
+  --type-body-l-lh: 1.64;
+  --type-body-l-tracking: 0;
+  --type-body-l-weight: 400;
+  --type-body-size: clamp(1rem, 0.9792rem + 0.0926vw, 1.0625rem);
+  --type-body-lh: 1.62;
+  --type-body-tracking: 0;
+  --type-body-weight: 400;
+  --type-small-size: clamp(0.875rem, 0.8542rem + 0.0926vw, 0.9375rem);
+  --type-small-lh: 1.54;
+  --type-small-tracking: 0.01em;
+  --type-small-weight: 400;
+  --type-label-size: clamp(0.8125rem, 0.7917rem + 0.0926vw, 0.875rem);
+  --type-label-lh: 1.34;
+  --type-label-tracking: 0.02em;
+  --type-label-weight: 500;
+  --type-caption-size: 0.8125rem;
+  --type-caption-lh: 1.46;
+  --type-caption-tracking: 0.02em;
+  --type-caption-weight: 400;
+}
+
+[data-ground="teak"] {
+  --surface: var(--teak);
+  --text: var(--ivory-lime);
+  --text-muted: var(--sandstone);
+  --link: var(--ivory-lime);
+  --line: var(--stone-strong);
+  --focus: var(--marigold);
+  --focus-halo: var(--wine-deep);
+  --marker: var(--marigold);
+}
+
+[data-ground="photo"] {
+  --focus: var(--marigold);
+  --focus-halo: var(--wine-deep);
+}
+
+:root {
+  --card-title-size: 1.125rem;
+}
+
+html[data-grid="1"] {
+  --card-title-size: 1.25rem;
+}
+
+@media (min-width: 40rem) {
+  :root,
+  html[data-grid] {
+    --grid-columns: 8;
+    --grid-gutter: 20px;
+    --grid-margin: 40px;
+    --card-title-size: 1.25rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  :root,
+  html[data-grid] {
+    --grid-columns: 12;
+    --grid-gutter: 24px;
+    --grid-margin: 64px;
+    --rhythm-1: 96px;
+    --rhythm-2: 128px;
+    --rhythm-3: 192px;
+    --card-title-size: 1.375rem;
+  }
+}
+
+@media (min-width: 96rem) {
+  :root {
+    --grid-margin: 80px;
+  }
+}
+
+@media (max-height: 899px) {
+  :root,
+  [data-light="daylight"],
+  [data-light="lamp"] {
+    --type-piece-title-size: clamp(1.75rem, 1.5rem + 1.1111vw, 2.5rem);
+  }
+}
+
+@utility type-threshold {
+  font-family: var(--font-serif);
+  font-size: var(--type-threshold-size);
+  line-height: var(--type-threshold-lh);
+  letter-spacing: var(--type-threshold-tracking);
+  font-weight: var(--type-threshold-weight);
+  text-wrap: balance;
+}
+
+@utility type-display {
+  font-family: var(--font-serif);
+  font-size: var(--type-display-size);
+  line-height: var(--type-display-lh);
+  letter-spacing: var(--type-display-tracking);
+  font-weight: var(--type-display-weight);
+  text-wrap: balance;
+}
+
+@utility type-h1 {
+  font-family: var(--font-serif);
+  font-size: var(--type-h1-size);
+  line-height: var(--type-h1-lh);
+  letter-spacing: var(--type-h1-tracking);
+  font-weight: var(--type-h1-weight);
+  text-wrap: balance;
+}
+
+@utility type-piece-title {
+  font-family: var(--font-serif);
+  font-size: var(--type-piece-title-size);
+  line-height: var(--type-piece-title-lh);
+  letter-spacing: var(--type-piece-title-tracking);
+  font-weight: var(--type-piece-title-weight);
+  text-wrap: balance;
+}
+
+@utility type-h2 {
+  font-family: var(--font-serif);
+  font-size: var(--type-h2-size);
+  line-height: var(--type-h2-lh);
+  letter-spacing: var(--type-h2-tracking);
+  font-weight: var(--type-h2-weight);
+  text-wrap: balance;
+}
+
+@utility type-h3 {
+  font-family: var(--font-serif);
+  font-size: var(--type-h3-size);
+  line-height: var(--type-h3-lh);
+  letter-spacing: var(--type-h3-tracking);
+  font-weight: var(--type-h3-weight);
+  text-wrap: balance;
+}
+
+@utility type-card-title {
+  font-family: var(--font-serif);
+  font-size: var(--type-card-title-size);
+  line-height: var(--type-card-title-lh);
+  letter-spacing: var(--type-card-title-tracking);
+  font-weight: var(--type-card-title-weight);
+  text-wrap: balance;
+}
+
+@utility type-h4 {
+  font-family: var(--font-sans);
+  font-size: var(--type-h4-size);
+  line-height: var(--type-h4-lh);
+  letter-spacing: var(--type-h4-tracking);
+  font-weight: var(--type-h4-weight);
+  text-wrap: balance;
+}
+
+@utility type-body-l {
+  font-family: var(--font-serif);
+  font-size: var(--type-body-l-size);
+  line-height: var(--type-body-l-lh);
+  letter-spacing: var(--type-body-l-tracking);
+  font-weight: var(--type-body-l-weight);
+  text-wrap: pretty;
+}
+
+@utility type-body {
+  font-family: var(--font-sans);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-lh);
+  letter-spacing: var(--type-body-tracking);
+  font-weight: var(--type-body-weight);
+  text-wrap: pretty;
+}
+
+@utility type-small {
+  font-family: var(--font-sans);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-lh);
+  letter-spacing: var(--type-small-tracking);
+  font-weight: var(--type-small-weight);
+  text-wrap: pretty;
+}
+
+@utility type-label {
+  font-family: var(--font-sans);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-lh);
+  letter-spacing: var(--type-label-tracking);
+  font-weight: var(--type-label-weight);
+  text-wrap: balance;
+  color: var(--text-muted);
+}
+
+@utility type-caption {
+  font-family: var(--font-sans);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-lh);
+  letter-spacing: var(--type-caption-tracking);
+  font-weight: var(--type-caption-weight);
+  text-wrap: pretty;
+  color: var(--text-muted);
+}
+
+html[data-motion="reduced"] {
+  --dur-micro: var(--dur-reduced);
+  --dur-exit: var(--dur-reduced);
+  --dur-ui: var(--dur-reduced);
+  --dur-page: var(--dur-reduced);
+  --dur-settle-short: var(--dur-reduced);
+  --dur-sheet: var(--dur-reduced);
+  --dur-morph: var(--dur-reduced);
+  --dur-morph-back: var(--dur-reduced);
+  --dur-reveal: var(--dur-reduced);
+  --dur-settle: var(--dur-reduced);
+  --dur-stage: var(--dur-reduced);
+  --dur-exposure: var(--dur-reduced);
+  --dur-lamp-warm: var(--dur-reduced);
+  --dur-dissolve: var(--dur-reduced);
+  --dur-lamp-out: var(--dur-reduced);
+  --dur-lamp-in: var(--dur-reduced);
+  --dur-atlas-move: var(--dur-reduced);
+  --dur-atlas-move-max: var(--dur-reduced);
+  --dur-cinematic: var(--dur-reduced);
+  --dur-cinematic-max: var(--dur-reduced);
+  --dur-camera: var(--dur-reduced);
+  --dur-camera-max: var(--dur-reduced);
+  --dur-camera-turn-piece: var(--dur-reduced);
+  --dur-camera-turn-room: var(--dur-reduced);
+  --rate-turn: 0;
+  --motion-scale: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion]) {
+    --dur-micro: var(--dur-reduced);
+    --dur-exit: var(--dur-reduced);
+    --dur-ui: var(--dur-reduced);
+    --dur-page: var(--dur-reduced);
+    --dur-settle-short: var(--dur-reduced);
+    --dur-sheet: var(--dur-reduced);
+    --dur-morph: var(--dur-reduced);
+    --dur-morph-back: var(--dur-reduced);
+    --dur-reveal: var(--dur-reduced);
+    --dur-settle: var(--dur-reduced);
+    --dur-stage: var(--dur-reduced);
+    --dur-exposure: var(--dur-reduced);
+    --dur-lamp-warm: var(--dur-reduced);
+    --dur-dissolve: var(--dur-reduced);
+    --dur-lamp-out: var(--dur-reduced);
+    --dur-lamp-in: var(--dur-reduced);
+    --dur-atlas-move: var(--dur-reduced);
+    --dur-atlas-move-max: var(--dur-reduced);
+    --dur-cinematic: var(--dur-reduced);
+    --dur-cinematic-max: var(--dur-reduced);
+    --dur-camera: var(--dur-reduced);
+    --dur-camera-max: var(--dur-reduced);
+    --dur-camera-turn-piece: var(--dur-reduced);
+    --dur-camera-turn-room: var(--dur-reduced);
+    --rate-turn: 0;
+    --motion-scale: 0;
+  }
+}

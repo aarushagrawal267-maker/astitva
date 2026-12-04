@@ -1,0 +1,17 @@
+# gitleaks configuration for CI (.github/workflows/ci.yml).
+title = "ASTITVA gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Documented public test values"
+paths = [
+  # Cloudflare's published always-pass Turnstile test keys and placeholders.
+  '''^\.env\.example$''',
+  # The approved specification quotes example values verbatim.
+  '''^ASTITVA_Final_Architecture_Specification\.md$''',
+]
+regexes = [
+  '''1x0000000000000000000000000000000AA''',
+]

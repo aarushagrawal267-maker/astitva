@@ -1,0 +1,24 @@
+# Build output and caches
+.next/
+out/
+build/
+coverage/
+playwright-report/
+test-results/
+.storage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Generated code and lockfiles
+src/generated/
+pnpm-lock.yaml
+prisma/migrations/
+
+# Vendored, version-pinned 3D decoders (§6.12)
+public/vendor/
+
+# The approved specification is preserved verbatim
+ASTITVA_Final_Architecture_Specification.md
+
+# Next.js writes this file; keep its formatting as generated
+AGENTS.md
