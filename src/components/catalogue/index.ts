@@ -1,4 +1,5 @@
 export * from "./piece-card";
+export * from "./image-tile";
 export * from "./price";
 export * from "./save-button";
 export * from "./grids";

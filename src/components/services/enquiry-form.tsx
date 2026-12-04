@@ -76,7 +76,7 @@ export function EnquiryForm({ kind, fields, submitLabel, responseTime }: { kind:
   if (done) {
     return (
       <div ref={doneRef} tabIndex={-1} role="status" aria-labelledby={headingId} className="border border-line-strong bg-surface-raised p-8 md:p-12 outline-none">
-        <p className="inline-block border border-marigold px-3 py-1 text-label uppercase tracking-[0.12em] text-teak">Preview — enquiries are not sent yet</p>
+        <p className="type-label m-0 text-teak">Preview — enquiries are not sent yet</p>
         <h3 id={headingId} className="mt-6 font-serif text-h3 text-ink">Thank you{done.name ? `, ${done.name.split(" ")[0]}` : ""}. Your enquiry is written down.</h3>
         <dl className="mt-6 grid gap-4 border-y border-line py-6 sm:grid-cols-2">
           <div><dt className="text-label text-text-muted">Reference</dt><dd className="mt-1 font-mono text-h4 text-ink" data-testid="enquiry-reference">{done.ref}</dd></div>
@@ -135,7 +135,7 @@ export function EnquiryForm({ kind, fields, submitLabel, responseTime }: { kind:
         A short human check (Cloudflare Turnstile) runs here once enquiries go live.
       </div>
       <div className="flex flex-wrap items-center gap-4">
-        <Button type="submit" size="tall" pending={pending} pendingLabel="Writing it down">{submitLabel}</Button>
+        <Button type="submit" pending={pending} pendingLabel="Writing it down">{submitLabel}</Button>
         <p className="text-small text-text-muted">Preview — enquiries are not sent yet.</p>
       </div>
     </form>

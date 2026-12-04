@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { CONTACT_CRUMB } from "@/components/editorial";
+import { ExampleCard, RuledList, RuledSteps, ServiceEnquiry, ServiceSection, type EnquiryField } from "@/components/services";
+import { CardGrid, PageHeader } from "@/components/system";
 import { asset } from "@/lib/asset";
-import { EnquiryForm, ExampleCard, RuledSteps, ServiceHero, ServiceSection, type EnquiryField } from "@/components/services";
 
 export const metadata: Metadata = {
   title: "Bespoke commissions",
@@ -24,7 +26,12 @@ const FIELDS: readonly EnquiryField[] = [
 export default function BespokePage() {
   return (
     <>
-      <ServiceHero eyebrow="Bespoke" title="Commission something that does not yet exist" lede={<p>Tell us what you need. We introduce you to a master whose hands suit it, agree the drawing with you, and you follow the making week by week.</p>} />
+      <PageHeader
+        breadcrumb={[CONTACT_CRUMB]}
+        label="Bespoke"
+        title="Commission something that does not yet exist"
+        standfirst="Tell us what you need. We introduce you to a master whose hands suit it, agree the drawing with you, and you follow the making week by week."
+      />
       <ServiceSection id="process" title="How a commission is made" intro="Most commissions take eight to twenty weeks. The maker sets the pace, not the house.">
         <RuledSteps steps={[
           { title: "Send your brief", body: "Use the form below. A person from the house reads every brief.", meta: "Reply in 2 working days" },
@@ -35,29 +42,23 @@ export default function BespokePage() {
           { title: "Receive it", body: "Checked, certified and delivered with the maker's signed tag.", meta: "Balance on dispatch" },
         ]} />
       </ServiceSection>
-      <ServiceSection id="examples" band title="Examples" intro="These are demonstration examples. Real commissions appear here only with the client's consent.">
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          <ExampleCard title="Dining-room kanthā panel" caption="Textile, 240 × 90 cm" detail="Demo example · 14 weeks" image={asset("/demo/images/kalamkari-wall-hanging/hero-800.webp")} />
-          <ExampleCard title="Bidri inlay door pulls" caption="Metalwork, set of six" detail="Demo example · 10 weeks" image={asset("/demo/images/bidri-vase/hero-800.webp")} />
-          <ExampleCard title="Wedding pattachitra" caption="Painting, the couple's two villages" detail="Demo example · 9 weeks" image={asset("/demo/images/pattachitra-panel/hero-800.webp")} />
-        </div>
+      <ServiceSection id="examples" tone="sandstone" wide title="Examples" intro="These are demonstration examples. Real commissions appear here only with the client's consent.">
+        <CardGrid max={3}>
+          <ExampleCard title="Dining-room kanthā panel" caption="Textile, 240 × 90 cm" detail="Example · 14 weeks" image={asset("/demo/images/kalamkari-wall-hanging/hero-800.webp")} />
+          <ExampleCard title="Bidri inlay door pulls" caption="Metalwork, set of six" detail="Example · 10 weeks" image={asset("/demo/images/bidri-vase/hero-800.webp")} />
+          <ExampleCard title="Wedding pattachitra" caption="Painting, the couple's two villages" detail="Example · 9 weeks" image={asset("/demo/images/pattachitra-panel/hero-800.webp")} />
+        </CardGrid>
       </ServiceSection>
       <ServiceSection id="brief" title="What a brief needs" intro="A good brief is short. These five things help most.">
-        <ul className="grid gap-4 sm:grid-cols-2">
-          {["Where the piece will live, and the light there", "Rough size, even if it is a guess", "A budget band you are comfortable with", "Any date that matters", "Two or three images you like, and one you do not"].map((t) => (
-            <li key={t} className="border-t border-line pt-4 text-body text-ink">{t}</li>
-          ))}
-        </ul>
+        <RuledList items={["Where the piece will live, and the light there", "Rough size, even if it is a guess", "A budget band you are comfortable with", "Any date that matters", "Two or three images you like, and one you do not"]} />
       </ServiceSection>
-      <ServiceSection id="deposit" band title="The deposit" intro="Why we ask for one.">
+      <ServiceSection id="deposit" title="The deposit" intro="Why we ask for one.">
         <div className="max-w-[60ch] space-y-4 text-body text-text">
           <p>A commission takes a master away from other work for weeks. The deposit pays for their time and materials from the first day, whatever happens next.</p>
           <p>It is forty per cent of the agreed price, paid once the drawing is agreed. If the house cannot deliver what was agreed, the deposit is returned in full.</p>
         </div>
       </ServiceSection>
-      <ServiceSection id="enquire" title="Send your brief" intro="A person from the house replies within two working days.">
-        <EnquiryForm kind="BESPOKE" fields={FIELDS} submitLabel="Send your brief" responseTime="Within 2 working days" />
-      </ServiceSection>
+      <ServiceEnquiry title="Send your brief" intro="A person from the house replies within two working days." kind="BESPOKE" fields={FIELDS} submitLabel="Send your brief" responseTime="Within 2 working days" />
     </>
   );
 }

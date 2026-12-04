@@ -1,52 +1,54 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { getCollections, getPieces } from "@/content";
-import { Container, DemoBadge, DemoRibbon } from "@/components/ui";
+import { Suspense } from "react";
+import { getCollections, getCrafts, getPieces } from "@/content";
+import { CardGrid, PageHeader, Section } from "@/components/system";
+import { ImageTile, ListingBody, ListingView } from "@/components/catalogue";
 import "@/components/catalogue/catalogue.css";
 
-import { DemoImage } from "@/components/ui/demo-image";
 export const metadata: Metadata = {
-  title: "Collections",
-  description: "Curated groupings of pieces made to order by verified Indian master artisans.",
+  title: "Collection",
+  description: "Every piece the house can commission, made to order by verified Indian master artisans, and the collections they are gathered in.",
   alternates: { canonical: "/collections" },
 };
 
+/** Collection (RESTRUCTURE_PLAN §4): browse and buy. PageHeader, the filter bar and grid, then the collections. */
 export default async function CollectionsIndex() {
-  const [collections, pieces] = [getCollections(), getPieces()];
+  const [collections, pieces, crafts] = [getCollections(), getPieces(), getCrafts()];
   const bySlug = new Map(pieces.map((p) => [p.slug, p]));
+  const craftImage = new Map(crafts.map((c) => [c.slug, c.image]));
   return (
     <>
-      <DemoRibbon />
-      <Container className="cat-page">
-        <header className="flex flex-col gap-4">
-          <p className="cat-eyebrow">Collections</p>
-          <h1 className="cat-h1">Pieces gathered by an idea, made by a named hand.</h1>
-          <p className="cat-lede">Each collection is hung like a room: one thought, many makers. Every piece is made after you commission it.</p>
-          <p><Link href="/collections/all" className="link">See every piece in the house</Link></p>
-        </header>
-        <section aria-labelledby="collections-list">
-          <h2 id="collections-list" className="sr-only">All collections</h2>
-          <ul className="cat-index">
-            {collections.map((c, i) => {
-              const cover = c.pieceSlugs.map((s) => bySlug.get(s)).find(Boolean);
-              return (
-                <li key={c.slug} className="cat-coll-card">
-                  <div className="cat-coll-cover">
-                    {cover ? (
-                      <DemoImage src={cover.images.hero} alt="" loading={i < 3 ? "eager" : "lazy"} />
-                    ) : null}
-                    {c.isDemo ? <DemoBadge placement="overlay" className="cat-card-demo" /> : null}
-                  </div>
-                  <h3>
-                    <Link href={`/collections/${c.slug}`} className="cat-stretch">{c.title}</Link>
-                  </h3>
-                  <p className="cat-detail">{c.pieceSlugs.length} {c.pieceSlugs.length === 1 ? "piece" : "pieces"}</p>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      </Container>
+      <PageHeader
+        label="Collection"
+        title="Pieces gathered by an idea, made by a named hand."
+        standfirst="Each collection is hung like a room: one thought, many makers. Every piece is made after you commission it."
+      />
+
+      <Section aria-labelledby="all-pieces" heading={{ title: "All pieces", id: "all-pieces" }}>
+        <Suspense fallback={<ListingBody pieces={pieces} searchParams={{}} path="/collections" extendedFilters />}>
+          <ListingView pieces={pieces} path="/collections" extendedFilters />
+        </Suspense>
+      </Section>
+
+      <Section tone="sandstone" aria-labelledby="collections-list" heading={{ title: "The collections", id: "collections-list" }}>
+        <CardGrid>
+          {collections.map((c, i) => {
+            const cover = c.pieceSlugs.map((s) => bySlug.get(s)).find(Boolean);
+            return (
+              <ImageTile
+                key={c.slug}
+                className="cat-coll-card"
+                href={`/collections/${c.slug}`}
+                title={c.title}
+                meta={`${c.pieceSlugs.length} ${c.pieceSlugs.length === 1 ? "piece" : "pieces"}`}
+                image={cover?.images.hero}
+                fallbackSrc={cover ? craftImage.get(cover.craftSlug) : crafts[0]?.image}
+                priority={i < 2}
+              />
+            );
+          })}
+        </CardGrid>
+      </Section>
     </>
   );
 }

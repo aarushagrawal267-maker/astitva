@@ -2,11 +2,11 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useId, useSyncExternalStore } from "react";
-import { Button, DemoBadge, Field, Input, Select } from "@/components/ui";
+import { Button, Field, Input, Select } from "@/components/ui";
 import { getMaker, getPieces } from "@/content";
 
 /**
- * Planner pieces come from the content layer (all DEMO; figures are illustrative). Longest making
+ * Planner pieces come from the content layer (demonstration records; figures are illustrative). Longest making
  * time is the upper lead-time bound. The content layer has no maker-capacity data yet, so no piece
  * is marked over capacity.
  */
@@ -92,7 +92,7 @@ export function DeliveryPlanner() {
           {shown.map((r) => (
             <li key={r.slug} className="flex flex-wrap items-baseline justify-between gap-2 py-4">
               <div>
-                <p className="font-serif text-card-title text-ink">{r.name} <DemoBadge className="ml-2 align-middle" /></p>
+                <p className="font-serif text-card-title text-ink">{r.name}</p>
                 <p className="text-small text-text-muted">{r.maker}</p>
               </div>
               <p className="text-small text-ink type-numerals">

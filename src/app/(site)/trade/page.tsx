@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { EnquiryForm, RuledSteps, ServiceHero, ServiceSection, type EnquiryField } from "@/components/services";
+import { CONTACT_CRUMB } from "@/components/editorial";
+import { RuledList, RuledSteps, ServiceEnquiry, ServiceSection, type EnquiryField } from "@/components/services";
+import { CardGrid, PageHeader, TextCard } from "@/components/system";
 
 export const metadata: Metadata = {
   title: "Trade",
@@ -27,20 +29,21 @@ const CRAFTS = [
 export default function TradePage() {
   return (
     <>
-      <ServiceHero eyebrow="Trade" title="Specify craft by named masters" lede={<p>For interior designers, architects, hotels and restaurants. We help you specify, sample and schedule hand-made work, with trade pricing once your account is approved.</p>} />
+      <PageHeader
+        breadcrumb={[CONTACT_CRUMB]}
+        label="Trade & interiors"
+        title="Specify craft by named masters"
+        standfirst="For interior designers, architects, hotels and restaurants. We help you specify, sample and schedule hand-made work, with trade pricing once your account is approved."
+      />
       <ServiceSection id="capabilities" title="Capabilities by craft" intro="Every tolerance is stated. A handmade piece can differ slightly from its drawing.">
-        <dl className="grid gap-px border border-line bg-line sm:grid-cols-2">
+        <CardGrid max={2}>
           {CRAFTS.map(([t, d]) => (
-            <div key={t} className="bg-surface p-6"><dt className="font-serif text-h4 text-ink">{t}</dt><dd className="mt-2 text-body text-text">{d}</dd></div>
+            <TextCard key={t} title={t}><p>{d}</p></TextCard>
           ))}
-        </dl>
+        </CardGrid>
       </ServiceSection>
-      <ServiceSection id="projects" band title="Project types" intro="Single pieces to full schemes.">
-        <ul className="grid gap-4 sm:grid-cols-3">
-          {["Hotel suites and lobbies", "Restaurants and bars", "Private residences", "Offices and boardrooms", "Retail and galleries", "Public and cultural spaces"].map((p) => (
-            <li key={p} className="border-t border-line pt-4 text-body text-ink">{p}</li>
-          ))}
-        </ul>
+      <ServiceSection id="projects" tone="sandstone" title="Project types" intro="Single pieces to full schemes.">
+        <RuledList columns={3} items={["Hotel suites and lobbies", "Restaurants and bars", "Private residences", "Offices and boardrooms", "Retail and galleries", "Public and cultural spaces"]} />
       </ServiceSection>
       <ServiceSection id="specification" title="Specification support">
         <RuledSteps steps={[
@@ -49,12 +52,10 @@ export default function TradePage() {
           { title: "Shared lists and presentation view", body: "Save pieces, share the list with a client and present it full-screen." },
         ]} />
       </ServiceSection>
-      <ServiceSection id="pricing" band title="Trade pricing" intro="Shown only to approved trade accounts.">
+      <ServiceSection id="pricing" title="Trade pricing" intro="Shown only to approved trade accounts.">
         <p className="max-w-[60ch] text-body text-text">Once approved, you see trade prices across the collection when signed in. Makers are paid the same either way; the difference comes from the house&rsquo;s margin.</p>
       </ServiceSection>
-      <ServiceSection id="apply" title="Apply for trade" intro="We review applications within three working days.">
-        <EnquiryForm kind="TRADE" fields={FIELDS} submitLabel="Apply for trade" responseTime="Within 3 working days" />
-      </ServiceSection>
+      <ServiceEnquiry id="apply" title="Apply for trade" intro="We review applications within three working days." kind="TRADE" fields={FIELDS} submitLabel="Apply for trade" responseTime="Within 3 working days" />
     </>
   );
 }

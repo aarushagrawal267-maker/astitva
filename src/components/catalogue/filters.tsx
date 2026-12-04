@@ -2,7 +2,8 @@
  * Filters and sort (§3.3.2) as a real GET form: works without JavaScript, every state is a URL.
  * Region, Material and Maker (above 8 makers) appear only on /collections/all and Search.
  */
-import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { TextLink } from "@/components/system/text-link";
 import { withBasePath } from "@/lib/asset";
 import type { Craft, Maker } from "@/content/types";
 import { KINDS, MAKING_BANDS, PRICE_BANDS, SIZE_BANDS, SORTS, type ListingQuery } from "./listing";
@@ -81,8 +82,8 @@ export function Filters({ action, query: q, crafts, makers = [], regions = [], m
           <Group legend="Maker">{makers.map((m) => <Opt key={m.slug} name="maker" value={m.slug} checked={q.maker.includes(m.slug)} label={m.label} />)}</Group>
         ) : null}
         <div className="cat-filter-actions">
-          <button type="submit" className="btn btn-primary">Show pieces</button>
-          <Link href={action + (hidden.q ? `?q=${encodeURIComponent(hidden.q)}` : "")} className="link">Clear all filters</Link>
+          <Button type="submit" variant="secondary">Show pieces</Button>
+          <TextLink href={action + (hidden.q ? `?q=${encodeURIComponent(hidden.q)}` : "")}>Clear all filters</TextLink>
         </div>
       </form>
     </details>

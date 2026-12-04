@@ -1,49 +1,40 @@
 import Link from "next/link";
 import type { Craft, Maker, Piece } from "@/content/types";
-import { Button } from "@/components/ui";
+import { Button } from "@/components/ui/button";
+import { CardGrid } from "@/components/system/card-grid";
+import { Plate } from "@/components/system/plate";
+import { TextLink } from "@/components/system/text-link";
 import { PieceCard } from "./piece-card";
 import type { HangSet } from "./listing";
 
-import { DemoImage } from "@/components/ui/demo-image";
 export type Lookups = { crafts: Map<string, Craft>; makers: Map<string, Maker> };
 
-/** Compare mode (§5B.6): a uniform grid of 4, 3 or 2 columns. */
+/** Compare mode (§5B.6): the one piece grid (CardGrid + PieceCard). */
 export function CompareGrid({ pieces, lookups }: { pieces: Piece[]; lookups: Lookups }) {
   return (
-    <ul className="cat-compare">
+    <CardGrid kind="pieces" aria-label="Pieces">
       {pieces.map((p, i) => (
-        <li key={p.slug}>
-          <PieceCard piece={p} craft={lookups.crafts.get(p.craftSlug)} maker={lookups.makers.get(p.makerSlug)} priority={i < 4} />
-        </li>
+        <PieceCard key={p.slug} piece={p} craft={lookups.crafts.get(p.craftSlug)} priority={i < 4} />
       ))}
-    </ul>
+    </CardGrid>
   );
 }
 
-/** Hang mode (§5B.6): server-built rows A/B/C with maker interludes; DOM order is visual order. */
+/** Hang mode (§5B.6): the pieces of a curated collection in sets, each followed by its maker's words. */
 export function HangGrid({ sets, lookups }: { sets: HangSet[]; lookups: Lookups }) {
   return (
     <div className="cat-hang">
       {sets.map((set, si) => {
         const maker = set.makerSlug ? lookups.makers.get(set.makerSlug) : undefined;
+        const pieces = set.rows.flatMap((row) => row.pieces);
         return (
           <div key={si} className="cat-hang-set">
-            {set.rows.map((row, ri) => (
-              <ul key={ri} className={`cat-row cat-row-${row.kind}`}>
-                {row.pieces.map((p, pi) => (
-                  <li key={p.slug} className={row.kind === "B" && pi === 0 ? "cat-row-feature" : undefined}>
-                    <PieceCard
-                      piece={p}
-                      craft={lookups.crafts.get(p.craftSlug)}
-                      maker={lookups.makers.get(p.makerSlug)}
-                      variant={row.kind === "B" && pi === 0 ? "feature" : "standard"}
-                      priority={si === 0 && ri === 0}
-                    />
-                  </li>
-                ))}
-              </ul>
-            ))}
-            {maker && maker.statement ? <MakerInterlude maker={maker} /> : null}
+            <CardGrid kind="pieces">
+              {pieces.map((p, pi) => (
+                <PieceCard key={p.slug} piece={p} craft={lookups.crafts.get(p.craftSlug)} priority={si === 0 && pi < 4} />
+              ))}
+            </CardGrid>
+            {maker && maker.statement ? <MakerInterlude maker={maker} fallbackSrc={lookups.crafts.get(maker.craftSlug)?.image} /> : null}
           </div>
         );
       })}
@@ -51,24 +42,27 @@ export function HangGrid({ sets, lookups }: { sets: HangSet[]; lookups: Lookups 
   );
 }
 
-export function MakerInterlude({ maker }: { maker: Maker }) {
+/** The maker's words between two sets. The plate falls back to the craft's render (never empty). */
+export function MakerInterlude({ maker, fallbackSrc }: { maker: Maker; fallbackSrc?: string | undefined }) {
+  const alt = maker.image ? `${maker.label} in the workshop, ${maker.district}` : `The craft of ${maker.label}`;
   return (
     <aside className="cat-interlude" aria-label={`In the maker's words: ${maker.label}`}>
       <div className="cat-interlude-portrait">
-        {maker.image ? (
-          <DemoImage src={maker.image} alt={`${maker.label} in the workshop, ${maker.district}`} loading="lazy" />
-        ) : (
-          <div className="cat-interlude-blank" aria-hidden="true" />
-        )}
+        <Plate src={maker.image} fallbackSrc={fallbackSrc} alt={alt} aspect="4:5" demo={maker.isDemo} />
       </div>
-      <figure className="cat-interlude-words">
-        <blockquote>
-          <p>{maker.statement}</p>
-        </blockquote>
-        <figcaption>
-          {maker.label}, {maker.district}, {maker.state} · <Link href={`/artisans/${maker.slug}`}>Meet the maker</Link>
-        </figcaption>
-      </figure>
+      <div className="cat-interlude-words">
+        <figure className="m-0">
+          <blockquote>
+            <p>{maker.statement}</p>
+          </blockquote>
+          <figcaption>
+            {maker.label}, {maker.district}, {maker.state}
+          </figcaption>
+        </figure>
+        <TextLink href={`/artisans/${maker.slug}`} className="mt-4">
+          Meet the maker
+        </TextLink>
+      </div>
     </aside>
   );
 }

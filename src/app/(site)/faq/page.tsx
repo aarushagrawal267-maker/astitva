@@ -9,9 +9,9 @@ const faqs = [
 ];
 export default function Page() {
   return (
-    <EditorialPage eyebrow="Help" title="Questions" dek="Can’t find an answer? Write to us from the contact page.">
+    <EditorialPage eyebrow="Help" title="Questions" dek="Can’t find an answer? Write to us from the contact page." related={[{ label: "Contact Us", href: "/contact" }]}>
       {faqs.map(([q, a]) => (
-        <details key={q}><summary className="type-h4 cursor-pointer">{q}</summary><p>{a}</p></details>
+        <details key={q} className="border-b border-line pb-4"><summary className="type-h4 cursor-pointer">{q}</summary><p className="mt-3">{a}</p></details>
       ))}
     </EditorialPage>
   );

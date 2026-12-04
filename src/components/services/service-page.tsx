@@ -1,34 +1,28 @@
 import type { ReactNode } from "react";
-import { Container, DemoBadge } from "@/components/ui";
-import { asset } from "@/lib/asset";
+import { Plate, Section, SectionHeading, Split, type SectionTone } from "@/components/system";
 
-/** Shared editorial frame for the four service pages (§3.15). Server Component. */
-export function ServiceHero({ eyebrow, title, lede, children }: { eyebrow: string; title: string; lede: ReactNode; children?: ReactNode }) {
-  return (
-    <header className="border-b border-line bg-surface-band py-16 md:py-28">
-      <Container width="wide">
-        <p className="text-label uppercase tracking-[0.14em] text-text-muted">{eyebrow}</p>
-        <h1 className="mt-4 max-w-[18ch] font-serif text-h1 text-ink md:text-display">{title}</h1>
-        <div className="mt-6 max-w-[60ch] text-body-l text-text">{lede}</div>
-        {children ? <div className="mt-8">{children}</div> : null}
-      </Container>
-    </header>
-  );
-}
+/**
+ * Service-page blocks (RESTRUCTURE_PLAN §4: Bespoke, Gifting, Trade, Partners). Each page is a
+ * PageHeader followed by ServiceSections and ends in <ServiceEnquiry>. Server Components.
+ */
 
-export function ServiceSection({ id, title, intro, band = false, children }: { id: string; title: string; intro?: ReactNode; band?: boolean; children: ReactNode }) {
+/**
+ * A Section with its heading and intro in the aside (columns 1–5) and the content in columns 7–12, or,
+ * with `wide`, the heading above full-width content (card grids).
+ */
+export function ServiceSection({ id, title, intro, tone = "paper", wide = false, children }: { id: string; title: string; intro?: ReactNode; tone?: SectionTone; wide?: boolean; children: ReactNode }) {
+  const heading = <SectionHeading id={`${id}-title`} title={title} {...(intro ? { intro } : {})} />;
   return (
-    <section aria-labelledby={`${id}-title`} id={id} className={`py-14 md:py-24 ${band ? "bg-surface-band" : ""}`}>
-      <Container width="wide">
-        <div className="grid gap-8 md:grid-cols-12">
-          <div className="md:col-span-4">
-            <h2 id={`${id}-title`} className="font-serif text-h2 text-ink">{title}</h2>
-            {intro ? <div className="mt-4 text-body text-text-muted">{intro}</div> : null}
-          </div>
-          <div className="md:col-span-8">{children}</div>
-        </div>
-      </Container>
-    </section>
+    <Section id={id} tone={tone} aria-labelledby={`${id}-title`}>
+      {wide ? (
+        <>
+          {heading}
+          {children}
+        </>
+      ) : (
+        <Split aside={heading}>{children}</Split>
+      )}
+    </Section>
   );
 }
 
@@ -50,21 +44,25 @@ export function RuledSteps({ steps }: { steps: ReadonlyArray<{ title: string; bo
   );
 }
 
-/** A labelled example that is demonstration content, never presented as real. */
-export function ExampleCard({ title, caption, detail, image }: { title: string; caption: string; detail: string; image?: string }) {
+/** A demonstration example: Plate 4:5 (with the "Demonstration render" caption), title, caption, detail. */
+export function ExampleCard({ title, caption, detail, image }: { title: string; caption: string; detail: string; image: string }) {
   return (
-    <figure className="relative flex flex-col border border-line bg-surface-raised">
-      <div aria-hidden="true" className="relative aspect-[4/5] bg-sandstone-tint">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        {image ? <img src={asset(image)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" /> : null}
-        <DemoBadge placement="overlay" />
-        <span className="absolute bottom-3 left-3 bg-surface-raised/85 px-2 py-1 text-caption text-text-muted">{image ? "Related craft · demonstration render" : "Illustrative placeholder, not a photograph"}</span>
-      </div>
-      <figcaption className="p-5">
-        <p className="font-serif text-card-title text-ink">{title}</p>
-        <p className="mt-1 text-small text-text">{caption}</p>
-        <p className="mt-3 text-caption text-text-muted">{detail}</p>
-      </figcaption>
-    </figure>
+    <article className="flex flex-col gap-2">
+      <Plate src={image} alt="" aspect="4:5" caption="Related craft" demo />
+      <h3 className="type-card-title m-0 mt-2">{title}</h3>
+      <p className="m-0 text-small text-text">{caption}</p>
+      <p className="m-0 text-caption text-text-muted">{detail}</p>
+    </article>
+  );
+}
+
+/** A plain ruled list of short statements. */
+export function RuledList({ items, columns = 2 }: { items: readonly string[]; columns?: 2 | 3 }) {
+  return (
+    <ul className={`grid gap-4 ${columns === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
+      {items.map((t) => (
+        <li key={t} className="border-t border-line pt-4 text-body text-ink">{t}</li>
+      ))}
+    </ul>
   );
 }
