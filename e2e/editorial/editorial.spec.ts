@@ -25,7 +25,9 @@ test("journal sits under About Us and its index opens a post", async ({ page }) 
   );
   await page.getByRole("region", { name: "Essays" }).getByRole("article").first().getByRole("link").click();
   await expect(page).toHaveURL(/\/journal\/[^/]+$/);
-  await expect(page.locator("h1")).toHaveCount(1);
+  // After a client-side navigation Next keeps the previous page mounted but hidden (cacheComponents),
+  // so count the H1s a reader or assistive technology can reach, not raw <h1> nodes.
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
 });
 
 test("About and the journal no longer mention the Kansa Lota", async ({ page }) => {

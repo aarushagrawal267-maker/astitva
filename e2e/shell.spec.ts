@@ -8,6 +8,8 @@ test.beforeEach(async ({ context, baseURL }) => {
 });
 
 const PREVIEW_NOTICE = "Preview site · pieces marked Demonstration are illustrations; prices are provisional";
+/** The quieter footer line; the founder's own pieces are real, so it no longer says "demonstration content". */
+const PREVIEW_SHORT = "Preview site · some pieces are demonstrations; prices are provisional";
 
 test("home renders with one H1, landmarks and the single preview line", async ({ page }) => {
   await page.goto("/");
@@ -41,7 +43,7 @@ test("footer has the four columns, ship-to and the quiet preview line", async ({
   await expect(columns.getByRole("link", { name: "Our story" })).toHaveAttribute("href", /\/about$/);
   await expect(columns.getByRole("link", { name: "Contact Us" })).toHaveAttribute("href", /\/contact$/);
   await expect(footer.getByRole("heading", { name: "Shipping and currency" })).toBeVisible();
-  await expect(footer.getByText("Preview — demonstration content")).toBeVisible();
+  await expect(footer.getByText(PREVIEW_SHORT, { exact: true })).toBeVisible();
 });
 
 test("skip link is the first stop and moves focus to main", async ({ page }) => {
@@ -58,5 +60,8 @@ test("unknown URL renders the 404 with status 404", async ({ page }) => {
   expect(response?.status()).toBe(404);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nothing stands here now.");
   await expect(page.getByRole("search")).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "Begin again" }).getByRole("link", { name: "Verify a piece" })).toBeVisible();
+  // Ways forward are a "Begin again" section of cards (all pieces, crafts, verify, contact).
+  const ways = page.getByRole("region", { name: "Ways into the house" });
+  await expect(ways.getByRole("link", { name: "Verify a piece" })).toHaveAttribute("href", /\/verify$/);
+  await expect(ways.getByRole("link", { name: "See all pieces" })).toHaveAttribute("href", /\/collections\/all$/);
 });

@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { waitForHydration } from "./support/hydration";
 
 // Consent is pre-set so the panel never overlaps the forms. "Email" is matched exactly: the footer
 // newsletter field is labelled "Email address".
@@ -16,7 +17,14 @@ test.beforeEach(async ({ context, baseURL }) => {
 
 const PREVIEW = "Preview — accounts are not live yet";
 
-test("register shows field errors, then the preview success state", async ({ page }) => {
+test("register shows field errors, then sends the house an account request without the password", async ({ page }) => {
+  // While accounts are opened by hand, the form emails the house the name and email (submitToHouse,
+  // form "account-request"). FormSubmit is stubbed so nothing leaves the test.
+  const bodies: string[] = [];
+  await page.route("https://formsubmit.co/**", async (route) => {
+    bodies.push(route.request().postData() ?? "");
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ success: "true" }) });
+  });
   await page.goto("/register");
   await expect(page.getByRole("heading", { level: 1, name: "Create an account" })).toBeVisible();
   await page.getByRole("button", { name: "Create account" }).click();
@@ -33,8 +41,15 @@ test("register shows field errors, then the preview success state", async ({ pag
   await page.getByRole("checkbox", { name: /terms of use/i }).check();
   await page.getByRole("button", { name: "Create account" }).click();
   const notice = page.getByTestId("sent-notice");
-  await expect(notice).toContainText(PREVIEW);
-  await expect(page.getByRole("heading", { name: "Details accepted" })).toBeFocused();
+  await expect(notice).toContainText("Thank you — your message has reached the house.");
+  await expect(page.getByRole("heading", { name: "Account request received" })).toBeFocused();
+
+  expect(bodies).toHaveLength(1);
+  const body = JSON.parse(bodies[0] ?? "{}") as Record<string, string>;
+  expect(body["form"]).toBe("account-request");
+  expect(body["_replyto"]).toBe("client@example.test");
+  expect(JSON.stringify(body)).toContain("Account Preview");
+  expect(JSON.stringify(body)).not.toContain("a quiet morning in the workshop");
 });
 
 test("sign in opens the demonstration account; sign out returns to sign in", async ({ page }) => {
@@ -47,7 +62,9 @@ test("sign in opens the demonstration account; sign out returns to sign in", asy
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/account$/);
   await expect(page.getByTestId("account-email")).toBeVisible();
-  await page.getByRole("main").getByRole("button", { name: "Sign out" }).click();
+  const signOut = page.getByRole("main").getByRole("button", { name: "Sign out" });
+  await waitForHydration(signOut);
+  await signOut.click();
   await expect(page).toHaveURL(/\/login$/);
 });
 

@@ -13,7 +13,7 @@ test.describe("account preview", () => {
 
   test("order in making opens its making journal", async ({ page }) => {
     await page.goto("/account/orders");
-    await page.getByRole("link", { name: /Blue Pottery Bowl/ }).click();
+    await page.getByRole("link", { name: "Blue pottery bowl", exact: true }).click();
     await expect(page.getByTestId("making-journal")).toBeVisible();
     await expect(page.locator('[aria-current="step"]')).toContainText("Glazed and fired");
   });
@@ -34,7 +34,7 @@ test.describe("account preview", () => {
   test("saved pieces read from localStorage and can be removed", async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem("astitva.saved", JSON.stringify(["dhokra-horse"])));
     await page.goto("/account/wishlist");
-    await expect(page.getByTestId("saved-list")).toContainText("Dhokra Horse");
+    await expect(page.getByTestId("saved-list")).toContainText("Dhokra horse");
     await page.getByRole("button", { name: "Remove from Saved" }).click();
     await expect(page.getByTestId("saved-empty")).toBeVisible();
   });

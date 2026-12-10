@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { waitForHydration } from "../support/hydration";
 
 /**
  * Header navigation (founder changes 10 Dec, §3): Home · Collections · Makers · 3D Viewing Room ·
@@ -7,10 +8,16 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
  * same seven items. The footer has one customer care and grievance officer block (§8).
  */
 
+/** The quiet preview line in the footer and the mobile menu (the founder's own pieces are real, so not "all demonstration"). */
+const PREVIEW_SHORT = "Preview site · some pieces are demonstrations; prices are provisional";
+
+/** Customer care telephone (§8): "+91 74898 32460", or "7489 832 460" which the brief also allows. */
+const CARE_PHONE = /^(\+91 74898 32460|7489 832 460)$/;
+
 const PRIMARY = ["Home", "Collections", "Makers", "3D Viewing Room", "Collaborations", "About Us", "Contact Us"];
 
 const COLLECTION_LINKS: [string, RegExp][] = [
-  ["All pieces", /\/collections$/],
+  ["All pieces", /\/collections\/all$/],
   ["Home Décor", /\/collections\/home-decor$/],
   ["Artisan Art", /\/collections\/artisan-art$/],
   ["Luxury Gifting", /\/collections\/luxury-gifting$/],
@@ -203,7 +210,7 @@ test.describe("mobile header", () => {
     // Then Account and Verify a piece, and the quiet preview line.
     await expect(sheet.getByRole("link", { name: "Account", exact: true })).toHaveAttribute("href", /\/account$/);
     await expect(sheet.getByRole("link", { name: "Verify a piece", exact: true })).toHaveAttribute("href", /\/verify$/);
-    await expect(sheet.getByText("Preview — demonstration content")).toBeVisible();
+    await expect(sheet.getByText(PREVIEW_SHORT, { exact: true })).toBeVisible();
 
     for (let i = 0; i < 20; i++) {
       await page.keyboard.press("Tab");
@@ -277,9 +284,13 @@ test.describe("header utilities", () => {
 
   test("search overlay opens with / and finds content", async ({ page }) => {
     await page.goto("/");
-    await page.keyboard.press("/");
+    // The "/" shortcut is a listener the island adds once hydrated; a key pressed before that is not seen.
+    await waitForHydration(page.getByRole("banner").getByRole("button", { name: "Search", exact: true }));
     const box = page.getByRole("searchbox", { name: "Search crafts, makers, pieces and journal" });
-    await expect(box).toBeFocused();
+    await expect(async () => {
+      await page.keyboard.press("/");
+      await expect(box).toBeFocused({ timeout: 1000 });
+    }).toPass();
     await box.fill("dhokra");
     const dialog = page.getByRole("dialog", { name: "Search the house" });
     await expect(dialog.getByRole("link", { name: /Dhokra/ }).first()).toBeVisible();
@@ -289,14 +300,18 @@ test.describe("header utilities", () => {
 
   test("search button opens the same overlay", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("banner").getByRole("button", { name: "Search", exact: true }).click();
+    const trigger = page.getByRole("banner").getByRole("button", { name: "Search", exact: true });
+    await waitForHydration(trigger);
+    await trigger.click();
     await expect(page.getByRole("dialog", { name: "Search the house" })).toBeVisible();
     await expect(page.getByRole("searchbox", { name: "Search crafts, makers, pieces and journal" })).toBeFocused();
   });
 
   test("bag trigger opens the drawer", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("banner").getByRole("button", { name: /^Bag, \d+ pieces?$/ }).click();
+    const bag = page.getByRole("banner").getByRole("button", { name: /^Bag, \d+ pieces?$/ });
+    await waitForHydration(bag);
+    await bag.click();
     await expect(page.getByRole("dialog")).toBeVisible();
   });
 });
@@ -314,7 +329,7 @@ test.describe("footer and browser icons", () => {
     expect((await logo.boundingBox())?.width ?? 0).toBeGreaterThanOrEqual(96);
     const care = footer.getByRole("region", { name: "Customer care & grievance officer" });
     await expect(care).toBeVisible();
-    await expect(care.getByRole("link", { name: "7489 832 460" })).toHaveAttribute("href", "tel:+917489832460");
+    await expect(care.getByRole("link", { name: CARE_PHONE })).toHaveAttribute("href", "tel:+917489832460");
     await expect(care.getByRole("link", { name: "astitva.india23@gmail.com" })).toHaveAttribute(
       "href",
       "mailto:astitva.india23@gmail.com",
@@ -341,7 +356,7 @@ test.describe("footer and browser icons", () => {
 
   test("Contact Us shows the customer care telephone number", async ({ page }) => {
     await page.goto("/contact");
-    await expect(page.getByRole("main").getByRole("link", { name: "7489 832 460" }).first()).toHaveAttribute(
+    await expect(page.getByRole("main").getByRole("link", { name: CARE_PHONE }).first()).toHaveAttribute(
       "href",
       "tel:+917489832460",
     );

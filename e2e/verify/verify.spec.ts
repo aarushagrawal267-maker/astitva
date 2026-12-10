@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { waitForHydration } from "../support/hydration";
 
 test.beforeEach(async ({ context, baseURL }) => {
   await context.addCookies([{ name: "astitva_consent", value: "v1.a0", url: baseURL ?? "http://localhost:3100" }]);
@@ -32,7 +33,9 @@ test("entry form validates and redirects", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Verify a piece");
   const main = page.getByRole("main");
   const field = main.getByLabel("Certificate code");
-  await field.fill("AST-BLP-2027-00042");
+  // Type as a visitor would, once the field's input mask is live: a fill before hydration bypasses it.
+  await waitForHydration(field);
+  await field.fill("AST-WDC-2027-00042");
   await main.getByRole("button", { name: "Verify", exact: true }).click();
   await expect(main.getByRole("alert")).toContainText("piece's serial");
   await page

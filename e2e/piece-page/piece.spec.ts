@@ -109,6 +109,32 @@ test.describe("piece page", () => {
     await expect(page.locator(".pc-depth__layers")).toHaveCount(0);
   });
 
+  test("the founder's four pieces are on sale, in their collection, with labelled 3D and 360° impressions", async ({
+    page,
+  }) => {
+    const caption = "3D impression from photograph — not a scan of the piece";
+    const founder: [string, string, string][] = [
+      ["saraswati-wood-carving", "Saraswati, carved in wood", "Artisan Art"],
+      ["terracotta-lotus-tile", "Lotus and bird, terracotta wall tile", "Home Décor"],
+      ["standing-bronze-figure", "Standing figure in bronze", "Limited Edition"],
+      ["dhokra-tribal-couple", "Dhokra couple", "Luxury Gifting"],
+    ];
+    for (const [slug, title, category] of founder) {
+      await page.goto(`/piece/${slug}`);
+      // Real ASTITVA pieces: no Demonstration label, a price, and no "Price on request" (§6).
+      await expect(page.getByRole("heading", { level: 1 }), slug).toHaveText(title);
+      const crumbs = page.getByRole("navigation", { name: "Breadcrumb" });
+      await expect(crumbs.getByRole("link", { name: "Collections", exact: true }), slug).toHaveAttribute("href", /\/collections$/);
+      await expect(crumbs.getByRole("link", { name: category, exact: true }), slug).toBeVisible();
+      await expect(page.getByRole("button", { name: "Place order" }), slug).toBeVisible();
+      await expect(page.getByRole("main"), slug).not.toContainText("Price on request");
+      const gallery = page.getByRole("region", { name: "Gallery" });
+      await expect(gallery.getByRole("tab"), slug).toHaveText(["Photos", "3D", "360°"]);
+      await gallery.getByRole("tab", { name: "3D" }).click();
+      await expect(gallery.getByText(caption).filter({ visible: true }), slug).toHaveCount(1);
+    }
+  });
+
   test("a demonstration piece with a model keeps its 3D tab", async ({ page }) => {
     await page.goto(`/piece/${SLUG}`);
     await expect(page.getByRole("tab", { name: "Photos" })).toBeVisible();

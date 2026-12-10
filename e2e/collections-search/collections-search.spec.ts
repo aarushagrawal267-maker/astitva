@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { waitForHydration } from "../support/hydration";
 
 /** Collections (CHANGES_DEC10 §4): the four categories and browse by craft; category listings with filters; and search. */
 
@@ -79,7 +80,8 @@ test.describe("collections and search", () => {
   test("search finds pieces and switches tabs", async ({ page }) => {
     await page.goto("/search");
     const main = page.getByRole("main");
-    await main.getByRole("searchbox").fill("brass");
+    // The search field suggests as you type, so it is a combobox.
+    await main.getByRole("combobox", { name: "What are you looking for?" }).fill("brass");
     await main.getByRole("button", { name: "Search", exact: true }).click();
     await expect(page).toHaveURL(/q=brass/);
     const tabs = main.getByRole("navigation", { name: "Result types" });
@@ -90,6 +92,8 @@ test.describe("collections and search", () => {
   test("save toggles aria-pressed", async ({ page }) => {
     await page.goto("/collections/all");
     const save = page.getByRole("list", { name: "Pieces" }).getByRole("button", { name: /^Save / }).first();
+    await expect(save).toHaveAttribute("aria-pressed", "false");
+    await waitForHydration(save);
     await save.click();
     await expect(save).toHaveAttribute("aria-pressed", "true");
   });

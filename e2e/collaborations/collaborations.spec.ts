@@ -1,4 +1,5 @@
 import { expect, test, type Page, type Route } from "@playwright/test";
+import { waitForHydration } from "../support/hydration";
 
 /**
  * Collaborations (founder changes 10 Dec, §7): heading and intro, three ARIA tabs (artisan or group,
@@ -85,7 +86,8 @@ test("each tab has the agreed fields", async ({ page }) => {
   ]) {
     await expect(panel.getByLabel(label)).toBeVisible();
   }
-  for (const label of ["You are filling this in as", "Language for our call"]) {
+  // Optional fields say so in their label.
+  for (const label of ["You are filling this in as (optional)", "Language for our call (optional)", "Email (optional)"]) {
     await expect(panel.getByLabel(label, { exact: true })).toBeVisible();
   }
   await expect(panel.getByText(/After you send this, please share photographs of your work on/)).toBeVisible();
@@ -93,8 +95,8 @@ test("each tab has the agreed fields", async ({ page }) => {
   await expect(panel.getByRole("link", { name: "Read the Maker Charter" })).toHaveAttribute("href", /\/house\/charter$/);
 
   await page.getByRole("tab", { name: TABS[1] }).click();
-  for (const label of ["Full name", "Company", "Country", "Phone or WhatsApp", "Email", "What you are looking for"]) {
-    await expect(page.getByRole("tabpanel").getByLabel(label)).toBeVisible();
+  for (const label of ["Full name", "Company (optional)", "Country", "Phone or WhatsApp", "Email", "What you are looking for"]) {
+    await expect(page.getByRole("tabpanel").getByLabel(label, { exact: true })).toBeVisible();
   }
   await expect(page.getByRole("tabpanel").getByRole("link", { name: "Browse Collections" })).toHaveAttribute("href", /\/collections$/);
 
@@ -191,6 +193,9 @@ test("phones: the three tabs stack full width without wrapping a label", async (
   await page.setViewportSize({ width: 360, height: 780 });
   await page.goto("/collaborations");
   const tabs = page.getByRole("tablist").getByRole("tab");
+  await expect(tabs).toHaveCount(3);
+  // The tabs stream in a fallback copy first and are swapped for the final one; measure the hydrated tabs.
+  for (const i of [0, 1, 2]) await waitForHydration(tabs.nth(i));
   const boxes = await Promise.all([0, 1, 2].map((i) => tabs.nth(i).boundingBox()));
   const [a, b, c] = boxes;
   expect(a && b && c).toBeTruthy();
