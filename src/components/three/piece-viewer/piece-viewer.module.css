@@ -233,10 +233,10 @@
 .trackThumb {
   position: absolute;
   top: 12px;
-  width: 2px;
+  width: 3px;
   height: 20px;
-  margin-left: -1px;
-  background: var(--wine);
+  margin-left: -1.5px;
+  background: var(--accent);
 }
 .trackLabels {
   display: flex;
@@ -326,7 +326,7 @@
   border: 0;
   padding: 0;
   font: inherit;
-  color: var(--wine);
+  color: var(--link);
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;

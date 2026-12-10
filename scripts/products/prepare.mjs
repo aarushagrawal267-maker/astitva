@@ -26,7 +26,13 @@
  *   3. a colour flood-fill from the frame edges (crude; only for plain backdrops).
  * The lotus tile needs none of these: once squared, its matte is the square itself.
  *
- * Usage: node scripts/products/prepare.mjs [slug …]   (DEBUG_DIR=<dir> also writes the cleaned base and matte)
+ * The originals are read from public/products/<slug>/original.jpg, or from scripts/products/originals/<slug>.jpg
+ * (or originals/<slug>/original.jpg) once they move out of public/.
+ *
+ * Usage: node scripts/products/prepare.mjs [slug …] [--only=hero,detail-1,…]
+ *   --only limits the files written: hero (also writes hero-cutout and hero-backdrop, which derive from it),
+ *   detail-1, detail-2, cutout. Without it every file is written. (DEBUG_DIR=<dir> also writes the cleaned
+ *   base and matte.)
  */
 import { createRequire } from "node:module";
 import { existsSync, readdirSync, mkdirSync } from "node:fs";
@@ -37,6 +43,22 @@ import sharp from "sharp";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const PRODUCTS = path.join(ROOT, "public/products");
 const MASKS = path.join(ROOT, "scripts/products/masks");
+const ORIGINALS = path.join(ROOT, "scripts/products/originals");
+
+/** The founder's original photograph for a slug, wherever it is kept (public/ first, then scripts/). */
+function originalFor(slug) {
+  return [
+    path.join(PRODUCTS, slug, "original.jpg"),
+    path.join(ORIGINALS, `${slug}.jpg`),
+    path.join(ORIGINALS, slug, "original.jpg"),
+  ].find((f) => existsSync(f));
+}
+
+const ONLY = (() => {
+  const arg = process.argv.find((a) => a.startsWith("--only="));
+  return arg ? new Set(arg.slice("--only=".length).split(",").filter(Boolean)) : null;
+})();
+const want = (name) => !ONLY || ONLY.has(name);
 
 const HERO = { w: 960, h: 1200 };
 const DETAIL = { w: 800, h: 1000 };
@@ -47,6 +69,7 @@ const CUTOUT_MAX_H = 1100;
  * the screen's edges cut away), in original pixels; `rotate` straightens it (degrees, clockwise);
  * `focus` is a point on the piece (cleaned-image pixels), so props such as vases are dropped; `quad` (TL, TR, BR, BL) squares a flat work by a perspective warp; `screen` marks a photograph of a
  * screen (moiré softened). `hero.pad` is the margin round the piece, as a share of its height;
+ * `hero.maxBottom` (cleaned-image pixels) keeps the hero above a dark band at the photograph's foot;
  * `details` are tighter crops as [centre x, centre y, height] shares of the piece's bounds.
  */
 const CONFIG = {
@@ -74,7 +97,8 @@ const CONFIG = {
     screen: true,
     hero: { pad: 0.1, bottomPad: 0.06 },
     details: [
-      [0.5, 0.3, 0.62],
+      // the face and the hands: the raised hands with their attributes and the hand hanging at the hip
+      [0.5, 0.285, 0.56],
       [0.5, 0.76, 0.6],
     ],
   },
@@ -99,7 +123,8 @@ const CONFIG = {
     content: { left: 0, top: 0, width: 1280, height: 1280 },
     focus: [600, 700],
     screen: false,
-    hero: { pad: 0.12, bottomPad: 0.1 },
+    // the counter's front edge falls into a black shadow at y ≈ 1090; the hero stops above it
+    hero: { pad: 0.12, bottomPad: 0.1, maxBottom: 1084 },
     details: [
       [0.5, 0.26, 0.6],
       [0.5, 0.66, 0.62],
@@ -767,11 +792,12 @@ async function inpaint(rgb, matte, W, H) {
 async function prepare(slug) {
   const cfg = CONFIG[slug];
   const dir = path.join(PRODUCTS, slug);
-  const file = path.join(dir, "original.jpg");
-  if (!cfg || !existsSync(file)) {
-    console.warn(`skip ${slug}: ${cfg ? "no original.jpg" : "no crop config"}`);
+  const file = originalFor(slug);
+  if (!cfg || !file) {
+    console.warn(`skip ${slug}: ${cfg ? "no original photograph" : "no crop config"}`);
     return;
   }
+  mkdirSync(dir, { recursive: true });
   const { buffer, square } = await cleanBase(file, cfg);
   let { matte, method } =
     cfg.matte === "square" && square
@@ -787,7 +813,10 @@ async function prepare(slug) {
   // hero: the whole piece with a margin, centred, 4:5
   const heroH = b.h * (1 + cfg.hero.pad + cfg.hero.bottomPad);
   const heroCy = b.y0 - b.h * cfg.hero.pad + heroH / 2;
-  const hero = window45(b, b.x0 + b.w / 2, heroCy, Math.max(heroH, (b.w * 1.2 * 5) / 4));
+  // `maxBottom` keeps the window above a dark band at the foot of the photograph (a counter's shadow edge)
+  const heroArea = cfg.hero.maxBottom ? { ...b, H: Math.min(b.H, cfg.hero.maxBottom) } : b;
+  const hero = window45(heroArea, b.x0 + b.w / 2, heroCy, Math.max(heroH, (b.w * 1.2 * 5) / 4));
+  if (want("hero")) {
   await sharp(buffer)
     .extract(hero)
     .resize(HERO.w, HERO.h, { kernel: "lanczos3" })
@@ -816,9 +845,11 @@ async function prepare(slug) {
   await sharp(backdrop, { raw: { width: HERO.w, height: HERO.h, channels: 3 } })
     .webp({ quality: 80, smartSubsample: true })
     .toFile(path.join(dir, "hero-backdrop.webp"));
+  }
 
   // details: tighter 4:5 crops
   for (const [i, [fx, fy, fh]] of cfg.details.entries()) {
+    if (!want(`detail-${i + 1}`)) continue;
     const win = window45(b, b.x0 + b.w * fx, b.y0 + b.h * fy, b.h * fh);
     await sharp(buffer)
       .extract(win)
@@ -832,6 +863,7 @@ async function prepare(slug) {
   const box = { left: Math.max(0, b.x0 - m), top: Math.max(0, b.y0 - m), width: 0, height: 0 };
   box.width = Math.min(b.W, b.x1 + m + 1) - box.left;
   box.height = Math.min(b.H, b.y1 + m + 1) - box.top;
+  if (want("cutout")) {
   const alpha = await sharp(matte).greyscale().extract(box).raw().toBuffer();
   const rgb = await sharp(buffer).removeAlpha().extract(box).raw().toBuffer();
   const rgba = withAlpha(rgb, alpha, box.width * box.height);
@@ -840,14 +872,15 @@ async function prepare(slug) {
     .resize(Math.round(box.width * scale), Math.round(box.height * scale), { kernel: "lanczos3" })
     .webp({ quality: 88, alphaQuality: 100, smartSubsample: true })
     .toFile(path.join(dir, "cutout.webp"));
+  }
 
   console.log(
-    `${slug}: piece ${b.w}×${b.h}px, hero ${hero.width}×${hero.height}, cut-out ${box.width}×${box.height} (${method})`,
+    `${slug}: piece ${b.w}×${b.h}px at (${b.x0}, ${b.y0}), hero ${hero.width}×${hero.height}, cut-out ${box.width}×${box.height} (${method})`,
   );
 }
 
 const wanted = process.argv.slice(2).filter((a) => !a.startsWith("-"));
 const slugs = wanted.length
   ? wanted
-  : readdirSync(PRODUCTS).filter((s) => existsSync(path.join(PRODUCTS, s, "original.jpg")));
+  : [...new Set([...readdirSync(PRODUCTS), ...Object.keys(CONFIG)])].filter((s) => originalFor(s));
 for (const slug of slugs) await prepare(slug);

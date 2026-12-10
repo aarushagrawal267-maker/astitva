@@ -4,22 +4,26 @@ import { formatMoney, ledgerRows } from "./format";
 import "./piece.css";
 
 /**
- * Where the price goes (§5B.7 the ledger): a bahi-khata ruled panel. A 12 px bar (artisan pay --wine,
- * materials --teak, packaging & insurance --stone-strong, ASTITVA overhead & margin --olive, taxes
- * --sandstone) with 2 px gaps; the bar is decoration (aria-hidden) and a real table carries the data,
+ * Where the price goes (§5B.7 the ledger): a bahi-khata ruled panel. A 12 px bar (artisan pay --gold,
+ * materials #A8743A, packaging & insurance --cream, ASTITVA overhead & margin #B9A68C, taxes
+ * --sandstone; each ≥ 3:1 on the band) with 2 px gaps; the bar is decoration (aria-hidden) and a real table carries the data,
  * each row keyed to its segment by a swatch. The page wraps it in a sandstone Section (id="ledger").
  */
 export function PriceLedger({ piece }: { piece: Piece }) {
   const { rows, total, artisanShare } = ledgerRows(piece);
   const fmt = (minor: number) => formatMoney({ amountMinor: minor, currency: "INR" });
   const pct = (minor: number) => `${Math.round((minor / total) * 100)}%`;
+  // The artisan's share of what the buyer pays (GST included), and of the price before GST.
+  const ofPaid = total > 0 ? Math.round((piece.ledger.artisan / total) * 100) : 0;
+  const share = ofPaid === 50 ? "half of what you pay" : `${ofPaid}% of what you pay`;
+  const fig = (minor: number) => <span className="pc-fig">{fmt(minor)}</span>;
   return (
     <Split
       aside={
         <>
-          <p className="pc-ledger-intro type-body-l">Every commission is priced from a cost sheet agreed with the maker before work begins. This is how {fmt(total)} divides.</p>
+          <p className="pc-ledger-intro type-body-l">Every commission is priced from a cost sheet agreed with the maker before work begins. This is how {fig(total)} divides.</p>
           <p className="pc-ledger-note type-small">
-            Agreed artisan pay for this piece is {fmt(piece.ledger.artisan)}: {artisanShare}% of the price before tax and delivery. Cost sheet version 1, demonstration figures. Delivery is shown separately at checkout.
+            Agreed artisan pay for this piece is {fig(piece.ledger.artisan)}: {share} ({artisanShare}% before GST). Cost sheet version 1, demonstration figures. Delivery is shown separately at checkout.
           </p>
         </>
       }

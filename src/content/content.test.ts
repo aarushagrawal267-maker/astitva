@@ -1,6 +1,9 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { stripBasePath } from "@/lib/asset";
 import { formatPublicCode, parseCreationSerial, parsePublicCode } from "@/lib/ids";
-import { demoCertificate, demoCertificateCodes, demoSerial, demoStatusCertificates, getCategories, getCategory, getCraft, getCrafts, getJournal, getMaker, getMakers, getPiece, getPieces, inCategory, piecePlace, placeLabel, REGION_TBC, searchAll, viewingRoomHang } from "./index";
+import { demoCertificate, demoCertificateCodes, demoSerial, demoStatusCertificates, getCategories, getCategory, getCraft, getCrafts, getJournal, getMaker, getMakers, getPiece, getPieces, inCategory, MODEL_IMPRESSION_CAPTION, piecePlace, placeLabel, REGION_TBC, searchAll, viewingRoomHang } from "./index";
 
 const allCodes = [...demoCertificateCodes, ...demoStatusCertificates.map((c) => c.code)];
 
@@ -115,7 +118,7 @@ describe("content integrity", () => {
     expect(getMakers().every((m) => getPieces({ makerSlug: m.slug }).length > 0)).toBe(true);
   });
 
-  it("the founder's four pieces are real, photo-only and priced as placeholders (§6)", () => {
+  it("the founder's four pieces are real photographs, with a labelled 3D impression, priced as placeholders (§6)", () => {
     const founder = ["saraswati-wood-carving", "terracotta-lotus-tile", "standing-bronze-figure", "dhokra-tribal-couple"];
     for (const slug of founder) {
       const p = getPiece(slug);
@@ -124,13 +127,24 @@ describe("content integrity", () => {
       expect(p.isDemo).toBe(false);
       expect(p.priceConfirmed).toBe(false);
       expect(p.price.amountMinor).toBeGreaterThan(0);
-      expect(p.model).toBeNull();
-      expect(p.images.spin).toEqual([]);
+      expect(p.modelIsImpression).toBe(true);
+      expect(p.model).toMatchObject({
+        glb: expect.stringMatching(new RegExp(`/products/${slug}/model\\.glb$`)),
+        poster: expect.stringMatching(new RegExp(`/products/${slug}/poster\\.webp$`)),
+      });
+      expect(p.model?.sizeMB).toBeGreaterThan(0);
+      expect(p.images.spin).toHaveLength(36);
+      expect(p.images.spin[0]).toMatch(new RegExp(`/products/${slug}/spin/00\\.webp$`));
+      expect(p.images.spin[35]).toMatch(new RegExp(`/products/${slug}/spin/35\\.webp$`));
+      for (const url of [p.model?.glb ?? "", p.model?.poster ?? "", ...p.images.spin])
+        expect(existsSync(path.join(process.cwd(), "public", stripBasePath(url))), url).toBe(true);
       expect(p.images.hero).toMatch(new RegExp(`/products/${slug}/hero\\.webp$`));
       expect(p.images.details).toEqual([expect.stringMatching(/detail-1\.webp$/), expect.stringMatching(/detail-2\.webp$/)]);
       expect(p.images.cutout).toMatch(/cutout\.webp$/);
       expect(getMaker(p.makerSlug)).toMatchObject({ isHouseWorkshop: true, isDemo: false });
     }
+    expect(getPieces().filter((p) => p.modelIsImpression).map((p) => p.slug).sort()).toEqual([...founder].sort());
+    expect(MODEL_IMPRESSION_CAPTION).toBe("3D impression from photograph — not a scan of the piece");
     expect(getPiece("saraswati-wood-carving")?.isSacredFigure).toBe(true);
     expect(getPiece("standing-bronze-figure")?.isSacredFigure).toBe(true);
     expect(getCraft("wood-carving")?.name).toBe("Wood carving");

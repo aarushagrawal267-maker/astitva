@@ -53,7 +53,7 @@ CONFIG = {
         base=dict(shape="rect", top_back=946, top=953, bottom=1102, mask_rows=(953, 1096), depth_ratio=0.52,
                   cap_band=(954, 962)),
         body=dict(af=0.72, ab=0.62, cap_f=0.090, cap_b=0.080, relief=0.035, relief_b=0.014, mid=0.020, fade=0.012,
-                  R=0.03, kmin=0.4, noise_m=0.0004),
+                  R=0.03, kmin=0.4, noise_m=0.0004, p=2.6),
         material="wood",
     ),
     "standing-bronze-figure": dict(
@@ -62,7 +62,7 @@ CONFIG = {
         # turned base: a disc on a domed foot
         base=dict(shape="round", top_back=957, top=976, bottom=1094, mask_rows=(976, 1080)),
         body=dict(af=0.72, ab=0.66, cap_f=0.060, cap_b=0.055, relief=0.022, relief_b=0.009, mid=0.012, fade=0.010,
-                  R=0.025, kmin=0.7, noise_m=0.0002),
+                  R=0.025, kmin=0.7, noise_m=0.0002, p=2.2),
         material="bronze",
     ),
     "dhokra-tribal-couple": dict(
@@ -72,7 +72,7 @@ CONFIG = {
         base=dict(shape="rect", top_back=952, top=977, bottom=1027,
                   profile=[(977, 437, 846), (1000, 428, 852), (1027, 420, 857)], half_depth=0.034),
         body=dict(af=0.88, ab=0.82, cap_f=0.030, cap_b=0.028, relief=0.016, relief_b=0.0065, mid=0.006, fade=0.008,
-                  R=0.02, kmin=0.7, noise_m=0.0004),
+                  R=0.02, kmin=0.7, noise_m=0.0004, p=2.3),
         material="dhokra",
     ),
     "terracotta-lotus-tile": dict(
@@ -267,17 +267,18 @@ def grid_solid(inner, step):
     return dict(X=X, Y=Y, F=F, loops=loops, normals=normals, bnd=bnd)
 
 
-def band_profile(xy, n, s0, R, zf, zb, c, t):
-    """Side band from the front rim (t=0) round the silhouette (t=0.5) to the back rim (t=1): the elliptic
-    cross-section of the inflation continued past the inset, so the wall is round, not a vertical strip.
-    All per-column arrays are (N,) or (N,2); t is (K,). Returns positions (N,K,3) in pixels."""
-    psi0 = np.arccos(np.clip(1 - s0 / R, -1, 1))[:, None]
+def band_profile(xy, n, s0, R, zf, zb, c, t, p=2.0):
+    """Side band from the front rim (t=0) round the silhouette (t=0.5) to the back rim (t=1): the
+    (super)elliptic cross-section of the inflation continued past the inset, so the wall is round, not a
+    vertical strip. All per-column arrays are (N,) or (N,2); t is (K,). Returns positions (N,K,3) in pixels."""
+    e = 2.0 / p
+    psi0 = np.arccos(np.clip(1 - s0 / R, 0, 1) ** (1 / e))[:, None]
     tt = t[None, :]
     front = tt <= 0.5
     psi = np.where(front, psi0 * (1 - 2 * tt), psi0 * (2 * tt - 1))
-    s = R[:, None] * (1 - np.cos(psi))
+    s = R[:, None] * (1 - np.cos(psi) ** e)
     out = s0[:, None] - s
-    k = np.sin(psi) / np.maximum(np.sin(psi0), 1e-6)
+    k = np.sin(psi) ** e / np.maximum(np.sin(psi0) ** e, 1e-6)
     z = c[:, None] + np.where(front, zf[:, None] - c[:, None], zb[:, None] - c[:, None]) * k
     px_ = xy[:, None, 0] + n[:, None, 0] * out
     py_ = xy[:, None, 1] + n[:, None, 1] * out
@@ -440,6 +441,11 @@ def build_figure(slug, cfg, out):
     fig[Yb:Yt + 3] = band
     from segment import clean
     fig = clean(fig, 0.02, 0)
+    # close hairline inlets and pin-holes: in the round they would read as slits through the volume
+    kc = max(3, int(round(px(0.0022))) * 2 + 1)
+    fig = cv2.morphologyEx(fig.astype(np.uint8), cv2.MORPH_CLOSE,
+                           cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (kc, kc))) > 0
+    fig = clean(fig, 0.02, int(px(0.012) ** 2))
 
     # --- depth relief within the figure (detrended, normalised, smoothed)
     m = fig
@@ -472,7 +478,9 @@ def build_figure(slug, cfg, out):
     M = cv2.dilate(dt, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * Rk + 1, 2 * Rk + 1)))
     M = masked_blur(M, m, Rk / 2)
     R = np.maximum(np.maximum(M, dt), 1.5).astype(np.float32)
-    ell = np.sqrt(np.clip(2 * R * dt - dt * dt, 0, None)) / R
+    # superelliptic section (p=2 is an ellipse; a little higher reads as carved/cast, fuller at the sides)
+    sp = bp.get("p", 2.0)
+    ell = (1 - np.clip(1 - dt / R, 0, 1) ** sp) ** (1 / sp)
     dn_s = masked_blur(dn, m, px(0.008))
     kmin = bp.get("kmin", 0.6)
     kmod = kmin + (1 - kmin) * dn_s  # parts that sit back in the photo (halo, far hands) a little thinner
@@ -491,7 +499,7 @@ def build_figure(slug, cfg, out):
     nzmax = int(np.ceil(np.max(Tf + Tb) + np.abs(c).max() + px(bp["relief"]) + 8))
     NB = material_noise((max(H, 2 * nzmax + 4), max(W, 2 * nzmax + 4)), material)
     noise = NB[:H, :W]
-    dn_bk = masked_blur(dn, m, bp.get("back_sigma", 3.0))
+    dn_bk = masked_blur(dn, m, px(bp.get("back_sigma", 0.004)))
     rel_f = px(bp["relief"]) * fade * (dn - 0.35)
     rel_b = px(bp["relief_b"]) * fade * (dn_bk - 0.35)
     zf = masked_blur(c + Tf * ell + rel_f, m, 1.0)
@@ -637,13 +645,16 @@ def build_figure(slug, cfg, out):
         zb_ = np.minimum(zb_, c_ - 0.3)
         return xy, nn, s0, R_, zf_, zb_, c_
 
+    front_edges = set()
+    for k_ in range(3):
+        front_edges.update(zip(Ff[:, k_].tolist(), Ff[:, (k_ + 1) % 3].tolist()))
     band_P, band_F, band_UV = [], [], []
     nbv = 0
     for (li, k0, mm), (ax, ay) in zip(chunks, layout):
         Lp, nrm = g["loops"][li], g["normals"][li]
         # mesh: vertex columns at loop vertices k0..k0+mm; exact rim positions so it welds to front/back
         prm = colparams(Lp, nrm, (k0 + np.arange(mm + 1)).astype(np.float64))
-        Pm = band_profile(*prm, tK)
+        Pm = band_profile(*prm, tK, sp)
         vv = Lp[(k0 + np.arange(mm + 1)) % len(Lp)]
         Pm[:, 0] = Pf[vv]
         Pm[:, -1] = Pb[vv]
@@ -657,14 +668,25 @@ def build_figure(slug, cfg, out):
         axis_pt = np.concatenate([prm[0], prm[6][:, None]], 1)  # rim xy at the mid-plane, per column
         ax3 = np.repeat(axis_pt, K + 1, 0)
         want = Pflat[Fq].mean(1) - ax3[Fq].mean(1)
-        Fq = orient(Pflat, Fq, want)
+        # winding: the band's rim edge must run opposite to the front face's edge it shares (topological,
+        # robust where the band turns tightly); fall back to the geometric test for a loop with no match
+        rim = [(int(vv[i]), int(vv[i + 1])) for i in range(mm)]
+        same = sum(e_ in front_edges for e_ in rim)
+        opp = sum((e_[1], e_[0]) in front_edges for e_ in rim)
+        if same + opp:
+            flip = same > opp
+        else:
+            fa, fb, fc = Pflat[Fq[:, 0]], Pflat[Fq[:, 1]], Pflat[Fq[:, 2]]
+            flip = ((np.cross(fb - fa, fc - fa) * want).sum(1) < 0).mean() > 0.5
+        if flip:
+            Fq = Fq[:, [0, 2, 1]]
         band_P.append(Pflat); band_F.append(Fq + nbv); band_UV.append(UV.reshape(-1, 2))
         nbv += len(Pflat)
 
         # texture: 2 texels per loop interval, Kt rows round the band
         idx_f = k0 + np.arange(2 * mm + 1) / 2.0
         xy, nn, s0, R_, zf_, zb_, c_ = colparams(Lp, nrm, idx_f)
-        Pt = band_profile(xy, nn, s0, R_, zf_, zb_, c_, tT)
+        Pt = band_profile(xy, nn, s0, R_, zf_, zb_, c_, tT, sp)
         dP = np.gradient(Pt, axis=1)
         d_out = (dP[..., :2] * nn[:, None, :]).sum(-1)
         dz = dP[..., 2]
@@ -678,9 +700,9 @@ def build_figure(slug, cfg, out):
         ef = sample(Ef, sil[:, 0], sil[:, 1])
         eb = sample(Eb, sil[:, 0], sil[:, 1])
         # soften the edge colour along the loop so single dark/bright edge pixels do not streak across
-        kk = np.ones(9) / 9
-        ef = np.stack([np.convolve(np.pad(ef[:, ch], 4, mode="edge"), kk, mode="valid") for ch in range(3)], 1)
-        eb = np.stack([np.convolve(np.pad(eb[:, ch], 4, mode="edge"), kk, mode="valid") for ch in range(3)], 1)
+        kk = np.ones(41) / 41
+        ef = np.stack([np.convolve(np.pad(ef[:, ch], 20, mode="edge"), kk, mode="valid") for ch in range(3)], 1)
+        eb = np.stack([np.convolve(np.pad(eb[:, ch], 20, mode="edge"), kk, mode="valid") for ch in range(3)], 1)
         tb = smoothstep(0.3, 0.7, tT)[None, :, None]
         Cs = ef[:, None, :] * (1 - tb) + eb[:, None, :] * tb
         # triplanar material noise (same field the back uses on its own plane)

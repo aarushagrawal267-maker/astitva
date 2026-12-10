@@ -200,16 +200,22 @@ export const LOADING = {
 
 /* ---------------------------------------------------------------- labels */
 
-export type ModelLabelKind = "representative" | "exact-scan";
+/** "impression": a model built from a single photograph of the piece (content's `modelIsImpression`). */
+export type ModelLabelKind = "representative" | "exact-scan" | "impression";
+
+/** The honesty line for a model or 360° set built from a photograph; the same words as the content layer's. */
+export const IMPRESSION_HONESTY_LABEL = "3D impression from photograph — not a scan of the piece";
 
 /** Honesty label text (§5A.5.4, §5B.7). Components never compose labels themselves. */
 export function honestyLabel(kind: ModelLabelKind, scannedOn?: string): string {
+  if (kind === "impression") return IMPRESSION_HONESTY_LABEL;
   if (kind === "exact-scan") return scannedOn ? `3D scan of this exact piece · scanned ${scannedOn}` : "3D scan of this exact piece";
   return "Representative 3D model of this design — your piece is made by hand and will differ";
 }
 
 /** The in-frame chip (§4.11): "Representative model" / "Scan of this piece". */
 export function honestyChip(kind: ModelLabelKind): string {
+  if (kind === "impression") return "Impression from photograph";
   return kind === "exact-scan" ? "Scan of this piece" : "Representative model";
 }
 

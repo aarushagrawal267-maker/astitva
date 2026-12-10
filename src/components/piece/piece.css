@@ -330,6 +330,18 @@
     }
   }
 
+  /* While the bar shows, keyboard focus and in-page links stop clear of it (WCAG 2.4.11). */
+  html:has(.pc-bar[data-on="true"]) {
+    scroll-padding-block-end: calc(76px + 1px + env(safe-area-inset-bottom) + 16px);
+  }
+
+  @media (min-width: 64rem) {
+    html:has(.pc-bar[data-on="true"]) {
+      scroll-padding-block-start: calc(var(--header-offset, 0px) + 64px + 1px + 16px);
+      scroll-padding-block-end: 0;
+    }
+  }
+
   /* ------------------------------------------------------------------ gallery */
 
   .pc-tabs {
@@ -361,13 +373,23 @@
   }
 
   .pc-tab[aria-selected="true"] {
-    border-block-end-color: var(--wine);
+    border-block-end-color: var(--accent-line);
     color: var(--text);
   }
 
   .pc-tab:focus-visible {
     outline: var(--focus-width) solid var(--focus);
     outline-offset: 2px;
+  }
+
+  @media (forced-colors: active) {
+    .pc-tab {
+      border-block-end-color: Canvas;
+    }
+
+    .pc-tab[aria-selected="true"] {
+      border-block-end-color: Highlight;
+    }
   }
 
   /*
@@ -679,7 +701,7 @@
   .pc-quote {
     margin: 0;
     padding-inline-start: 24px;
-    border-inline-start: 2px solid var(--wine);
+    border-inline-start: 2px solid var(--accent-line);
   }
 
   .pc-quote p {
@@ -701,6 +723,14 @@
     margin: 24px 0 0;
     max-inline-size: 44ch;
     color: var(--text-muted);
+  }
+
+  /* rupee figures in running text: the sans numerals of the table and the price */
+  .pc-fig {
+    font-family: var(--font-sans);
+    font-variant-numeric: lining-nums tabular-nums;
+    letter-spacing: var(--tracking-numerals);
+    white-space: nowrap;
   }
 
   .pc-ledger-bar {
@@ -734,20 +764,25 @@
     block-size: 10px;
   }
 
+  /*
+   * Five warm tones, each at least 3:1 against the raised burgundy band (gold 6.4, materials 3.8, cream 12.7,
+   * overhead 6.5, sandstone 8.6) and each unlike its neighbours in lightness, so the segments part without
+   * colour vision. Packaging is cream, not --stone-strong: that matched the materials tone's lightness (1.03:1).
+   */
   [data-part="artisan"] {
-    background-color: var(--wine);
+    background-color: var(--gold);
   }
 
   [data-part="materials"] {
-    background-color: var(--teak);
+    background-color: #A8743A;
   }
 
   [data-part="packaging"] {
-    background-color: var(--stone-strong);
+    background-color: var(--cream);
   }
 
   [data-part="overhead"] {
-    background-color: var(--olive);
+    background-color: #B9A68C;
   }
 
   [data-part="taxes"] {
@@ -788,6 +823,7 @@
 
   .pc-ledger-table .pc-num {
     text-align: end;
+    font-family: var(--font-sans);
     font-variant-numeric: lining-nums tabular-nums;
     letter-spacing: var(--tracking-numerals);
     white-space: nowrap;

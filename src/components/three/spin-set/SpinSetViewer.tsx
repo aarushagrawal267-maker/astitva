@@ -21,12 +21,14 @@ export interface SpinSetViewerProps {
   isDemo?: boolean;
   /** Caption under the frame (e.g. "Demonstration render — not an ASTITVA piece"). */
   caption?: string;
+  /** What the frames are, after their count in the caption ("36 photographs"; "views" for rendered frames). */
+  frameNoun?: string;
   /** Width / height of the frames (4:5 by default). */
   aspect?: number;
   className?: string;
 }
 
-export function SpinSetViewer({ frames, alt, eager = false, isDemo = false, caption, aspect = 0.8, className }: SpinSetViewerProps) {
+export function SpinSetViewer({ frames, alt, eager = false, isDemo = false, caption, frameNoun = "photographs", aspect = 0.8, className }: SpinSetViewerProps) {
   const count = frames.length;
   const [angle, setAngle] = useState(0);
   const [loaded, setLoaded] = useState<ReadonlySet<number>>(() => new Set([0]));
@@ -133,7 +135,7 @@ export function SpinSetViewer({ frames, alt, eager = false, isDemo = false, capt
       </div>
       <figcaption className="mt-3 grid gap-0.5 type-caption">
         <span>
-          {angleLabel(deg).split(",")[0]} · Drag, or use the arrow keys, to turn · {count} photographs
+          {angleLabel(deg).split(",")[0]} · Drag, or use the arrow keys, to turn · {count} {frameNoun}
         </span>
         {caption ? <span>{caption}</span> : null}
         {isDemo ? <span>{DEMO_RENDER_CAPTION}</span> : null}

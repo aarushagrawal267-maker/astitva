@@ -39,6 +39,11 @@ export type Piece = {
    * (set on a paper plate), the hero render for demo pieces. `cutout`: a transparent-background image for the Viewing Room.
    */
   images: { hero: string; card: string; details: string[]; spin: string[]; cutout?: string }; model: { glb: string; poster: string; sizeMB: number } | null;
+  /**
+   * The model and spin frames are an impression built from a photograph, not a scan or a render of the design: every
+   * 3D and 360° view of the piece then carries MODEL_IMPRESSION_CAPTION.
+   */
+  modelIsImpression?: boolean;
   ledger: { artisan: number; materials: number; packaging: number; overhead: number; taxes: number };
   /** A deity or sacred figure: shown and placed with respect (no playful framing, never on the floor). */
   isSacredFigure?: boolean;

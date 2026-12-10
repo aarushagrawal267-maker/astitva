@@ -22,7 +22,7 @@ export interface CommissionPanelProps {
 
 /**
  * The one primary action of the piece page and the purchase bar (§5B.7). In flow: "Commission this
- * piece" (56 px, --wine), then Save · Ask the house · Commission a variation. The bar appears while the
+ * piece" (56 px), then Save · Ask the house · Commission a variation. The bar appears while the
  * in-flow button and the footer are both out of view: on phones it sits at the bottom (price, delivery
  * week, Commission), so it is the only price and action on the first screen; on desktop it sits under
  * the header once the purchase column has scrolled away.
@@ -104,7 +104,7 @@ export function CommissionPanel({ slug, title, makerLabel, priceLabel, leadWeeks
         <div className="pc-actions">
           <button type="button" className="pc-action" aria-pressed={saved} onClick={() => toggleSaved(slug)}>
             <svg viewBox="0 0 20 20" width={16} height={16} aria-hidden="true">
-              <path d="M5 2.5h10v15l-5-3.6-5 3.6z" fill={saved ? "var(--wine)" : "none"} stroke="currentColor" strokeWidth="1.25" />
+              <path d="M5 2.5h10v15l-5-3.6-5 3.6z" fill={saved ? "var(--accent)" : "none"} stroke="currentColor" strokeWidth="1.25" />
             </svg>
             {saved ? "Saved" : "Save"}
           </button>
