@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { getCategories, getCategory, getCrafts, getJournal, getPieces, viewingRoomHang } from "@/content";
+import { getCategories, getCategory, getCrafts, getJournal, getPieces, inCategory, viewingRoomHang } from "@/content";
 import type { Piece } from "@/content/types";
 import { Button, CardGrid, PageHeader, Section, TextLink } from "@/components/system";
 import { ImageTile, ListingBody, ListingView } from "@/components/catalogue";
@@ -40,7 +40,7 @@ export default async function CollectionPage({ params }: { params: Params }) {
   const isAll = collection === ALL;
   const isGifting = collection.slug === "luxury-gifting";
   const [all, crafts, journal] = [getPieces(), getCrafts(), getJournal()];
-  const pieces: Piece[] = isAll ? all : all.filter((p) => p.category === collection.slug);
+  const pieces: Piece[] = isAll ? all : all.filter((p) => inCategory(p, collection.slug));
   const craftMap = new Map(crafts.map((c) => [c.slug, c]));
   const makerCount = new Set(pieces.map((p) => p.makerSlug)).size;
   const craftCount = new Set(pieces.map((p) => p.craftSlug)).size;

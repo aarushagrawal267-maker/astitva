@@ -3,9 +3,8 @@
  *
  *   Plate 4:5 → title (Card title) → craft · region (Small, --text-muted) → price (tabular).
  *
- * The place comes from placeLabel(): the maker's place for a piece from one of the house's own workshops
- * (never the demo craft's region), the craft's region otherwise, and nothing while it is to be confirmed
- * (the piece page says "Region to be confirmed" once). The plate shows `images.card`: for the founder's
+ * The place comes from piecePlace(): the maker's place, never the demo craft's region, and nothing while
+ * it is to be confirmed (the piece page says "Region to be confirmed" once). The plate shows `images.card`: for the founder's
  * pieces their cut-out, standing on the paper plate with a soft contact shadow (catalogue.css).
  *
  * No badges or pills on the image (the site-wide preview notice covers demonstration content), no
@@ -13,7 +12,7 @@
  * pointer the first detail image fades in on hover.
  */
 import NextLink from "next/link";
-import { getCraft, getMaker, placeLabel } from "@/content";
+import { getCraft, piecePlace } from "@/content";
 import type { Craft, Maker, Piece } from "@/content/types";
 import { Price } from "@/components/catalogue/price";
 import { SaveButton } from "@/components/catalogue/save-button";
@@ -25,7 +24,7 @@ export interface PieceCardProps {
   piece: Piece;
   /** Looked up from the content layer when not passed. */
   craft?: Craft | null | undefined;
-  /** Looked up when not passed; the card does not show the maker, only whether it is a house workshop. */
+  /** Accepted for compatibility; the card does not show the maker (its place comes from piecePlace()). */
   maker?: Maker | null | undefined;
   /** Accepted for compatibility; there is one card style. */
   variant?: "standard" | "feature";
@@ -42,10 +41,9 @@ function soldToCollector(p: Piece): boolean {
   return false;
 }
 
-export function PieceCard({ piece, craft, maker, priority = false, saveable = true, className }: PieceCardProps) {
+export function PieceCard({ piece, craft, priority = false, saveable = true, className }: PieceCardProps) {
   const c = craft ?? getCraft(piece.craftSlug);
-  const m = maker ?? getMaker(piece.makerSlug);
-  const place = m?.isHouseWorkshop ? placeLabel(m.district, m.state) : c ? placeLabel(c.region, "") : "";
+  const place = piecePlace(piece);
   const meta = [c?.name, place].filter(Boolean).join(" · ");
   const titleId = `piece-${piece.slug}-title`;
   const hero = piece.images.card || piece.images.hero || c?.image || "";

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getCategories, getCrafts, getPieces } from "@/content";
+import { getCategories, getCrafts, getPieces, inCategory } from "@/content";
 import { CardGrid, PageHeader, Section, TextLink } from "@/components/system";
 import { ImageTile } from "@/components/catalogue";
 import { CraftTile } from "@/components/atlas";
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 export default function CollectionsIndex() {
   const [categories, crafts, pieces] = [getCategories(), getCrafts(), getPieces()];
   const isPhotograph = (slug: string) => pieces.find((p) => p.slug === slug)?.isDemo === false;
-  const count = (slug: string) => pieces.filter((p) => p.category === slug).length;
+  const count = (slug: string) => pieces.filter((p) => inCategory(p, slug)).length;
   const craftsWithPieces = crafts.filter((c) => pieces.some((p) => p.craftSlug === c.slug));
 
   return (

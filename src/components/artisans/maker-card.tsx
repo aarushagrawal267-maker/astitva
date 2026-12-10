@@ -19,13 +19,14 @@ export interface MakerCardData {
 
 /**
  * One maker in a grid (§3.7), built like the PieceCard: Plate 4:5 → name (Card title) → place (Small)
- * → "Verified · n pieces" (Small). The plate is the portrait, or else a whole piece from the bench.
+ * → "Verified · n pieces" (Small; "Demonstration" for a demonstration record). The plate is the portrait, or else a whole piece from the bench.
  * One stretched link; no badges or pills.
  */
 export function MakerCard({ maker, priority = false }: { maker: MakerCardData; priority?: boolean }) {
   const titleId = `maker-${maker.slug}-title`;
   const { name, namesCraft } = makerName(maker, maker.craftName);
   const place = makerPlace(maker.district, maker.state);
+  const meta = [namesCraft ? "" : maker.craftName, place].filter(Boolean).join(" · ");
   const pieces = benchPieces(maker.slug);
   const lead = pieces[0];
   return (
@@ -48,9 +49,9 @@ export function MakerCard({ maker, priority = false }: { maker: MakerCardData; p
             {name}
           </NextLink>
         </h3>
-        <p className="sys-card__meta">{namesCraft || !maker.craftName ? place : `${maker.craftName} · ${place}`}</p>
+        {meta ? <p className="sys-card__meta">{meta}</p> : null}
         <p className="sys-card__meta">
-          {maker.isHouseWorkshop ? "The house's own workshop" : "Verified"}{pieces.length ? ` · ${pieces.length === 1 ? "1 piece" : `${pieces.length} pieces`}` : ""}
+          {maker.isHouseWorkshop ? "The house's own workshop" : maker.isDemo ? "Demonstration" : "Verified"}{pieces.length ? ` · ${pieces.length === 1 ? "1 piece" : `${pieces.length} pieces`}` : ""}
         </p>
       </div>
     </article>

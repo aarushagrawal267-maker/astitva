@@ -34,10 +34,10 @@ export function MakerPlate({ image, work, fallbackSrc, label, craftName, distric
   if (src) {
     const kind = image ? "photo" : work?.src ? "work" : "craft";
     const alt = image
-      ? `${label}, ${craftName}, ${place}`
+      ? [label, craftName, place].filter(Boolean).join(", ")
       : kind === "work" && work
-        ? `${work.title}, ${craftName} from ${place}`
-        : `${craftName}, the craft of ${place}`;
+        ? place ? `${work.title}, ${craftName} from ${place}` : `${work.title}, ${craftName}`
+        : place ? `${craftName}, the craft of ${place}` : craftName;
     return (
       <div className={className} data-testid="maker-plate" data-portrait={kind}>
         <Plate src={src} fallbackSrc={fallbackSrc} alt={alt} aspect="4:5" demo={caption && isDemo} priority={priority} />

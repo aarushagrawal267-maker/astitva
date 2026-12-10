@@ -10,6 +10,7 @@ http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split("?")[0]);
   if (!p.startsWith("/astitva")) { res.writeHead(404); return res.end(); }
   p = p.slice("/astitva".length) || "/";
+  if (p.startsWith("/__exp/")) { const b = readFileSync("/tmp/claude-0/-home-user-astitva/0b0a9122-2acd-5cd6-b743-ba52a603cce4/scratchpad/" + p.slice(7)); res.writeHead(200, { "content-type": "image/webp", "content-length": b.length }); return res.end(b); }
   let f = join(ROOT, p);
   if (existsSync(f) && statSync(f).isDirectory()) f = join(f, "index.html");
   if (!existsSync(f)) { res.writeHead(404); return res.end(); }

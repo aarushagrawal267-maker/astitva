@@ -5,15 +5,15 @@
  * carries a per-item pill. No figure is typed into copy: the room size is computed from the model
  * manifests.
  *
- * Art direction (CHANGES_DEC10 §6, §10): the hero is the founder's Dhokra tribal couple. The collection
+ * Art direction (CHANGES_DEC10 §6, §10): the hero is the founder's Dhokra couple. The collection
  * tiles are the same tiles, images and summaries as /collections (one source: src/content categories).
  * The room band shows a founder piece: its 3D-impression poster once the content layer carries one
  * (labelled as an impression, not a scan), otherwise its photograph. A founder photograph is never
  * captioned as a demonstration render. Each choice falls back to the data, so the page still fills if a
  * record goes away.
  */
-import { getCategories, getCrafts, getJournal, getPieces } from "@/content";
-import type { CategorySlug, Craft, JournalPost, Piece } from "@/content/types";
+import { getCategories, getCrafts, getJournal, getPieces, piecePlace } from "@/content";
+import type { Category, CategorySlug, Craft, JournalPost, Piece } from "@/content/types";
 import { asset } from "@/lib/asset";
 
 export interface HomeTile {
@@ -76,10 +76,10 @@ export const MAKING_STEPS = [
 /** The founder's piece in the hero; its photographs are at /products/<slug>/ (CHANGES_DEC10 §6). */
 const HERO = {
   slug: "dhokra-tribal-couple",
-  title: "Dhokra tribal couple",
+  title: "Dhokra couple",
   image: "/products/dhokra-tribal-couple/hero.webp",
-  alt: "Dhokra tribal couple: a pair of lost-wax brass figures standing together on one base.",
-  caption: "Dhokra tribal couple · from the house's Dhokra workshop",
+  alt: "Dhokra couple: a pair of lost-wax brass figures standing together on one base.",
+  workshop: "from the house's Dhokra workshop",
 };
 /** The founder's four real pieces (CHANGES_DEC10 §6), shown first in the featured grid. */
 export const FOUNDER_PIECES = ["dhokra-tribal-couple", "saraswati-wood-carving", "terracotta-lotus-tile", "standing-bronze-figure"] as const;
@@ -127,7 +127,7 @@ export function loadHome(): HomeModel {
 
   const documented = (p: Piece | undefined): p is Piece => !!p && craftMap.has(p.craftSlug) && p.images.hero.length > 0;
 
-  // Hero: the founder's Dhokra tribal couple. The photograph path is fixed (the media agent writes it);
+  // Hero: the founder's Dhokra couple. The photograph path is fixed (the media agent writes it);
   // the title and story come from the record once it is in the content layer.
   const heroRecord = pieceMap.get(HERO.slug);
   const hero: HomeHero = {
@@ -135,7 +135,8 @@ export function loadHome(): HomeModel {
     title: heroRecord?.title ?? HERO.title,
     image: asset(HERO.image),
     alt: heroRecord ? `${heroRecord.title}. ${heroRecord.story}` : HERO.alt,
-    caption: HERO.caption,
+    // The workshop, and where it is only once the maker's record says so (never the craft's demo region).
+    caption: [heroRecord?.title ?? HERO.title, [HERO.workshop, heroRecord ? piecePlace(heroRecord) : ""].filter(Boolean).join(", ")].join(" · "),
   };
 
   // Featured, first part: the founder's four pieces (they are only in the grid, never on another plate).
@@ -150,7 +151,7 @@ export function loadHome(): HomeModel {
 
   // Collections: one source with /collections: the category records' titles, summaries and images
   // (the founder's photographs). Home's order; a category missing from the content layer is skipped.
-  const categoryMap = new Map(getCategories().map((c) => [c.slug, c] as const));
+  const categoryMap = new Map<string, Category>(getCategories().map((c) => [c.slug, c]));
   const collections: HomeCollectionTile[] = HOME_COLLECTIONS.flatMap((h) => {
     const c = categoryMap.get(h.slug);
     if (!c) return [];

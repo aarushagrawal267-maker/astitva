@@ -8,7 +8,7 @@
  * - Picture: the portrait when published; otherwise a whole piece from the maker's bench (never a crop
  *   of a painting or textile); failing that, the craft's render.
  */
-import { getPieces } from "@/content";
+import { getPieces, REGION_TBC } from "@/content";
 import type { Piece } from "@/content/types";
 
 const INTERNAL_LABEL = /^Demonstration maker\b/i;
@@ -28,13 +28,28 @@ export function makerName(maker: { label: string; isHouseWorkshop?: boolean | un
     return { name: maker.label, inSentence: maker.label.replace(/^The\b/, "the"), namesCraft: true };
   }
   if (craftName && INTERNAL_LABEL.test(maker.label)) {
-    return { name: `The ${craftName} workshop`, inSentence: `the ${craftName} workshop`, namesCraft: true };
+    const craft = craftInSentence(craftName);
+    return { name: `The ${craft} workshop`, inSentence: `the ${craft} workshop`, namesCraft: true };
   }
   return { name: maker.label, inSentence: maker.label, namesCraft: false };
 }
 
-/** "Bastar, Chhattisgarh"; a district that already names its state is not repeated. */
+/**
+ * One case rule for craft names inside a maker's name, matching the house workshops ("The house's wood
+ * carving workshop"): a craft named after a place or a people keeps its capital ("The Dhokra workshop",
+ * "The Bankura terracotta workshop"); a common noun goes lower case ("The blue pottery workshop").
+ */
+const COMMON_CRAFT_WORD = /^(Blue|Wood|Bronze|Terracotta|Stone|Hand|Block)\b/;
+export function craftInSentence(craftName: string): string {
+  return COMMON_CRAFT_WORD.test(craftName) ? craftName.charAt(0).toLowerCase() + craftName.slice(1) : craftName;
+}
+
+/**
+ * "Bastar, Chhattisgarh"; a district that already names its state is not repeated. A region still to be
+ * confirmed gives "", so nothing stands in for an unknown place (the maker's record says it once).
+ */
 export function makerPlace(district: string, state: string): string {
+  if (district.trim() === REGION_TBC) return "";
   if (!state || district.includes(state)) return district;
   if (!district) return state;
   return `${district}, ${state}`;

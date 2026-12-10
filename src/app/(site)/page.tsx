@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 };
 
 /**
- * Home (RESTRUCTURE_PLAN §4, CHANGES_DEC10): hero (the founder's Dhokra tribal couple) → the house →
+ * Home (RESTRUCTURE_PLAN §4, CHANGES_DEC10): hero (the founder's Dhokra couple) → the house →
  * shop by collection → pieces in the house now → 3D Viewing Room → crafts → how a commission works → verify →
  * collaborations → journal → contact. Built only from the page system and tokens. No 3D or Motion here
  * (eslint astitva/no-heavy-bundles-home-shop); the one client island is the verify field.

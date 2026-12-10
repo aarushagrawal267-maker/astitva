@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 /**
- * Home (RESTRUCTURE_PLAN §4, CHANGES_DEC10): hero (the founder's Dhokra tribal couple, the H1, two
+ * Home (RESTRUCTURE_PLAN §4, CHANGES_DEC10): hero (the founder's Dhokra couple, the H1, two
  * buttons) → the house → shop by collection → pieces in the house now → 3D Viewing Room band → crafts →
  * how a commission works → verify → collaborations → journal → contact band. No Kansa Lota anywhere.
  * No founder photograph is captioned as a demonstration render.
@@ -60,7 +60,7 @@ test.describe("Home", () => {
     await expect(page).toHaveURL(/\/collections$/);
   });
 
-  test("the hero shows the founder's Dhokra tribal couple, without a demonstration line", async ({ page }) => {
+  test("the hero shows the founder's Dhokra couple, without a demonstration line", async ({ page }) => {
     await page.goto("/");
     const plate = page.getByRole("region", { name: "Identity, made by hand." }).locator('[data-piece="dhokra-tribal-couple"]');
     await expect(plate.locator("img")).toHaveAttribute("src", /\/products\/dhokra-tribal-couple\/hero\.webp$/);
