@@ -164,15 +164,19 @@
 
 /*
  * Forced colours (Windows High Contrast): a transparent border is painted in the text colour there, so
- * every tab would look selected. Unselected rules take the page colour; the selected one Highlight.
+ * every tab would look selected. On wider screens each unselected tab's rule shrinks to 1px of
+ * CanvasText, sitting exactly over the list's own divider so that line stays unbroken; the selected
+ * tab takes a thicker Highlight rule. Padding trades against border width so the tabs keep their height.
  */
-@media (forced-colors: active) {
+@media (forced-colors: active) and (min-width: 40rem) {
   .collab-tabs__tab {
-    border-block-end-color: Canvas;
+    padding-block-end: 9px;
+    border-block-end: 1px solid CanvasText;
   }
 
   .collab-tabs__tab[aria-selected="true"] {
-    border-block-end-color: Highlight;
+    padding-block-end: 7px;
+    border-block-end: 3px solid Highlight;
   }
 }
 

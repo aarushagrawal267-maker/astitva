@@ -5,7 +5,7 @@ import { expect, test, type Page } from "@playwright/test";
  * "View as list"; the room itself; the list view (the Room Sheet), complete without JavaScript.
  */
 
-const PREVIEW_NOTICE = "Preview site · all pieces, makers and prices are demonstrations";
+const PREVIEW_NOTICE = "Preview site · pieces marked Demonstration are illustrations; prices are provisional";
 
 test.beforeEach(async ({ context, baseURL }) => {
   await context.addCookies([
@@ -41,7 +41,7 @@ test("threshold and Room Sheet are server-rendered", async ({ page }) => {
   expect(await entries.count()).toBeGreaterThanOrEqual(4);
   await expect(sheet.getByRole("link", { name: "View the piece" })).toHaveCount(await entries.count());
   // The one site-wide preview line; no per-page ribbon and no DEMO pills.
-  await expect(page.getByRole("note").filter({ hasText: PREVIEW_NOTICE })).toHaveCount(1);
+  await expect(page.getByRole("complementary", { name: "Preview notice" }).filter({ hasText: PREVIEW_NOTICE })).toHaveCount(1);
   await expect(page.locator("[data-demo-ribbon]")).toHaveCount(0);
   await expect(page.locator("[data-demo-badge]")).toHaveCount(0);
 });

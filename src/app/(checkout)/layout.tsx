@@ -16,12 +16,13 @@ export default function CheckoutLayout({ children }: Readonly<{ children: ReactN
   return (
     <div className="flex min-h-svh flex-col">
       <SkipLink />
+      {/* Straight after the skip link, as in the site chrome, so Accept and Reject come before the form. */}
+      <ConsentPanel />
       <ShopHeader />
       <main id="main" tabIndex={-1} className="flex-1">
         {children}
       </main>
       <ShopFooter />
-      <ConsentPanel />
       <Suspense fallback={null}>
         <RouteEffects />
       </Suspense>

@@ -150,7 +150,8 @@ export function CollaborationForm({ tab }: { tab: CollaborationTab }) {
     );
   }
 
-  const errorList = Object.entries(errors);
+  // Summary links follow the order of the fields, not the order in which errors were added.
+  const errorList = tab.fields.filter((f) => errors[f.name]).map((f) => [f.name, errors[f.name]] as const);
   return (
     <form
       {...fallbackFormProps}

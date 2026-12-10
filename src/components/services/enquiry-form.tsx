@@ -174,7 +174,8 @@ export function EnquiryForm({ kind, fields, submitLabel, responseTime }: { kind:
     );
   }
 
-  const errorList = Object.entries(errors);
+  // Summary links follow the order of the fields, not the order in which errors were added.
+  const errorList = [...fields.map((f) => f.name), "consent"].filter((k) => errors[k]).map((k) => [k, errors[k]] as const);
   return (
     <form
       {...fallbackFormProps}

@@ -14,7 +14,8 @@
  * focus is never hidden behind it (WCAG 2.4.11). Escape, with focus inside, steps back: from the
  * categories to the short notice, then hides the notice for this page view without recording a choice
  * (nothing non-essential loads; it returns on the next visit, and "Cookie settings" reopens it). Focus
- * then goes back to where it was before it entered the panel.
+ * then goes back to where it was before it entered the panel; after Accept, Reject or Save it does the
+ * same, falling back to <main>.
  */
 import NextLink from "next/link";
 import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
@@ -144,8 +145,14 @@ export function ConsentPanel({ onRecord }: { onRecord?: (choice: ConsentChoice) 
     } catch {}
     window.dispatchEvent(new CustomEvent(SHELL_EVENTS.consent, { detail: choice }));
     void onRecord?.(choice);
+    // The button that had focus unmounts with the panel: hand focus back to where it came from (e.g. the
+    // footer "Cookie settings" button), or to <main>, rather than letting it fall to <body> (WCAG 2.4.3).
+    const back = cameFrom.current;
+    cameFrom.current = null;
     setVisible(false);
     setChoosing(false);
+    if (back?.isConnected && !panelRef.current?.contains(back)) back.focus({ preventScroll: true });
+    else document.getElementById("main")?.focus({ preventScroll: true });
   };
 
   if (!visible) return null;

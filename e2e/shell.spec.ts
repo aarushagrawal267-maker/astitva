@@ -7,7 +7,7 @@ test.beforeEach(async ({ context, baseURL }) => {
   await context.addCookies([{ name: "astitva_consent", value: "v1.a0", url: baseURL ?? "http://localhost:3100" }]);
 });
 
-const PREVIEW_NOTICE = "Preview site · all pieces, makers and prices are demonstrations";
+const PREVIEW_NOTICE = "Preview site · pieces marked Demonstration are illustrations; prices are provisional";
 
 test("home renders with one H1, landmarks and the single preview line", async ({ page }) => {
   await page.goto("/");
@@ -18,7 +18,7 @@ test("home renders with one H1, landmarks and the single preview line", async ({
   await expect(page.getByRole("contentinfo")).toBeVisible();
   await expect(page.getByRole("link", { name: "Astitva, home" }).first()).toHaveAttribute("href", /\/$/);
   // One site-wide notice under the header; no per-item DEMO pills (§2).
-  await expect(page.getByRole("note").filter({ hasText: PREVIEW_NOTICE })).toHaveCount(1);
+  await expect(page.getByRole("complementary", { name: "Preview notice" }).filter({ hasText: PREVIEW_NOTICE })).toHaveCount(1);
   await expect(page.getByText("Preview environment")).toHaveCount(0);
   await expect(page.locator("[data-demo-badge]")).toHaveCount(0);
 });
@@ -26,7 +26,7 @@ test("home renders with one H1, landmarks and the single preview line", async ({
 test("the preview line sits under the header on every kind of page", async ({ page }) => {
   for (const route of ["/collections", "/crafts", "/artisans", "/about", "/contact", "/journal", "/verify"]) {
     await page.goto(route);
-    await expect(page.getByRole("note").filter({ hasText: PREVIEW_NOTICE }), route).toBeVisible();
+    await expect(page.getByRole("complementary", { name: "Preview notice" }).filter({ hasText: PREVIEW_NOTICE }), route).toBeVisible();
     await expect(page.getByRole("heading", { level: 1 }), route).toHaveCount(1);
   }
 });

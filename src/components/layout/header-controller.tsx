@@ -8,7 +8,8 @@
  * - Lintel: past the hero sentinel ([data-hero-sentinel] at the bottom of the hero media), or past 120 px.
  * - Hidden: 120 px or more of continuous down-scroll while in the lintel; returns on scroll up.
  * - Direction changes under 12 px are ignored. State changes are suppressed for 400 ms after a route
- *   change, a hash jump or history restoration.
+ *   change, a hash jump, history restoration or focus moving to an element outside the header (so the
+ *   scroll that focus causes never brings the header back over the focused control).
  * - Never hidden under Calm, while a menu, sheet or dialog is open, while focus is inside the header, or
  *   when the page sets html[data-header-lock] (Atlas, sticky commission bar).
  */
@@ -132,10 +133,17 @@ export function HeaderController() {
       schedule();
     };
 
-    // Focus entering a hidden header brings it back as the lintel.
+    // Focus entering a hidden header brings it back as the lintel. Focus anywhere else freezes the state
+    // briefly: the browser has just scrolled the focused control into view against the current header
+    // offset, so that scroll (which can be upward, e.g. with the consent panel's scroll-padding) must not
+    // reveal the header on top of it (WCAG 2.4.11).
     const onFocusIn = (event: FocusEvent) => {
       const header = headerElement();
-      if (state === "hidden" && header && event.target instanceof Node && header.contains(event.target)) write("lintel");
+      if (header && event.target instanceof Node && header.contains(event.target)) {
+        if (state === "hidden") write("lintel");
+        return;
+      }
+      suppress();
     };
 
     observeHero();
