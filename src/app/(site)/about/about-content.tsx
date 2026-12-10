@@ -5,12 +5,20 @@
  */
 import { AboutNav, PullQuote } from "@/components/editorial";
 import { CardGrid, PageHeader, Plate, Section, SectionHeading, Split, TextCard, TextLink } from "@/components/system";
+import { asset } from "@/lib/asset";
 import { homeCopy } from "@/messages/en/shell";
+
+/** The About standfirst; also the page description of /about and /house. */
+export const ABOUT_STANDFIRST =
+  "ASTITVA keeps the record of Indian handcraft: every piece is made by hand, numbered, and traceable to the workshop that made it.";
+
+/** The belief the house is built on (About and the Maker Charter). */
+export const BELIEF = "If the maker is not known, recorded and fairly paid, it is not an ASTITVA piece.";
 
 const principles = [
   {
-    title: "Identity, made by hand",
-    body: "Every piece names the maker who made it and links to their profile. A piece without a named maker is not published.",
+    title: "The maker is named",
+    body: "Every piece names the workshop that made it, and the maker once they have agreed to be named. Nothing is published without a record of where it was made.",
   },
   {
     title: "Slow by design",
@@ -18,15 +26,15 @@ const principles = [
   },
   {
     title: "The maker before the product",
-    body: "Crafts and makers stand beside the collection in the navigation. A maker’s profile is a portrait, not a footnote.",
+    body: "Makers have their own place in the main menu, and every craft has a page on how it is made. A maker’s profile is a portrait, not a footnote.",
   },
   {
-    title: "Authenticity through traceability",
+    title: "Proof anyone can check",
     body: "Every certificate can be checked by anyone with its code, and the method behind it is published in full.",
   },
   {
     title: "Fair pay, recorded",
-    body: "Each piece shows how its price is built and the share recorded for its maker. The Maker Charter sets out what the house commits to.",
+    body: "Each piece shows how its price is built and the share set aside for its maker. The Maker Charter sets out what the house commits to.",
   },
   {
     title: "Craftsmanship, not artificial scarcity",
@@ -35,10 +43,10 @@ const principles = [
 ];
 
 const promise = [
-  { label: "01", title: "Signed", body: "Each piece carries the name of the master who made it." },
+  { label: "01", title: "Signed", body: "Each piece carries the name of the workshop that made it, and of its maker once they agree." },
   { label: "02", title: "Numbered", body: "Each piece is entered in the house registry under its own serial." },
   { label: "03", title: "Traceable", body: "Its certificate of provenance can be checked at any time, by anyone." },
-  { label: "04", title: "Fairly paid", body: "The price shows what went to the maker, from the house’s own records." },
+  { label: "04", title: "Fairly paid", body: "The price shows the share set aside for the maker." },
 ];
 
 const notList = [
@@ -60,13 +68,13 @@ export function AboutContent() {
     <>
       <PageHeader
         label="About Us"
-        title="Identity, made by hand."
-        standfirst="ASTITVA is a house of provenance. Every piece is made to order by a named Indian master and carries that maker’s identity for life."
+        title="Every craft has its own identity."
+        standfirst={ABOUT_STANDFIRST}
         plate={{
-          src: "/demo/images/dhokra-horse/hero.webp",
-          alt: "A horse cast in brass by the lost-wax method",
-          caption: "Dhokra horse, Bastar",
-          demo: true,
+          src: asset("/products/standing-bronze-figure/hero.webp"),
+          alt: "A standing figure cast in bronze, on a round lotus base",
+          caption: "Standing figure in bronze, lost-wax casting · photographed by the house",
+          demo: false,
         }}
       />
       <AboutNav current="/about" />
@@ -75,7 +83,7 @@ export function AboutContent() {
         <Split
           aside={
             <div>
-              <p className="type-label m-0">Our tagline</p>
+              <p className="type-label m-0">Our name</p>
               <p lang="hi" className="mt-6 mb-0 font-devanagari text-[clamp(2rem,1.4rem+2.4vw,3.25rem)] leading-[1.35] text-text">
                 {homeCopy.tagline}
               </p>
@@ -90,12 +98,12 @@ export function AboutContent() {
             The idea
           </h2>
           <p className="mt-6 mb-0 type-body-l text-text">
-            Own a piece made for you by a master you can name, with proof of where it came from and where your money went.
+            Own a piece made by hand in India, with a record of the workshop that made it and of the share set aside for its maker.
           </p>
           <p className="mt-6 mb-0 type-body text-text-muted">
-            The house keeps the permanent record of who made what, and where. It is where a piece is commissioned and its making
-            followed, and where visitors are received: in the journal, in the crafts, and in the 3D Viewing Room, where pieces can be
-            seen from every side before they are commissioned.
+            The house keeps the permanent record of what was made, where and by whom. It is where a piece is chosen or commissioned
+            and its making followed, and where visitors are received: in the journal and in the 3D Viewing Room, where pieces can be
+            seen from every side.
           </p>
           <div className="mt-8">
             <TextLink href="/viewing-room">Enter the 3D Viewing Room</TextLink>
@@ -107,7 +115,7 @@ export function AboutContent() {
         tone="sandstone"
         heading={{
           label: "Philosophy",
-          title: "Slow by design.",
+          title: "What we hold to.",
           intro: "A principle only counts if it changes what you see. Each of ours changes something on this site.",
         }}
       >
@@ -142,17 +150,17 @@ export function AboutContent() {
           aside={
             <div className="max-w-[24rem]">
               <Plate
-                src="/products/saraswati-wood-carving/hero.webp"
-                alt="Saraswati, carved in wood: the goddess seated on a lotus, holding a veena"
+                src={asset("/products/dhokra-tribal-couple/detail-1.webp")}
+                alt="Detail of a Dhokra brass casting, its surface built from fine threads of wax"
                 aspect="4:5"
-                caption="Saraswati, carved in wood · the house's wood-carving workshop"
+                caption="Dhokra couple, lost-wax brass · detail"
               />
             </div>
           }
         >
           <div className="flex h-full flex-col justify-center">
             <p className="type-label m-0 mb-8 text-text-muted">The belief the house is built on</p>
-            <PullQuote>If the maker is not named and fairly paid, it is not an ASTITVA piece.</PullQuote>
+            <PullQuote>{BELIEF}</PullQuote>
             <div className="mt-10">
               <TextLink href="/house/charter">Read the Maker Charter</TextLink>
             </div>

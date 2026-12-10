@@ -3,6 +3,7 @@
  * General guidance only: the care notes on a piece's own page, and on the card sent with it, take
  * precedence.
  */
+import { placeLabel } from "@/content";
 import type { Craft } from "@/content/types";
 
 export interface MaterialCare {
@@ -74,7 +75,16 @@ export function materialCareFor(craft: Pick<Craft, "family">): MaterialCare {
   return MATERIAL_CARE.find((m) => m.key === key) ?? CLAY;
 }
 
-/** "Bastar, Chhattisgarh"; a region that already names its state is not repeated. */
+/**
+ * "Bastar, Chhattisgarh" (placeLabel from the content layer): "" while the region is to be confirmed, so
+ * callers leave the place out rather than print a placeholder. A region that names its state is not repeated.
+ */
 export function craftPlace(craft: Pick<Craft, "region" | "state">): string {
-  return craft.region.includes(craft.state) ? craft.region : `${craft.region}, ${craft.state}`;
+  return placeLabel(craft.region, craft.state && craft.region.includes(craft.state) ? "" : craft.state);
+}
+
+/** "Dhokra, Bastar" for alt text and captions; the craft's name alone while its region is to be confirmed. */
+export function craftWithPlace(craft: Pick<Craft, "name" | "region">): string {
+  const place = placeLabel(craft.region, "");
+  return place ? `${craft.name}, ${place}` : craft.name;
 }

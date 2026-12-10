@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import NextLink from "next/link";
 import { notFound } from "next/navigation";
-import { getCraft, getCrafts, getJournal, getMakers, getPieces } from "@/content";
+import { REGION_TBC, getCraft, getCrafts, getJournal, getMakers, getPieces } from "@/content";
 import type { Craft, Maker, Piece } from "@/content/types";
 import { CardGrid, PageHeader, PieceCard, Plate, Section, SectionHeading, Split, TextCard, TextLink } from "@/components/system";
 import { ImageTile } from "@/components/catalogue/image-tile";
-import { CraftTile, NotifyForm, NumberedList, craftPlace, materialCareFor, type NumberedItem } from "@/components/atlas";
+import { CraftTile, NotifyForm, NumberedList, craftPlace, craftWithPlace, materialCareFor, type NumberedItem } from "@/components/atlas";
 import { MakerCard, MakerPlate, makerName, makerPlace } from "@/components/artisans";
 
 type Params = Promise<{ slug: string }>;
@@ -54,7 +54,7 @@ export default async function CraftPage({ params }: { params: Params }) {
   const time = weeks.length ? `${Math.min(...weeks.map((w) => w[0]))} to ${Math.max(...weeks.map((w) => w[1]))} weeks, made to order` : undefined;
 
   const facts = ([
-    ["Region", place],
+    ["Region", place || REGION_TBC],
     ["Family", craft.family],
     ["Materials", craft.materials.join(", ")],
     ["Time for one piece", time],
@@ -77,10 +77,10 @@ export default async function CraftPage({ params }: { params: Params }) {
           { label: "Collections", href: "/collections" },
           { label: "Browse by craft", href: "/collections#crafts" },
         ]}
-        label={place}
+        {...(place ? { label: place } : {})}
         title={craft.name}
         standfirst={craft.summary}
-        plate={{ src: craft.image, alt: `${craft.name}, ${craft.region}`, caption: `${craft.name}, ${craft.region}`, demo: craft.isDemo }}
+        plate={{ src: craft.image, alt: craftWithPlace(craft), caption: craftWithPlace(craft), demo: craft.isDemo }}
         actions={
           coming ? null : (
             <>
@@ -95,9 +95,9 @@ export default async function CraftPage({ params }: { params: Params }) {
         {/* The header plate is desktop-only; on a phone the craft is seen here, before the facts. */}
         <Plate
           src={craft.image}
-          alt={`${craft.name}, ${craft.region}`}
+          alt={craftWithPlace(craft)}
           aspect="4:5"
-          caption={`${craft.name}, ${craft.region}`}
+          caption={craftWithPlace(craft)}
           demo={craft.isDemo}
           className="mb-12 max-w-[26rem] lg:hidden"
         />
@@ -107,7 +107,7 @@ export default async function CraftPage({ params }: { params: Params }) {
               id="glance"
               label="The craft"
               title="At a glance"
-              intro={`${craft.name} belongs to ${place}. These are the facts we hold for it; GI status is stated only as far as it can be checked.`}
+              intro={`${place ? `${craft.name} belongs to ${place}. These are the facts we hold for it` : `These are the facts we hold for ${craft.name}`}; GI status is stated only as far as it can be checked.`}
             />
           }
         >

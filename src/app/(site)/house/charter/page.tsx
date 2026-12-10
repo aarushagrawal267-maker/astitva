@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ABOUT_CRUMB, AboutNav, LegalDraftBanner, NextChapter, PullQuote } from "@/components/editorial";
 import { RuledSteps } from "@/components/services";
-import { PageHeader, Section, SectionHeading, Split } from "@/components/system";
+import { Button, PageHeader, Section, SectionHeading, Split } from "@/components/system";
+import { BELIEF } from "../../about/about-content";
 
 export const metadata: Metadata = { title: "Maker Charter", description: "The public commitments the house makes to every maker, and how each one is evidenced." };
 
@@ -9,7 +11,7 @@ const VERSION = "0.1-draft";
 const UPDATED = "2026-12-04";
 
 const COMMITMENTS = [
-  { title: "Named credit", promise: "Every piece carries its maker's name, or a label the maker chose, on its page and certificate.", evidence: "The certificate record names the maker; withdrawals of consent are honoured and logged." },
+  { title: "Named credit", promise: "Every piece names the workshop that made it on its page and certificate, and its maker by name, or by a label they chose, once they agree.", evidence: "The certificate record names the maker; withdrawals of consent are honoured and logged." },
   { title: "Written agreements", promise: "Every maker works with us under a signed agreement in a language they read.", evidence: "Agreement versions and signature dates are kept on the maker's record." },
   { title: "Materials advance", promise: "Materials are paid for before making begins, so a maker never funds our orders.", evidence: "Each advance is recorded against the commission." },
   { title: "Payment timelines", promise: "Makers are paid on commission, not on sale, within the timeline set in their agreement.", evidence: "Payout dates are recorded and the impact figures are computed from them." },
@@ -59,7 +61,21 @@ export default function MakerCharterPage() {
         </Split>
       </Section>
       <Section tone="lamp" aria-label="The belief the Charter rests on">
-        <PullQuote cite="The belief the house is built on">If the maker is not named and fairly paid, it is not an ASTITVA piece.</PullQuote>
+        <PullQuote cite="The belief the house is built on">{BELIEF}</PullQuote>
+      </Section>
+      <Section
+        aria-labelledby="charter-join"
+        heading={{
+          id: "charter-join",
+          title: "Work with the house",
+          intro: "If you practise a craft, alone or as a group, tell us about your work. We reply within 5 working days.",
+        }}
+      >
+        <Button asChild>
+          <Link href="/collaborations?as=artisan" prefetch={false}>
+            Register to collaborate
+          </Link>
+        </Button>
       </Section>
       <NextChapter current="/house/charter" />
     </>

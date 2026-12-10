@@ -5,7 +5,7 @@
  */
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { getCrafts, getJournal, getMakers, getPieces } from "@/content";
+import { REGION_TBC, getCrafts, getJournal, getMakers, getPieces } from "@/content";
 import type { Craft } from "@/content/types";
 import { CardGrid, SectionHeading, TextLink } from "@/components/system";
 import { Button } from "@/components/ui/button";
@@ -52,7 +52,7 @@ export function SearchForm({ q, tab }: { q: string; tab: Tab }) {
       </label>
       <datalist id="search-suggestions">
         {crafts.map((c) => <option key={c.slug} value={c.name} />)}
-        {[...new Set(crafts.map((c) => c.region))].map((r) => <option key={r} value={r} />)}
+        {[...new Set(crafts.map((c) => c.region))].filter((r) => r !== REGION_TBC).map((r) => <option key={r} value={r} />)}
       </datalist>
       {tab !== "pieces" ? <input type="hidden" name="type" value={tab} /> : null}
       <Button type="submit">Search</Button>
@@ -67,10 +67,13 @@ export function SearchResults() {
   const [pieces, crafts, makers, journal] = [getPieces(), getCrafts(), getMakers(), getJournal()];
   const craftOf = new Map(crafts.map((c) => [c.slug, c]));
   const makerOf = new Map(makers.map((m) => [m.slug, m]));
+  // A piece from one of the house's own workshops takes its place from the maker, never the demo craft's region.
+  const pieceRegion = (craftSlug: string, makerSlug: string) =>
+    makerOf.get(makerSlug)?.isHouseWorkshop ? undefined : craftOf.get(craftSlug)?.region;
   if (!q) return <EmptySuggest crafts={crafts.slice(0, 4)} heading="Begin with a craft" />;
 
   const hits = {
-    pieces: pieces.filter((p) => matches(q, p.title, p.materials.join(" "), craftOf.get(p.craftSlug)?.name, craftOf.get(p.craftSlug)?.region, makerOf.get(p.makerSlug)?.label)),
+    pieces: pieces.filter((p) => matches(q, p.title, p.materials.join(" "), craftOf.get(p.craftSlug)?.name, pieceRegion(p.craftSlug, p.makerSlug), makerOf.get(p.makerSlug)?.label)),
     crafts: crafts.filter((c) => matches(q, c.name, c.region, c.state, c.family, c.summary, c.materials.join(" "))),
     artisans: makers.filter((m) => matches(q, m.label, m.district, m.state, craftOf.get(m.craftSlug)?.name)),
     journal: journal.filter((j) => matches(q, j.title, j.dek)),

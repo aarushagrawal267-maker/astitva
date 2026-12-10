@@ -173,12 +173,31 @@
 @media (prefers-reduced-motion: reduce) { .cat-feature .sys-plate__frame > img { transition: none; } }
 @media (forced-colors: active) { .cat-feature { border-color: CanvasText; } }
 
-/* -------- Ivory mount for the founder's own photographs (not demonstration renders): the photo sits
- * inside a paper margin within the light plate, so it reads as a framed photograph on the burgundy page.
- * Used by PieceCard (.sys-card__plate.cat-framed) and ImageTile (`framed`, on its Plate). */
-.cat-framed .sys-card__img,
-.cat-framed .sys-plate__frame > img { box-sizing: border-box; padding: 6%; background-color: var(--paper); }
-
+/* -------- Mounts for the house's own pieces (the founder's photographs, not demonstration renders).
+ * - Photo mount (.cat-mount-photo): the photograph sits inside an ivory margin within the light plate.
+ * - Cut-out mount (.cat-mount-cutout): the piece's transparent cut-out (images.card) stands whole on the
+ *   paper plate with a soft contact shadow under its base, so a grid of founder pieces and studio renders
+ *   reads as one set rather than a mix of room snapshots and renders.
+ * Used by PieceCard (on .sys-card__plate) and ImageTile (`mount`, on its Plate). */
+.cat-mount-photo .sys-card__img,
+.cat-mount-photo .sys-plate__frame > img { box-sizing: border-box; padding: 6%; background-color: var(--paper); }
+.cat-mount-cutout.sys-card__plate,
+.cat-mount-cutout .sys-plate__frame { background-color: var(--paper); }
+.cat-mount-cutout .sys-card__img,
+.cat-mount-cutout .sys-plate__frame > img { box-sizing: border-box; padding: 9% 10% 8%; }
+.cat-mount-cutout .sys-card__img:not(.sys-card__img--second),
+.cat-mount-cutout .sys-plate__frame > img { object-fit: contain; object-position: 50% 100%; }
+.cat-mount-cutout .sys-card__img--second { padding: 0; object-fit: cover; }
+/* ::before comes first in the plate, so the images (later in order, no z-index) paint over it. */
+.cat-mount-cutout.sys-card__plate::before,
+.cat-mount-cutout .sys-plate__frame::before {
+  content: ""; position: absolute; inset-inline: 22%; inset-block-end: 5%; block-size: 6%;
+  background: radial-gradient(closest-side, rgb(43 20 10 / 0.32), rgb(43 20 10 / 0));
+  pointer-events: none;
+}
+@media (forced-colors: active) {
+  .cat-mount-cutout.sys-card__plate::before, .cat-mount-cutout .sys-plate__frame::before { display: none; }
+}
 
 /* -------- The four category tiles on /collections: four across from 64rem (no orphan in a row of three),
  * and never wider than about 460 px, so the founder's photographs are not blown up past their detail. */

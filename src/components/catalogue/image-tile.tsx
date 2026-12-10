@@ -27,16 +27,19 @@ export interface ImageTileProps {
   variant?: "card" | "feature";
   /** A short gold cue under a feature tile's meta, such as "Explore the collection". Decorative: the title is the link. */
   cue?: string | undefined;
-  /** An ivory mount around the image: for real photographs (records with isDemo false). */
-  framed?: boolean;
+  /**
+   * For the house's own pieces (isDemo false): `photo` sets a photograph in an ivory mount; `cutout`
+   * stands a transparent cut-out on the paper plate with a soft contact shadow (catalogue.css).
+   */
+  mount?: "photo" | "cutout" | undefined;
   className?: string;
 }
 
-export function ImageTile({ href, title, meta, image, fallbackSrc, alt = "", aspect = "4:5", priority = false, as: Tag = "h3", variant = "card", cue, framed = false, className }: ImageTileProps) {
+export function ImageTile({ href, title, meta, image, fallbackSrc, alt = "", aspect = "4:5", priority = false, as: Tag = "h3", variant = "card", cue, mount, className }: ImageTileProps) {
   const feature = variant === "feature";
   return (
     <article className={cn("sys-card", feature && "cat-feature", className)} data-variant={variant}>
-      <Plate src={image} fallbackSrc={fallbackSrc} alt={alt} aspect={aspect} priority={priority} {...(framed ? { className: "cat-framed" } : {})} />
+      <Plate src={image} fallbackSrc={fallbackSrc} alt={alt} aspect={aspect} priority={priority} {...(mount ? { className: `cat-mount-${mount}` } : {})} />
       <div className="sys-card__body">
         <Tag className={cn("sys-card__title text-balance", feature ? "type-h3" : "type-card-title")}>
           <NextLink href={href} prefetch={false} className="sys-card__link">

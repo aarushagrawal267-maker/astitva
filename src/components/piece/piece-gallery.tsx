@@ -13,6 +13,7 @@ import {
 import { DEMO_RENDER_CAPTION } from "@/components/system/demo";
 import { Button } from "@/components/ui/button";
 import { DemoImage } from "@/components/ui/demo-image";
+import { asset } from "@/lib/asset";
 import "./piece.css";
 
 const PieceViewer = dynamic(() => import("@/components/three/piece-viewer").then((m) => m.PieceViewer), {
@@ -435,9 +436,10 @@ function ZoomPlate({
           {layers ? (
             // Decorative: the same photograph in two layers; the plate's own image carries the alt text.
             <span className="pc-depth__layers" aria-hidden="true">
+              {/* eslint-disable-next-line @next/next/no-img-element -- static export, no image optimiser */}
               <img
                 className="pc-depth__back"
-                src={layers.backdrop}
+                src={asset(layers.backdrop)}
                 alt=""
                 width={1200}
                 height={1500}
@@ -445,9 +447,10 @@ function ZoomPlate({
                 decoding="async"
                 draggable={false}
               />
+              {/* eslint-disable-next-line @next/next/no-img-element -- static export, no image optimiser */}
               <img
                 className="pc-depth__fore"
-                src={layers.cutout}
+                src={asset(layers.cutout)}
                 alt=""
                 width={1200}
                 height={1500}

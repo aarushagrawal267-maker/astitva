@@ -21,7 +21,7 @@ Method
      silhouette, front-projected with the photo; the top face takes the visible top band of the photo.
   6. Tile: perspective-squared, a slab with the depth relief on the front and a plain back.
 
-Python deps (venv): numpy, scipy-free; opencv-python-headless, onnxruntime, pillow.
+Python deps (venv): numpy, opencv-python-headless, onnxruntime, pillow.
   python3 -m venv /tmp/astitva-3d/venv && /tmp/astitva-3d/venv/bin/pip install numpy opencv-python-headless onnxruntime pillow
   curl -L -o /tmp/astitva-3d/da2s.onnx https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/main/onnx/model.onnx
 Usage: DEPTH_MODEL=/tmp/astitva-3d/da2s.onnx python build_mesh.py [slug ...]
@@ -172,7 +172,6 @@ def relief_solid(mask, soft, zf, zb, step, wall_uv):
             break
         yy, xx = np.nonzero(fix)
         cell[yy, xx + 1] = True  # fill top-right (b) cell
-    # drop isolated single cells
     vid = -np.ones((ny + 1, nx + 1), np.int64)
     used = np.zeros((ny + 1, nx + 1), bool)
     cy, cx = np.nonzero(cell)

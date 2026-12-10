@@ -131,7 +131,7 @@ function matchers(q: ListingQuery, ctx: Ctx): { key: string; label: string; test
     if (band && band.max !== Infinity) out.push({ key: "making", label: band.label, test: (p) => p.leadWeeks[1] <= band.max });
   }
   if (q.viewable3d) out.push({ key: "view3d", label: "Can be viewed in 3D", test: (p) => media3d(p) !== null });
-  if (q.region.length) out.push({ key: "region", label: q.region.join(", "), test: (p) => q.region.includes(ctx.crafts.get(p.craftSlug)?.region ?? "") });
+  if (q.region.length) out.push({ key: "region", label: q.region.join(", "), test: (p) => !ctx.makers.get(p.makerSlug)?.isHouseWorkshop && q.region.includes(ctx.crafts.get(p.craftSlug)?.region ?? "") });
   if (q.material.length) out.push({ key: "material", label: q.material.join(", "), test: (p) => p.materials.some((m) => q.material.includes(m)) });
   if (q.maker.length) out.push({ key: "maker", label: q.maker.map((m) => ctx.makers.get(m)?.label ?? m).join(", "), test: (p) => q.maker.includes(p.makerSlug) });
   return out;

@@ -3,10 +3,11 @@
  * Craft and region filters over the maker grid (§3.7). Client island: filtering is instant and
  * mirrored to the URL (?craft=&region=) so a filtered view can be shared; no motion beyond the house fade.
  */
-import { useMemo, useSyncExternalStore } from "react";
+import { useMemo, useSyncExternalStore, type ReactNode } from "react";
 import { CardGrid } from "@/components/system/card-grid";
 import { Button } from "@/components/ui/button";
 import { MakerCard, type MakerCardData } from "./maker-card";
+import "@/components/catalogue/catalogue.css";
 
 type Option = { value: string; label: string };
 
@@ -31,6 +32,24 @@ function writeFilters(craft: string, region: string) {
   for (const listener of urlListeners) listener();
 }
 
+const GROUPS = [
+  { key: "house", title: "The house's workshops", intro: "The workshops that made the pieces in the house now. Regions are added once confirmed." },
+  { key: "demo", title: "Demonstration workshops", intro: "Illustrations of how a maker's record will read. These are not real makers." },
+] as const;
+
+function BarSelect({ label, value, onChange, testId, children }: { label: string; value: string; onChange: (v: string) => void; testId: string; children: ReactNode }) {
+  return (
+    <label className="cat-bar__field">
+      <span className="cat-bar__label">{label}</span>
+      <span className="cat-bar__control">
+        <select value={value} onChange={(e) => onChange(e.currentTarget.value)} data-testid={testId}>
+          {children}
+        </select>
+      </span>
+    </label>
+  );
+}
+
 export function ArtisanIndex({ makers, crafts, regions }: { makers: (MakerCardData & { craftSlug: string })[]; crafts: Option[]; regions: Option[] }) {
   const search = useSyncExternalStore(subscribeUrl, searchSnapshot, () => "");
   const { craft, region } = useMemo(() => {
@@ -41,40 +60,39 @@ export function ArtisanIndex({ makers, crafts, regions }: { makers: (MakerCardDa
   const setRegion = (value: string) => writeFilters(craft, value);
 
   const shown = useMemo(() => makers.filter((m) => (!craft || m.craftSlug === craft) && (!region || m.state === region)), [makers, craft, region]);
+  const groups = GROUPS.map((g) => ({ ...g, makers: shown.filter((m) => (g.key === "house") === Boolean(m.isHouseWorkshop)) })).filter((g) => g.makers.length);
 
   return (
     <div>
-      <form className="flex flex-wrap items-end gap-6 border-y border-line py-5" aria-label="Filter makers" onSubmit={(e) => e.preventDefault()}>
-        <label className="grid gap-1">
-          <span className="field-label">Craft</span>
-          <span className="select-wrap">
-            <select className="select" value={craft} onChange={(e) => setCraft(e.target.value)} data-testid="filter-craft">
-              <option value="">All crafts</option>
-              {crafts.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
-            </select>
-          </span>
-        </label>
-        <label className="grid gap-1">
-          <span className="field-label">Region</span>
-          <span className="select-wrap">
-            <select className="select" value={region} onChange={(e) => setRegion(e.target.value)} data-testid="filter-region">
-              <option value="">All regions</option>
-              {regions.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
-            </select>
-          </span>
-        </label>
-        {craft || region ? (
-          <Button type="button" variant="secondary" onClick={() => writeFilters("", "")}>Clear filters</Button>
-        ) : null}
-        <p className="ml-auto type-small text-text-muted" aria-live="polite" data-testid="maker-count">
-          {shown.length === 1 ? "1 maker" : `${shown.length} makers`}
-        </p>
+      <form className="cat-bar" aria-label="Filter makers" onSubmit={(e) => e.preventDefault()}>
+        <div className="cat-bar__row">
+          <BarSelect label="Craft" value={craft} onChange={setCraft} testId="filter-craft">
+            <option value="">All crafts</option>
+            {crafts.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+          </BarSelect>
+          <BarSelect label="Region" value={region} onChange={setRegion} testId="filter-region">
+            <option value="">All regions</option>
+            {regions.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
+          </BarSelect>
+          <p className="cat-bar__field m-0 self-end type-small text-text-muted lg:ml-auto" aria-live="polite" data-testid="maker-count">
+            {shown.length === 1 ? "1 workshop" : `${shown.length} workshops`}
+          </p>
+          {craft || region ? (
+            <Button type="button" variant="secondary" className="cat-bar__apply" onClick={() => writeFilters("", "")}>Clear filters</Button>
+          ) : null}
+        </div>
       </form>
 
-      {shown.length ? (
-        <CardGrid className="mt-10" aria-label="Makers">
-          {shown.map((m, i) => <MakerCard key={m.slug} maker={m} priority={i < 4} />)}
-        </CardGrid>
+      {groups.length ? (
+        groups.map((g, gi) => (
+          <div key={g.key} className="mt-12 first:mt-10">
+            <h3 className="type-h3 m-0 text-heading">{g.title}</h3>
+            <p className="mt-2 mb-0 max-w-[60ch] type-small text-text-muted">{g.intro}</p>
+            <CardGrid className="mt-6" aria-label={g.title}>
+              {g.makers.map((m, i) => <MakerCard key={m.slug} maker={m} priority={gi === 0 && i < 4} />)}
+            </CardGrid>
+          </div>
+        ))
       ) : (
         <p className="mt-10 type-body text-text-muted">No maker matches both filters yet. Try one craft or one region.</p>
       )}

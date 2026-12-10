@@ -3,16 +3,17 @@
  *
  *   Plate 4:5 → title (Card title) → craft · region (Small, --text-muted) → price (tabular).
  *
- * A piece from one of the house's own workshops shows its craft only: its region is not yet confirmed
- * and the piece page's Provenance says so once. The founder's own photographs (not demonstration
- * renders) sit in an ivory mount inside the plate.
+ * The place comes from placeLabel(): the maker's place for a piece from one of the house's own workshops
+ * (never the demo craft's region), the craft's region otherwise, and nothing while it is to be confirmed
+ * (the piece page says "Region to be confirmed" once). The plate shows `images.card`: for the founder's
+ * pieces their cut-out, standing on the paper plate with a soft contact shadow (catalogue.css).
  *
  * No badges or pills on the image (the site-wide preview notice covers demonstration content), no
  * border, radius, shadow or zoom. One stretched link to the piece plus Save: two tab stops. On a fine
  * pointer the first detail image fades in on hover.
  */
 import NextLink from "next/link";
-import { getCraft, getMaker } from "@/content";
+import { getCraft, getMaker, placeLabel } from "@/content";
 import type { Craft, Maker, Piece } from "@/content/types";
 import { Price } from "@/components/catalogue/price";
 import { SaveButton } from "@/components/catalogue/save-button";
@@ -44,13 +45,15 @@ function soldToCollector(p: Piece): boolean {
 export function PieceCard({ piece, craft, maker, priority = false, saveable = true, className }: PieceCardProps) {
   const c = craft ?? getCraft(piece.craftSlug);
   const m = maker ?? getMaker(piece.makerSlug);
-  const meta = [c?.name, m?.isHouseWorkshop ? null : c?.region].filter(Boolean).join(" · ");
+  const place = m?.isHouseWorkshop ? placeLabel(m.district, m.state) : c ? placeLabel(c.region, "") : "";
+  const meta = [c?.name, place].filter(Boolean).join(" · ");
   const titleId = `piece-${piece.slug}-title`;
-  const hero = piece.images.hero || c?.image || "";
+  const hero = piece.images.card || piece.images.hero || c?.image || "";
+  const cutout = !piece.isDemo && !!piece.images.card && piece.images.card === piece.images.cutout;
   const second = piece.images.details[0];
   return (
     <article className={cn("sys-card", className)} aria-labelledby={titleId} data-piece={piece.slug}>
-      <div className={cn("sys-card__plate", !piece.isDemo && "cat-framed")}>
+      <div className={cn("sys-card__plate", cutout ? "cat-mount-cutout" : !piece.isDemo && "cat-mount-photo")}>
         <DemoImage
           src={hero}
           alt={piece.title}

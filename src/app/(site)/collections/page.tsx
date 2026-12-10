@@ -44,7 +44,7 @@ export default function CollectionsIndex() {
                 image={c.hero.src}
                 alt={c.hero.alt}
                 priority={i < 4}
-                framed={isPhotograph(c.hero.pieceSlug)}
+                mount={isPhotograph(c.hero.pieceSlug) ? "photo" : undefined}
                 as="h3"
               />
             );

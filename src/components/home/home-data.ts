@@ -13,7 +13,7 @@
  * record goes away.
  */
 import { getCategories, getCrafts, getJournal, getPieces } from "@/content";
-import type { Craft, JournalPost, Piece } from "@/content/types";
+import type { CategorySlug, Craft, JournalPost, Piece } from "@/content/types";
 import { asset } from "@/lib/asset";
 
 export interface HomeTile {
@@ -92,7 +92,7 @@ const ROOM = "saraswati-wood-carving";
  * category records in src/content (the same as /collections); `meta` is only the fallback line if a
  * record has no summary.
  */
-export const HOME_COLLECTIONS: { slug: string; title: string; meta: string }[] = [
+export const HOME_COLLECTIONS: { slug: CategorySlug; title: string; meta: string }[] = [
   { slug: "home-decor", title: "Home Décor", meta: "Tiles, vessels and hangings to live with" },
   { slug: "artisan-art", title: "Artisan Art", meta: "Carving, casting and painting by hand" },
   { slug: "luxury-gifting", title: "Luxury Gifting", meta: "Pieces chosen to be given" },

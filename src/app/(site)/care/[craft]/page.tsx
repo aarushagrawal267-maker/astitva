@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CardGrid, PageHeader, PieceCard, Section, SectionHeading, Split, TextCard } from "@/components/system";
-import { NumberedList, craftPlace, materialCareFor } from "@/components/atlas";
+import { NumberedList, craftPlace, craftWithPlace, materialCareFor } from "@/components/atlas";
 import { getCraft, getCrafts, getPieces } from "@/content";
 
 type Params = { params: Promise<{ craft: string }> };
@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!craft) return { title: "Care guide not found" };
   return {
     title: `Caring for ${craft.name}`,
-    description: `How to look after ${craft.name} from ${craftPlace(craft)}: handling, cleaning and keeping.`,
+    description: `How to look after ${craft.name}${craftPlace(craft) ? ` from ${craftPlace(craft)}` : ""}: handling, cleaning and keeping.`,
     alternates: { canonical: `/care/${craft.slug}` },
   };
 }
@@ -44,10 +44,10 @@ export default async function CraftCarePage({ params }: Params) {
     <>
       <PageHeader
         breadcrumb={[{ label: "Care", href: "/care" }]}
-        label={`${craft.family} · ${craftPlace(craft)}`}
+        label={[craft.family, craftPlace(craft)].filter(Boolean).join(" · ")}
         title={`Caring for ${craft.name}`}
         standfirst={`${craft.name} pieces are made of ${madeOf}. What follows is the house's guidance for them; the care notes on a piece's own page, and on the card sent with it, take precedence.`}
-        plate={{ src: craft.image, alt: `${craft.name}, ${craft.region}`, caption: `${craft.name}, ${craft.region}`, demo: craft.isDemo }}
+        plate={{ src: craft.image, alt: craftWithPlace(craft), caption: craftWithPlace(craft), demo: craft.isDemo }}
       />
 
       <Section aria-labelledby="everyday">
