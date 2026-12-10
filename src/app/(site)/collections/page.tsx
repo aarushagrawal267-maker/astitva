@@ -58,8 +58,8 @@ export default function CollectionsIndex() {
         className="scroll-mt-24"
         aria-labelledby="crafts-heading"
         heading={{
-          label: "Browse by craft",
-          title: "The crafts behind the pieces",
+          label: "The crafts",
+          title: "Browse by craft",
           id: "crafts-heading",
           intro: "Open a craft to see where it comes from, how it is made and the pieces the house offers in it.",
         }}

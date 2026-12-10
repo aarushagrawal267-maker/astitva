@@ -66,6 +66,7 @@
 .vr-top-actions { display: flex; gap: 4px; align-items: center; }
 .vr-close { margin-inline-start: 8px; }
 .vr-mobile { display: none; }
+.vr-chip-short { display: none; }
 .vr-more { position: absolute; right: 16px; top: calc(100% + 8px); z-index: 8; display: grid; gap: 8px; padding: 12px; background: var(--wine-deep); border: 1px solid color-mix(in oklab, var(--ivory-lime) 24%, transparent); }
 
 /* the free rectangle */
@@ -191,9 +192,12 @@
   }
   .vr-top { gap: 12px; padding: 0 8px 0 16px; }
   .vr-wordmark, .vr-overline, .vr-desk { display: none; }
-  .vr-title-main { overflow: hidden; text-overflow: ellipsis; }
+  /* The title never truncates on a phone: the list chip shortens to "List", and below ~22rem the title
+     wraps onto two lines inside the 56 px bar. */
   .vr-title { padding: 0; border: 0; }
-  .vr-title-main { font-size: 1.0625rem; }
+  .vr-title-main { font-size: 1.0625rem; line-height: 1.1; white-space: normal; text-wrap: balance; }
+  .vr-chip-long { display: none; }
+  .vr-chip-short { display: inline; }
   .vr-mobile { display: inline-flex; }
   .vr-chip { padding: 0 12px; }
 

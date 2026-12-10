@@ -97,10 +97,10 @@ test("a room sheet entry opens its piece", async ({ page }) => {
   await expect(first.getByRole("heading", { level: 3 })).toBeVisible();
   await expect(first.getByRole("link", { name: "Show in the room" })).toHaveAttribute(
     "href",
-    /\/viewing-room\?piece=[^&]+$/,
+    /\/viewing-room\/?\?piece=[^&]+$/,
   );
   await first.getByRole("link", { name: "View the piece" }).click();
-  await expect(page).toHaveURL(/\/piece\/[^/]+$/);
+  await expect(page).toHaveURL(/\/piece\/[^/]+\/?$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
 });
 

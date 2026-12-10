@@ -19,7 +19,7 @@ test.describe("makers", () => {
     await expect(page.getByRole("main")).not.toContainText(/·\s*Verified/);
     // No DEMO pills on maker cards (§2).
     await expect(page.locator("[data-demo-badge]")).toHaveCount(0);
-    await expect(page.getByRole("link", { name: "Register to collaborate" })).toHaveAttribute("href", /\/collaborations\?as=artisan$/);
+    await expect(page.getByRole("link", { name: "Register to collaborate" })).toHaveAttribute("href", /\/collaborations\/?\?as=artisan$/);
 
     const filters = page.getByRole("form", { name: "Filter makers" });
     const craft = filters.getByRole("combobox", { name: "Craft" });
@@ -31,17 +31,17 @@ test.describe("makers", () => {
       await filters.getByRole("button", { name: "Clear filters" }).click();
     }
     await demo.first().getByRole("link").click();
-    await expect(page).toHaveURL(/\/artisans\/[^/?]+$/);
+    await expect(page).toHaveURL(/\/artisans\/[^/?]+\/?$/);
     await expect(page.getByTestId("maker-folio")).toBeVisible();
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
     // One small "Demonstration" label next to the title on a maker page (§2).
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Demonstration");
-    await expect(page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "Makers" })).toHaveAttribute("href", /\/artisans$/);
+    await expect(page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "Makers" })).toHaveAttribute("href", /\/artisans\/?$/);
     await expect(page.getByTestId("folio-status")).toContainText(/^Demonstration record.* · Accepting commissions$/);
-    await expect(page.getByRole("link", { name: "Begin a commission" })).toHaveAttribute("href", /\/bespoke\?artisan=/);
+    await expect(page.getByRole("link", { name: "Begin a commission" })).toHaveAttribute("href", /\/bespoke\/?\?artisan=/);
     await expect(page.getByRole("link", { name: "Are you an artisan? Register to collaborate" })).toHaveAttribute(
       "href",
-      /\/collaborations\?as=artisan$/,
+      /\/collaborations\/?\?as=artisan$/,
     );
   });
 
@@ -51,7 +51,7 @@ test.describe("makers", () => {
     await expect(card).not.toContainText("Region to be confirmed");
     await expect(card).toContainText("The house's own workshop");
     await card.getByRole("link").click();
-    await expect(page).toHaveURL(/\/artisans\/house-wood-carving$/);
+    await expect(page).toHaveURL(/\/artisans\/house-wood-carving\/?$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("The house's wood carving workshop");
     await expect(page.getByTestId("folio-status")).toHaveText("The house's own workshop · Accepting commissions");
     await expect(page.getByRole("link", { name: "Saraswati, carved in wood", exact: true })).toBeVisible();

@@ -99,13 +99,11 @@ function Tabs<T extends string>({ label, value, onChange, items, idPrefix = "lab
 function PieceMock() {
   const [mode, setMode] = useState<Mode>("photographs");
   const [opened3d, setOpened3d] = useState(false);
-  const [arQa, setArQa] = useState(false);
   const [metrics, setMetrics] = useState<PieceViewerMetrics>({ firstFrameMs: null, drag: null });
   const onMetrics = useCallback((m: PieceViewerMetrics) => setMetrics((prev) => ({ firstFrameMs: m.firstFrameMs ?? prev.firstFrameMs, drag: m.drag ?? prev.drag })), []);
 
   const model: PieceModel3D = {
     src: asset(lota.file),
-    arSrc: asset(pieceOnly.file),
     poster: POSTER,
     alt: "Demonstration brass lota on a round teak display stand",
     descriptionId: "lab-piece-description",
@@ -116,7 +114,6 @@ function PieceMock() {
     label: "representative",
     isDemo: true,
     stand: { topM: lota.stand.topM, diameterM: lota.stand.diameterM, caption: `Shown to scale on a ${Math.round(lota.stand.diameterM * 100)} cm display stand (demonstration geometry)` },
-    ar: { androidPassed: arQa, iosPassed: false, placement: "floor" },
     environmentImage: "neutral",
   };
 
@@ -181,15 +178,11 @@ function PieceMock() {
           <dd>{formatDimensions(lota.dimensions)}</dd>
           <dt className="text-teak">3D file</dt>
           <dd>
-            {formatSize(lota.bytes)} display · {formatSize(pieceOnly.bytes)} piece only (AR)
+            {formatSize(lota.bytes)} display · {formatSize(pieceOnly.bytes)} piece only
           </dd>
           <dt className="text-teak">Triangles</dt>
           <dd>{lota.triangles.toLocaleString("en-IN")} with stand</dd>
         </dl>
-        <label className="flex min-h-11 items-center gap-3 type-small text-ink">
-          <input type="checkbox" checked={arQa} onChange={(e) => setArQa(e.target.checked)} className="h-5 w-5 accent-accent" />
-          Lab only: treat the Android AR test as passed
-        </label>
         <PerfReadout metrics={metrics} />
       </aside>
     </div>

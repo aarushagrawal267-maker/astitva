@@ -40,8 +40,8 @@ test("footer has the four columns, ship-to and the quiet preview line", async ({
   for (const heading of ["Shop", "About Us", "Client care", "Legal"]) {
     await expect(columns.getByRole("heading", { level: 2, name: heading, exact: true })).toBeVisible();
   }
-  await expect(columns.getByRole("link", { name: "Our story" })).toHaveAttribute("href", /\/about$/);
-  await expect(columns.getByRole("link", { name: "Contact Us" })).toHaveAttribute("href", /\/contact$/);
+  await expect(columns.getByRole("link", { name: "Our story" })).toHaveAttribute("href", /\/about\/?$/);
+  await expect(columns.getByRole("link", { name: "Contact Us" })).toHaveAttribute("href", /\/contact\/?$/);
   await expect(footer.getByRole("heading", { name: "Shipping and currency" })).toBeVisible();
   await expect(footer.getByText(PREVIEW_SHORT, { exact: true })).toBeVisible();
 });
@@ -62,6 +62,6 @@ test("unknown URL renders the 404 with status 404", async ({ page }) => {
   await expect(page.getByRole("search")).toBeVisible();
   // Ways forward are a "Begin again" section of cards (all pieces, crafts, verify, contact).
   const ways = page.getByRole("region", { name: "Ways into the house" });
-  await expect(ways.getByRole("link", { name: "Verify a piece" })).toHaveAttribute("href", /\/verify$/);
-  await expect(ways.getByRole("link", { name: "See all pieces" })).toHaveAttribute("href", /\/collections\/all$/);
+  await expect(ways.getByRole("link", { name: "Verify a piece" })).toHaveAttribute("href", /\/verify\/?$/);
+  await expect(ways.getByRole("link", { name: "See all pieces" })).toHaveAttribute("href", /\/collections\/all\/?$/);
 });

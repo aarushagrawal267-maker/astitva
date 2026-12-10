@@ -64,12 +64,12 @@ test("sign in opens the demonstration account; sign out returns to sign in", asy
   await page.getByLabel("Email", { exact: true }).fill("client@example.test");
   await page.getByLabel("Password", { exact: true }).fill("anything");
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page).toHaveURL(/\/account$/);
+  await expect(page).toHaveURL(/\/account\/?$/);
   await expect(page.getByTestId("account-email")).toBeVisible();
   const signOut = page.getByRole("main").getByRole("button", { name: "Sign out" });
   await waitForHydration(signOut);
   await signOut.click();
-  await expect(page).toHaveURL(/\/login$/);
+  await expect(page).toHaveURL(/\/login\/?$/);
 });
 
 test("sign in keeps only same-site return paths", async ({ page }) => {
@@ -77,7 +77,7 @@ test("sign in keeps only same-site return paths", async ({ page }) => {
   await page.getByLabel("Email", { exact: true }).fill("client@example.test");
   await page.getByLabel("Password", { exact: true }).fill("anything");
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page).toHaveURL(/\/account$/);
+  await expect(page).toHaveURL(/\/account\/?$/);
 });
 
 test("forgot, reset and confirm show preview states", async ({ page }) => {

@@ -92,13 +92,13 @@ test("each tab has the agreed fields", async ({ page }) => {
   }
   await expect(panel.getByText(/After you send this, please share photographs of your work on/)).toBeVisible();
   await expect(panel.getByRole("link", { name: "WhatsApp +91 74898 32460" })).toHaveAttribute("href", "https://wa.me/917489832460");
-  await expect(panel.getByRole("link", { name: "Read the Maker Charter" })).toHaveAttribute("href", /\/house\/charter$/);
+  await expect(panel.getByRole("link", { name: "Read the Maker Charter" })).toHaveAttribute("href", /\/house\/charter\/?$/);
 
   await page.getByRole("tab", { name: TABS[1] }).click();
   for (const label of ["Full name", "Company (optional)", "Country", "Phone or WhatsApp", "Email", "What you are looking for"]) {
     await expect(page.getByRole("tabpanel").getByLabel(label, { exact: true })).toBeVisible();
   }
-  await expect(page.getByRole("tabpanel").getByRole("link", { name: "Browse Collections" })).toHaveAttribute("href", /\/collections$/);
+  await expect(page.getByRole("tabpanel").getByRole("link", { name: "Browse Collections" })).toHaveAttribute("href", /\/collections\/?$/);
 
   await page.getByRole("tab", { name: TABS[2] }).click();
   const org = page.getByRole("tabpanel");

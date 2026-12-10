@@ -24,8 +24,8 @@ test.describe("piece page", () => {
     await expect(page.locator("h1")).toHaveCount(1);
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Demonstration");
     const crumbs = page.getByRole("navigation", { name: "Breadcrumb" });
-    await expect(crumbs.getByRole("link", { name: "Collections", exact: true })).toHaveAttribute("href", /\/collections$/);
-    await expect(crumbs.getByRole("link").nth(1)).toHaveAttribute("href", /\/collections\/[a-z-]+$/);
+    await expect(crumbs.getByRole("link", { name: "Collections", exact: true })).toHaveAttribute("href", /\/collections\/?$/);
+    await expect(crumbs.getByRole("link").nth(1)).toHaveAttribute("href", /\/collections\/[a-z-]+\/?$/);
     await expect(page.getByRole("heading", { level: 2, name: "Where the price goes" })).toBeVisible();
     await expect(page.getByRole("table", { name: /price components/i })).toBeVisible();
     const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
@@ -124,7 +124,7 @@ test.describe("piece page", () => {
       // Real ASTITVA pieces: no Demonstration label, a price, and no "Price on request" (§6).
       await expect(page.getByRole("heading", { level: 1 }), slug).toHaveText(title);
       const crumbs = page.getByRole("navigation", { name: "Breadcrumb" });
-      await expect(crumbs.getByRole("link", { name: "Collections", exact: true }), slug).toHaveAttribute("href", /\/collections$/);
+      await expect(crumbs.getByRole("link", { name: "Collections", exact: true }), slug).toHaveAttribute("href", /\/collections\/?$/);
       await expect(crumbs.getByRole("link", { name: category, exact: true }), slug).toBeVisible();
       await expect(page.getByRole("button", { name: "Place order" }), slug).toBeVisible();
       await expect(page.getByRole("main"), slug).not.toContainText("Price on request");

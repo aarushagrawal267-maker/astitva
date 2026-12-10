@@ -25,9 +25,9 @@ test("page header and the three channel cards", async ({ page }) => {
   }
   await expect(channels.getByRole("link", { name: "Write to client care" })).toHaveAttribute("href", /#enquiry$/);
   await expect(channels.getByRole("link", { name: "Request an appointment" })).toHaveAttribute("href", /#enquiry$/);
-  await expect(channels.getByRole("link", { name: "Bespoke commissions" })).toHaveAttribute("href", /\/bespoke$/);
-  await expect(channels.getByRole("link", { name: "Trade & interiors" })).toHaveAttribute("href", /\/trade$/);
-  await expect(channels.getByRole("link", { name: "Gift help & corporate gifting" })).toHaveAttribute("href", /\/gifting$/);
+  await expect(channels.getByRole("link", { name: "Bespoke commissions" })).toHaveAttribute("href", /\/bespoke\/?$/);
+  await expect(channels.getByRole("link", { name: "Trade & interiors" })).toHaveAttribute("href", /\/trade\/?$/);
+  await expect(channels.getByRole("link", { name: "Gift help & corporate gifting" })).toHaveAttribute("href", /\/gifting\/?$/);
   // Client care: the real email and hours, no bracketed placeholders.
   await expect(channels.getByRole("link", { name: "astitva.india23@gmail.com" })).toHaveAttribute("href", "mailto:astitva.india23@gmail.com");
   await expect(main).not.toContainText("[");
@@ -39,7 +39,7 @@ test("enquiry section: response time, private viewings and the FAQ link", async 
   await expect(enquiry.getByText(/Within two working days/)).toBeVisible();
   await expect(enquiry.locator("address")).toHaveCount(0);
   await expect(enquiry.getByText("Private viewings by appointment; we send the address when we confirm.")).toBeVisible();
-  await expect(enquiry.getByRole("link", { name: "Read the FAQ" })).toHaveAttribute("href", /\/faq$/);
+  await expect(enquiry.getByRole("link", { name: "Read the FAQ" })).toHaveAttribute("href", /\/faq\/?$/);
 });
 
 test("the enquiry section offers the house email instead of a form", async ({ page }) => {

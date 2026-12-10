@@ -15,22 +15,22 @@ test.describe("collections and search", () => {
     const categories = page.getByRole("list", { name: "Collections", exact: true }).getByRole("article");
     await expect(categories).toHaveCount(4);
     for (const name of ["Home Décor", "Artisan Art", "Luxury Gifting", "Limited Edition"]) {
-      await expect(categories.getByRole("link", { name, exact: true })).toHaveAttribute("href", /\/collections\/[a-z-]+$/);
+      await expect(categories.getByRole("link", { name, exact: true })).toHaveAttribute("href", /\/collections\/[a-z-]+\/?$/);
     }
     // No DEMO pills on cards (§2).
     await expect(page.locator("[data-demo-badge]")).toHaveCount(0);
 
     // Browse by craft (CHANGES_DEC10 §4): craft tiles link to the craft pages.
     const crafts = page.locator("#crafts").getByRole("list", { name: "Crafts", exact: true });
-    await expect(crafts.getByRole("link", { name: "Wood carving", exact: true })).toHaveAttribute("href", /\/crafts\/wood-carving$/);
+    await expect(crafts.getByRole("link", { name: "Wood carving", exact: true })).toHaveAttribute("href", /\/crafts\/wood-carving\/?$/);
     await expect(crafts.getByRole("link", { name: "Bronze casting (lost-wax)", exact: true })).toBeVisible();
 
     await categories.getByRole("link", { name: "Artisan Art", exact: true }).click();
-    await expect(page).toHaveURL(/\/collections\/artisan-art$/);
+    await expect(page).toHaveURL(/\/collections\/artisan-art\/?$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Artisan Art");
     await expect(page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "Collections" })).toHaveAttribute(
       "href",
-      /\/collections$/,
+      /\/collections\/?$/,
     );
     await expect(page.locator("[data-mode]")).toHaveAttribute("data-mode", "hang");
     await expect(page.getByRole("list", { name: "Pieces" }).getByRole("link", { name: "Saraswati, carved in wood" })).toBeVisible();
@@ -50,9 +50,9 @@ test.describe("collections and search", () => {
     }
     // Luxury Gifting points to gift help: the gifting page and its delivery-date planner.
     await page.goto("/collections/luxury-gifting");
-    await expect(page.getByRole("link", { name: "Help choosing a gift" })).toHaveAttribute("href", /\/gifting$/);
+    await expect(page.getByRole("link", { name: "Help choosing a gift" })).toHaveAttribute("href", /\/gifting\/?$/);
     await expect(page.getByText("Every gift travels in a teak box with a card in your words.")).toBeVisible();
-    await expect(page.getByRole("link", { name: "Plan a gift by its delivery date" })).toHaveAttribute("href", /\/gifting#planner$/);
+    await expect(page.getByRole("link", { name: "Plan a gift by its delivery date" })).toHaveAttribute("href", /\/gifting\/?#planner$/);
     // A piece from one of the house's own workshops shows its craft, not an unconfirmed region.
     const couple = page.getByRole("list", { name: "Pieces" }).locator('[data-piece="dhokra-tribal-couple"]');
     await expect(couple.getByText("Dhokra", { exact: true })).toBeVisible();

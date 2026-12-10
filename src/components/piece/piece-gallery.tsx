@@ -46,6 +46,8 @@ export interface PieceGalleryProps {
   heightCm: number;
   widthCm: number;
   depthCm: number;
+  /** The dimensions are estimates not yet measured on the piece: the 3D view's sizes read "Approx.". */
+  dimensionsApprox?: boolean;
   /** Flat works (paintings, textiles) tilt differently in 3D. */
   flat?: boolean;
   isDemo: boolean;
@@ -90,6 +92,7 @@ export function PieceGallery({
   heightCm,
   widthCm,
   depthCm,
+  dimensionsApprox = false,
   flat = false,
   isDemo,
   sacred = false,
@@ -282,6 +285,7 @@ export function PieceGallery({
               heightCm={heightCm}
               widthCm={widthCm}
               depthCm={depthCm}
+              dimensionsApprox={dimensionsApprox}
               displayType={flat ? "FLAT" : "VESSEL"}
               isSacred={sacred}
               {...(impressionCaption ? { label: "impression" as const } : {})}
@@ -333,12 +337,6 @@ export function PieceGallery({
           </div>
         ) : null}
       </div>
-
-      {model ? (
-        <p className="pc-ar-line type-small">
-          Open this page on a phone to see the piece in your room at its true size — {heightCm} cm tall.
-        </p>
-      ) : null}
 
       <dialog
         ref={dialogRef}

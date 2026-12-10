@@ -111,6 +111,8 @@ export default async function PiecePage({ params }: { params: Promise<Params> })
   const makerLabel = maker?.label ?? `A verified ${craftName} master`;
   const priceLabel = formatMoney(piece.price);
   const { h, w, d } = piece.dimensionsCm;
+  // The founder's pieces carry estimated sizes until measured (dimensionsConfirmed: false): say so wherever printed.
+  const approx = piece.dimensionsConfirmed === false;
   const flat = d <= 1;
   const weight = piece.weightG >= 1000 ? `${(piece.weightG / 1000).toFixed(1)} kg` : `${piece.weightG} g`;
 
@@ -137,7 +139,7 @@ export default async function PiecePage({ params }: { params: Promise<Params> })
     ...piece.images.details.slice(0, 5).map((src, i) => ({
       src,
       alt: `${piece.title}, detail ${i + 1}`,
-      caption: i === 0 ? `Height ${h} cm (${cmToIn(h)} in). ${credit}.` : `Surface detail. ${credit}.`,
+      caption: i === 0 ? `Height ${approx ? "approx. " : ""}${h} cm (${cmToIn(h)} in). ${credit}.` : `Surface detail. ${credit}.`,
       chapter: i === 0 ? "In the hand and in a room" : "Marks of the hand",
     })),
   ];
@@ -172,7 +174,7 @@ export default async function PiecePage({ params }: { params: Promise<Params> })
   const spec: Array<[string, ReactNode]> = [
     ["Craft", `${craftName}${place ? `, ${place}` : ""}`],
     ["Materials", piece.materials.join(", ")],
-    ["Dimensions", `H ${h} × W ${w} × D ${d} cm (${cmToIn(h)} × ${cmToIn(w)} × ${cmToIn(d)} in)`],
+    ["Dimensions", `${approx ? "Approx. " : ""}H ${h} × W ${w} × D ${d} cm (${cmToIn(h)} × ${cmToIn(w)} × ${cmToIn(d)} in)`],
     ["Weight", weight],
     ["Edition", `${editionLabel(piece.edition)}${editionLine ? ` · ${editionLine}` : ""}`],
     ["Making time", `${piece.leadWeeks[0]}–${piece.leadWeeks[1]} weeks, by hand`],
@@ -221,6 +223,7 @@ export default async function PiecePage({ params }: { params: Promise<Params> })
               heightCm={h}
               widthCm={w}
               depthCm={d}
+              dimensionsApprox={approx}
               flat={flat}
               isDemo={piece.isDemo}
               sacred={Boolean(piece.isSacredFigure)}

@@ -2,6 +2,9 @@
  * "View in your space" (§5A.2.3, §5A.2.3a, §5A.6 AR specifics). The button shows only where the
  * device supports AR and the model's QA record passed AR on that platform. AR always uses the
  * piece-only GLB, scale fixed at 100%.
+ *
+ * Not wired at present: no piece has an AR record, so the viewer shows no AR button or AR copy. These
+ * helpers stay (with their tests) for when AR is built and QA-passed per piece.
  */
 
 export type ArPlatform = "android" | "ios" | "desktop" | "none";

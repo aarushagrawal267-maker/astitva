@@ -269,6 +269,9 @@
   white-space: nowrap;
   font-variant-numeric: tabular-nums lining-nums;
 }
+.dimensionApprox {
+  display: block;
+}
 
 /* Captions below the mount, in the Plate's Caption type (never on the image). */
 .caption,
@@ -307,20 +310,6 @@
   display: none;
 }
 
-.arRow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  align-items: center;
-}
-.arRow:empty {
-  display: none;
-}
-.arLine {
-  font-size: var(--type-small-size);
-  color: var(--text-muted);
-  margin: 0;
-}
 .linkButton {
   background: none;
   border: 0;
@@ -337,11 +326,6 @@
   outline-offset: var(--focus-offset);
 }
 
-@media (max-width: 639px) {
-  .arRow > button {
-    width: 100%;
-  }
-}
 
 /* Narrow frames: the toolbar keeps its glyphs and drops the longer words to icons. */
 @container (max-width: 420px) {

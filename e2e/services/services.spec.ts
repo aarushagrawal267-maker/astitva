@@ -31,23 +31,23 @@ test("partners: no second artisan form; it sends artisans to the Collaborations 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Work with the house/);
   await expect(page.getByRole("main").locator("form")).toHaveCount(0);
   const register = page.getByRole("main").getByRole("link", { name: "Register to collaborate" });
-  await expect(register.first()).toHaveAttribute("href", /\/collaborations\?as=artisan$/);
-  await expect(page.getByRole("link", { name: "Read the full Maker Charter" })).toHaveAttribute("href", /\/house\/charter$/);
+  await expect(register.first()).toHaveAttribute("href", /\/collaborations\/?\?as=artisan$/);
+  await expect(page.getByRole("link", { name: "Read the full Maker Charter" })).toHaveAttribute("href", /\/house\/charter\/?$/);
 });
 
 test("trade and gifting send buyers and companies to the right Collaborations tab", async ({ page }) => {
   await page.goto("/trade");
-  await expect(page.getByRole("link", { name: "Send a buyer enquiry" })).toHaveAttribute("href", /\/collaborations\?as=buyer$/);
+  await expect(page.getByRole("link", { name: "Send a buyer enquiry" })).toHaveAttribute("href", /\/collaborations\/?\?as=buyer$/);
   await page.goto("/gifting");
-  await expect(page.getByRole("link", { name: "Ask about a corporate order" })).toHaveAttribute("href", /\/collaborations\?as=organisation$/);
-  await expect(page.getByRole("link", { name: /Send a buyer enquiry/ })).toHaveAttribute("href", /\/collaborations\?as=buyer$/);
-  await expect(page.getByRole("link", { name: "Shop Luxury Gifting" })).toHaveAttribute("href", /\/collections\/luxury-gifting$/);
+  await expect(page.getByRole("link", { name: "Ask about a corporate order" })).toHaveAttribute("href", /\/collaborations\/?\?as=organisation$/);
+  await expect(page.getByRole("link", { name: /Send a buyer enquiry/ })).toHaveAttribute("href", /\/collaborations\/?\?as=buyer$/);
+  await expect(page.getByRole("link", { name: "Shop Luxury Gifting" })).toHaveAttribute("href", /\/collections\/luxury-gifting\/?$/);
 });
 
 test("gifting planner rows link to the piece and show its price", async ({ page }) => {
   await page.goto("/gifting?to=India#planner");
   const row = page.locator("#planner li").first();
-  await expect(row.getByRole("link")).toHaveAttribute("href", /\/piece\/[^/]+$/);
+  await expect(row.getByRole("link")).toHaveAttribute("href", /\/piece\/[^/]+\/?$/);
   await expect(row).toContainText("₹");
 });
 

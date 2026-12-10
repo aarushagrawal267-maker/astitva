@@ -212,7 +212,10 @@ export interface RoomStop {
   priceLabel: string;
   editionLabel: string;
   makingTime: string;
+  /** "Approx. 45 × 28 × 14 cm (…)" while the piece's sizes are estimates (dimensionsConfirmed: false). */
   dimensions: string;
+  /** The sizes are estimates, not yet measured on the piece. */
+  dimensionsApprox: boolean;
   heightCm: number;
   heightM: number;
   widthM: number;
@@ -453,6 +456,7 @@ export function getRoomHang(): RoomHang {
     if (room) sizes.set(piece.slug, room.sizeMB);
     const d = piece.dimensionsCm;
     const inch = (cm: number) => (cm / 2.54).toFixed(1);
+    const approx = piece.dimensionsConfirmed === false;
     stops.push({
       index: 0,
       anchor: anchorFor(key),
@@ -469,7 +473,8 @@ export function getRoomHang(): RoomHang {
       priceLabel: formatPrice(piece.price.amountMinor),
       editionLabel: editionLabel(piece),
       makingTime: `Made in ${piece.leadWeeks[0]}–${piece.leadWeeks[1]} weeks`,
-      dimensions: `${d.h} × ${d.w} × ${d.d} cm (${inch(d.h)} × ${inch(d.w)} × ${inch(d.d)} in)`,
+      dimensions: `${approx ? "Approx. " : ""}${d.h} × ${d.w} × ${d.d} cm (${inch(d.h)} × ${inch(d.w)} × ${inch(d.d)} in)`,
+      dimensionsApprox: approx,
       heightCm: d.h,
       heightM: Math.max(0.05, d.h / 100),
       widthM: Math.max(0.05, d.w / 100),

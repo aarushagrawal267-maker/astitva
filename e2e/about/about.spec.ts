@@ -34,7 +34,7 @@ test("brand story: tagline, the idea, philosophy and what ASTITVA is not", async
   await expect(main.getByText("If the maker is not known, recorded and fairly paid, it is not an ASTITVA piece.")).toBeVisible();
   // The belief is not set beside the Saraswati, a house-workshop piece whose maker is not yet named.
   await expect(main.locator('[src*="saraswati"]')).toHaveCount(0);
-  await expect(main.getByRole("link", { name: "Enter the 3D Viewing Room" })).toHaveAttribute("href", /\/viewing-room$/);
+  await expect(main.getByRole("link", { name: "Enter the 3D Viewing Room" })).toHaveAttribute("href", /\/viewing-room\/?$/);
 });
 
 test("the promise: Signed, Numbered, Traceable, Fairly paid", async ({ page }) => {
@@ -43,34 +43,34 @@ test("the promise: Signed, Numbered, Traceable, Fairly paid", async ({ page }) =
   for (const word of ["Signed", "Numbered", "Traceable", "Fairly paid"]) {
     await expect(main.getByRole("heading", { level: 3, name: word, exact: true })).toBeVisible();
   }
-  await expect(main.getByRole("link", { name: "Verify a piece" })).toHaveAttribute("href", /\/verify$/);
+  await expect(main.getByRole("link", { name: "Verify a piece" })).toHaveAttribute("href", /\/verify\/?$/);
 });
 
 test("links on to How we work, Maker Charter, Authenticity, Impact and Journal", async ({ page }) => {
   await page.goto("/about");
   const further = page.getByRole("list", { name: "More about the house" });
   const links: [string, RegExp][] = [
-    ["How we work", /\/house\/model$/],
-    ["Read the Charter", /\/house\/charter$/],
-    ["How it works", /\/authenticity$/],
-    ["See the method", /\/impact$/],
+    ["How we work", /\/house\/model\/?$/],
+    ["Read the Charter", /\/house\/charter\/?$/],
+    ["How it works", /\/authenticity\/?$/],
+    ["See the method", /\/impact\/?$/],
   ];
   for (const [name, href] of links) {
     await expect(further.getByRole("link", { name, exact: true })).toHaveAttribute("href", href);
   }
-  await expect(page.getByRole("main").getByRole("link", { name: "Read the Journal" })).toHaveAttribute("href", /\/journal$/);
+  await expect(page.getByRole("main").getByRole("link", { name: "Read the Journal" })).toHaveAttribute("href", /\/journal\/?$/);
 
   await further.getByRole("link", { name: "Read the Charter", exact: true }).click();
-  await expect(page).toHaveURL(/\/house\/charter$/);
+  await expect(page).toHaveURL(/\/house\/charter\/?$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-  await expect(page.getByRole("main").getByRole("link", { name: "Register to collaborate" })).toHaveAttribute("href", /\/collaborations\?as=artisan$/);
+  await expect(page.getByRole("main").getByRole("link", { name: "Register to collaborate" })).toHaveAttribute("href", /\/collaborations\/?\?as=artisan$/);
 });
 
 test("/house renders the same page and points to /about", async ({ page }) => {
   const res = await page.goto("/house");
   expect(res?.status()).toBe(200);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Every craft has its own identity.");
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/about$/);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/about\/?$/);
 });
 
 test("About Us is the active section in the header", async ({ page, isMobile }) => {

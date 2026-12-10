@@ -17,29 +17,29 @@ const CARE_PHONE = /^(\+91 74898 32460|7489 832 460)$/;
 const PRIMARY = ["Home", "Collections", "Makers", "3D Viewing Room", "Collaborations", "About Us", "Contact Us"];
 
 const COLLECTION_LINKS: [string, RegExp][] = [
-  ["All pieces", /\/collections\/all$/],
-  ["Home Décor", /\/collections\/home-decor$/],
-  ["Artisan Art", /\/collections\/artisan-art$/],
-  ["Luxury Gifting", /\/collections\/luxury-gifting$/],
-  ["Limited Edition", /\/collections\/limited-edition$/],
-  ["Browse by craft", /\/collections#crafts$/],
+  ["All pieces", /\/collections\/all\/?$/],
+  ["Home Décor", /\/collections\/home-decor\/?$/],
+  ["Artisan Art", /\/collections\/artisan-art\/?$/],
+  ["Luxury Gifting", /\/collections\/luxury-gifting\/?$/],
+  ["Limited Edition", /\/collections\/limited-edition\/?$/],
+  ["Browse by craft", /\/collections\/?#crafts$/],
 ];
 
 const ABOUT_LINKS: [string, RegExp][] = [
-  ["Our story", /\/about$/],
-  ["How we work", /\/house\/model$/],
-  ["Maker Charter", /\/house\/charter$/],
-  ["Authenticity", /\/authenticity$/],
-  ["Impact", /\/impact$/],
-  ["Journal", /\/journal$/],
+  ["Our story", /\/about\/?$/],
+  ["How we work", /\/house\/model\/?$/],
+  ["Maker Charter", /\/house\/charter\/?$/],
+  ["Authenticity", /\/authenticity\/?$/],
+  ["Impact", /\/impact\/?$/],
+  ["Journal", /\/journal\/?$/],
 ];
 
 const CONTACT_LINKS: [string, RegExp][] = [
-  ["Contact", /\/contact$/],
-  ["Bespoke commissions", /\/bespoke$/],
-  ["Gifting", /\/gifting$/],
-  ["Trade & interiors", /\/trade$/],
-  ["Verify a piece", /\/verify$/],
+  ["Contact", /\/contact\/?$/],
+  ["Bespoke commissions", /\/bespoke\/?$/],
+  ["Gifting", /\/gifting\/?$/],
+  ["Trade & interiors", /\/trade\/?$/],
+  ["Verify a piece", /\/verify\/?$/],
 ];
 
 /** Pre-set consent so the panel never overlaps the header or the sheet. */
@@ -74,9 +74,9 @@ test.describe("desktop header", () => {
     const nav = page.getByRole("banner").getByRole("navigation", { name: "Main" });
     await expect(topLevel(nav)).toHaveText(PRIMARY);
     await expect(nav.getByRole("link", { name: "Home", exact: true })).toHaveAttribute("aria-current", "page");
-    await expect(nav.getByRole("link", { name: "Makers", exact: true })).toHaveAttribute("href", /\/artisans$/);
-    await expect(nav.getByRole("link", { name: "3D Viewing Room", exact: true })).toHaveAttribute("href", /\/viewing-room$/);
-    await expect(nav.getByRole("link", { name: "Collaborations", exact: true })).toHaveAttribute("href", /\/collaborations$/);
+    await expect(nav.getByRole("link", { name: "Makers", exact: true })).toHaveAttribute("href", /\/artisans\/?$/);
+    await expect(nav.getByRole("link", { name: "3D Viewing Room", exact: true })).toHaveAttribute("href", /\/viewing-room\/?$/);
+    await expect(nav.getByRole("link", { name: "Collaborations", exact: true })).toHaveAttribute("href", /\/collaborations\/?$/);
     await expect(nav.getByRole("button", { name: "Crafts" })).toHaveCount(0);
     await expect(nav.getByRole("link", { name: "Crafts", exact: true })).toHaveCount(0);
     for (const menu of ["Collections", "About Us", "Contact Us"]) {
@@ -157,7 +157,7 @@ test.describe("desktop header", () => {
     const nav = page.getByRole("banner").getByRole("navigation", { name: "Main" });
     const { list } = await openMenu(nav, "Contact Us");
     await list.getByRole("link", { name: "Contact", exact: true }).click();
-    await expect(page).toHaveURL(/\/contact$/);
+    await expect(page).toHaveURL(/\/contact\/?$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Contact Us");
     const contact = nav.getByRole("button", { name: "Contact Us", exact: true });
     await expect(contact).toHaveAttribute("aria-expanded", "false");
@@ -173,7 +173,7 @@ test.describe("desktop header", () => {
     await expect(makers).toHaveAttribute("data-active", "");
 
     await nav.getByRole("link", { name: "3D Viewing Room", exact: true }).click();
-    await expect(page).toHaveURL(/\/viewing-room$/);
+    await expect(page).toHaveURL(/\/viewing-room\/?$/);
     await expect(nav.getByRole("link", { name: "3D Viewing Room", exact: true })).toHaveAttribute("aria-current", "page");
   });
 });
@@ -204,12 +204,12 @@ test.describe("mobile header", () => {
     const nav = sheet.getByRole("navigation", { name: "Main" });
     await expect(topLevel(nav)).toHaveText(PRIMARY);
     await expect(nav.getByRole("button", { name: "Collections", exact: true })).toHaveAttribute("aria-expanded", "false");
-    await expect(nav.getByRole("link", { name: "Collaborations", exact: true })).toHaveAttribute("href", /\/collaborations$/);
+    await expect(nav.getByRole("link", { name: "Collaborations", exact: true })).toHaveAttribute("href", /\/collaborations\/?$/);
     await expect(nav.getByRole("button", { name: "About Us", exact: true })).toHaveAttribute("aria-expanded", "false");
     await expect(nav.getByRole("button", { name: "Contact Us", exact: true })).toHaveAttribute("aria-expanded", "false");
     // Then Account and Verify a piece, and the quiet preview line.
-    await expect(sheet.getByRole("link", { name: "Account", exact: true })).toHaveAttribute("href", /\/account$/);
-    await expect(sheet.getByRole("link", { name: "Verify a piece", exact: true })).toHaveAttribute("href", /\/verify$/);
+    await expect(sheet.getByRole("link", { name: "Account", exact: true })).toHaveAttribute("href", /\/account\/?$/);
+    await expect(sheet.getByRole("link", { name: "Verify a piece", exact: true })).toHaveAttribute("href", /\/verify\/?$/);
     await expect(sheet.getByText(PREVIEW_SHORT, { exact: true })).toBeVisible();
 
     for (let i = 0; i < 20; i++) {
@@ -241,7 +241,7 @@ test.describe("mobile header", () => {
       await expect(nav.getByRole("link", { name: label, exact: true })).toHaveAttribute("href", href);
     }
     await nav.getByRole("link", { name: "Contact", exact: true }).click();
-    await expect(page).toHaveURL(/\/contact$/);
+    await expect(page).toHaveURL(/\/contact\/?$/);
     await expect(sheet).toBeHidden();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Contact Us");
   });
@@ -263,7 +263,7 @@ test.describe("mobile header", () => {
     await page.getByRole("button", { name: "Menu", exact: true }).click();
     const sheet = page.getByRole("dialog", { name: "Menu" });
     await sheet.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Collaborations", exact: true }).click();
-    await expect(page).toHaveURL(/\/collaborations$/);
+    await expect(page).toHaveURL(/\/collaborations\/?$/);
     await expect(sheet).toBeHidden();
   });
 
@@ -272,7 +272,7 @@ test.describe("mobile header", () => {
     await page.getByRole("button", { name: "Menu", exact: true }).click();
     const sheet = page.getByRole("dialog", { name: "Menu" });
     await sheet.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Makers", exact: true }).click();
-    await expect(page).toHaveURL(/\/artisans$/);
+    await expect(page).toHaveURL(/\/artisans\/?$/);
     await expect(sheet).toBeHidden();
   });
 });

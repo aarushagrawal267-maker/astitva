@@ -543,8 +543,14 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
           <span className="vr-overline">{overline}</span>
         </p>
         <nav className="vr-top-actions" aria-label="Viewing Room">
-          <button type="button" className="vr-chip vr-chip-quiet" onClick={toList}>
-            View as list
+          {/* On a phone the chip reads "List" so the title fits; its name stays "View as list". */}
+          <button type="button" className="vr-chip vr-chip-quiet" aria-label="View as list" onClick={toList}>
+            <span className="vr-chip-long" aria-hidden="true">
+              View as list
+            </span>
+            <span className="vr-chip-short" aria-hidden="true">
+              List
+            </span>
           </button>
           <button
             type="button"
@@ -714,7 +720,9 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
                 <span aria-hidden="true"> · </span>
                 <span>{current.craftName}</span>
                 <span aria-hidden="true"> · </span>
-                <span className="vr-cap-h">H {current.heightCm} cm</span>
+                <span className="vr-cap-h">
+                  {current.dimensionsApprox ? "Approx. " : ""}H {current.heightCm} cm
+                </span>
               </p>
               {current.impression ? <p className="vr-cap-impression">{IMPRESSION_CAPTION}</p> : null}
               <p className="vr-cap-note">

@@ -638,18 +638,6 @@
     }
   }
 
-  .pc-ar-line {
-    display: none;
-    margin: 24px 0 0;
-    color: var(--text-muted);
-  }
-
-  @media (min-width: 64rem) {
-    .pc-ar-line {
-      display: block;
-    }
-  }
-
   /* Plate room: the enlarged plate on --paper. */
   .pc-room {
     inline-size: 100vw;

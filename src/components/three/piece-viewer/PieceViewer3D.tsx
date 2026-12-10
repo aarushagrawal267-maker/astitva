@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * PieceViewer3D — "View in 3D" and "View in your space" on /piece/[slug] (§5A.2.2, §5A.2.2a, §5B.7,
+ * PieceViewer3D — "View in 3D" on /piece/[slug] (§5A.2.2, §5A.2.2a, §5B.7,
  * §6.9 island 1, §6.9.1, §4.11). Google <model-viewer>, self-hosted and loaded on intent.
  *
  * - Poster first: the poster image is server-rendered in the frame and stays until the first real
@@ -17,21 +17,19 @@
  *   under Save-Data, 2G or deviceMemory < 2 the gate asks first: "Load the 3D model · [size]".
  * - Memory: rendering pauses when inactive; the model is released 60 s after leaving and on pagehide.
  */
-import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { durationMs } from "@/lib/motion/policy";
 import { usePreferences } from "@/lib/preferences/use-preferences";
 import { use3DCapability } from "../capability/use3DCapability";
 import { formatDimension, formatProgress, formatSize } from "../shared/format";
 import { FrameTimeRecorder, mark, type FrameStats } from "../shared/perf";
 import { clamp, easeFor, inertiaAt, inertiaDistanceDeg, normalizeDeg, shortestDeltaDeg } from "../shared/tween";
-import { arAvailable, detectArPlatform, sceneViewerIntent, type ArPlatform, type ArRecord } from "./ar";
 import { guardArSceneUpdate, loadModelViewer, preloadModelViewer } from "./load-model-viewer";
 import type { ModelViewerElement } from "./model-viewer-element";
 import "./model-viewer-element";
 import styles from "./piece-viewer.module.css";
 import {
   angleLabel,
-  arLine,
   cameraOrbit,
   clampYaw,
   clampZoom,
@@ -57,10 +55,6 @@ import { DemoImage } from "@/components/ui/demo-image";
 export interface PieceModel3D {
   /** Display GLB (piece merged with its stand), content-hashed CDN URL. */
   src: string;
-  /** Piece-only GLB for AR (§5A.2.2a "AR always uses the piece-only GLB"); defaults to `src`. */
-  arSrc?: string | undefined;
-  /** USDZ for Quick Look (only used when `ar.iosPassed`). */
-  iosSrc?: string | undefined;
   /** Poster rendered by the same viewer, plate, light and camera. */
   poster: string;
   /** Short alt text; the stage is labelled "[alt], 3D view". */
@@ -69,6 +63,8 @@ export interface PieceModel3D {
   descriptionId?: string | undefined;
   fileSizeBytes: number;
   piece: { heightMm: number; widthMm: number; depthMm: number };
+  /** The dimensions are estimates not yet measured on the piece: every printed size reads "Approx.". */
+  dimensionsApprox?: boolean | undefined;
   displayType: DisplayType;
   isSacred?: boolean | undefined;
   allowFullRotation?: boolean | undefined;
@@ -77,7 +73,6 @@ export interface PieceModel3D {
   isDemo: boolean;
   /** Stand merged into the display GLB; null for a piece-only file. */
   stand?: { topM: number; diameterM: number; caption: string } | null | undefined;
-  ar?: ArRecord | undefined;
   /** model-viewer environment image; "neutral" until the measured daylight probe exists. */
   environmentImage?: string | undefined;
   /** Highest zoom where texels still exceed screen pixels (≤ 2). */
@@ -142,8 +137,6 @@ export function PieceViewer3D({ model, active = true, fallback, fallbackName = "
   const [slowTurning, setSlowTurning] = useState(false);
   const [interacted, setInteracted] = useState(false);
   const [announcement, setAnnouncement] = useState("");
-  const arPlatform = useSyncExternalStore(noopSubscribe, clientArPlatform, serverArPlatform);
-  const [copied, setCopied] = useState(false);
 
   const yawRef = useRef(0);
   const animRef = useRef<number | null>(null);
@@ -599,7 +592,7 @@ export function PieceViewer3D({ model, active = true, fallback, fallbackName = "
     if (next) {
       tweenYaw(yawRef.current + shortestDeltaDeg(yawRef.current, 0), "camera-turn-piece");
       announce(
-        [formatDimension("H", model.piece.heightMm), formatDimension("W", model.piece.widthMm), formatDimension("D", model.piece.depthMm)].join(". "),
+        `${model.dimensionsApprox ? "Approximately: " : ""}${[formatDimension("H", model.piece.heightMm), formatDimension("W", model.piece.widthMm), formatDimension("D", model.piece.depthMm)].join(". ")}`,
       );
     }
   };
@@ -650,45 +643,6 @@ export function PieceViewer3D({ model, active = true, fallback, fallbackName = "
       window.removeEventListener("keydown", onKey);
     };
   }, [expanded, closeExpand]);
-
-  /* ------------------------------------------------------------------ AR */
-
-  const hasUsdz = Boolean(model.iosSrc);
-  const showAr = arAvailable(arPlatform, model.ar, hasUsdz);
-  const arText = arLine({ heightCm: model.piece.heightMm / 10, placement: model.ar?.placement ?? "floor", isSacred });
-  const launchAr = async () => {
-    const el = viewerRef.current;
-    const arSrc = model.arSrc ?? model.src;
-    if (arPlatform === "android") {
-      if (el && arSrc === model.src && el.canActivateAR) {
-        await el.activateAR();
-        return;
-      }
-      window.location.href = sceneViewerIntent({
-        fileUrl: new URL(arSrc, window.location.href).toString(),
-        fallbackUrl: window.location.href,
-        title: isSacred ? "Place it on a raised, clean surface." : model.alt,
-        placement: model.ar?.placement ?? "floor",
-      });
-      return;
-    }
-    if (arPlatform === "ios" && model.iosSrc) {
-      const a = document.createElement("a");
-      a.rel = "ar";
-      a.href = model.iosSrc;
-      a.appendChild(document.createElement("img"));
-      a.click();
-    }
-  };
-  const copyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setCopied(true);
-      announce("Link copied");
-    } catch {
-      announce("Copy the address from the address bar");
-    }
-  };
 
   /* -------------------------------------------------------------- render */
 
@@ -754,7 +708,6 @@ export function PieceViewer3D({ model, active = true, fallback, fallbackName = "
               ref={viewerRef}
               className={styles.viewer}
               src={model.src}
-              {...(model.ar?.iosPassed && model.iosSrc ? { "ios-src": model.iosSrc } : {})}
               alt=""
               aria-hidden="true"
               loading="eager"
@@ -776,7 +729,6 @@ export function PieceViewer3D({ model, active = true, fallback, fallbackName = "
               exposure="1"
               shadow-intensity="0"
               minimum-render-scale="0.5"
-              {...(showAr ? { ar: true, "ar-modes": "webxr scene-viewer quick-look", "ar-scale": "fixed" as const, "ar-placement": model.ar?.placement ?? "floor" } : {})}
             />
           ) : null}
           <DemoImage className={styles.poster} src={model.poster} alt="" data-hidden={posterHidden ? "" : undefined} decoding="async" fetchPriority="low" draggable={false} />
@@ -893,6 +845,7 @@ export function PieceViewer3D({ model, active = true, fallback, fallbackName = "
         </p>
         <p className={styles.caption}>
           {model.stand ? `${model.stand.caption} · ` : ""}
+          {model.dimensionsApprox ? "Approx. " : ""}
           {formatDimension("H", model.piece.heightMm)} · {formatDimension("W", model.piece.widthMm)}
         </p>
         {model.isDemo ? <p className={styles.caption}>Demonstration render</p> : null}
@@ -908,24 +861,6 @@ export function PieceViewer3D({ model, active = true, fallback, fallbackName = "
         ) : null}
       </figcaption>
 
-      <div className={styles.arRow}>
-        {showAr ? (
-          <>
-            <button type="button" className="btn btn-secondary" onClick={() => void launchAr()}>
-              View in your space
-            </button>
-            <p className={styles.arLine}>{arText}</p>
-          </>
-        ) : arPlatform === "desktop" && model.ar && (model.ar.androidPassed || model.ar.iosPassed) ? (
-          <p className={styles.arLine}>
-            Open this page on your phone to place it in your room ·{" "}
-            <button type="button" className={styles.linkButton} onClick={() => void copyLink()}>
-              {copied ? "Link copied" : "Copy link"}
-            </button>
-          </p>
-        ) : null}
-      </div>
-
       <p id={statusId} className="sr-only" role="status" aria-live="polite">
         {announcement}
       </p>
@@ -934,24 +869,6 @@ export function PieceViewer3D({ model, active = true, fallback, fallbackName = "
 }
 
 /* -------------------------------------------------------------- helpers */
-
-let arPlatformMemo: ArPlatform | null = null;
-const noopSubscribe = () => () => {};
-const serverArPlatform = (): ArPlatform => "none";
-/** The AR path for this device, detected once on the client (never during server render). */
-function clientArPlatform(): ArPlatform {
-  if (arPlatformMemo) return arPlatformMemo;
-  let quickLook = false;
-  let coarse = false;
-  try {
-    quickLook = document.createElement("a").relList.supports("ar");
-    coarse = window.matchMedia("(pointer: coarse)").matches;
-  } catch {
-    /* unsupported APIs mean no AR path */
-  }
-  arPlatformMemo = detectArPlatform({ userAgent: navigator.userAgent, maxTouchPoints: navigator.maxTouchPoints, quickLook, coarsePointer: coarse });
-  return arPlatformMemo;
-}
 
 function fallbackNote(reason: PieceViewerFallbackReason | null, name: string): string {
   switch (reason) {
@@ -1043,9 +960,12 @@ function dimensionOverlay(p: DimPoints, model: PieceModel3D): ReactNode {
         {line(p.left, p.right, "w")}
       </svg>
       <span className={styles.dimensionLabel} style={{ left: p.peak.x + 8, top: Math.min(p.base.y, p.peak.y) - 2 }}>
+        {/* Own line, so the wider label still fits beside the height line near the stage's edge. */}
+        {model.dimensionsApprox ? <span className={styles.dimensionApprox}>Approx.</span> : null}
         {formatDimension("H", model.piece.heightMm)}
       </span>
       <span className={styles.dimensionLabel} style={{ left: (p.left.x + p.right.x) / 2 - 60, top: p.left.y + 10 }}>
+        {model.dimensionsApprox ? "Approx. " : ""}
         {formatDimension("W", model.piece.widthMm)}
       </span>
     </div>

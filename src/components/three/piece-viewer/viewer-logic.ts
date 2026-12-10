@@ -219,13 +219,6 @@ export function honestyChip(kind: ModelLabelKind): string {
   return kind === "exact-scan" ? "Scan of this piece" : "Representative model";
 }
 
-/** "Placed at its true size — 16 cm tall. Colours may differ in daylight." and the variants (§5A.2.3a). */
-export function arLine(opts: { heightCm: number; placement: "floor" | "wall"; isSacred: boolean }): string {
-  if (opts.isSacred) return "Best seen on a raised table or shelf";
-  if (opts.placement === "wall") return "Hung at its true size on your wall.";
-  return `Placed at its true size — ${Math.round(opts.heightCm)} cm tall. Colours may differ in daylight.`;
-}
-
 function round(n: number, places: number): number {
   const f = 10 ** places;
   return Math.round(n * f) / f;

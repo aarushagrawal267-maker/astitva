@@ -20,7 +20,7 @@ import "./viewing-room-page.css";
 export const metadata: Metadata = {
   title: "3D Viewing Room",
   description:
-    "Look slowly at selected pieces, at their true size, in an original room in the tradition of western Rajasthan's merchant havelis.",
+    "Look slowly at selected pieces in an original room in the tradition of western Rajasthan's merchant havelis.",
   alternates: { canonical: "/viewing-room" },
 };
 
@@ -83,8 +83,8 @@ export default function ViewingRoomPage() {
               The Viewing Room
             </h1>
             <p className="type-body-l vr-threshold__lede">
-              {stops.length} pieces by {makers.length} makers, set out in one quiet room, at their true size,
-              to be looked at slowly.
+              {stops.length} pieces by {makers.length} makers, set out in one quiet room to be looked at
+              slowly.
             </p>
             <ViewingRoom stops={stops} makers={makers} totalMB={totalMB} poster={ALCOVE_STILLS} />
           </div>
@@ -166,7 +166,8 @@ export default function ViewingRoomPage() {
           <p className="vr-about__credit">
             {ROOM_CREDIT} The room you see now is a demonstration built in code; the commissioned
             artist&apos;s room, and the makers of its jaali, chowki and lamp, will be credited here. Pieces
-            are shown at true size as representative models, as 3D impressions built from a single photograph
+            are shown at their listed sizes (approximate where a piece has not yet been measured) as
+            representative models, as 3D impressions built from a single photograph
             (not scans of the pieces), or, where no model has been made yet, as cut-outs of their photographs,
             as labelled.
           </p>

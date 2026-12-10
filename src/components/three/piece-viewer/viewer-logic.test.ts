@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { arAvailable, detectArPlatform, sceneViewerIntent } from "./ar";
 import {
   angleLabel,
-  arLine,
   cameraOrbit,
   clampYaw,
   clampZoom,
@@ -92,9 +91,6 @@ describe("honesty and AR text", () => {
     expect(honestyLabel("representative")).toBe("Representative 3D model of this design — your piece is made by hand and will differ");
     expect(honestyLabel("exact-scan", "4 Dec 2026")).toBe("3D scan of this exact piece · scanned 4 Dec 2026");
     expect(honestyLabel("impression")).toBe("3D impression from photograph — not a scan of the piece");
-    expect(arLine({ heightCm: 16.1, placement: "floor", isSacred: false })).toBe("Placed at its true size — 16 cm tall. Colours may differ in daylight.");
-    expect(arLine({ heightCm: 40, placement: "floor", isSacred: true })).toBe("Best seen on a raised table or shelf");
-    expect(arLine({ heightCm: 60, placement: "wall", isSacred: false })).toBe("Hung at its true size on your wall.");
   });
   it("AR shows only where supported and QA-passed", () => {
     const record = { androidPassed: true, iosPassed: false, placement: "floor" as const };

@@ -54,10 +54,10 @@ test.describe("Home", () => {
   test("hero has two buttons: See the pieces and Browse by craft", async ({ page }) => {
     await page.goto("/");
     const hero = page.getByRole("region", { name: "Identity, made by hand." });
-    await expect(hero.getByRole("link", { name: "See the pieces" })).toHaveAttribute("href", /\/collections$/);
-    await expect(hero.getByRole("link", { name: "Browse by craft" })).toHaveAttribute("href", /\/collections#crafts$/);
+    await expect(hero.getByRole("link", { name: "See the pieces" })).toHaveAttribute("href", /\/collections\/?$/);
+    await expect(hero.getByRole("link", { name: "Browse by craft" })).toHaveAttribute("href", /\/collections\/?#crafts$/);
     await hero.getByRole("link", { name: "See the pieces" }).click();
-    await expect(page).toHaveURL(/\/collections$/);
+    await expect(page).toHaveURL(/\/collections\/?$/);
   });
 
   test("the hero shows the founder's Dhokra couple, without a demonstration line", async ({ page }) => {
@@ -70,7 +70,7 @@ test.describe("Home", () => {
   test("the house links to About Us; shop by collection shows the four collections", async ({ page }) => {
     await page.goto("/");
     const house = page.getByRole("region", { name: "Every craft has its own identity." });
-    await expect(house.getByRole("link", { name: "About Us" })).toHaveAttribute("href", /\/about$/);
+    await expect(house.getByRole("link", { name: "About Us" })).toHaveAttribute("href", /\/about\/?$/);
     await expect(house).not.toContainText(/master you can name/i);
 
     const shop = page.getByRole("region", { name: "Shop by collection" });
@@ -81,7 +81,7 @@ test.describe("Home", () => {
       ["Luxury Gifting", "luxury-gifting"],
       ["Limited Edition", "limited-edition"],
     ] as const) {
-      await expect(shop.getByRole("link", { name, exact: true })).toHaveAttribute("href", new RegExp(`/collections/${slug}$`));
+      await expect(shop.getByRole("link", { name, exact: true })).toHaveAttribute("href", new RegExp(`/collections/${slug}/?$`));
     }
     // One source with /collections: the tiles show the founder's photographs.
     const srcs = await shop.locator("img").evaluateAll((els) => els.map((el) => el.getAttribute("src") ?? ""));
@@ -95,7 +95,7 @@ test.describe("Home", () => {
     await expect(cards).toHaveCount(8);
     const slugs = await cards.evaluateAll((els) => els.map((el) => el.getAttribute("data-piece")));
     expect(slugs.slice(0, 4)).toEqual(["dhokra-tribal-couple", "saraswati-wood-carving", "terracotta-lotus-tile", "standing-bronze-figure"]);
-    await expect(featured.getByRole("link", { name: "View all" })).toHaveAttribute("href", /\/collections\/all$/);
+    await expect(featured.getByRole("link", { name: "View all" })).toHaveAttribute("href", /\/collections\/all\/?$/);
   });
 
   test("3D Viewing Room band enters the room or opens the list", async ({ page }) => {
@@ -108,9 +108,9 @@ test.describe("Home", () => {
     if ((await plate.getAttribute("data-impression")) !== null) {
       await expect(plate).toContainText("3D impression from photograph — not a scan of the piece");
     }
-    await expect(room.getByRole("link", { name: "View as list" })).toHaveAttribute("href", /\/viewing-room#room-sheet$/);
+    await expect(room.getByRole("link", { name: "View as list" })).toHaveAttribute("href", /\/viewing-room\/?#room-sheet$/);
     await room.getByRole("link", { name: "Enter the 3D Viewing Room" }).click();
-    await expect(page).toHaveURL(/\/viewing-room$/);
+    await expect(page).toHaveURL(/\/viewing-room\/?$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("The Viewing Room");
   });
 
@@ -118,8 +118,8 @@ test.describe("Home", () => {
     await page.goto("/");
     const crafts = page.getByRole("region", { name: "The crafts of the house" });
     await expect(crafts.getByRole("article")).toHaveCount(6);
-    await expect(crafts.getByRole("link", { name: "Browse by craft" })).toHaveAttribute("href", /\/collections#crafts$/);
-    await expect(crafts.getByRole("article").first().getByRole("link")).toHaveAttribute("href", /\/crafts\/[^/]+$/);
+    await expect(crafts.getByRole("link", { name: "Browse by craft" })).toHaveAttribute("href", /\/collections\/?#crafts$/);
+    await expect(crafts.getByRole("article").first().getByRole("link")).toHaveAttribute("href", /\/crafts\/[^/]+\/?$/);
     const srcs = await crafts.locator("img").evaluateAll((els) => els.map((el) => el.getAttribute("src")));
     expect(new Set(srcs).size, "no craft image repeats").toBe(srcs.length);
   });
@@ -128,13 +128,13 @@ test.describe("Home", () => {
     await page.goto("/");
     const making = page.getByRole("region", { name: "How a commission works" });
     await expect(making.getByRole("heading", { level: 3 })).toHaveCount(4);
-    await expect(making.getByRole("link", { name: "Bespoke commissions" })).toHaveAttribute("href", /\/bespoke$/);
+    await expect(making.getByRole("link", { name: "Bespoke commissions" })).toHaveAttribute("href", /\/bespoke\/?$/);
   });
 
   test("collaborations band links to /collaborations", async ({ page }) => {
     await page.goto("/");
     const band = page.getByRole("region", { name: "Build with us" });
-    await expect(band.getByRole("link", { name: "Collaborate with us" })).toHaveAttribute("href", /\/collaborations$/);
+    await expect(band.getByRole("link", { name: "Collaborate with us" })).toHaveAttribute("href", /\/collaborations\/?$/);
   });
 
   test("contact band offers appointment, email and WhatsApp", async ({ page }) => {
@@ -143,7 +143,7 @@ test.describe("Home", () => {
     for (const label of ["Appointment", "Email", "WhatsApp"]) {
       await expect(contact.getByText(label, { exact: true })).toBeVisible();
     }
-    await expect(contact.getByRole("link", { name: "Request an appointment" })).toHaveAttribute("href", /\/contact#enquiry$/);
+    await expect(contact.getByRole("link", { name: "Request an appointment" })).toHaveAttribute("href", /\/contact\/?#enquiry$/);
     await expect(contact.getByRole("link", { name: "Message on WhatsApp" })).toHaveAttribute("href", "https://wa.me/917489832460");
     await expect(contact).toContainText("7489 832 460");
   });
@@ -153,7 +153,7 @@ test.describe("Home", () => {
     const field = page.getByRole("region", { name: "Own a piece? Verify it." }).getByLabel("Certificate code");
     await field.fill("dem0-2026-0003-d");
     await field.press("Enter");
-    await expect(page).toHaveURL(/\/verify\/DEM0-2026-0003-D$/);
+    await expect(page).toHaveURL(/\/verify\/DEM0-2026-0003-D\/?$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(/DEMO: not a real certificate/);
   });
 

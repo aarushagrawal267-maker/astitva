@@ -47,7 +47,10 @@ export const FLAG_DEFINITIONS = {
     description: "Room sound toggle, “Hear the metal” (v1.1, §4).",
     defaults: everywhere(false),
   },
-  arView: { description: "“View in your space” AR on QA-passed models (§5A).", defaults: everywhere(true) },
+  arView: {
+    description: "“View in your space” AR on QA-passed models (§5A). Not wired yet: no piece has an AR record, so it stays off.",
+    defaults: everywhere(false),
+  },
   smoothScroll: {
     description: "Lenis smooth scrolling; off in v1 (§5.9, §6.1).",
     defaults: everywhere(false),
