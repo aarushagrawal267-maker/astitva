@@ -3,7 +3,7 @@ import { chromium } from "@playwright/test";
 import { gzipSync } from "node:zlib";
 import { writeFileSync } from "node:fs";
 
-const BASE = "http://localhost:3600/astitva";
+const BASE = process.env.BASE ?? "http://localhost:3600/astitva";
 const PAGES = (process.env.PAGES ?? "/,/collections/,/piece/saraswati-wood-carving/,/piece/dhokra-horse/,/collaborations/,/viewing-room/").split(",");
 const RUNS = Number(process.env.RUNS ?? 3);
 const OUT = process.env.OUT ?? "/tmp/perf.json";

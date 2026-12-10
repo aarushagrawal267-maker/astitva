@@ -3,8 +3,18 @@ import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { getCraft, getMaker, getPiece, getPieces } from "@/content";
 import type { Piece } from "@/content/types";
-import { CardGrid, DemoLabel, PageHeader, PieceCard, Plate, Section, Split, TextCard, TextLink } from "@/components/system";
-import { PieceGallery, type GalleryPlate } from "@/components/piece/piece-gallery";
+import {
+  CardGrid,
+  DemoLabel,
+  PageHeader,
+  PieceCard,
+  Plate,
+  Section,
+  Split,
+  TextCard,
+  TextLink,
+} from "@/components/system";
+import { PieceGallery, type DepthLayers, type GalleryPlate } from "@/components/piece/piece-gallery";
 import { CommissionPanel } from "@/components/piece/commission-panel";
 import { MakingLine } from "@/components/piece/making-line";
 import { PriceLedger } from "@/components/piece/price-ledger";
@@ -12,6 +22,21 @@ import { cmToIn, editionLabel, formatMoney, isCommissioned, isSoldOut } from "@/
 import "@/components/piece/piece.css";
 
 type Params = { slug: string };
+
+/**
+ * The founder's photographed pieces (public/products/<slug>/, CHANGES_DEC10 §6) have no model and no
+ * spin frames; scripts/products/prepare.mjs splits their hero into two aligned layers for the Photos
+ * tab's depth effect. Pieces with a model or spin frames, or other images, get none.
+ */
+function depthLayers(piece: Piece): DepthLayers | null {
+  if (piece.model || piece.images.spin.length > 0) return null;
+  const hero = piece.images.hero;
+  if (!/\/products\/[^/]+\/hero\.webp$/.test(hero)) return null;
+  return {
+    backdrop: hero.replace(/hero\.webp$/, "hero-backdrop.webp"),
+    cutout: hero.replace(/hero\.webp$/, "hero-cutout.webp"),
+  };
+}
 
 export async function generateStaticParams(): Promise<Params[]> {
   const pieces = getPieces();
@@ -72,9 +97,22 @@ export default async function PiecePage({ params }: { params: Promise<Params> })
   const flat = d <= 1;
   const weight = piece.weightG >= 1000 ? `${(piece.weightG / 1000).toFixed(1)} kg` : `${piece.weightG} g`;
 
-  const credit = maker ? `Photographed in ${maker.district}` : "Photographed at the workshop";
+  // The founder's own photographs (CHANGES_DEC10 §6) are of the piece itself, not demonstration renders.
+  const photographed = !piece.isDemo;
+  const credit = photographed
+    ? "An ASTITVA photograph"
+    : maker
+      ? `Photographed in ${maker.district}`
+      : "Photographed at the workshop";
   const plates: GalleryPlate[] = [
-    { src: piece.images.hero, alt: `${piece.title}, front three-quarter view`, caption: `The piece. Representative image — yours will differ. ${credit}.`, chapter: "The piece" },
+    {
+      src: piece.images.hero,
+      alt: photographed ? piece.title : `${piece.title}, front three-quarter view`,
+      caption: photographed
+        ? `The piece. Made by hand, so yours will differ a little. ${credit}.`
+        : `The piece. Representative image — yours will differ. ${credit}.`,
+      chapter: "The piece",
+    },
     ...piece.images.details.slice(0, 5).map((src, i) => ({
       src,
       alt: `${piece.title}, detail ${i + 1}`,
@@ -84,7 +122,9 @@ export default async function PiecePage({ params }: { params: Promise<Params> })
   ];
 
   const related = all
-    .filter((p) => p.slug !== piece.slug && (p.craftSlug === piece.craftSlug || p.makerSlug === piece.makerSlug))
+    .filter(
+      (p) => p.slug !== piece.slug && (p.craftSlug === piece.craftSlug || p.makerSlug === piece.makerSlug),
+    )
     .slice(0, 4);
 
   const editionLine =
@@ -126,10 +166,21 @@ export default async function PiecePage({ params }: { params: Promise<Params> })
 
   return (
     <article>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd(piece, craftName, makerLabel, state === "offer")).replace(/</g, "\\u003c") }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd(piece, craftName, makerLabel, state === "offer")).replace(
+            /</g,
+            "\\u003c",
+          ),
+        }}
+      />
 
       <PageHeader
-        breadcrumb={[{ label: "Collection", href: "/collections" }, ...(craft ? [{ label: craft.name, href: `/crafts/${craft.slug}` }] : [])]}
+        breadcrumb={[
+          { label: "Collection", href: "/collections" },
+          ...(craft ? [{ label: craft.name, href: `/crafts/${craft.slug}` }] : []),
+        ]}
         label={`${craftName}${place ? ` · ${place}` : ""}`}
         title={piece.title}
         {...(piece.isDemo ? { titleAside: <DemoLabel /> } : {})}
@@ -139,7 +190,18 @@ export default async function PiecePage({ params }: { params: Promise<Params> })
       <Section aria-label="The piece">
         <div className="pc-top">
           <div className="pc-top__gallery">
-            <PieceGallery title={piece.title} plates={plates} model={piece.model} spin={piece.images.spin} heightCm={h} widthCm={w} depthCm={d} flat={flat} isDemo={piece.isDemo} />
+            <PieceGallery
+              title={piece.title}
+              plates={plates}
+              model={piece.model}
+              spin={piece.images.spin}
+              heightCm={h}
+              widthCm={w}
+              depthCm={d}
+              flat={flat}
+              isDemo={piece.isDemo}
+              depth={depthLayers(piece)}
+            />
           </div>
 
           <div className="pc-top__buy">
@@ -150,21 +212,34 @@ export default async function PiecePage({ params }: { params: Promise<Params> })
               </p>
 
               {commissioned ? (
-                <p className="pc-record type-h3">Commissioned by a collector. This page stays as its record.</p>
+                <p className="pc-record type-h3">
+                  Commissioned by a collector. This page stays as its record.
+                </p>
               ) : soldOut ? (
-                <p className="pc-record type-h3">All {piece.edition.size} in this edition are commissioned.</p>
+                <p className="pc-record type-h3">
+                  All {piece.edition.size} in this edition are commissioned.
+                </p>
               ) : (
                 <div className="pc-price-block">
                   <p className="pc-price">
                     <span className="sr-only">Price </span>
                     {priceLabel}
                   </p>
-                  <p className="pc-price-note type-small">Including GST. Delivery, and any import duties outside India, are shown at checkout.</p>
+                  <p className="pc-price-note type-small">
+                    Including GST. Delivery, and any import duties outside India, are shown at checkout.
+                  </p>
                   <TextLink href="#ledger">Where the price goes</TextLink>
                 </div>
               )}
 
-              <CommissionPanel slug={piece.slug} title={piece.title} makerLabel={makerLabel} priceLabel={priceLabel} leadWeeks={piece.leadWeeks} state={state} />
+              <CommissionPanel
+                slug={piece.slug}
+                title={piece.title}
+                makerLabel={makerLabel}
+                priceLabel={priceLabel}
+                leadWeeks={piece.leadWeeks}
+                state={state}
+              />
               {state !== "record" ? <MakingLine leadWeeks={piece.leadWeeks} /> : null}
               {state === "record" && maker ? (
                 <TextLink href={`/bespoke?piece=${piece.slug}&maker=${maker.slug}`} className="mt-6">
@@ -183,7 +258,9 @@ export default async function PiecePage({ params }: { params: Promise<Params> })
                     {makerLabel}
                   </h2>
                   <p className="pc-maker__place type-small">
-                    {maker ? `${maker.district}, ${maker.state}${maker.since ? ` · making since ${maker.since}` : ""}` : "Your maker is named once they accept the commission."}
+                    {maker
+                      ? `${maker.district}, ${maker.state}${maker.since ? ` · making since ${maker.since}` : ""}`
+                      : "Your maker is named once they accept the commission."}
                   </p>
                   {maker ? <TextLink href={`/artisans/${maker.slug}`}>Meet the maker</TextLink> : null}
                 </div>
@@ -194,7 +271,11 @@ export default async function PiecePage({ params }: { params: Promise<Params> })
       </Section>
 
       {/* Below (RESTRUCTURE_PLAN §4): Story, Provenance, Where the price goes, Details, Shipping. */}
-      <Section id="story" aria-labelledby="story-heading" heading={{ title: "The story", id: "story-heading" }}>
+      <Section
+        id="story"
+        aria-labelledby="story-heading"
+        heading={{ title: "The story", id: "story-heading" }}
+      >
         <Split aside={<p className="m-0 max-w-[44ch] type-body-l">{piece.story}</p>}>
           {maker ? (
             <blockquote className="pc-quote">
@@ -208,7 +289,11 @@ export default async function PiecePage({ params }: { params: Promise<Params> })
       <Section
         id="provenance"
         aria-labelledby="prov-heading"
-        heading={{ title: "Provenance", id: "prov-heading", ...(craft ? { action: { label: `More on ${craft.name}`, href: `/crafts/${craft.slug}` } } : {}) }}
+        heading={{
+          title: "Provenance",
+          id: "prov-heading",
+          ...(craft ? { action: { label: `More on ${craft.name}`, href: `/crafts/${craft.slug}` } } : {}),
+        }}
       >
         <CardGrid>
           {provenance.map((s) => (
@@ -219,11 +304,23 @@ export default async function PiecePage({ params }: { params: Promise<Params> })
         </CardGrid>
       </Section>
 
-      <Section id="ledger" aria-labelledby="ledger-heading" tone="sandstone" heading={{ title: "Where the price goes", id: "ledger-heading" }}>
+      <Section
+        id="ledger"
+        aria-labelledby="ledger-heading"
+        tone="sandstone"
+        heading={{ title: "Where the price goes", id: "ledger-heading" }}
+      >
         <PriceLedger piece={piece} />
       </Section>
 
-      <Section aria-labelledby="receive-heading" heading={{ title: "What you receive", id: "receive-heading", action: { label: "How authenticity works", href: "/authenticity" } }}>
+      <Section
+        aria-labelledby="receive-heading"
+        heading={{
+          title: "What you receive",
+          id: "receive-heading",
+          action: { label: "How authenticity works", href: "/authenticity" },
+        }}
+      >
         <CardGrid>
           {receive.map((s) => (
             <TextCard key={s.n} label={s.n} title={s.t}>
@@ -233,14 +330,21 @@ export default async function PiecePage({ params }: { params: Promise<Params> })
         </CardGrid>
       </Section>
 
-      <Section id="details" aria-labelledby="details-heading" heading={{ title: "Details", id: "details-heading" }}>
+      <Section
+        id="details"
+        aria-labelledby="details-heading"
+        heading={{ title: "Details", id: "details-heading" }}
+      >
         <Split
           aside={
             <>
               <p className="pc-hand type-body-l">
-                In the hand: {weight} of {piece.materials.join(", ").toLowerCase()}. Lift it with both hands from the base, never by a projecting edge.
+                In the hand: {weight} of {piece.materials.join(", ").toLowerCase()}. Lift it with both hands
+                from the base, never by a projecting edge.
               </p>
-              <p className="pc-hand type-small text-[var(--text-muted)]">New work, made to order for you. Not an antiquity.</p>
+              <p className="pc-hand type-small text-[var(--text-muted)]">
+                New work, made to order for you. Not an antiquity.
+              </p>
             </>
           }
         >
@@ -255,18 +359,28 @@ export default async function PiecePage({ params }: { params: Promise<Params> })
         </Split>
       </Section>
 
-      <Section id="shipping" aria-labelledby="ship-heading" heading={{ title: "Shipping and cancellation", id: "ship-heading" }}>
+      <Section
+        id="shipping"
+        aria-labelledby="ship-heading"
+        heading={{ title: "Shipping and cancellation", id: "ship-heading" }}
+      >
         <div className="pc-disclosures">
           <details className="pc-disclosure" open>
             <summary className="type-body">Delivery</summary>
             <div className="pc-disclosure__body type-body">
-              <p>Insured, fragile-packed and tracked from the workshop to your door. The delivery cost is calculated at checkout.</p>
+              <p>
+                Insured, fragile-packed and tracked from the workshop to your door. The delivery cost is
+                calculated at checkout.
+              </p>
             </div>
           </details>
           <details className="pc-disclosure">
             <summary className="type-body">Outside India</summary>
             <div className="pc-disclosure__body type-body">
-              <p>Shipped DAP: import duties and taxes are charged by your country&rsquo;s customs and paid by you on delivery.</p>
+              <p>
+                Shipped DAP: import duties and taxes are charged by your country&rsquo;s customs and paid by
+                you on delivery.
+              </p>
             </div>
           </details>
           <details className="pc-disclosure">
@@ -280,7 +394,14 @@ export default async function PiecePage({ params }: { params: Promise<Params> })
       </Section>
 
       {related.length > 0 && (
-        <Section aria-labelledby="related-heading" heading={{ title: craft ? `More from ${craft.name}` : "More pieces", id: "related-heading", action: { label: "All pieces", href: "/collections" } }}>
+        <Section
+          aria-labelledby="related-heading"
+          heading={{
+            title: craft ? `More from ${craft.name}` : "More pieces",
+            id: "related-heading",
+            action: { label: "All pieces", href: "/collections" },
+          }}
+        >
           <CardGrid kind="pieces">
             {related.map((p) => (
               <PieceCard key={p.slug} piece={p} />

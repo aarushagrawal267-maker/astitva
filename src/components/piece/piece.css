@@ -399,6 +399,79 @@
     object-fit: contain;
   }
 
+  /*
+   * Depth (photographs only): Plate 1 split into the room behind and the piece in front. Under a fine
+   * pointer the plate leans a degree or two towards it and the two layers part by a few pixels. At rest
+   * the layers are hidden and the plate is the plain photograph. Never under reduced motion (the
+   * component does not render the layers then; this is a second guard).
+   */
+  .pc-depth {
+    perspective: 900px;
+  }
+
+  .pc-depth .pc-zoom {
+    transform: rotateX(calc(var(--pc-dy, 0) * -1.6deg)) rotateY(calc(var(--pc-dx, 0) * 2deg));
+    transform-style: preserve-3d;
+    transition: transform 420ms var(--ease-out);
+  }
+
+  .pc-depth__layers {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 320ms var(--ease-out);
+  }
+
+  .pc-depth__layers > img {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+    transition: transform 420ms var(--ease-out);
+  }
+
+  .pc-depth__back {
+    transform: scale(1.04) translate3d(calc(var(--pc-dx, 0) * -6px), calc(var(--pc-dy, 0) * -4px), 0);
+  }
+
+  .pc-depth__fore {
+    transform: scale(1.04) translate3d(calc(var(--pc-dx, 0) * 7px), calc(var(--pc-dy, 0) * 5px), 0);
+    filter: drop-shadow(calc(var(--pc-dx, 0) * -3px) 6px 10px rgb(0 0 0 / 0.18));
+  }
+
+  .pc-depth[data-depth="on"] .pc-depth__layers {
+    opacity: 1;
+  }
+
+  /* the plain photograph steps back under the layers, scaled with them so nothing jumps */
+  .pc-depth .pc-zoom > img:first-child {
+    transition: transform 420ms var(--ease-out);
+  }
+
+  .pc-depth[data-depth="on"] .pc-zoom > img:first-child {
+    transform: scale(1.04);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pc-depth .pc-zoom,
+    .pc-depth__layers > img,
+    .pc-depth .pc-zoom > img:first-child {
+      transform: none !important;
+      transition: none;
+    }
+
+    .pc-depth__layers {
+      display: none;
+    }
+  }
+
+  :root[data-motion="reduced"] .pc-depth__layers {
+    display: none;
+  }
+
   .pc-zoom:focus-visible {
     outline: var(--focus-width) solid var(--focus);
     outline-offset: -4px;

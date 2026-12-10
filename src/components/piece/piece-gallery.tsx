@@ -1,7 +1,15 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type KeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import { DEMO_RENDER_CAPTION } from "@/components/system/demo";
 import { Button } from "@/components/ui/button";
 import { DemoImage } from "@/components/ui/demo-image";
@@ -57,9 +65,24 @@ const MODE_LABEL: Record<GalleryMode, string> = { photos: "Photos", "3d": "3D", 
  * plates follow in chapters, one under another; below 1024 px every plate sits in one strip with the
  * next plate peeking. Each plate opens the plate room.
  */
-export function PieceGallery({ title, plates, model, spin, heightCm, widthCm, depthCm, flat = false, isDemo, depth = null }: PieceGalleryProps) {
+export function PieceGallery({
+  title,
+  plates,
+  model,
+  spin,
+  heightCm,
+  widthCm,
+  depthCm,
+  flat = false,
+  isDemo,
+  depth = null,
+}: PieceGalleryProps) {
   // Pieces with neither a model nor spin frames show Photos only: no tab list at all.
-  const modes: GalleryMode[] = ["photos", ...(model ? (["3d"] as const) : []), ...(spin.length ? (["spin"] as const) : [])];
+  const modes: GalleryMode[] = [
+    "photos",
+    ...(model ? (["3d"] as const) : []),
+    ...(spin.length ? (["spin"] as const) : []),
+  ];
   const heroDepth = modes.length === 1 ? depth : null;
   const [mode, setMode] = useState<GalleryMode>("photos");
   const [index, setIndex] = useState(0);
@@ -89,7 +112,11 @@ export function PieceGallery({ title, plates, model, spin, heightCm, widthCm, de
       const first = strip?.children[0] as HTMLElement | undefined;
       const n = Math.max(0, Math.min(plates.length - 1, i));
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (strip && first) strip.scrollTo({ left: n * (first.getBoundingClientRect().width + 12), behavior: reduce ? "auto" : "smooth" });
+      if (strip && first)
+        strip.scrollTo({
+          left: n * (first.getBoundingClientRect().width + 12),
+          behavior: reduce ? "auto" : "smooth",
+        });
       setIndex(n);
     },
     [plates.length],
@@ -150,19 +177,37 @@ export function PieceGallery({ title, plates, model, spin, heightCm, widthCm, de
         </div>
       )}
 
-      <div id="gallery-panel" role={modes.length > 1 ? "tabpanel" : undefined} aria-labelledby={modes.length > 1 ? `tab-${mode}` : undefined}>
+      <div
+        id="gallery-panel"
+        role={modes.length > 1 ? "tabpanel" : undefined}
+        aria-labelledby={modes.length > 1 ? `tab-${mode}` : undefined}
+      >
         {mode === "photos" && hero ? (
           <>
             {/* Desktop: Plate 1 on the stage. Below 1024 px the strip carries every plate. */}
             <div className="pc-stage pc-hero--desktop">
-              <ZoomPlate plate={hero} number={1} isDemo={isDemo} priority depth={heroDepth} onOpen={() => setRoom(0)} />
+              <ZoomPlate
+                plate={hero}
+                number={1}
+                isDemo={isDemo}
+                priority
+                depth={heroDepth}
+                onOpen={() => setRoom(0)}
+              />
             </div>
 
             <div className="pc-strip-wrap">
               <ul ref={stripRef} onScroll={onStripScroll} className="pc-strip" aria-label="Photographs">
                 {plates.map((p, i) => (
                   <li key={p.src + i} className="pc-strip__slide">
-                    <ZoomPlate plate={p} number={i + 1} isDemo={isDemo} priority={i === 0} depth={i === 0 ? heroDepth : null} onOpen={() => setRoom(i)} />
+                    <ZoomPlate
+                      plate={p}
+                      number={i + 1}
+                      isDemo={isDemo}
+                      priority={i === 0}
+                      depth={i === 0 ? heroDepth : null}
+                      onOpen={() => setRoom(i)}
+                    />
                   </li>
                 ))}
               </ul>
@@ -173,10 +218,22 @@ export function PieceGallery({ title, plates, model, spin, heightCm, widthCm, de
                     {index + 1} / {plates.length}
                   </p>
                   <div className="pc-arrows">
-                    <button type="button" className="pc-arrow" onClick={() => scrollTo(index - 1)} disabled={index === 0} aria-label="Previous photograph">
+                    <button
+                      type="button"
+                      className="pc-arrow"
+                      onClick={() => scrollTo(index - 1)}
+                      disabled={index === 0}
+                      aria-label="Previous photograph"
+                    >
                       <Chevron dir="left" />
                     </button>
-                    <button type="button" className="pc-arrow" onClick={() => scrollTo(index + 1)} disabled={index >= plates.length - 1} aria-label="Next photograph">
+                    <button
+                      type="button"
+                      className="pc-arrow"
+                      onClick={() => scrollTo(index + 1)}
+                      disabled={index >= plates.length - 1}
+                      aria-label="Next photograph"
+                    >
                       <Chevron dir="right" />
                     </button>
                   </div>
@@ -213,7 +270,12 @@ export function PieceGallery({ title, plates, model, spin, heightCm, widthCm, de
         {chapters.length > 0 ? (
           <div className="pc-chapters">
             {chapters.map((ch) => (
-              <section key={ch.title} aria-label={ch.title} className="pc-chapter" data-wide={ch.items.length > 1 ? "" : undefined}>
+              <section
+                key={ch.title}
+                aria-label={ch.title}
+                className="pc-chapter"
+                data-wide={ch.items.length > 1 ? "" : undefined}
+              >
                 <h3 className="pc-chapter__title type-label">{ch.title}</h3>
                 <ol className="pc-chapter__plates">
                   {ch.items.map(({ p, i }) => (
@@ -228,9 +290,19 @@ export function PieceGallery({ title, plates, model, spin, heightCm, widthCm, de
         ) : null}
       </div>
 
-      {model ? <p className="pc-ar-line type-small">Open this page on a phone to see the piece in your room at its true size — {heightCm} cm tall.</p> : null}
+      {model ? (
+        <p className="pc-ar-line type-small">
+          Open this page on a phone to see the piece in your room at its true size — {heightCm} cm tall.
+        </p>
+      ) : null}
 
-      <dialog ref={dialogRef} className="pc-room" aria-label="Plate room" onClose={() => setRoom(null)} onKeyDown={onRoomKey}>
+      <dialog
+        ref={dialogRef}
+        className="pc-room"
+        aria-label="Plate room"
+        onClose={() => setRoom(null)}
+        onKeyDown={onRoomKey}
+      >
         {roomPlate && room !== null ? (
           <div className="pc-room__inner">
             <div className="pc-room__head">
@@ -243,11 +315,23 @@ export function PieceGallery({ title, plates, model, spin, heightCm, widthCm, de
             </div>
             <DemoImage src={roomPlate.src} alt={roomPlate.alt} className="pc-room__img" />
             <div className="pc-room__foot">
-              <button type="button" className="pc-arrow" disabled={room === 0} onClick={() => setRoom(room - 1)} aria-label="Previous plate">
+              <button
+                type="button"
+                className="pc-arrow"
+                disabled={room === 0}
+                onClick={() => setRoom(room - 1)}
+                aria-label="Previous plate"
+              >
                 <Chevron dir="left" />
               </button>
               <p className="pc-room__caption type-caption">{roomPlate.caption}</p>
-              <button type="button" className="pc-arrow" disabled={room >= plates.length - 1} onClick={() => setRoom(room + 1)} aria-label="Next plate">
+              <button
+                type="button"
+                className="pc-arrow"
+                disabled={room >= plates.length - 1}
+                onClick={() => setRoom(room + 1)}
+                aria-label="Next plate"
+              >
                 <Chevron dir="right" />
               </button>
             </div>
@@ -270,7 +354,12 @@ function StageHolder() {
 function Chevron({ dir }: { dir: "left" | "right" }) {
   return (
     <svg viewBox="0 0 16 16" width={16} height={16} aria-hidden="true">
-      <path d={dir === "left" ? "M10 3 5 8l5 5" : "M6 3l5 5-5 5"} fill="none" stroke="currentColor" strokeWidth="1.25" />
+      <path
+        d={dir === "left" ? "M10 3 5 8l5 5" : "M6 3l5 5-5 5"}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.25"
+      />
     </svg>
   );
 }
@@ -297,7 +386,6 @@ function ZoomPlate({
 }) {
   const motion = useDepthMotion();
   const layers = depth && motion ? depth : null;
-  const frameRef = useRef<HTMLDivElement>(null);
   const raf = useRef(0);
   useEffect(() => () => cancelAnimationFrame(raf.current), []);
 
@@ -326,11 +414,15 @@ function ZoomPlate({
   return (
     <figure className="sys-plate" data-aspect="4:5">
       <div
-        ref={frameRef}
         className={layers ? "sys-plate__frame pc-depth" : "sys-plate__frame"}
         {...(layers ? { onPointerMove: onMove, onPointerLeave: onLeave } : {})}
       >
-        <button type="button" className="pc-zoom" onClick={onOpen} aria-label={`Enlarge plate ${number}: ${plate.alt}`}>
+        <button
+          type="button"
+          className="pc-zoom"
+          onClick={onOpen}
+          aria-label={`Enlarge plate ${number}: ${plate.alt}`}
+        >
           {/* The first plate is the LCP image: server-rendered, never JS-gated. */}
           <DemoImage
             src={plate.src}
@@ -343,8 +435,26 @@ function ZoomPlate({
           {layers ? (
             // Decorative: the same photograph in two layers; the plate's own image carries the alt text.
             <span className="pc-depth__layers" aria-hidden="true">
-              <img className="pc-depth__back" src={layers.backdrop} alt="" width={1200} height={1500} loading="lazy" decoding="async" draggable={false} />
-              <img className="pc-depth__fore" src={layers.cutout} alt="" width={1200} height={1500} loading="lazy" decoding="async" draggable={false} />
+              <img
+                className="pc-depth__back"
+                src={layers.backdrop}
+                alt=""
+                width={1200}
+                height={1500}
+                loading="lazy"
+                decoding="async"
+                draggable={false}
+              />
+              <img
+                className="pc-depth__fore"
+                src={layers.cutout}
+                alt=""
+                width={1200}
+                height={1500}
+                loading="lazy"
+                decoding="async"
+                draggable={false}
+              />
             </span>
           ) : null}
         </button>
@@ -380,7 +490,8 @@ function subscribeDepth(onChange: () => void): () => void {
   };
 }
 
-const depthSnapshot = () => window.matchMedia(DEPTH_QUERY).matches && document.documentElement.dataset["motion"] !== "reduced";
+const depthSnapshot = () =>
+  window.matchMedia(DEPTH_QUERY).matches && document.documentElement.dataset["motion"] !== "reduced";
 
 /** False on the server and until hydration, so the server-rendered hero is always the plain image. */
 function useDepthMotion(): boolean {

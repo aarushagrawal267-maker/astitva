@@ -47,7 +47,7 @@ MODEL = os.environ.get("DEPTH_MODEL", os.path.join(BUILD, "da2s.onnx"))
 # All pixel values are in the original photograph's coordinates. Real sizes from §10.
 CONFIG = {
     "saraswati-wood-carving": dict(
-        kind="figure", box=(150, 230, 740, 1130), screen=True, height_m=0.45,
+        kind="figure", box=(150, 230, 740, 1130), screen=True, height_m=0.45, grade=(1.0, 0.98, 0.86),
         seg={},
         # base: rectangular plinth (upper slab + fluted lower tier) on the photo's own outline
         base=dict(shape="rect", top_back=946, top=953, bottom=1102, mask_rows=(953, 1096), depth_ratio=0.52,
@@ -56,7 +56,7 @@ CONFIG = {
         material="wood",
     ),
     "standing-bronze-figure": dict(
-        kind="figure", box=(60, 300, 520, 1120), screen=True, height_m=0.60,
+        kind="figure", box=(60, 300, 520, 1120), screen=True, height_m=0.60, grade=(1.0, 0.98, 0.88),
         seg={},
         # turned base: a disc on a domed foot
         base=dict(shape="round", top_back=957, top=976, bottom=1094, mask_rows=(976, 1080)),
@@ -441,9 +441,12 @@ def build_figure(slug, cfg, out):
 
     # --- texture atlas: [front | back]
     front = fill_outside(rgb, mask, erode=2)
-    low = masked_blur(front.astype(np.float32), mask, px(0.010))
+    if "grade" in cfg:  # the screen photos carry a magenta cast: warm them back toward the material
+        front = np.clip(front.astype(np.float32) * np.array(cfg["grade"], np.float32), 0, 255).astype(np.uint8)
+    # assumed back: the mirrored photo with its features dissolved (no ghost face), keeping the grain
+    low = masked_blur(front.astype(np.float32), mask, px(0.016))
     grain = front.astype(np.float32) - cv2.GaussianBlur(front.astype(np.float32), (0, 0), 1.5)
-    back = np.clip((low + 0.9 * grain) * 0.80, 0, 255).astype(np.uint8)
+    back = np.clip((low + 0.8 * np.clip(grain, -10, 10)) * 0.80, 0, 255).astype(np.uint8)
     back = fill_outside(back, mask, erode=1)
     # top face of the base: the photo's own top band (or a band of the plinth's face), the feet painted out
     cb0, cb1 = [v - y0 for v in b.get("cap_band", (b["top_back"], b["top"]))]
