@@ -43,7 +43,7 @@ export default function CollectionsIndex() {
                 meta={`${c.summary} ${n} ${n === 1 ? "piece" : "pieces"}.`}
                 image={c.hero.src}
                 alt={c.hero.alt}
-                priority={i < 4}
+                priority={i === 0}
                 mount={isPhotograph(c.hero.pieceSlug) ? "photo" : undefined}
                 as="h3"
               />
@@ -65,8 +65,8 @@ export default function CollectionsIndex() {
         }}
       >
         <CardGrid kind="pieces" max={4} aria-label="Crafts">
-          {craftsWithPieces.map((c, i) => (
-            <CraftTile key={c.slug} craft={c} priority={i < 4} />
+          {craftsWithPieces.map((c) => (
+            <CraftTile key={c.slug} craft={c} />
           ))}
         </CardGrid>
       </Section>

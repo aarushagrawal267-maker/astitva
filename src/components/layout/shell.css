@@ -703,7 +703,7 @@ html[data-header="lintel"] .hdr {
   margin: 0;
   font-family: var(--font-serif);
   font-size: 1.125rem;
-  font-style: italic;
+  font-style: normal;
   color: var(--text);
 }
 

@@ -22,8 +22,8 @@ import { cn } from "@/lib/cn";
 import { imageSrcSet } from "./image-variants";
 import "@/components/catalogue/catalogue.css";
 
-/** Card width: two columns on phones (pieces grid), four on desktop. */
-const CARD_SIZES = "(max-width: 47.99rem) 45vw, 22vw";
+/** Card width in CardGrid: two columns below 1024 px, three to 1280 px, four above. */
+const CARD_SIZES = "(max-width: 63.99rem) 45vw, (max-width: 79.99rem) 30vw, 22vw";
 
 export interface PieceCardProps {
   piece: Piece;

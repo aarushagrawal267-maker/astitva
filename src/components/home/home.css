@@ -122,7 +122,7 @@
 
   .home-translit {
     margin: 16px 0 0;
-    font-style: italic;
+    font-style: normal;
     color: var(--text);
   }
 

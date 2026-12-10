@@ -52,7 +52,8 @@ CONFIG = {
         # base: rectangular plinth (upper slab + fluted lower tier) on the photo's own outline
         base=dict(shape="rect", top_back=946, top=953, bottom=1102, mask_rows=(953, 1096), depth_ratio=0.52,
                   cap_band=(954, 962)),
-        body=dict(cap_f=0.060, cap_b=0.050, relief=0.035, relief_b=0.012, edge=0.0015, fade=0.012, R=0.03, kmin=0.35),
+        body=dict(af=0.64, ab=0.56, cap_f=0.080, cap_b=0.070, relief=0.035, relief_b=0.014, mid=0.020, fade=0.012,
+                  R=0.03, kmin=0.55, noise_m=0.0004),
         material="wood",
     ),
     "standing-bronze-figure": dict(
@@ -60,7 +61,8 @@ CONFIG = {
         seg={},
         # turned base: a disc on a domed foot
         base=dict(shape="round", top_back=957, top=976, bottom=1094, mask_rows=(976, 1080)),
-        body=dict(cap_f=0.045, cap_b=0.042, relief=0.022, relief_b=0.008, edge=0.0015, fade=0.010, R=0.025),
+        body=dict(af=0.64, ab=0.58, cap_f=0.060, cap_b=0.055, relief=0.022, relief_b=0.009, mid=0.012, fade=0.010,
+                  R=0.025, kmin=0.7, noise_m=0.0002),
         material="bronze",
     ),
     "dhokra-tribal-couple": dict(
@@ -69,7 +71,8 @@ CONFIG = {
         # one rectangular plinth with bevelled sides, measured on the photo (Y, left, right)
         base=dict(shape="rect", top_back=952, top=977, bottom=1027,
                   profile=[(977, 437, 846), (1000, 428, 852), (1027, 420, 857)], half_depth=0.034),
-        body=dict(cap_f=0.030, cap_b=0.028, relief=0.016, relief_b=0.006, edge=0.0012, fade=0.008, R=0.02),
+        body=dict(af=0.62, ab=0.56, cap_f=0.034, cap_b=0.030, relief=0.016, relief_b=0.0065, mid=0.006, fade=0.008,
+                  R=0.02, kmin=0.7, noise_m=0.0004),
         material="dhokra",
     ),
     "terracotta-lotus-tile": dict(
@@ -139,6 +142,8 @@ def sample(img, xs, ys):
     y = np.clip(np.asarray(ys, np.float64).ravel(), 0, H - 1)
     x0 = np.minimum(np.floor(x).astype(np.int64), W - 2); y0 = np.minimum(np.floor(y).astype(np.int64), H - 2)
     fx = x - x0; fy = y - y0
+    if img.ndim == 3:
+        fx = fx[:, None]; fy = fy[:, None]
     return (img[y0, x0] * (1 - fx) * (1 - fy) + img[y0, x0 + 1] * fx * (1 - fy)
             + img[y0 + 1, x0] * (1 - fx) * fy + img[y0 + 1, x0 + 1] * fx * fy)
 
@@ -153,25 +158,30 @@ def orient(P, F, want):
     return F
 
 
-# ----------------------------------------------------------------------------- relief solid
+# ----------------------------------------------------------------------------- volumetric figure
 
-def relief_solid(mask, soft, zf, zb, step, wall_uv):
-    """Grid mesh clipped to the silhouette, front surface z=zf, back z=zb (pixel units), closed by walls.
-    Returns dict of primitives in pixel space (x right, y down, z toward viewer)."""
-    H, W = mask.shape
+def grid_solid(inner, step):
+    """Regular grid over the inner (inset) silhouette: front and back heightfield faces share the same xy
+    vertices; the boundary is returned as closed, consistently oriented loops with outward normals.
+    All coordinates in crop pixels (x right, y down)."""
+    H, W = inner.shape
     ny, nx = H // step, W // step
     gy, gx = np.mgrid[0:ny, 0:nx]
-    cell = sample(soft, (gx + 0.5) * step, (gy + 0.5) * step).reshape(ny, nx) > 0.5
+    cell = sample(inner.astype(np.float32), (gx + 0.5) * step, (gy + 0.5) * step).reshape(ny, nx) > 0.5
     # remove diagonal-only contacts (non-manifold corners) by filling one of the two empty cells
-    for _ in range(3):
+    for _ in range(4):
         a, b, c, d = cell[:-1, :-1], cell[:-1, 1:], cell[1:, :-1], cell[1:, 1:]
-        diag1 = a & d & ~b & ~c
-        diag2 = b & c & ~a & ~d
-        fix = diag1 | diag2
+        fix = (a & d & ~b & ~c) | (b & c & ~a & ~d)
         if not fix.any():
             break
         yy, xx = np.nonzero(fix)
-        cell[yy, xx + 1] = True  # fill top-right (b) cell
+        cell[yy, xx + 1] = True
+    # drop specks (tiny islands make degenerate side bands)
+    n, lab, st, _ = cv2.connectedComponentsWithStats(cell.astype(np.uint8), 4)
+    if n > 2:
+        keep = np.zeros(n, bool)
+        keep[1:] = st[1:, 4] >= 6
+        cell = keep[lab]
     vid = -np.ones((ny + 1, nx + 1), np.int64)
     used = np.zeros((ny + 1, nx + 1), bool)
     cy, cx = np.nonzero(cell)
@@ -182,65 +192,132 @@ def relief_solid(mask, soft, zf, zb, step, wall_uv):
     X = (vx * step).astype(np.float64)
     Y = (vy * step).astype(np.float64)
     nv = len(vy)
-
-    # front faces
     v00 = vid[cy, cx]; v01 = vid[cy, cx + 1]; v10 = vid[cy + 1, cx]; v11 = vid[cy + 1, cx + 1]
-    Ff = np.concatenate([np.stack([v00, v10, v11], 1), np.stack([v00, v11, v01], 1)])
+    F = np.concatenate([np.stack([v00, v10, v11], 1), np.stack([v00, v11, v01], 1)])
 
-    # boundary edges: (vertex a, vertex b, outward normal 2D)
+    # boundary edges with their outward (2D) normal
     pad = np.zeros((ny + 2, nx + 2), bool)
     pad[1:-1, 1:-1] = cell
-    edges = []
-    # horizontal edges at grid row i between cells (i-1, j) and (i, j)
-    up = pad[:-1, 1:-1]   # cell above edge row i (i-1)
-    dn = pad[1:, 1:-1]    # cell below (i)
+    ea, eb, eo = [], [], []
+    up, dn = pad[:-1, 1:-1], pad[1:, 1:-1]
     iy, jx = np.nonzero(up != dn)
-    for sgn_y, sel in ((1, up[iy, jx] & ~dn[iy, jx]), (-1, dn[iy, jx] & ~up[iy, jx])):
+    for sgn, sel in ((1, up[iy, jx] & ~dn[iy, jx]), (-1, dn[iy, jx] & ~up[iy, jx])):
         i, j = iy[sel], jx[sel]
-        edges.append((vid[i, j], vid[i, j + 1], np.tile([0, sgn_y], (len(i), 1))))
-    lf = pad[1:-1, :-1]
-    rt = pad[1:-1, 1:]
+        ea.append(vid[i, j]); eb.append(vid[i, j + 1]); eo.append(np.tile([0, sgn], (len(i), 1)))
+    lf, rt = pad[1:-1, :-1], pad[1:-1, 1:]
     iy, jx = np.nonzero(lf != rt)
-    for sgn_x, sel in ((1, lf[iy, jx] & ~rt[iy, jx]), (-1, rt[iy, jx] & ~lf[iy, jx])):
+    for sgn, sel in ((1, lf[iy, jx] & ~rt[iy, jx]), (-1, rt[iy, jx] & ~lf[iy, jx])):
         i, j = iy[sel], jx[sel]
-        edges.append((vid[i, j], vid[i + 1, j], np.tile([sgn_x, 0], (len(i), 1))))
-    ea = np.concatenate([e[0] for e in edges])
-    eb = np.concatenate([e[1] for e in edges])
-    eo = np.concatenate([e[2] for e in edges]).astype(np.float64)
+        ea.append(vid[i, j]); eb.append(vid[i + 1, j]); eo.append(np.tile([sgn, 0], (len(i), 1)))
+    ea = np.concatenate(ea); eb = np.concatenate(eb); eo = np.concatenate(eo).astype(np.float64)
+    # orient every boundary edge so that the outside is on the same hand: cross(d, eo) > 0
+    d = np.stack([X[eb] - X[ea], Y[eb] - Y[ea]], 1)
+    sw = d[:, 0] * eo[:, 1] - d[:, 1] * eo[:, 0] < 0
+    ea2 = np.where(sw, eb, ea); eb2 = np.where(sw, ea, eb)
+    ea, eb = ea2, eb2
 
-    # smooth the staircase outline (boundary vertices move along their loop)
+    # smooth the staircase outline (boundary vertices slide along their loop)
     bnd = np.zeros(nv, bool)
-    bnd[ea] = True
-    bnd[eb] = True
+    bnd[ea] = True; bnd[eb] = True
     deg = np.bincount(np.concatenate([ea, eb]), minlength=nv)
-    smooth_ok = bnd & (deg == 2)
-    for _ in range(6):
+    ok = bnd & (deg == 2)
+    for _ in range(8):
         sx = np.zeros(nv); sy = np.zeros(nv)
         np.add.at(sx, ea, X[eb]); np.add.at(sx, eb, X[ea])
         np.add.at(sy, ea, Y[eb]); np.add.at(sy, eb, Y[ea])
-        nx_ = 0.5 * X + 0.25 * sx
-        ny_ = 0.5 * Y + 0.25 * sy
-        X = np.where(smooth_ok, nx_, X)
-        Y = np.where(smooth_ok, ny_, Y)
-    Zf = sample(zf, X, Y)
-    Zb = sample(zb, X, Y)
-    Zf[bnd] = np.minimum(Zf[bnd], wall_uv["edge"])
-    Zb[bnd] = np.maximum(Zb[bnd], -wall_uv["edge"])
+        X = np.where(ok, 0.5 * X + 0.25 * sx, X)
+        Y = np.where(ok, 0.5 * Y + 0.25 * sy, Y)
 
-    Pf = np.stack([X, Y, Zf], 1)
-    Pb = np.stack([X, Y, Zb], 1)
-    Ff = orient(np.stack([X, Y, np.zeros_like(X)], 1), Ff, np.tile([0, 0, 1], (len(Ff), 1)))
-    # back faces: reversed winding
-    Fb = Ff[:, [0, 2, 1]]
-    # walls: each boundary edge -> quad (front a, front b, back b, back a), own vertices
-    na = len(ea)
-    Pw = np.concatenate([Pf[ea], Pf[eb], Pb[eb], Pb[ea]])
-    idx = np.arange(na)
-    Fw = np.concatenate([np.stack([idx, idx + na, idx + 2 * na], 1), np.stack([idx, idx + 2 * na, idx + 3 * na], 1)])
-    out3 = np.concatenate([np.c_[eo, np.zeros(na)]] * 2)
-    Fw = orient(Pw, Fw, out3)
-    return dict(Pf=Pf, Ff=Ff, Pb=Pb, Fb=Fb, Pw=Pw, Fw=Fw, bnd=bnd)
+    # chain the directed edges into loops
+    nxt = {}
+    for a, b in zip(ea.tolist(), eb.tolist()):
+        nxt.setdefault(a, []).append(b)
+    loops = []
+    while nxt:
+        start = next(iter(nxt))
+        loop = [start]
+        cur = start
+        while True:
+            outs = nxt.get(cur)
+            if not outs:
+                break
+            nb = outs.pop()
+            if not outs:
+                del nxt[cur]
+            if nb == start:
+                break
+            loop.append(nb)
+            cur = nb
+        if len(loop) >= 4:
+            loops.append(np.array(loop, np.int64))
+    # outward normal per loop vertex from its neighbours along the loop
+    eo_of = {}
+    for a, o in zip(ea.tolist(), eo):
+        eo_of[a] = o
+    normals = []
+    for L in loops:
+        p = np.stack([X[L], Y[L]], 1)
+        t = np.roll(p, -1, 0) - np.roll(p, 1, 0)
+        n = np.stack([t[:, 1], -t[:, 0]], 1)
+        n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
+        ref = np.array([eo_of[v] for v in L.tolist()])
+        if (n * ref).sum() < 0:
+            n = -n
+        normals.append(n)
+    return dict(X=X, Y=Y, F=F, loops=loops, normals=normals, bnd=bnd)
 
+
+def band_profile(xy, n, s0, R, zf, zb, c, t):
+    """Side band from the front rim (t=0) round the silhouette (t=0.5) to the back rim (t=1): the elliptic
+    cross-section of the inflation continued past the inset, so the wall is round, not a vertical strip.
+    All per-column arrays are (N,) or (N,2); t is (K,). Returns positions (N,K,3) in pixels."""
+    psi0 = np.arccos(np.clip(1 - s0 / R, -1, 1))[:, None]
+    tt = t[None, :]
+    front = tt <= 0.5
+    psi = np.where(front, psi0 * (1 - 2 * tt), psi0 * (2 * tt - 1))
+    s = R[:, None] * (1 - np.cos(psi))
+    out = s0[:, None] - s
+    k = np.sin(psi) / np.maximum(np.sin(psi0), 1e-6)
+    z = c[:, None] + np.where(front, zf[:, None] - c[:, None], zb[:, None] - c[:, None]) * k
+    px_ = xy[:, None, 0] + n[:, None, 0] * out
+    py_ = xy[:, None, 1] + n[:, None, 1] * out
+    return np.stack([px_, py_, z], -1)
+
+
+def smooth_normals(P, F):
+    """Vertex normals averaged over all vertices sharing a position (across UV seams), so the front, side
+    band and back shade as one surface."""
+    key = np.round(P / 1e-3).astype(np.int64)
+    _, inv = np.unique(key, axis=0, return_inverse=True)
+    inv = inv.ravel()
+    a, b, c = P[F[:, 0]], P[F[:, 1]], P[F[:, 2]]
+    fn = np.cross(b - a, c - a)
+    acc = np.zeros((inv.max() + 1, 3))
+    for k in range(3):
+        np.add.at(acc, inv[F[:, k]], fn)
+    n = acc[inv]
+    ln = np.linalg.norm(n, axis=1, keepdims=True)
+    return (n / np.maximum(ln, 1e-12)).astype(np.float32)
+
+
+def material_noise(shape, material, seed=7):
+    """Zero-mean, unit-std surface noise in pixel space, shaped per craft: wood has a vertical grain and
+    soft mottling, bronze a fine cast skin with patina blotches, Dhokra the lumpy wax-thread casting."""
+    rng = np.random.default_rng(seed)
+    H, W = shape
+
+    def octave(sx, sy, w):
+        r = rng.standard_normal((H, W)).astype(np.float32)
+        r = cv2.GaussianBlur(r, (0, 0), sigmaX=sx, sigmaY=sy)
+        return w * r / max(r.std(), 1e-6)
+
+    if material == "wood":
+        g = octave(0.7, 0.7, 0.35) + octave(0.9, 7.0, 0.8) + octave(2.0, 14.0, 0.45) + octave(18, 18, 0.35)
+    elif material == "bronze":
+        g = octave(0.7, 0.7, 0.45) + octave(2.5, 2.5, 0.5) + octave(12, 12, 0.6)
+    else:  # dhokra
+        g = octave(0.8, 0.8, 0.4) + octave(1.8, 1.8, 0.7) + octave(5, 5, 0.5) + octave(16, 16, 0.4)
+    return (g / g.std()).astype(np.float32)
 
 # ----------------------------------------------------------------------------- base (lathe)
 
@@ -352,6 +429,7 @@ def build_figure(slug, cfg, out):
     ytop = rows_any[0]
     s = cfg["height_m"] / (Ybot - ytop)  # metres per pixel
     px = lambda m: m / s  # noqa: E731
+    material = cfg["material"]
 
     # --- figure mask: above the base's top front edge; between the top band rows only the feet
     fig = mask.copy()
@@ -362,10 +440,8 @@ def build_figure(slug, cfg, out):
     fig[Yb:Yt + 3] = band
     from segment import clean
     fig = clean(fig, 0.02, 0)
-    fsoft = np.where(fig, np.maximum(soft, 0.51), np.minimum(soft, 0.49)).astype(np.float32)
-    fsoft = cv2.GaussianBlur(fsoft, (0, 0), 0.7)
 
-    # --- depth relief within the figure
+    # --- depth relief within the figure (detrended, normalised, smoothed)
     m = fig
     d = disp.copy()
     yy, xx = np.nonzero(m)
@@ -377,52 +453,59 @@ def build_figure(slug, cfg, out):
     dn = np.clip((d - lo) / max(hi - lo, 1e-6), 0, 1).astype(np.float32)
     dn = masked_blur(dn, m, 1.6)
     dn = cv2.medianBlur((dn * 255).astype(np.uint8), 5).astype(np.float32) / 255
-    dn_b = masked_blur(dn, m, px(0.012))
 
-    # --- inflation from the distance transform
+    # --- volume: elliptic inflation of the silhouette from the distance transform.
+    # R = local half-width (the distance transform's local maximum, spread and smoothed); the cross-section
+    # at distance dt from the silhouette is an ellipse with half-axes R (in the photo plane) and T (depth),
+    # so every part is round in section and its depth is a fixed share of its own width.
     bp = cfg["body"]
-    dt = cv2.distanceTransform(m.astype(np.uint8), cv2.DIST_L2, 5).astype(np.float32)
-    Rk = int(px(bp["R"]))
+    dt = np.maximum(cv2.distanceTransform(m.astype(np.uint8), cv2.DIST_L2, 5).astype(np.float32) - 0.5, 0)
+    Rk = max(2, int(px(bp["R"])))
     M = cv2.dilate(dt, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * Rk + 1, 2 * Rk + 1)))
     M = masked_blur(M, m, Rk / 2)
-    M = np.maximum(M, dt)
-    h = np.sqrt(np.clip(2 * M * dt - dt * dt, 0, None))
-    fade = smoothstep(0, px(bp["fade"]), dt)
-    capf, capb = px(bp["cap_f"]), px(bp["cap_b"])
-    e = px(bp["edge"])
-    # thickness follows the depth too: far parts (halo, raised hands behind) thinner, near parts fuller
-    kmin = bp.get("kmin", 0.6)
+    R = np.maximum(np.maximum(M, dt), 1.5).astype(np.float32)
+    ell = np.sqrt(np.clip(2 * R * dt - dt * dt, 0, None)) / R
     dn_s = masked_blur(dn, m, px(0.008))
-    thick_f = capf * np.tanh(h / capf) * (kmin + (1 - kmin) * dn_s)
-    thick_b = capb * np.tanh(h / capb) * (kmin + (1 - kmin) * dn_b)
-    zf = e + thick_f + px(bp["relief"]) * fade * (dn - 0.35)
-    zb = -(e + thick_b + px(bp["relief_b"]) * fade * (dn_b - 0.35))
-    zf = np.maximum(zf, e * 0.5)
-    zb = np.minimum(zb, -e * 0.5)
-    zf = masked_blur(zf, m, 1.0)
-    zb = masked_blur(zb, m, 2.0)
+    kmin = bp.get("kmin", 0.6)
+    kmod = kmin + (1 - kmin) * dn_s  # parts that sit back in the photo (halo, far hands) a little thinner
+    capf, capb = px(bp["cap_f"]), px(bp["cap_b"])
+    Tf = capf * np.tanh(bp["af"] * R / capf) * kmod
+    Tb = capb * np.tanh(bp["ab"] * R / capb) * kmod
+    fade = smoothstep(0, px(bp["fade"]), dt)
+    # mid-plane follows the photo's depth: what is nearer in the photo sits forward in the volume
+    dn_c = masked_blur(dn, m, px(0.02))
+    foot = m.copy(); foot[: max(rows_any[0], Yb - 40)] = False
+    ref = float(np.median(dn_c[foot])) if foot.any() else float(np.median(dn_c[m]))
+    c = masked_blur(px(bp.get("mid", 0.0)) * (dn_c - ref), m, 4.0)
 
+    # back: the front's relief mirrored at reduced amplitude (fine detail kept, face-scale features softened)
+    # plus a small displacement from the craft's material noise
+    nzmax = int(np.ceil(np.max(Tf + Tb) + np.abs(c).max() + px(bp["relief"]) + 8))
+    NB = material_noise((max(H, 2 * nzmax + 4), max(W, 2 * nzmax + 4)), material)
+    noise = NB[:H, :W]
+    dn_bk = masked_blur(dn, m, bp.get("back_sigma", 3.0))
+    rel_f = px(bp["relief"]) * fade * (dn - 0.35)
+    rel_b = px(bp["relief_b"]) * fade * (dn_bk - 0.35)
+    zf = masked_blur(c + Tf * ell + rel_f, m, 1.0)
+    zb = masked_blur(c - Tb * ell - rel_b, m, 1.0)
+    zb = zb - px(bp.get("noise_m", 0.0003)) * fade * cv2.GaussianBlur(noise, (0, 0), 0.8)
+    zf = np.maximum(zf, c + 0.4)
+    zb = np.minimum(zb, c - 0.4)
+
+    axis = m & (dt >= 0.85 * R) & (R > 4)
+    ratio = np.median(((zf - zb) / (2 * R))[axis]) if axis.any() else 0
+    tot_depth = (zf[m].max() - zb[m].min()) * s
+    width = (np.ptp(np.nonzero(m.any(0))[0]) + 1) * s
+
+    # --- inner (inset) region carries the front/back heightfields; the rest is the round side band
+    inner = m & (dt >= bp.get("beta", 0.22) * R)
     step = max(1, int(round((Ybot - ytop) / 420)))
-    mesh = relief_solid(m, fsoft, zf, zb, step, {"edge": e})
-
-    # wrap the photo round the steep flanks: on surfaces that turn away from the camera, sample the texture
-    # a little inside the silhouette (in proportion to height and steepness) instead of smearing the edge pixel
-    dts = cv2.GaussianBlur(dt, (0, 0), 2.0)
-    gx_, gy_ = np.gradient(dts)[1], np.gradient(dts)[0]
-    gl = np.sqrt(gx_ ** 2 + gy_ ** 2) + 1e-6
-    inx, iny = gx_ / gl, gy_ / gl  # inward unit direction
-
-    def wrap(z, P, k):
-        g = np.gradient(z)
-        steep = 1 - 1 / np.sqrt(1 + g[0] ** 2 + g[1] ** 2)
-        near_edge = 1 - smoothstep(0, px(0.010), dt)  # only the flanks near the silhouette
-        amt = np.minimum(k * np.abs(z) * steep * near_edge, px(0.010))
-        a = sample(amt, P[:, 0], P[:, 1])
-        return P[:, 0] + a * sample(inx, P[:, 0], P[:, 1]), P[:, 1] + a * sample(iny, P[:, 0], P[:, 1])
-
-    wrap_k = bp.get("wrap", 0.6)
-    fx_, fy_ = wrap(zf, mesh["Pf"], wrap_k)
-    bx_, by_ = wrap(zb, mesh["Pb"], wrap_k)
+    g = grid_solid(inner, step)
+    X, Y = g["X"], g["Y"]
+    Pf = np.stack([X, Y, sample(zf, X, Y)], 1)
+    Pb = np.stack([X, Y, sample(zb, X, Y)], 1)
+    Ff = orient(np.stack([X, Y, np.zeros_like(X)], 1), g["F"], np.tile([0, 0, 1], (len(g["F"]), 1)))
+    Fb = Ff[:, [0, 2, 1]]
 
     # --- base rows
     if "profile" in b:
@@ -441,8 +524,7 @@ def build_figure(slug, cfg, out):
         sm = lambda v: np.convolve(np.pad(v, k, mode="edge"), np.ones(2 * k + 1) / (2 * k + 1), mode="valid")  # noqa: E731
         cxs = np.full(len(rr), np.median(rr[:, 1]))
         hws = sm(rr[:, 2])
-        rows = [(y, c, w) for (y, _, _), c, w in zip(rr, cxs, hws)]
-        # below the measured rows: continue to the bottom with a small turned-in foot
+        rows = [(y, c_, w) for (y, _, _), c_, w in zip(rr, cxs, hws)]
         lasty, lastw = rows[-1][0], rows[-1][2]
         for y in np.arange(lasty + 2, Ybot + 1, 2.0):
             t = (y - lasty) / max(Ybot - lasty, 1)
@@ -457,7 +539,7 @@ def build_figure(slug, cfg, out):
     else:
         offset = hw_max * (1 - b["depth_ratio"])
 
-    # --- texture atlas: [front | back]
+    # --- textures: front photo; assumed back; the base's top band
     front = fill_outside(rgb, mask, erode=2)
     if "grade" in cfg:  # the screen photos carry a magenta cast: warm them back toward the material
         front = np.clip(front.astype(np.float32) * np.array(cfg["grade"], np.float32), 0, 255).astype(np.uint8)
@@ -465,48 +547,185 @@ def build_figure(slug, cfg, out):
         lab = cv2.cvtColor(front, cv2.COLOR_RGB2LAB)
         lab[..., 0] = cv2.createCLAHE(clipLimit=cfg["clahe"], tileGridSize=(8, 8)).apply(lab[..., 0])
         front = cv2.cvtColor(lab, cv2.COLOR_LAB2RGB)
-    # assumed back: the mirrored photo with its features dissolved (no ghost face), keeping the grain
-    low = masked_blur(front.astype(np.float32), mask, px(0.016))
-    grain = front.astype(np.float32) - cv2.GaussianBlur(front.astype(np.float32), (0, 0), 1.5)
-    back = np.clip((low + 0.8 * np.clip(grain, -10, 10)) * 0.80, 0, 255).astype(np.uint8)
-    back = fill_outside(back, mask, erode=1)
-    # top face of the base: the photo's own top band (or a band of the plinth's face), the feet painted out
+    ff = front.astype(np.float32)
+    # the photo's own grain, to match the synthetic material noise to it
+    lum = ff.mean(2)
+    hp = lum - cv2.GaussianBlur(lum, (0, 0), 2.0)
+    core = cv2.erode(m.astype(np.uint8), np.ones((7, 7), np.uint8)) > 0
+    amp = float(np.clip(hp[core].std() / max(lum[core].mean(), 1), 0.02, 0.12)) * bp.get("grain", 1.0)
+    # back: the piece's own colours, low-passed (no ghost of the face), with the craft's surface noise and
+    # the shading of the mirrored relief baked in (hollows a little darker, ridges a little lighter)
+    low = masked_blur(ff, mask, px(bp.get("back_blur", 0.005)))
+    rb_hp = rel_b - masked_blur(rel_b, m, 6.0)
+    shade = 1 + 0.35 * np.tanh(rb_hp / max(px(bp["relief_b"]) * 0.25, 0.3))
+    back = low * bp.get("back_tone", 0.9) * (1 + amp * 1.2 * noise)[..., None] * shade[..., None]
+    back = fill_outside(np.clip(back, 0, 255).astype(np.uint8), mask, erode=1)
+    bf = back.astype(np.float32)
+    # edge colours of the photo (a ring just inside the silhouette, blurred along it) for the side band
+    ring = m & (dt >= 2) & (dt <= 9)
+    Ef = masked_blur(ff, ring, 4.0)
+    Eb = masked_blur(bf, ring, 4.0)
+
     cb0, cb1 = [v - y0 for v in b.get("cap_band", (b["top_back"], b["top"]))]
     strip = front[cb0:cb1].copy()
-    feet = fig[cb0:cb1].astype(np.uint8)
-    feet = cv2.dilate(feet, np.ones((5, 5), np.uint8))
+    feet = cv2.dilate(fig[cb0:cb1].astype(np.uint8), np.ones((5, 5), np.uint8))
     strip = cv2.inpaint(strip, feet, 6, cv2.INPAINT_TELEA)
     strip = cv2.GaussianBlur(strip, (0, 0), sigmaX=1.0, sigmaY=2.5)
     S = 48
     strip = cv2.resize(strip, (W, S), interpolation=cv2.INTER_CUBIC)
-    atlas = np.concatenate([np.concatenate([front, back], 1), np.concatenate([strip, (strip * 0.8).astype(np.uint8)], 1)], 0)
-    HA = H + S
+
+    # --- side band: per boundary loop, chunks laid out as strips in the atlas below the photo
+    K, Kt = 12, 24
+    tK = np.arange(K + 1) / K
+    tT = np.arange(Kt) / (Kt - 1)
+    AW = 2 * W
+    mmax = (AW - 4) // 2
+    chunks = []  # (loop index, start, m)
+    for li, Lp in enumerate(g["loops"]):
+        n = len(Lp)
+        for k0 in range(0, n, mmax):
+            chunks.append((li, k0, min(mmax, n - k0)))
+    layout = []
+    cx_, cy_, shelf_h = 0, H + S, Kt + 2
+    for li, k0, mm in chunks:
+        wcol = 2 * mm + 1 + 2
+        if cx_ + wcol > AW:
+            cx_, cy_ = 0, cy_ + shelf_h
+        layout.append((cx_, cy_))
+        cx_ += wcol
+    HA = cy_ + shelf_h
+    atlas = np.zeros((HA, AW, 3), np.uint8)
+    atlas[:H, :W] = front
+    atlas[:H, W:] = back
+    atlas[H:H + S, :W] = strip
+    atlas[H:H + S, W:] = (strip * 0.8).astype(np.uint8)
+
+    uv_front = lambda x, y: np.stack([np.clip(x, 0, W - 1) / AW, np.clip(y, 0, H - 1) / HA], 1)  # noqa: E731
+    uv_back = lambda x, y: np.stack([(W + np.clip(x, 0, W - 1)) / AW, np.clip(y, 0, H - 1) / HA], 1)  # noqa: E731
+    uv_cap = lambda x, zr: np.stack([np.clip(x, 0, W - 1) / AW, (H + 1 + np.clip(zr, 0, 1) * (S - 2)) / HA], 1)  # noqa: E731
+
+    zoff = nzmax + 2.0
+
+    def colparams(Lp, nrm, idx_f):
+        """Band column parameters at fractional loop positions idx_f (wrapping)."""
+        n = len(Lp)
+        i0 = np.floor(idx_f).astype(np.int64)
+        w = (idx_f - i0)[:, None]
+        a, b2 = i0 % n, (i0 + 1) % n
+        va, vb = Lp[a], Lp[b2]
+        xy = np.stack([X[va], Y[va]], 1) * (1 - w) + np.stack([X[vb], Y[vb]], 1) * w
+        nn = nrm[a] * (1 - w) + nrm[b2] * w
+        nn /= np.maximum(np.linalg.norm(nn, axis=1, keepdims=True), 1e-9)
+        w = w[:, 0]
+        zf_ = Pf[va, 2] * (1 - w) + Pf[vb, 2] * w
+        zb_ = Pb[va, 2] * (1 - w) + Pb[vb, 2] * w
+        c_ = sample(c, xy[:, 0], xy[:, 1])
+        R_ = np.maximum(sample(R, xy[:, 0], xy[:, 1]), 1.5)
+        s0 = np.clip(sample(dt, xy[:, 0], xy[:, 1]), 0.3, R_ * 0.95)
+        zf_ = np.maximum(zf_, c_ + 0.3)
+        zb_ = np.minimum(zb_, c_ - 0.3)
+        return xy, nn, s0, R_, zf_, zb_, c_
+
+    band_P, band_F, band_UV = [], [], []
+    nbv = 0
+    for (li, k0, mm), (ax, ay) in zip(chunks, layout):
+        Lp, nrm = g["loops"][li], g["normals"][li]
+        # mesh: vertex columns at loop vertices k0..k0+mm; exact rim positions so it welds to front/back
+        prm = colparams(Lp, nrm, (k0 + np.arange(mm + 1)).astype(np.float64))
+        Pm = band_profile(*prm, tK)
+        vv = Lp[(k0 + np.arange(mm + 1)) % len(Lp)]
+        Pm[:, 0] = Pf[vv]
+        Pm[:, -1] = Pb[vv]
+        uu = (ax + 1 + 2 * np.arange(mm + 1) + 0.5) / AW
+        vvt = (ay + 1 + 0.5 + tK * (Kt - 1)) / HA
+        UV = np.stack(np.broadcast_arrays(uu[:, None], vvt[None, :]), -1)
+        ii, jj = np.mgrid[0:mm, 0:K]
+        q00 = ii * (K + 1) + jj; q10 = (ii + 1) * (K + 1) + jj; q01 = q00 + 1; q11 = q10 + 1
+        Fq = np.concatenate([np.stack([q00, q10, q11], -1).reshape(-1, 3), np.stack([q00, q11, q01], -1).reshape(-1, 3)])
+        Pflat = Pm.reshape(-1, 3)
+        axis_pt = np.concatenate([prm[0], prm[6][:, None]], 1)  # rim xy at the mid-plane, per column
+        ax3 = np.repeat(axis_pt, K + 1, 0)
+        want = Pflat[Fq].mean(1) - ax3[Fq].mean(1)
+        Fq = orient(Pflat, Fq, want)
+        band_P.append(Pflat); band_F.append(Fq + nbv); band_UV.append(UV.reshape(-1, 2))
+        nbv += len(Pflat)
+
+        # texture: 2 texels per loop interval, Kt rows round the band
+        idx_f = k0 + np.arange(2 * mm + 1) / 2.0
+        xy, nn, s0, R_, zf_, zb_, c_ = colparams(Lp, nrm, idx_f)
+        Pt = band_profile(xy, nn, s0, R_, zf_, zb_, c_, tT)
+        dP = np.gradient(Pt, axis=1)
+        d_out = (dP[..., :2] * nn[:, None, :]).sum(-1)
+        dz = dP[..., 2]
+        ln = np.maximum(np.hypot(d_out, dz), 1e-9)
+        nz = d_out / ln
+        nxy = (-dz / ln)[..., None] * nn[:, None, :]
+        Xs, Ys, Zs = Pt[..., 0].ravel(), Pt[..., 1].ravel(), Pt[..., 2].ravel()
+        Cf = sample(ff, Xs, Ys).reshape(Pt.shape[0], Kt, 3)
+        Cb = sample(bf, Xs, Ys).reshape(Pt.shape[0], Kt, 3)
+        sil = xy + nn * s0[:, None]
+        ef = sample(Ef, sil[:, 0], sil[:, 1])
+        eb = sample(Eb, sil[:, 0], sil[:, 1])
+        # soften the edge colour along the loop so single dark/bright edge pixels do not streak across
+        kk = np.ones(9) / 9
+        ef = np.stack([np.convolve(np.pad(ef[:, ch], 4, mode="edge"), kk, mode="valid") for ch in range(3)], 1)
+        eb = np.stack([np.convolve(np.pad(eb[:, ch], 4, mode="edge"), kk, mode="valid") for ch in range(3)], 1)
+        tb = smoothstep(0.3, 0.7, tT)[None, :, None]
+        Cs = ef[:, None, :] * (1 - tb) + eb[:, None, :] * tb
+        # triplanar material noise (same field the back uses on its own plane)
+        wx, wy, wz = np.abs(nxy[..., 0]) ** 4, np.abs(nxy[..., 1]) ** 4, np.abs(nz) ** 4
+        ws = wx + wy + wz + 1e-9
+        gx_ = sample(NB, Zs + zoff, Ys).reshape(wx.shape)
+        gy_ = sample(NB, Xs, Zs + zoff).reshape(wx.shape)
+        gz_ = sample(NB, Xs, Ys).reshape(wx.shape)
+        gn = (wx * gx_ + wy * gy_ + wz * gz_) / ws
+        Cs = Cs * (1 + amp * 1.2 * gn)[..., None]
+        wf = np.maximum(smoothstep(0.5, 0.85, nz), 1 - smoothstep(0.0, 0.06, tT)[None, :])
+        wb = np.maximum(smoothstep(0.5, 0.85, -nz), smoothstep(0.94, 1.0, tT)[None, :])
+        wf = np.where(tT[None, :] <= 0.5, wf, 0); wb = np.where(tT[None, :] >= 0.5, wb, 0)
+        ws_ = (1 - wf - wb)[..., None]
+        C = wf[..., None] * Cf + wb[..., None] * Cb + ws_ * Cs
+        tile = np.clip(C, 0, 255).astype(np.uint8).transpose(1, 0, 2)  # Kt × columns
+        tile = cv2.copyMakeBorder(tile, 1, 1, 1, 1, cv2.BORDER_REPLICATE)
+        atlas[ay:ay + tile.shape[0], ax:ax + tile.shape[1]] = tile
+
+    # fill the unused atlas area so mip levels do not pull in black
+    used = np.zeros(atlas.shape[:2], bool); used[:H + S] = True
+    for (li, k0, mm), (ax, ay) in zip(chunks, layout):
+        used[ay:ay + Kt + 2, ax:ax + 2 * mm + 3] = True
+    if (~used).any():
+        atlas[~used] = np.median(front[core], 0).astype(np.uint8)
+
     os.makedirs(out, exist_ok=True)
     Image.fromarray(atlas).save(os.path.join(out, "atlas.png"))
     Image.fromarray((mask * 255).astype(np.uint8)).save(os.path.join(out, "mask.png"))
-
-    uv_front = lambda x, y: np.stack([np.clip(x, 0, W - 1) / (2 * W), np.clip(y, 0, H - 1) / HA], 1)  # noqa: E731
-    uv_back = lambda x, y: np.stack([0.5 + np.clip(x, 0, W - 1) / (2 * W), np.clip(y, 0, H - 1) / HA], 1)  # noqa: E731
-    uv_cap = lambda x, zr: np.stack([np.clip(x, 0, W - 1) / (2 * W), (H + 1 + np.clip(zr, 0, 1) * (S - 2)) / HA], 1)  # noqa: E731
 
     def to_m(P):
         return np.stack([(P[:, 0] - cxb) * s, (Ybot - P[:, 1]) * s, P[:, 2] * s], 1).astype(np.float32)
 
     prims = []
 
-    def add(name, P, F, uv, material, normals=None):
+    def add(name, P, F, uv, material_, smooth=False):
         Pm = to_m(P)
         # pixel space y is down; flipping y mirrors handedness, so reverse winding
         Fm = F[:, [0, 2, 1]].astype(np.uint32)
-        Nm = vertex_normals(Pm.astype(np.float64), Fm.astype(np.int64)) if normals is None else normals
-        prims.append(dict(name=name, material=material, P=Pm, N=Nm, UV=uv.astype(np.float32), F=Fm))
+        if smooth:
+            Nm = smooth_normals(Pm.astype(np.float64), Fm.astype(np.int64))
+        else:
+            Nm = vertex_normals(Pm.astype(np.float64), Fm.astype(np.int64))
+        prims.append(dict(name=name, material=material_, P=Pm, N=Nm, UV=uv.astype(np.float32), F=Fm))
 
-    add("front", mesh["Pf"], mesh["Ff"], uv_front(fx_, fy_), "piece")
-    add("back", mesh["Pb"], mesh["Fb"], uv_back(bx_, by_), "piece")
-    add("side", mesh["Pw"], mesh["Fw"], uv_back(mesh["Pw"][:, 0], mesh["Pw"][:, 1]), "piece")
+    nf = len(Pf)
+    BP = np.concatenate(band_P); BF = np.concatenate(band_F); BUV = np.concatenate(band_UV)
+    body_P = np.concatenate([Pf, Pb, BP])
+    body_F = np.concatenate([Ff, Fb + nf, BF + 2 * nf])
+    body_UV = np.concatenate([uv_front(X, Y), uv_back(X, Y), BUV])
+    add("body", body_P, body_F, body_UV, "piece", smooth=True)
     for i, (P, F, uv) in enumerate(build_base(rows, b["shape"], offset, uv_front, uv_cap)):
         add(f"base{i}", P, F, uv, "piece")
-    return prims, dict(scale_m_per_px=s, step=step)
+    print(f"  depth/width on the axis {ratio:.2f}, piece depth {tot_depth * 100:.1f} cm x width {width * 100:.1f} cm,"
+          f" {len(g['loops'])} loops, grain {amp:.3f}")
+    return prims, dict(scale_m_per_px=s, step=step, depth_width=round(float(ratio), 3))
 
 
 def find_tile_quad(rgb):

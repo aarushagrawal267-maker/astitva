@@ -368,12 +368,18 @@
     object-fit: cover;
   }
 
+  /* Hover-only: hidden (and, being lazy, never downloaded) on touch screens. */
   .sys-card__img--second {
+    display: none;
     opacity: 0;
     transition: opacity var(--dur-ui) var(--ease-out);
   }
 
   @media (hover: hover) and (pointer: fine) {
+    .sys-card__img--second {
+      display: block;
+    }
+
     .sys-card:hover .sys-card__img--second {
       opacity: 1;
     }

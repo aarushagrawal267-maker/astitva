@@ -14,7 +14,7 @@ export function CompareGrid({ pieces, lookups }: { pieces: Piece[]; lookups: Loo
   return (
     <CardGrid kind="pieces" aria-label="Pieces">
       {pieces.map((p, i) => (
-        <PieceCard key={p.slug} piece={p} craft={lookups.crafts.get(p.craftSlug)} priority={i < 4} />
+        <PieceCard key={p.slug} piece={p} craft={lookups.crafts.get(p.craftSlug)} priority={i < 2} />
       ))}
     </CardGrid>
   );
@@ -35,7 +35,7 @@ export function HangGrid({ sets, lookups }: { sets: HangSet[]; lookups: Lookups 
           <div key={si} className="cat-hang-set">
             <CardGrid kind="pieces" aria-label={si === 0 ? "Pieces" : `Pieces, set ${si + 1}`}>
               {pieces.map((p, pi) => (
-                <PieceCard key={p.slug} piece={p} craft={lookups.crafts.get(p.craftSlug)} priority={si === 0 && pi < 4} />
+                <PieceCard key={p.slug} piece={p} craft={lookups.crafts.get(p.craftSlug)} priority={si === 0 && pi < 2} />
               ))}
             </CardGrid>
             {maker?.statement && maker.image ? <MakerInterlude maker={maker} fallbackSrc={lookups.crafts.get(maker.craftSlug)?.image} /> : null}

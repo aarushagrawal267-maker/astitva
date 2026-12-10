@@ -1,8 +1,10 @@
 /**
  * Viewing preferences (§4.14). Stored in localStorage under one key, applied before first paint by the
  * inline head script (§6.14). Never a server cookie, so routes stay static or ISR.
+ *
+ * Validated by hand, not with zod: this module is in every page's client bundle (the preferences
+ * sync and controls), and the zod runtime is too heavy for six enum fields. zod stays in the forms.
  */
-import { z } from "zod";
 
 export const PREFERENCES_STORAGE_KEY = "astitva.prefs";
 /** Fired on `window` when the preferences change in this tab. */
@@ -40,17 +42,23 @@ export const DEFAULT_PREFERENCES: Readonly<ViewingPreferences> = Object.freeze({
   shortcuts: "on",
 });
 
-/** Each field falls back to its default on its own, so one bad value never resets the others. */
-export const viewingPreferencesSchema = z.object({
-  motion: z.enum(motionPreferences).catch(DEFAULT_PREFERENCES.motion),
-  films: z.enum(filmsPreferences).catch(DEFAULT_PREFERENCES.films),
-  threeD: z.enum(threeDPreferences).catch(DEFAULT_PREFERENCES.threeD),
-  captions: z.enum(captionsPreferences).catch(DEFAULT_PREFERENCES.captions),
-  captionSize: z.enum(captionSizes).catch(DEFAULT_PREFERENCES.captionSize),
-  shortcuts: z.enum(shortcutsPreferences).catch(DEFAULT_PREFERENCES.shortcuts),
-});
+/** The allowed values of each field. */
+const allowed: { readonly [K in keyof ViewingPreferences]: readonly ViewingPreferences[K][] } = {
+  motion: motionPreferences,
+  films: filmsPreferences,
+  threeD: threeDPreferences,
+  captions: captionsPreferences,
+  captionSize: captionSizes,
+  shortcuts: shortcutsPreferences,
+};
 
-/** Parses whatever is in storage (string, object, garbage) into complete preferences. */
+function pick<K extends keyof ViewingPreferences>(source: Record<string, unknown>, key: K): ViewingPreferences[K] {
+  const value = source[key];
+  return (allowed[key] as readonly unknown[]).includes(value) ? (value as ViewingPreferences[K]) : DEFAULT_PREFERENCES[key];
+}
+
+/** Parses whatever is in storage (string, object, garbage) into complete preferences. Each field falls
+ * back to its default on its own, so one bad value never resets the others. */
 export function parsePreferences(raw: unknown): ViewingPreferences {
   let value: unknown = raw;
   if (typeof raw === "string") {
@@ -60,6 +68,13 @@ export function parsePreferences(raw: unknown): ViewingPreferences {
       value = {};
     }
   }
-  if (typeof value !== "object" || value === null || Array.isArray(value)) value = {};
-  return viewingPreferencesSchema.parse(value);
+  const source = (typeof value === "object" && value !== null && !Array.isArray(value) ? value : {}) as Record<string, unknown>;
+  return {
+    motion: pick(source, "motion"),
+    films: pick(source, "films"),
+    threeD: pick(source, "threeD"),
+    captions: pick(source, "captions"),
+    captionSize: pick(source, "captionSize"),
+    shortcuts: pick(source, "shortcuts"),
+  };
 }

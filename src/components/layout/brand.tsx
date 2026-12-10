@@ -59,18 +59,28 @@ export function Monogram({ className }: MarkProps) {
  * The round ASTITVA logo (founder changes 10 Dec, §2): a raster file from public/brand, through asset()
  * so it resolves under the static export's base path. Decorative here: the surrounding link carries the
  * accessible name, so alt is empty. `size` is the rendered box in CSS pixels; the 160 px file covers
- * header sizes at 2x, the 512 px file the footer.
+ * header sizes at 2x. The footer logo (96 px, 128 px from 1024 px) lists the 256 px file, with the 512 px
+ * file for 3x screens, and loads lazily: it is far below the fold.
  */
+const LARGE_SIZES = "(min-width: 64rem) 128px, 96px";
+
 export function Logo({ className, size = "small" }: MarkProps & { size?: "small" | "large" }) {
   const large = size === "large";
-  const src = asset(large ? "/brand/astitva-logo-512.webp" : "/brand/astitva-logo-160.webp");
+  const src = asset(large ? "/brand/astitva-logo-256.webp" : "/brand/astitva-logo-160.webp");
   return (
     // eslint-disable-next-line @next/next/no-img-element -- a fixed-size brand file; the static export does not optimise images
     <img
       src={src}
+      {...(large
+        ? {
+            srcSet: `${src} 256w, ${asset("/brand/astitva-logo-512.webp")} 512w`,
+            sizes: LARGE_SIZES,
+            loading: "lazy" as const,
+          }
+        : {})}
       alt=""
-      width={large ? 512 : 160}
-      height={large ? 512 : 160}
+      width={large ? 256 : 160}
+      height={large ? 256 : 160}
       decoding="async"
       className={cn("block rounded-full", className)}
       data-mark="logo"

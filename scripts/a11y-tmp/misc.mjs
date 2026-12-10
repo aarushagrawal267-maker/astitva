@@ -1,0 +1,30 @@
+import { chromium } from '@playwright/test';
+const b = await chromium.launch(); const ctx = await b.newContext({viewport:{width:1280,height:900}, reducedMotion:'reduce'});
+await ctx.addInitScript(() => { try { localStorage.setItem('astitva_consent', 'v1.a0'); } catch {} });
+const p = await ctx.newPage();
+const S = '/tmp/claude-0/-home-user-astitva/0b0a9122-2acd-5cd6-b743-ba52a603cce4/scratchpad/';
+await p.goto('http://localhost:3600/astitva/', {waitUntil:'networkidle'});
+const n = p.locator('.news__form'); await n.scrollIntoViewIfNeeded(); const nb = await n.boundingBox();
+console.log('news:', await n.evaluate(f => { const i = f.querySelector('input'); const cs = getComputedStyle(i); const fs = getComputedStyle(f); return { input: i.outerHTML, formBorder: fs.border, formBg: fs.backgroundColor, bb: cs.borderBottom, ol: cs.outline, label: i.labels?.[0]?.innerText, ph: i.placeholder, phColor: getComputedStyle(i, '::placeholder').color, btn: f.querySelector('button').outerHTML.slice(0,200) }; }));
+await p.screenshot({ path: S + 'news.png', clip: { x: nb.x - 20, y: nb.y - 80, width: nb.width + 40, height: nb.height + 120 } });
+await p.goto('http://localhost:3600/astitva/collections/home-decor/', {waitUntil:'networkidle'});
+await p.locator('.cat-more-filters summary').click(); await p.waitForTimeout(400);
+const pn = p.locator('.cat-panel'); const pb = await pn.boundingBox();
+await p.screenshot({ path: S + 'filters.png', clip: { x: Math.max(0, pb.x - 300), y: pb.y - 60, width: Math.min(1280, pb.width + 600), height: Math.min(800, pb.height + 80) } });
+console.log('panel:', JSON.stringify(pb), await pn.evaluate(e => getComputedStyle(e).backgroundColor));
+// keyboard on filter details
+await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+console.log('details open after Esc:', await p.evaluate(() => document.querySelector('.cat-more-filters').open));
+// collaborations tabs keyboard
+await p.goto('http://localhost:3600/astitva/collaborations/', {waitUntil:'networkidle'});
+await p.locator('[role=tab]').first().focus();
+const ts = async l => console.log(l.padEnd(12), await p.evaluate(() => { const a = document.activeElement; const tabs = [...document.querySelectorAll('[role=tab]')]; return `focus=${a.innerText.trim()} role=${a.getAttribute('role')} tabindex=${a.tabIndex} | selected=${tabs.map(t => t.getAttribute('aria-selected')).join(',')} | panels visible=${[...document.querySelectorAll('[role=tabpanel]')].map(pp => !pp.hidden).join(',')}`; }));
+await ts('start'); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(200); await ts('ArrowRight');
+await p.keyboard.press('End'); await p.waitForTimeout(200); await ts('End');
+await p.keyboard.press('ArrowRight'); await p.waitForTimeout(200); await ts('ArrowRight(wrap)');
+await p.keyboard.press('Tab'); await p.waitForTimeout(200); await ts('Tab');
+console.log(await p.evaluate(() => [...document.querySelectorAll('[role=tab]')].map(t => `${t.innerText.trim()}: color=${getComputedStyle(t).color} bb=${getComputedStyle(t).borderBottom} controls=${t.getAttribute('aria-controls')} exists=${!!document.getElementById(t.getAttribute('aria-controls'))}`).join('\n')));
+const tl = p.locator('[role=tablist]'); const tb = await tl.boundingBox();
+await p.locator('[role=tab]').nth(1).focus(); await p.keyboard.press('ArrowLeft'); await p.keyboard.press('ArrowRight');
+await p.screenshot({ path: S + 'tabs.png', clip: { x: tb.x - 10, y: tb.y - 10, width: tb.width + 20, height: tb.height + 20 } });
+await b.close();

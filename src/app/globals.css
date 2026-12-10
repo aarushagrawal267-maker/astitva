@@ -4,3 +4,20 @@
  */
 @import "tailwindcss";
 @import "../styles/index.css";
+
+/*
+ * Android fallback for the house serif (Newsreader). next/font's metric-matched fallback is
+ * local("Times New Roman"), which Android does not ship, so Android fell through to unadjusted
+ * Noto Serif and text reflowed when Newsreader arrived (CLS, e.g. on Collaborations). This face
+ * scales Noto Serif to Newsreader's metrics (capsize data in next/dist/server/capsize-font-metrics.json:
+ * size-adjust = avg width ratio 0.4285 / 0.481; ascent 0.735, descent 0.265 divided by it).
+ * It is listed after next/font's own fallback in src/app/fonts.ts, so other platforms are unchanged.
+ */
+@font-face {
+  font-family: "Newsreader Android Fallback";
+  src: local("Noto Serif"), local("NotoSerif"), local("NotoSerif-Regular");
+  size-adjust: 89.09%;
+  ascent-override: 82.51%;
+  descent-override: 29.75%;
+  line-gap-override: 0%;
+}
