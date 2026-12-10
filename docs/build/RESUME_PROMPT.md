@@ -25,19 +25,12 @@ You are taking over the ASTITVA website build from another Claude session. ASTIT
   - Collaborations page with 3 tabs;
   - the 4 founder pieces are sellable, with Photos/3D/360° tabs, and appear in the 3D Viewing Room.
 - **Reviews done:** 8 specialist reviews ran (UX, content, cultural, brand, persona, finish-gate, performance, accessibility WCAG 2.2 AA) and all their fixes are in. The final gate has also run: the e2e suite was updated (252 tests), an evidence collector checked the brief, and Reality Checker blockers were fixed.
-- **In progress when this was written (last polish pass).** Check `git log` and `git status`; if these aren't committed, redo them:
-  1. Remove the untrue AR claim. Pieces say "Open this page on a phone to see the piece in your room at its true size", but AR is not wired. Remove every AR prompt or button and any "in your room" or "true size" copy.
-  2. Show "approx." on the founder pieces' dimensions (`dimensionsConfirmed: false`).
-  3. Fix the Viewing Room title, which is cut off at 390px as "The Viewing Ro…".
-  4. Rename the /collections craft section heading to "Browse by craft".
-  5. Make the e2e href regexes accept the `/astitva` base path and a trailing slash.
-- **Then:**
-  1. Run `npx tsc --noEmit`, `pnpm lint` and `pnpm vitest run`. The 18 tests in `src/server/**` need a database and are known to fail; ignore them.
-  2. Run `pnpm build:pages`, which writes `out/`.
-  3. Serve `out/` under `/astitva` and run `node scripts/qa-capture.mjs http://localhost:PORT/astitva <dir>` over all pages, plus the Playwright e2e suite against `pnpm dev`.
-  4. Do an independent go/no-go check.
-  5. **Put the site back online**, which is the founder's explicit ask. Publish `out/` (keeping `.nojekyll` and `404.html`) as the root of the `gh-pages` branch by force-pushing from a fresh temp git repo. gh-pages currently holds a blank page because the site was taken offline earlier.
-  6. Check https://aarushagrawal267-maker.github.io/astitva/ live and send the founder screenshots of the home page, collections, the 4 pieces in 3D and 360°, the Viewing Room, Collaborations, Contact and the footer.
+- **Last polish pass: done.** The untrue AR claim is removed, founder sizes show "approx.", the Viewing Room title fits on phones, the /collections heading reads "Browse by craft", e2e regexes accept the base path, and 3D size labels stay inside the viewer.
+- **Published.** The site is back online at https://aarushagrawal267-maker.github.io/astitva/:
+  - gh-pages holds commit 834c0db, built from branch commit 2ea7a0c;
+  - the live crawl of all 117 pages is clean;
+  - screenshots were sent to the founder.
+- **Next:** wait for the founder's answers to the open questions below, apply them, rebuild with `pnpm build:pages` and republish `out/` to gh-pages the same way (a fresh temp git repo, force-pushed).
 
 ## Standing rules from the founder (do not break)
 - **Do NOT re-add a contact form.** Contact Us shows the email and phone only. The other forms (Collaborations, Bespoke and so on) email astitva.india23@gmail.com via FormSubmit (`src/lib/forms/submit.ts`).

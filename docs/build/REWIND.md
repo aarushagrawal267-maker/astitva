@@ -5,7 +5,8 @@ The founder may say **"rewind"**. Restore the site to the matching point below, 
 | Restore point | Commit | What the site was like |
 |---|---|---|
 | **Before the 10 Dec 2026 changes** (default for "rewind") | `abc5a5592f922e301ca54e509772f5dfad879bc9` | Light (ivory) theme, typed ASTITVA wordmark, menu with Crafts, Kansa Lota present, footer with legal-entity placeholders, Contact Us page with the house email (no form), no Collaborations page, no founder's 4 pieces. |
-| Before the imagined 3D models of the founder's 4 pieces | recorded below once the 10 Dec changes are committed | Burgundy theme and all 10 Dec changes, with the 4 pieces as photos and cut-outs only (no 3D/360). |
+| **10 Dec changes, published** (current live site) | `2ea7a0c` | Burgundy theme and every 10 Dec change, with the 4 founder pieces in 3D, 360° and the Viewing Room. |
+| Before the imagined 3D models of the founder's 4 pieces | not recorded separately: the 3D work was mixed into WIP commits | Burgundy theme and all 10 Dec changes, with the 4 pieces as photos and cut-outs only (no 3D/360). |
 
 ## How to rewind (keeps history; nothing is force-pushed)
 
