@@ -1,0 +1,92 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>html,body{margin:0;background:#f2ede5}canvas{display:block}</style>
+<script type="importmap">
+{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+
+const W = 800, H = 1000;
+const PAPER = new THREE.Color("#f2ede5");
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(W, H);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = PAPER;
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.55;
+
+const key = new THREE.DirectionalLight("#fff6ea", 2.2);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.radius = 8;
+key.shadow.bias = -0.0004;
+key.shadow.normalBias = 0.002;
+scene.add(key, key.target);
+const fill = new THREE.DirectionalLight("#e8eef8", 0.6);
+scene.add(fill);
+scene.add(new THREE.HemisphereLight("#ffffff", "#d9cfc2", 0.5));
+
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.ShadowMaterial({ color: "#5a4a3a", opacity: 0.22 }));
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+const camera = new THREE.PerspectiveCamera(24, W / H, 0.01, 50);
+const pivot = new THREE.Group();
+scene.add(pivot);
+
+window.load = async (url) => {
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const gltf = await loader.loadAsync(url);
+  pivot.clear();
+  const model = gltf.scene;
+  model.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  pivot.add(model);
+  const box = new THREE.Box3().setFromObject(model);
+  const size = box.getSize(new THREE.Vector3());
+  const r = Math.max(size.x, size.z) / 2;
+  const h = size.y;
+  // frame the whole turn: width allowance is the radius of the footprint
+  const fovV = THREE.MathUtils.degToRad(camera.fov);
+  const fovH = 2 * Math.atan(Math.tan(fovV / 2) * camera.aspect);
+  const dist = Math.max((h * 0.5 * 1.22) / Math.tan(fovV / 2), (Math.hypot(size.x, size.z) * 0.5 * 1.18) / Math.tan(fovH / 2)) + r;
+  const elev = THREE.MathUtils.degToRad(9);
+  const target = new THREE.Vector3(0, h * 0.47, 0);
+  camera.position.set(0, target.y + Math.sin(elev) * dist, Math.cos(elev) * dist);
+  camera.lookAt(target);
+  camera.updateProjectionMatrix();
+  key.position.set(-1.2 * h - 0.3, 2.2 * h + 0.4, 1.6 * h + 0.4);
+  fill.position.set(1.5, 0.8, 1.2);
+  const sc = key.shadow.camera;
+  const e = Math.max(h, r * 2) * 1.2;
+  sc.left = -e; sc.right = e; sc.top = e; sc.bottom = -e; sc.near = 0.01; sc.far = 10;
+  sc.updateProjectionMatrix();
+  return { size: size.toArray() };
+};
+
+window.shot = (deg) => {
+  pivot.rotation.y = THREE.MathUtils.degToRad(deg);
+  renderer.render(scene, camera);
+  return renderer.domElement.toDataURL("image/png");
+};
+window.ready = true;
+</script>
+</body>
+</html>

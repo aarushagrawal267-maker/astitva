@@ -107,7 +107,7 @@ describe("honesty and AR text", () => {
     expect(detectArPlatform({ userAgent: "Mozilla/5.0 (X11; Linux x86_64)", maxTouchPoints: 0, quickLook: false, coarsePointer: false })).toBe("desktop");
   });
   it("Scene Viewer intent is AR-only and not resizable", () => {
-    const url = sceneViewerIntent({ fileUrl: "https://cdn.example/lota.glb", fallbackUrl: "https://example/piece/x", title: "Lota", placement: "floor" });
+    const url = sceneViewerIntent({ fileUrl: "https://cdn.example/piece.glb", fallbackUrl: "https://example/piece/x", title: "Vase", placement: "floor" });
     expect(url).toContain("mode=ar_only");
     expect(url).toContain("resizable=false");
     expect(url).toContain("S.browser_fallback_url=https%3A%2F%2Fexample%2Fpiece%2Fx");

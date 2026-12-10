@@ -7,6 +7,9 @@
  *   detail-1.webp  a tighter 4:5 crop (the upper part: face, crown, finial)
  *   detail-2.webp  a tighter 4:5 crop (the hands, the body, the base)
  *   cutout.webp    the piece alone on a transparent ground, trimmed, for the Viewing Room standees
+ *   hero-cutout.webp, hero-backdrop.webp
+ *                  the hero split in two layers for the piece page's depth effect: the piece alone
+ *                  (transparent, aligned to the hero) and the room behind it with the piece filled in
  *
  * Three originals are phone photographs of a screen: the black bezel bar at the bottom and the screen's
  * edges are cut away, the frame is straightened (the lotus tile is also squared by a perspective warp),
@@ -21,8 +24,9 @@
  *        curl -L -o /tmp/birefnet.onnx https://huggingface.co/onnx-community/BiRefNet-ONNX/resolve/main/onnx/model.onnx
  *        ORT_DIR=/tmp/ort BG_MODEL=/tmp/birefnet.onnx node scripts/products/prepare.mjs
  *   3. a colour flood-fill from the frame edges (crude; only for plain backdrops).
+ * The lotus tile needs none of these: once squared, its matte is the square itself.
  *
- * Usage: node scripts/products/prepare.mjs [slug …]
+ * Usage: node scripts/products/prepare.mjs [slug …]   (DEBUG_DIR=<dir> also writes the cleaned base and matte)
  */
 import { createRequire } from "node:module";
 import { existsSync, readdirSync, mkdirSync } from "node:fs";
@@ -61,6 +65,12 @@ const CONFIG = {
     content: { left: 34, top: 0, width: 866, height: 1290 },
     rotate: -0.75,
     focus: [250, 700],
+    // the attribute in the raised left hand and the small one in the right are pale grey on a pale wall,
+    // which the model misses: they are added where they stand clear of the wall's colour
+    add: [
+      { left: 66, top: 478, width: 48, height: 128 },
+      { left: 336, top: 506, width: 40, height: 36 },
+    ],
     screen: true,
     hero: { pad: 0.1, bottomPad: 0.06 },
     details: [
@@ -77,8 +87,9 @@ const CONFIG = {
       [136, 921],
     ],
     focus: [430, 620],
+    matte: "square",
     screen: true,
-    hero: { pad: 0.2, bottomPad: 0.2 },
+    hero: { pad: 0.17, bottomPad: 0.17 },
     details: [
       [0.56, 0.36, 0.76],
       [0.45, 0.66, 0.76],
@@ -131,7 +142,13 @@ function homography(src, dst) {
 async function squareUp(input, quad) {
   const { data, info } = await sharp(input).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   const { width: W, height: H } = info;
-  const side = Math.round((Math.hypot(quad[1][0] - quad[0][0], quad[1][1] - quad[0][1]) + Math.hypot(quad[2][1] - quad[1][1], quad[2][0] - quad[1][0]) + Math.hypot(quad[3][0] - quad[2][0], quad[3][1] - quad[2][1]) + Math.hypot(quad[3][1] - quad[0][1], quad[3][0] - quad[0][0])) / 4);
+  const side = Math.round(
+    (Math.hypot(quad[1][0] - quad[0][0], quad[1][1] - quad[0][1]) +
+      Math.hypot(quad[2][1] - quad[1][1], quad[2][0] - quad[1][0]) +
+      Math.hypot(quad[3][0] - quad[2][0], quad[3][1] - quad[2][1]) +
+      Math.hypot(quad[3][1] - quad[0][1], quad[3][0] - quad[0][0])) /
+      4,
+  );
   const ox = Math.round((quad[0][0] + quad[3][0]) / 2);
   const oy = Math.round((quad[0][1] + quad[1][1]) / 2);
   const target = [
@@ -154,12 +171,21 @@ async function squareUp(input, quad) {
       const fy = sy - y0;
       for (let c = 0; c < 3; c++) {
         const p = (yy, xx) => data[(yy * W + xx) * 3 + c];
-        const v = p(y0, x0) * (1 - fx) * (1 - fy) + p(y0, x0 + 1) * fx * (1 - fy) + p(y0 + 1, x0) * (1 - fx) * fy + p(y0 + 1, x0 + 1) * fx * fy;
+        const v =
+          p(y0, x0) * (1 - fx) * (1 - fy) +
+          p(y0, x0 + 1) * fx * (1 - fy) +
+          p(y0 + 1, x0) * (1 - fx) * fy +
+          p(y0 + 1, x0 + 1) * fx * fy;
         out[(y * W + x) * 3 + c] = Math.round(v);
       }
     }
   }
-  return { buffer: await sharp(out, { raw: { width: W, height: H, channels: 3 } }).png().toBuffer(), square: { left: ox, top: oy, side } };
+  return {
+    buffer: await sharp(out, { raw: { width: W, height: H, channels: 3 } })
+      .png()
+      .toBuffer(),
+    square: { left: ox, top: oy, side },
+  };
 }
 
 /** The cleaned base photograph: bezel cut away, straightened, moiré softened, gently sharpened. */
@@ -179,7 +205,12 @@ async function cleanBase(file, cfg) {
     const insetX = Math.ceil(meta.height * Math.sin(a)) + 2;
     const insetY = Math.ceil(meta.width * Math.sin(a)) + 2;
     buf = await sharp(rotated)
-      .extract({ left: Math.round((rm.width - meta.width) / 2) + insetX, top: Math.round((rm.height - meta.height) / 2) + insetY, width: meta.width - 2 * insetX, height: meta.height - 2 * insetY })
+      .extract({
+        left: Math.round((rm.width - meta.width) / 2) + insetX,
+        top: Math.round((rm.height - meta.height) / 2) + insetY,
+        width: meta.width - 2 * insetX,
+        height: meta.height - 2 * insetY,
+      })
       .png()
       .toBuffer();
   }
@@ -189,7 +220,8 @@ async function cleanBase(file, cfg) {
     if (d.notches.length) console.log(`  descreened: grid periods ${d.notches.join(", ")} px`);
   }
   let img = sharp(buf);
-  if (cfg.screen) img = img.median(3).sharpen({ sigma: 0.9, m1: 0.6, m2: 1.6 }).modulate({ saturation: 1.04 });
+  if (cfg.screen)
+    img = img.median(3).sharpen({ sigma: 0.9, m1: 0.6, m2: 1.6 }).modulate({ saturation: 1.04 });
   else img = img.sharpen({ sigma: 0.6, m1: 0.4, m2: 1.0 });
   return { buffer: await img.png().toBuffer(), square };
 }
@@ -230,7 +262,11 @@ function fft(re, im, inverse = false) {
       }
     }
   }
-  if (inverse) for (let i = 0; i < n; i++) ((re[i] /= n), (im[i] /= n));
+  if (inverse)
+    for (let i = 0; i < n; i++) {
+      re[i] /= n;
+      im[i] /= n;
+    }
 }
 
 /**
@@ -281,7 +317,11 @@ async function descreen(buffer) {
   for (let k = kMin; k < kHi; k++) {
     let local = 0;
     let cnt = 0;
-    for (let j = k - 30; j <= k + 30; j++) if (j >= kMin - 30 && j < N / 2 && Math.abs(j - k) > 8) ((local += avg[j]), cnt++);
+    for (let j = k - 30; j <= k + 30; j++)
+      if (j >= kMin - 30 && j < N / 2 && Math.abs(j - k) > 8) {
+        local += avg[j];
+        cnt++;
+      }
     local /= Math.max(1, cnt);
     if (avg[k] > 2.2 * local && avg[k] >= avg[k - 1] && avg[k] >= avg[k + 1]) notches.push(k);
   }
@@ -295,17 +335,29 @@ async function descreen(buffer) {
     for (let c = 0; c < 3; c++) {
       const mean = load(y, c);
       fft(re, im);
-      for (let k = 0; k < N; k++) ((re[k] *= gain[k]), (im[k] *= gain[k]));
+      for (let k = 0; k < N; k++) {
+        re[k] *= gain[k];
+        im[k] *= gain[k];
+      }
       fft(re, im, true);
-      for (let x = 0; x < W; x++) out[(y * W + x) * 3 + c] = Math.max(0, Math.min(255, Math.round(re[x] + mean)));
+      for (let x = 0; x < W; x++)
+        out[(y * W + x) * 3 + c] = Math.max(0, Math.min(255, Math.round(re[x] + mean)));
     }
-  return { buffer: await sharp(out, { raw: { width: W, height: H, channels: 3 } }).png().toBuffer(), notches: ["< 2.6", ...notches.map((k) => (N / k).toFixed(2))] };
+  return {
+    buffer: await sharp(out, { raw: { width: W, height: H, channels: 3 } })
+      .png()
+      .toBuffer(),
+    notches: ["< 2.6", ...notches.map((k) => (N / k).toFixed(2))],
+  };
 }
 
 /* ---------------- background removal ---------------- */
 
 async function loadOrt() {
-  const tries = [process.env.ORT_DIR && path.join(process.env.ORT_DIR, "package.json"), path.join(ROOT, "package.json")].filter(Boolean);
+  const tries = [
+    process.env.ORT_DIR && path.join(process.env.ORT_DIR, "package.json"),
+    path.join(ROOT, "package.json"),
+  ].filter(Boolean);
   for (const from of tries) {
     try {
       return createRequire(from)("onnxruntime-node");
@@ -322,14 +374,23 @@ async function modelMatte(buffer) {
   const ort = modelPath && existsSync(modelPath) ? await loadOrt() : null;
   if (!ort) return null;
   // no memory arena: the model is large and the second pass would otherwise double the peak
-  session ??= await ort.InferenceSession.create(modelPath, { enableCpuMemArena: false, enableMemPattern: false, intraOpNumThreads: 2 });
+  session ??= await ort.InferenceSession.create(modelPath, {
+    enableCpuMemArena: false,
+    enableMemPattern: false,
+    intraOpNumThreads: 2,
+  });
   const S = 1024;
   const { width: W, height: H } = await sharp(buffer).metadata();
-  const { data } = await sharp(buffer).removeAlpha().resize(S, S, { fit: "fill", kernel: "lanczos3" }).raw().toBuffer({ resolveWithObject: true });
+  const { data } = await sharp(buffer)
+    .removeAlpha()
+    .resize(S, S, { fit: "fill", kernel: "lanczos3" })
+    .raw()
+    .toBuffer({ resolveWithObject: true });
   const mean = [0.485, 0.456, 0.406];
   const std = [0.229, 0.224, 0.225];
   const input = new Float32Array(3 * S * S);
-  for (let i = 0; i < S * S; i++) for (let c = 0; c < 3; c++) input[c * S * S + i] = (data[i * 3 + c] / 255 - mean[c]) / std[c];
+  for (let i = 0; i < S * S; i++)
+    for (let c = 0; c < 3; c++) input[c * S * S + i] = (data[i * 3 + c] / 255 - mean[c]) / std[c];
   const feeds = { [session.inputNames[0]]: new ort.Tensor("float32", input, [1, 3, S, S]) };
   const out = (await session.run(feeds))[session.outputNames[0]].data;
   // logits -> sigmoid when the export has no final activation
@@ -341,24 +402,42 @@ async function modelMatte(buffer) {
   }
   const logits = min < -0.01 || max > 1.01;
   const m = Buffer.alloc(S * S);
-  for (let i = 0; i < S * S; i++) m[i] = Math.round(255 * Math.min(1, Math.max(0, logits ? 1 / (1 + Math.exp(-out[i])) : out[i])));
-  return sharp(m, { raw: { width: S, height: S, channels: 1 } }).resize(W, H, { fit: "fill", kernel: "lanczos3" }).greyscale().png().toBuffer();
+  for (let i = 0; i < S * S; i++)
+    m[i] = Math.round(255 * Math.min(1, Math.max(0, logits ? 1 / (1 + Math.exp(-out[i])) : out[i])));
+  return sharp(m, { raw: { width: S, height: S, channels: 1 } })
+    .resize(W, H, { fit: "fill", kernel: "lanczos3" })
+    .greyscale()
+    .png()
+    .toBuffer();
 }
 
 /** Crude fallback: everything colour-connected to the frame's edges is background. */
 async function floodMatte(buffer) {
-  const { data, info } = await sharp(buffer).removeAlpha().blur(1.2).raw().toBuffer({ resolveWithObject: true });
+  const { data, info } = await sharp(buffer)
+    .removeAlpha()
+    .blur(1.2)
+    .raw()
+    .toBuffer({ resolveWithObject: true });
   const { width: W, height: H } = info;
   const bg = new Uint8Array(W * H);
   const stack = [];
   const seed = (x, y) => stack.push([x, y, (y * W + x) * 3]);
-  for (let x = 0; x < W; x++) (seed(x, 0), seed(x, H - 1));
-  for (let y = 0; y < H; y++) (seed(0, y), seed(W - 1, y));
+  for (let x = 0; x < W; x++) {
+    seed(x, 0);
+    seed(x, H - 1);
+  }
+  for (let y = 0; y < H; y++) {
+    seed(0, y);
+    seed(W - 1, y);
+  }
   while (stack.length) {
     const [x, y, ref] = stack.pop();
     const i = y * W + x;
     if (bg[i]) continue;
-    const d = Math.abs(data[i * 3] - data[ref]) + Math.abs(data[i * 3 + 1] - data[ref + 1]) + Math.abs(data[i * 3 + 2] - data[ref + 2]);
+    const d =
+      Math.abs(data[i * 3] - data[ref]) +
+      Math.abs(data[i * 3 + 1] - data[ref + 1]) +
+      Math.abs(data[i * 3 + 2] - data[ref + 2]);
     if (d > 28) continue;
     bg[i] = 1;
     if (x > 0) stack.push([x - 1, y, i * 3]);
@@ -368,7 +447,10 @@ async function floodMatte(buffer) {
   }
   const m = Buffer.alloc(W * H);
   for (let i = 0; i < W * H; i++) m[i] = bg[i] ? 0 : 255;
-  return sharp(m, { raw: { width: W, height: H, channels: 1 } }).blur(0.8).png().toBuffer();
+  return sharp(m, { raw: { width: W, height: H, channels: 1 } })
+    .blur(0.8)
+    .png()
+    .toBuffer();
 }
 
 /**
@@ -387,7 +469,9 @@ async function modelMatteTwoPass(buffer, focus) {
   crop.height = Math.min(b.H, b.y1 + my + 1) - crop.top;
   const second = await modelMatte(await sharp(buffer).extract(crop).png().toBuffer());
   const placed = await sharp({ create: { width: b.W, height: b.H, channels: 3, background: "#000" } })
-    .composite([{ input: await sharp(second).toColourspace("srgb").png().toBuffer(), left: crop.left, top: crop.top }])
+    .composite([
+      { input: await sharp(second).toColourspace("srgb").png().toBuffer(), left: crop.left, top: crop.top },
+    ])
     .greyscale()
     .png()
     .toBuffer();
@@ -396,7 +480,8 @@ async function modelMatteTwoPass(buffer, focus) {
 
 async function matteFor(slug, buffer, focus) {
   const cached = path.join(MASKS, `${slug}.png`);
-  if (existsSync(cached)) return { matte: await sharp(cached).greyscale().png().toBuffer(), method: "cached matte" };
+  if (existsSync(cached))
+    return { matte: await sharp(cached).greyscale().png().toBuffer(), method: "cached matte" };
   const fromModel = await modelMatteTwoPass(buffer, focus);
   if (fromModel) {
     mkdirSync(MASKS, { recursive: true });
@@ -427,14 +512,22 @@ async function keepPiece(matte, focus) {
       size++;
       const x = i % W;
       const y = (i - x) / W;
-      for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, y > 0 ? i - W : -1, y < H - 1 ? i + W : -1]) {
+      for (const j of [
+        x > 0 ? i - 1 : -1,
+        x < W - 1 ? i + 1 : -1,
+        y > 0 ? i - W : -1,
+        y < H - 1 ? i + W : -1,
+      ]) {
         if (j >= 0 && label[j] === -1 && data[j] >= 128) {
           label[j] = n;
           stack.push(j);
         }
       }
     }
-    if (size > bestSize) ((bestSize = size), (best = n));
+    if (size > bestSize) {
+      bestSize = size;
+      best = n;
+    }
     n++;
   }
   if (focus) {
@@ -467,10 +560,12 @@ async function keepPiece(matte, focus) {
   // a 6 px neighbourhood of the kept regions keeps their soft edge
   const keep = new Uint8Array(W * H);
   for (let i = 0; i < W * H; i++) if (label[i] >= 0 && !outside.has(label[i])) keep[i] = 1;
-  const grown = await sharp(Buffer.from(keep.map((v) => v * 255)), { raw: { width: W, height: H, channels: 1 } }).dilate(6).extractChannel(0).raw().toBuffer();
+  const grown = growMask(Buffer.from(keep.map((v) => v * 255)), W, H, 6);
   const out = Buffer.alloc(W * H);
   for (let i = 0; i < W * H; i++) out[i] = grown[i] ? data[i] : 0;
-  return sharp(out, { raw: { width: W, height: H, channels: 1 } }).png().toBuffer();
+  return sharp(out, { raw: { width: W, height: H, channels: 1 } })
+    .png()
+    .toBuffer();
 }
 
 async function bounds(matte) {
@@ -501,6 +596,172 @@ function window45(b, cx, cy, height) {
   return { left, top, width: w, height: h };
 }
 
+/**
+ * Adds fine parts the model missed: inside each box, pixels that differ clearly from the box's edge
+ * colour (the wall behind) join the matte.
+ */
+async function addByContrast(matte, buffer, boxes = []) {
+  if (!boxes.length) return matte;
+  const { data: m, info } = await sharp(matte).greyscale().raw().toBuffer({ resolveWithObject: true });
+  const { data: px } = await sharp(buffer).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const W = info.width;
+  const out = Buffer.from(m);
+  for (const b of boxes) {
+    const edge = [[], [], []];
+    for (let x = b.left; x < b.left + b.width; x++)
+      for (const y of [b.top, b.top + b.height - 1])
+        for (let c = 0; c < 3; c++) edge[c].push(px[(y * W + x) * 3 + c]);
+    for (let y = b.top; y < b.top + b.height; y++)
+      for (const x of [b.left, b.left + b.width - 1])
+        for (let c = 0; c < 3; c++) edge[c].push(px[(y * W + x) * 3 + c]);
+    const wall = edge.map((v) => v.sort((p, q) => p - q)[v.length >> 1]);
+    for (let y = b.top + 1; y < b.top + b.height - 1; y++)
+      for (let x = b.left + 1; x < b.left + b.width - 1; x++) {
+        const i = y * W + x;
+        const d = Math.hypot(px[i * 3] - wall[0], px[i * 3 + 1] - wall[1], px[i * 3 + 2] - wall[2]);
+        const a = Math.max(0, Math.min(255, ((d - 26) / 24) * 255));
+        out[i] = Math.max(out[i], a);
+      }
+  }
+  return sharp(out, { raw: { width: W, height: info.height, channels: 1 } })
+    .png()
+    .toBuffer();
+}
+
+/** A flat work squared by the perspective warp: its matte is the square itself, corners softened. */
+async function squareMatte(buffer, square) {
+  const { width: W, height: H } = await sharp(buffer).metadata();
+  const inset = 2;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#000"/><rect x="${square.left + inset}" y="${square.top + inset}" width="${square.side - 2 * inset}" height="${square.side - 2 * inset}" rx="3" fill="#fff"/></svg>`;
+  return sharp(Buffer.from(svg)).greyscale().png().toBuffer();
+}
+
+/** Grows the white of a one-channel mask by r pixels (a square max filter, run along rows then columns). */
+function growMask(mask, W, H, r) {
+  const tmp = Buffer.alloc(W * H);
+  const out = Buffer.alloc(W * H);
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++) {
+      let m = 0;
+      for (let k = Math.max(0, x - r); k <= Math.min(W - 1, x + r) && m < 255; k++)
+        m = Math.max(m, mask[y * W + k]);
+      tmp[y * W + x] = m;
+    }
+  for (let x = 0; x < W; x++)
+    for (let y = 0; y < H; y++) {
+      let m = 0;
+      for (let k = Math.max(0, y - r); k <= Math.min(H - 1, y + r) && m < 255; k++)
+        m = Math.max(m, tmp[k * W + x]);
+      out[y * W + x] = m;
+    }
+  return out;
+}
+
+function withAlpha(rgb, alpha, n) {
+  const rgba = Buffer.alloc(n * 4);
+  for (let i = 0; i < n; i++) {
+    rgba[i * 4] = rgb[i * 3];
+    rgba[i * 4 + 1] = rgb[i * 3 + 1];
+    rgba[i * 4 + 2] = rgb[i * 3 + 2];
+    rgba[i * 4 + 3] = alpha[i];
+  }
+  return rgba;
+}
+
+/**
+ * Paints the piece out of the hero (push–pull fill): the matte, grown a little, is the hole; the
+ * hole is filled from ever coarser averages of the room around it, then softened, so a few pixels of
+ * the "room behind" can show when the piece layer moves.
+ */
+async function inpaint(rgb, matte, W, H) {
+  const hole = growMask(Buffer.from(matte.map((v) => (v > 16 ? 255 : 0))), W, H, 10);
+  // level 0: premultiplied colour and weight
+  let w = W;
+  let h = H;
+  let col = new Float32Array(W * H * 3);
+  let wt = new Float32Array(W * H);
+  for (let i = 0; i < W * H; i++) {
+    const k = hole[i] ? 0 : 1;
+    wt[i] = k;
+    for (let c = 0; c < 3; c++) col[i * 3 + c] = rgb[i * 3 + c] * k;
+  }
+  const levels = [{ w, h, col, wt }];
+  while (w > 4 && h > 4) {
+    const nw = Math.ceil(w / 2);
+    const nh = Math.ceil(h / 2);
+    const ncol = new Float32Array(nw * nh * 3);
+    const nwt = new Float32Array(nw * nh);
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) {
+        const i = y * w + x;
+        const j = (y >> 1) * nw + (x >> 1);
+        nwt[j] += wt[i] / 4;
+        for (let c = 0; c < 3; c++) ncol[j * 3 + c] += col[i * 3 + c] / 4;
+      }
+    levels.push({ w: nw, h: nh, col: ncol, wt: nwt });
+    w = nw;
+    h = nh;
+    col = ncol;
+    wt = nwt;
+  }
+  // pull: from the coarsest level up, fill what each level lacks from the one below it (bilinear)
+  const coarse = levels[levels.length - 1];
+  const mean = [0, 0, 0];
+  let total = 0;
+  for (let i = 0; i < coarse.w * coarse.h; i++) {
+    total += coarse.wt[i];
+    for (let c = 0; c < 3; c++) mean[c] += coarse.col[i * 3 + c];
+  }
+  let fill = null;
+  for (let l = levels.length - 1; l >= 0; l--) {
+    const L = levels[l];
+    const out = new Float32Array(L.w * L.h * 3);
+    for (let y = 0; y < L.h; y++)
+      for (let x = 0; x < L.w; x++) {
+        const i = y * L.w + x;
+        const a = Math.min(1, L.wt[i]);
+        for (let c = 0; c < 3; c++) {
+          const own = L.wt[i] > 1e-4 ? L.col[i * 3 + c] / L.wt[i] : 0;
+          let below = mean[c] / Math.max(1e-4, total);
+          if (fill) {
+            const fx = Math.min(fill.w - 1, Math.max(0, (x + 0.5) / 2 - 0.5));
+            const fy = Math.min(fill.h - 1, Math.max(0, (y + 0.5) / 2 - 0.5));
+            const x0 = Math.floor(fx);
+            const y0 = Math.floor(fy);
+            const x1 = Math.min(fill.w - 1, x0 + 1);
+            const y1 = Math.min(fill.h - 1, y0 + 1);
+            const tx = fx - x0;
+            const ty = fy - y0;
+            const at = (yy, xx) => fill.out[(yy * fill.w + xx) * 3 + c];
+            below =
+              (at(y0, x0) * (1 - tx) + at(y0, x1) * tx) * (1 - ty) +
+              (at(y1, x0) * (1 - tx) + at(y1, x1) * tx) * ty;
+          }
+          out[i * 3 + c] = own * a + below * (1 - a);
+        }
+      }
+    fill = { w: L.w, h: L.h, out };
+  }
+  const filled = Buffer.alloc(W * H * 3);
+  for (let i = 0; i < W * H * 3; i++) filled[i] = Math.max(0, Math.min(255, Math.round(fill.out[i])));
+  // soften only inside the hole, so the room itself stays sharp
+  const soft = await sharp(filled, { raw: { width: W, height: H, channels: 3 } })
+    .blur(6)
+    .raw()
+    .toBuffer();
+  const holeSoft = await sharp(hole, { raw: { width: W, height: H, channels: 1 } })
+    .blur(4)
+    .extractChannel(0)
+    .raw()
+    .toBuffer();
+  const out = Buffer.alloc(W * H * 3);
+  for (let i = 0; i < W * H; i++) {
+    const k = holeSoft[i] / 255;
+    for (let c = 0; c < 3; c++) out[i * 3 + c] = Math.round(rgb[i * 3 + c] * (1 - k) + soft[i * 3 + c] * k);
+  }
+  return out;
+}
+
 /* ---------------- main ---------------- */
 
 async function prepare(slug) {
@@ -511,20 +772,59 @@ async function prepare(slug) {
     console.warn(`skip ${slug}: ${cfg ? "no original.jpg" : "no crop config"}`);
     return;
   }
-  const { buffer } = await cleanBase(file, cfg);
-  const { matte, method } = await matteFor(slug, buffer, cfg.focus);
+  const { buffer, square } = await cleanBase(file, cfg);
+  let { matte, method } =
+    cfg.matte === "square" && square
+      ? { matte: await squareMatte(buffer, square), method: "the squared tile's own edges" }
+      : await matteFor(slug, buffer, cfg.focus);
+  matte = await addByContrast(matte, buffer, cfg.add);
+  if (process.env.DEBUG_DIR) {
+    await sharp(buffer).toFile(path.join(process.env.DEBUG_DIR, `${slug}-base.png`));
+    await sharp(matte).toFile(path.join(process.env.DEBUG_DIR, `${slug}-matte.png`));
+  }
   const b = await bounds(matte);
 
   // hero: the whole piece with a margin, centred, 4:5
   const heroH = b.h * (1 + cfg.hero.pad + cfg.hero.bottomPad);
   const heroCy = b.y0 - b.h * cfg.hero.pad + heroH / 2;
-  const hero = window45(b, b.x0 + b.w / 2, heroCy, Math.max(heroH, ((b.w * 1.2) * 5) / 4));
-  await sharp(buffer).extract(hero).resize(HERO.w, HERO.h, { kernel: "lanczos3" }).webp({ quality: 86, smartSubsample: true }).toFile(path.join(dir, "hero.webp"));
+  const hero = window45(b, b.x0 + b.w / 2, heroCy, Math.max(heroH, (b.w * 1.2 * 5) / 4));
+  await sharp(buffer)
+    .extract(hero)
+    .resize(HERO.w, HERO.h, { kernel: "lanczos3" })
+    .webp({ quality: 86, smartSubsample: true })
+    .toFile(path.join(dir, "hero.webp"));
+
+  // depth layers for the piece page: the piece, and the room with the piece painted out
+  const heroMatte = await sharp(matte)
+    .greyscale()
+    .extract(hero)
+    .resize(HERO.w, HERO.h, { kernel: "lanczos3" })
+    .raw()
+    .toBuffer();
+  const heroRgb = await sharp(buffer)
+    .removeAlpha()
+    .extract(hero)
+    .resize(HERO.w, HERO.h, { kernel: "lanczos3" })
+    .raw()
+    .toBuffer();
+  await sharp(withAlpha(heroRgb, heroMatte, HERO.w * HERO.h), {
+    raw: { width: HERO.w, height: HERO.h, channels: 4 },
+  })
+    .webp({ quality: 84, alphaQuality: 90, smartSubsample: true })
+    .toFile(path.join(dir, "hero-cutout.webp"));
+  const backdrop = await inpaint(heroRgb, heroMatte, HERO.w, HERO.h);
+  await sharp(backdrop, { raw: { width: HERO.w, height: HERO.h, channels: 3 } })
+    .webp({ quality: 80, smartSubsample: true })
+    .toFile(path.join(dir, "hero-backdrop.webp"));
 
   // details: tighter 4:5 crops
   for (const [i, [fx, fy, fh]] of cfg.details.entries()) {
     const win = window45(b, b.x0 + b.w * fx, b.y0 + b.h * fy, b.h * fh);
-    await sharp(buffer).extract(win).resize(DETAIL.w, DETAIL.h, { kernel: "lanczos3" }).webp({ quality: 86, smartSubsample: true }).toFile(path.join(dir, `detail-${i + 1}.webp`));
+    await sharp(buffer)
+      .extract(win)
+      .resize(DETAIL.w, DETAIL.h, { kernel: "lanczos3" })
+      .webp({ quality: 86, smartSubsample: true })
+      .toFile(path.join(dir, `detail-${i + 1}.webp`));
   }
 
   // cut-out: the piece alone, trimmed with a small transparent margin
@@ -534,22 +834,20 @@ async function prepare(slug) {
   box.height = Math.min(b.H, b.y1 + m + 1) - box.top;
   const alpha = await sharp(matte).greyscale().extract(box).raw().toBuffer();
   const rgb = await sharp(buffer).removeAlpha().extract(box).raw().toBuffer();
-  const rgba = Buffer.alloc(box.width * box.height * 4);
-  for (let i = 0; i < box.width * box.height; i++) {
-    rgba[i * 4] = rgb[i * 3];
-    rgba[i * 4 + 1] = rgb[i * 3 + 1];
-    rgba[i * 4 + 2] = rgb[i * 3 + 2];
-    rgba[i * 4 + 3] = alpha[i];
-  }
+  const rgba = withAlpha(rgb, alpha, box.width * box.height);
   const scale = Math.min(1, CUTOUT_MAX_H / box.height);
   await sharp(rgba, { raw: { width: box.width, height: box.height, channels: 4 } })
     .resize(Math.round(box.width * scale), Math.round(box.height * scale), { kernel: "lanczos3" })
     .webp({ quality: 88, alphaQuality: 100, smartSubsample: true })
     .toFile(path.join(dir, "cutout.webp"));
 
-  console.log(`${slug}: piece ${b.w}×${b.h}px, hero ${hero.width}×${hero.height}, cut-out ${box.width}×${box.height} (${method})`);
+  console.log(
+    `${slug}: piece ${b.w}×${b.h}px, hero ${hero.width}×${hero.height}, cut-out ${box.width}×${box.height} (${method})`,
+  );
 }
 
 const wanted = process.argv.slice(2).filter((a) => !a.startsWith("-"));
-const slugs = wanted.length ? wanted : readdirSync(PRODUCTS).filter((s) => existsSync(path.join(PRODUCTS, s, "original.jpg")));
+const slugs = wanted.length
+  ? wanted
+  : readdirSync(PRODUCTS).filter((s) => existsSync(path.join(PRODUCTS, s, "original.jpg")));
 for (const slug of slugs) await prepare(slug);
