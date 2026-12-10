@@ -165,7 +165,7 @@
   }
 
   .admin-nav-link[aria-current="page"] {
-    border-inline-start-color: var(--wine);
+    border-inline-start-color: var(--accent-line);
     background-color: var(--surface-band);
     font-weight: 500;
   }
@@ -279,7 +279,7 @@
   }
 
   .admin-table tbody tr[data-active="true"] {
-    box-shadow: inset 2px 0 0 var(--wine);
+    box-shadow: inset 2px 0 0 var(--accent-line);
   }
 
   .admin-table [data-align="end"] {
@@ -335,8 +335,8 @@
   }
 
   .admin-pill[data-tone="accent"] {
-    border-color: var(--wine);
-    color: var(--wine);
+    border-color: var(--accent-line);
+    color: var(--accent);
   }
 
   .admin-pill[data-tone="muted"] {
@@ -373,7 +373,7 @@
   }
 
   .admin-alert[data-tone="info"] {
-    border-inline-start-color: var(--wine);
+    border-inline-start-color: var(--accent-line);
   }
 
   .admin-alert > div {
@@ -417,7 +417,7 @@
     inline-size: 7px;
     block-size: 7px;
     border-radius: 50%;
-    background-color: var(--wine);
+    background-color: var(--accent);
   }
 
   .admin-code {
@@ -501,7 +501,7 @@
 
   .admin-palette-option[aria-selected="true"] {
     background-color: var(--surface-band);
-    box-shadow: inset 2px 0 0 var(--wine);
+    box-shadow: inset 2px 0 0 var(--accent-line);
   }
 
   /* ------------------------------------------------------------ auth screens */

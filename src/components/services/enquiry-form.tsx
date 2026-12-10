@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState, type FormEvent } from "react";
+import { useId, useMemo, useRef, useState, type FormEvent, type SyntheticEvent } from "react";
 import { z } from "zod";
 import { Button, Checkbox, Field, Input, Select, Textarea } from "@/components/ui";
 import {
@@ -64,11 +64,34 @@ export function EnquiryForm({ kind, fields, submitLabel, responseTime }: { kind:
   const [done, setDone] = useState<{ ref: string; name: string; files: number } | null>(null);
   const [pending, setPending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
+  // Errors are first read out by the summary, which takes focus on submit. Only after that first
+  // submit do the per-field regions become live, and each answer is rechecked as it is corrected.
+  const [submitted, setSubmitted] = useState(false);
+  const schema = useMemo(() => buildSchema(fields), [fields]);
   const [returned, dismissReturned] = useReturnedFromFallback(FORM_NAME[kind]);
   const hydrated = useHydrated();
   const summaryRef = useRef<HTMLDivElement>(null);
   const doneRef = useRef<HTMLDivElement>(null);
   const headingId = useId();
+
+  /** After the first submit: recheck one answer on blur, and clear its error as soon as it is fixed. */
+  function recheck(e: SyntheticEvent<HTMLFormElement>, on: "blur" | "change") {
+    if (!submitted) return;
+    const el = e.target;
+    if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement)) return;
+    const rule = schema.shape[el.name];
+    if (!rule) return;
+    const box = el instanceof HTMLInputElement && el.type === "checkbox";
+    const parsed = rule.safeParse(box ? (el.checked ? "on" : undefined) : el.value);
+    const message = parsed.success ? undefined : parsed.error.issues[0]?.message;
+    // While typing, only clear an error; a new one waits for the visitor to leave the field.
+    if (on === "change" && message && !box) return;
+    setErrors((prev) => {
+      if (prev[el.name] === message) return prev;
+      if (message) return { ...prev, [el.name]: message };
+      return Object.fromEntries(Object.entries(prev).filter(([key]) => key !== el.name));
+    });
+  }
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -81,7 +104,8 @@ export function EnquiryForm({ kind, fields, submitLabel, responseTime }: { kind:
       if (typeof v === "string") values[k] = v;
       else if (v.name) (fileNames[k] ??= []).push(v.name);
     }
-    const result = buildSchema(fields).safeParse(values);
+    setSubmitted(true);
+    const result = schema.safeParse(values);
     if (!result.success) {
       const next: Record<string, string> = {};
       for (const issue of result.error.issues) {
@@ -126,6 +150,7 @@ export function EnquiryForm({ kind, fields, submitLabel, responseTime }: { kind:
       requestAnimationFrame(() => summaryRef.current?.focus());
       return;
     }
+    setSubmitted(false);
     setDone({ ref, name, files });
     requestAnimationFrame(() => doneRef.current?.focus());
   }
@@ -151,9 +176,19 @@ export function EnquiryForm({ kind, fields, submitLabel, responseTime }: { kind:
 
   const errorList = Object.entries(errors);
   return (
-    <form {...fallbackFormProps} encType="multipart/form-data" noValidate={hydrated} onSubmit={(e) => void onSubmit(e)} aria-label={submitLabel} className="grid gap-6">
+    <form
+      {...fallbackFormProps}
+      encType="multipart/form-data"
+      noValidate={hydrated}
+      onSubmit={(e) => void onSubmit(e)}
+      onBlur={(e) => recheck(e, "blur")}
+      onChange={(e) => recheck(e, "change")}
+      aria-label={submitLabel}
+      className="grid gap-6"
+    >
       <FallbackFields form={FORM_NAME[kind]} subject={`${SUBJECT[kind]} — website`} anchor="enquire" />
-      <div ref={summaryRef} tabIndex={-1} className="outline-none" aria-live="assertive">
+      {/* Not a live region: focus moves here on submit, which reads it once. */}
+      <div ref={summaryRef} tabIndex={-1} className="outline-none">
         {errorList.length > 0 ? (
           <div className="border-l-2 border-error-text bg-surface-raised p-4">
             <p className="text-body font-semibold text-error-text">Check {errorList.length === 1 ? "one answer" : `${errorList.length} answers`} below.</p>
@@ -174,7 +209,7 @@ export function EnquiryForm({ kind, fields, submitLabel, responseTime }: { kind:
           const required = "required" in f && !!f.required;
           const wide = f.kind === "textarea" || f.kind === "file";
           return (
-            <Field key={f.name} id={id} label={f.label} {...(f.hint ? { hint: f.hint } : {})} {...(wide ? { className: "md:col-span-2" } : {})} error={errors[f.name]} required={required} optional={!required}>
+            <Field key={f.name} id={id} label={f.label} {...(f.hint ? { hint: f.hint } : {})} {...(wide ? { className: "md:col-span-2" } : {})} error={errors[f.name]} required={required} optional={!required} live={submitted}>
               {f.kind === "textarea" ? (
                 <Textarea name={f.name} rows={5} required={required} />
               ) : f.kind === "select" ? (
@@ -191,9 +226,23 @@ export function EnquiryForm({ kind, fields, submitLabel, responseTime }: { kind:
           );
         })}
       </div>
-      <div id="enq-consent">
-        <Checkbox name="consent" label="You may contact me about this enquiry. Nothing else is sent." invalid={!!errors.consent} required />
-        {errors.consent ? <p className="field-error mt-2" role="alert">{errors.consent}</p> : null}
+      <div>
+        {/* The summary links to #enq-consent: the checkbox itself, which its error describes. */}
+        <Checkbox
+          id="enq-consent"
+          name="consent"
+          label="You may contact me about this enquiry. Nothing else is sent."
+          invalid={!!errors.consent}
+          required
+          aria-describedby={errors.consent ? "enq-consent-error" : undefined}
+        />
+        <div {...(submitted ? { "aria-live": "polite" as const, "aria-atomic": true } : {})}>
+          {errors.consent ? (
+            <p id="enq-consent-error" className="field-error mt-2">
+              {errors.consent}
+            </p>
+          ) : null}
+        </div>
       </div>
       <div className="flex flex-wrap items-center gap-4">
         <Button type="submit" pending={pending} pendingLabel={SENDING_LABEL} disabled={pending}>{submitLabel}</Button>

@@ -25,7 +25,7 @@ import { formatDimension, formatProgress, formatSize } from "../shared/format";
 import { FrameTimeRecorder, mark, type FrameStats } from "../shared/perf";
 import { clamp, easeFor, inertiaAt, inertiaDistanceDeg, normalizeDeg, shortestDeltaDeg } from "../shared/tween";
 import { arAvailable, detectArPlatform, sceneViewerIntent, type ArPlatform, type ArRecord } from "./ar";
-import { loadModelViewer, preloadModelViewer } from "./load-model-viewer";
+import { guardArSceneUpdate, loadModelViewer, preloadModelViewer } from "./load-model-viewer";
 import type { ModelViewerElement } from "./model-viewer-element";
 import "./model-viewer-element";
 import styles from "./piece-viewer.module.css";
@@ -310,6 +310,7 @@ export function PieceViewer3D({ model, active = true, fallback, fallbackName = "
       setProgress(p);
     };
     const onLoad = () => {
+      void guardArSceneUpdate();
       // Frame the model by its measured bounds (display GLBs with a stand keep the catalogue framing).
       if (!model.stand) {
         try {

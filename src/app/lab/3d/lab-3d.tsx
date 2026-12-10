@@ -85,7 +85,7 @@ function Tabs<T extends string>({ label, value, onChange, items, idPrefix = "lab
           onFocus={() => setFocus(it.value)}
           onKeyDown={onKeyDown}
           onClick={() => onChange(it.value)}
-          className={`min-h-11 border-b-2 pb-2 text-[0.9375rem] text-ink ${value === it.value ? "border-wine" : "border-transparent"} focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus`}
+          className={`min-h-11 border-b-2 pb-2 text-[0.9375rem] text-ink ${value === it.value ? "border-accent-line" : "border-transparent"} focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus`}
         >
           {it.label}
         </button>
@@ -187,7 +187,7 @@ function PieceMock() {
           <dd>{lota.triangles.toLocaleString("en-IN")} with stand</dd>
         </dl>
         <label className="flex min-h-11 items-center gap-3 type-small text-ink">
-          <input type="checkbox" checked={arQa} onChange={(e) => setArQa(e.target.checked)} className="h-5 w-5 accent-wine" />
+          <input type="checkbox" checked={arQa} onChange={(e) => setArQa(e.target.checked)} className="h-5 w-5 accent-accent" />
           Lab only: treat the Android AR test as passed
         </label>
         <PerfReadout metrics={metrics} />

@@ -97,8 +97,8 @@ function useNormalised(object: THREE.Object3D, heightM: number) {
     clone.traverse((o) => {
       const m = o as THREE.Mesh;
       if (m.isMesh) {
-        m.castShadow = !roomLite();
-        m.receiveShadow = !roomLite();
+        m.castShadow = true;
+        m.receiveShadow = true;
       }
     });
     const box = new THREE.Box3().setFromObject(clone);
@@ -118,6 +118,10 @@ function GltfPiece({ url, heightM }: { url: string; heightM: number }) {
   const { obj } = useNormalised(gltf.scene, heightM);
   return <primitive object={obj} />;
 }
+
+/** Inside a niche a tile hangs on the recess's back wall, a little above the sill (haveli-alcove NICHE). */
+const NICHE_BACK_FROM_SILL = -0.218;
+const NICHE_HANG_ABOVE_SILL = 0.06;
 
 /**
  * A relief tile's model on a wall: its back against the plaster, its face (+z) to the room. On a wall
@@ -403,10 +407,6 @@ function Standee({ stop, url }: { stop: RoomStop; url: string }) {
   );
 }
 
-/** Inside a niche a tile hangs on the recess's back wall, a little above the sill (haveli-alcove NICHE). */
-const NICHE_BACK_FROM_SILL = -0.218;
-const NICHE_HANG_ABOVE_SILL = 0.06;
-
 /**
  * A relief tile on a wall: its photograph on a shallow fired-clay slab, a finger's breadth proud of the
  * plaster. On a wall anchor the anchor is the tile's centre; in a niche it hangs on the niche's back wall.
@@ -458,7 +458,7 @@ function Piece({ stop, yaw, onSelect }: { stop: RoomStop; yaw: number; onSelect:
   // An impression (built from one photograph, relief-like) rests facing its seat, so the stop and the
   // establishing view both meet it front-on; it turns only a little either side of that.
   const rest = stop.impression && !stop.flat ? stop.anchor.view.azimuthDeg * DEG : 0;
-  const turns = !stop.flat && (!stop.standee || !!stop.roomGlb);
+  const turns = !stop.flat && !stop.standee;
   useFrame((_, dt) => {
     if (!ref.current || !turns) return;
     ref.current.rotation.y = THREE.MathUtils.damp(ref.current.rotation.y, rest + yaw, 9, dt);

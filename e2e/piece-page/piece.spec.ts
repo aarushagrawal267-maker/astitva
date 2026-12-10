@@ -4,7 +4,8 @@ import { expect, test } from "@playwright/test";
  * Piece page (RESTRUCTURE_PLAN §4): gallery left (Photos / 3D / 360), sticky purchase column right;
  * then Story, Provenance, Where the price goes, Details, Shipping. One small "Demonstration" label
  * beside the title (§2). E2E_PIECE_SLUG overrides the demo piece used. The founder's photographed
- * pieces (CHANGES_DEC10 §6) have no model and no spin frames: Photos only, with a depth effect on Plate 1.
+ * pieces (CHANGES_DEC10 §6, §10) have a 3D model and 360° frames built from the photograph, each labelled
+ * as an impression, and a hover depth effect on Plate 1.
  */
 const SLUG = process.env["E2E_PIECE_SLUG"] ?? "dhokra-horse";
 const PHOTOGRAPHED = process.env["E2E_PHOTO_SLUG"] ?? "saraswati-wood-carving";
@@ -22,9 +23,9 @@ test.describe("piece page", () => {
     await page.goto(`/piece/${SLUG}`);
     await expect(page.locator("h1")).toHaveCount(1);
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Demonstration");
-    await expect(
-      page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "Collection" }),
-    ).toHaveAttribute("href", /\/collections$/);
+    const crumbs = page.getByRole("navigation", { name: "Breadcrumb" });
+    await expect(crumbs.getByRole("link", { name: "Collections", exact: true })).toHaveAttribute("href", /\/collections$/);
+    await expect(crumbs.getByRole("link").nth(1)).toHaveAttribute("href", /\/collections\/[a-z-]+$/);
     await expect(page.getByRole("heading", { level: 2, name: "Where the price goes" })).toBeVisible();
     await expect(page.getByRole("table", { name: /price components/i })).toBeVisible();
     const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
@@ -57,12 +58,19 @@ test.describe("piece page", () => {
     expect(overflow).toBe(false);
   });
 
-  test("a photographed piece shows Photos only: no 3D or 360° tabs, its own photograph", async ({ page }) => {
+  test("a photographed piece opens on its own photograph; 3D and 360° say they are an impression", async ({
+    page,
+  }) => {
     const res = await page.goto(`/piece/${PHOTOGRAPHED}`);
     test.skip(res?.status() === 404, "Photographed piece not in the content yet");
     const gallery = page.getByRole("region", { name: "Gallery" });
-    await expect(gallery.getByRole("tablist")).toHaveCount(0);
-    await expect(gallery.getByRole("tab")).toHaveCount(0);
+    await expect(gallery.getByRole("tab")).toHaveText(["Photos", "3D", "360°"]);
+    const caption = "3D impression from photograph — not a scan of the piece";
+    await gallery.getByRole("tab", { name: "3D" }).click();
+    await expect(gallery.getByText(caption).filter({ visible: true })).toHaveCount(1);
+    await gallery.getByRole("tab", { name: "360°" }).click();
+    await expect(gallery.getByText(caption).filter({ visible: true })).toHaveCount(1);
+    await gallery.getByRole("tab", { name: "Photos" }).click();
     const hero = gallery
       .getByRole("button", { name: /^Enlarge plate 1:/ })
       .first()
@@ -78,11 +86,17 @@ test.describe("piece page", () => {
     test.skip(res?.status() === 404, "Photographed piece not in the content yet");
     const frame = page.locator(".pc-hero--desktop .pc-depth");
     await expect(frame).toHaveCount(1);
-    await expect(frame.locator(".pc-depth__fore")).toHaveAttribute("src", /hero-cutout\.webp$/);
+    // the layers load on first hover, not before
+    await expect(frame.locator(".pc-depth__fore")).toHaveCount(0);
     const box = await frame.boundingBox();
     if (!box) throw new Error("no hero frame");
     await page.mouse.move(box.x + box.width * 0.8, box.y + box.height * 0.3);
-    await expect(frame).toHaveAttribute("data-depth", "on");
+    await expect(frame.locator(".pc-depth__fore")).toHaveAttribute("src", /hero-cutout\.webp$/);
+    await expect(async () => {
+      await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.4);
+      await page.mouse.move(box.x + box.width * 0.8, box.y + box.height * 0.3);
+      await expect(frame).toHaveAttribute("data-depth", "on", { timeout: 500 });
+    }).toPass();
     await page.mouse.move(box.x - 40, box.y - 40);
     await expect(frame).not.toHaveAttribute("data-depth", "on");
   });

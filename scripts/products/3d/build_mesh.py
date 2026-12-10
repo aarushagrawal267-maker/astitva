@@ -2,7 +2,7 @@
 """
 3D impressions of the founder's four pieces from ONE photograph each (docs/build/CHANGES_DEC10.md §6, §10).
 
-For each piece this reads public/products/<slug>/original.jpg (the founder's own photograph; nothing else)
+For each piece this reads scripts/products/originals/<slug>/original.jpg (the founder's own photograph; nothing else)
 and writes an intermediate mesh + texture atlas into $BUILD_DIR/<slug>/ (default /tmp/astitva-3d) that
 scripts/products/3d/pack.mjs turns into model.glb / room.glb.
 
@@ -50,6 +50,7 @@ from segment import segment  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(HERE, "../../.."))
 PRODUCTS = os.path.join(ROOT, "public/products")
+ORIGINALS = os.path.join(ROOT, "scripts/products/originals")
 BUILD = os.environ.get("BUILD_DIR", "/tmp/astitva-3d")
 MODEL = os.environ.get("DEPTH_MODEL", os.path.join(BUILD, "da2s.onnx"))
 
@@ -428,7 +429,7 @@ def build_base(rows, shape, offset, uvmap, capmap, N=160):
 # ----------------------------------------------------------------------------- pieces
 
 def load_crop(cfg, slug):
-    im = np.asarray(Image.open(os.path.join(PRODUCTS, slug, "original.jpg")).convert("RGB"))
+    im = np.asarray(Image.open(os.path.join(ORIGINALS, slug, "original.jpg")).convert("RGB"))
     x0, y0, x1, y1 = cfg["box"]
     c = np.ascontiguousarray(im[y0:y1, x0:x1])
     if cfg.get("screen"):

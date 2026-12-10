@@ -21,8 +21,10 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
+import { buttonClasses } from "@/components/ui/button";
 import { withBasePath } from "@/lib/asset";
 import type { RoomStop } from "./hang";
+import { IMPRESSION_CAPTION, IMPRESSION_TURN } from "./impression";
 import {
   gpuDetails,
   reprobeRoomCapability,
@@ -47,6 +49,8 @@ const noopSubscribe = () => () => undefined;
 /** The page's own query string at load, for the ?piece= deep link; null on the server and while hydrating. */
 const searchSnapshot = () => window.location.search;
 const mountedSnapshot = () => true;
+/** The house's primary button (gold fill, burgundy label: src/styles/components.css .btn-primary). */
+const PRIMARY = buttonClasses({ variant: "primary", className: "vr-btn" });
 
 class SceneBoundary extends Component<
   { onError: (error: unknown) => void; children: ReactNode },
@@ -71,6 +75,8 @@ export interface ViewingRoomProps {
   /** The establishing still shown while the live room prepares (same view, server-rendered on the threshold). */
   poster?: { wide: string; tall: string };
 }
+
+const clampImpression = (t: number) => Math.max(-IMPRESSION_TURN, Math.min(IMPRESSION_TURN, t));
 
 function storage(): Storage | null {
   try {
@@ -133,7 +139,6 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
   const [moreOpen, setMoreOpen] = useState(false);
   const [story, setStory] = useState(false);
   const [announce, setAnnounce] = useState("");
-  const [notice, setNotice] = useState<string | null>(null);
   const [progress, setProgress] = useState({ active: true, progress: 0 });
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
@@ -164,26 +169,23 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
   const drag = useRef<{ x: number; y: number; id: number } | null>(null);
   const [visited, setVisited] = useState(false);
 
-  // ?piece= deep link: once the URL can be read (after hydration), open at that stop. Applied once,
-  // while rendering (the "adjust state when an input changes" pattern), so no effect re-renders.
+  // ?piece= deep link. The URL is read from the browser (never from searchParams, so the page stays fully
+  // static); a link to a piece no longer hung is reported on the threshold, and a good one is applied when
+  // the visitor enters the room (an event, so nothing is set while rendering).
   const initialSearch = useSyncExternalStore(noopSubscribe, searchSnapshot, () => null);
-  const [deepLinkRead, setDeepLinkRead] = useState(false);
-  if (initialSearch !== null && !deepLinkRead) {
-    setDeepLinkRead(true);
+  const deepLink = (() => {
+    if (initialSearch === null) return null;
     const params = new URLSearchParams(initialSearch);
     const slug = params.get("piece");
-    if (slug) {
-      const i = stops.findIndex((s) => s.slug === slug);
-      if (i >= 0) {
-        const turnDeg = Number(params.get("turn") ?? "0");
-        const t = Number.isFinite(turnDeg) ? (Math.round(turnDeg / 15) * 15 * Math.PI) / 180 : 0;
-        setTurns((ts) => ts.map((v, k) => (k === i ? t : v)));
-        setView((v) => ({ ...v, stop: i + 1 }));
-      } else {
-        setNotice("That piece is no longer in the room.");
-      }
-    }
-  }
+    if (!slug) return null;
+    const i = stops.findIndex((s) => s.slug === slug);
+    const turnDeg = Number(params.get("turn") ?? "0");
+    const turn = Number.isFinite(turnDeg) ? (Math.round(turnDeg / 15) * 15 * Math.PI) / 180 : 0;
+    return { i, turn };
+  })();
+  const deepLinkUsed = useRef(false);
+  const [missingDismissed, setMissingDismissed] = useState(false);
+  const notice = deepLink && deepLink.i < 0 && !missingDismissed ? "That piece is no longer in the room." : null;
 
   const current = view.stop >= 1 && view.stop <= n ? stops[view.stop - 1] : undefined;
   /** Flat works and cut-out standees never turn: the turn controls move the lamp instead. */
@@ -232,10 +234,17 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
       }
       const stop = stops[view.stop - 1];
       const flat = stop?.flat || stop?.standee;
-      // flat works and cut-out standees never turn: the same input rakes the lamp across them, within ±25°
+      // flat works and cut-out standees never turn: the same input rakes the lamp across them, within ±25°;
+      // an impression (relief-like, from one photograph) turns only within ±35° of its front
       setTurns((ts) =>
         ts.map((t, i) =>
-          i === view.stop - 1 ? (flat ? Math.max(-RAKE, Math.min(RAKE, t + delta * 0.6)) : t + delta) : t,
+          i === view.stop - 1
+            ? flat
+              ? Math.max(-RAKE, Math.min(RAKE, t + delta * 0.6))
+              : stop?.impression
+                ? clampImpression(t + delta)
+                : t + delta
+            : t,
         ),
       );
     },
@@ -268,6 +277,15 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
   /* ----- enter / leave: Lamp-down through flat --wine-deep (280 ms), then the room ----- */
 
   const enter = () => {
+    if (!deepLinkUsed.current) {
+      deepLinkUsed.current = true;
+      const link = deepLink;
+      if (link && link.i >= 0) {
+        const t = stops[link.i]?.impression ? clampImpression(link.turn) : link.turn;
+        setTurns((ts) => ts.map((v, k) => (k === link.i ? t : v)));
+        setView((v) => ({ ...v, stop: link.i + 1 }));
+      }
+    }
     setReady(false);
     setPhase("lampdown");
     setAnnounce("Loading the Viewing Room");
@@ -439,14 +457,14 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
             come back. Also check that &ldquo;Use graphics acceleration when available&rdquo; is on in
             Chrome&apos;s Settings → System.
           </p>
-          <button type="button" className="vr-btn vr-btn-ivory" onClick={() => reprobeRoomCapability()}>
+          <button type="button" className={PRIMARY} onClick={() => reprobeRoomCapability()}>
             Try 3D again
           </button>
         </div>
       ) : capability === "constrained" && !optedIn ? (
         <div className="vr-launch-row">
           <p className="vr-notice">To save data, the room is shown as a list first.</p>
-          <button type="button" className="vr-btn vr-btn-ivory" onClick={() => setOptedIn(true)}>
+          <button type="button" className={PRIMARY} onClick={() => setOptedIn(true)}>
             Load the 3D room ({totalMB} MB)
           </button>
         </div>
@@ -455,7 +473,7 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
           <button
             ref={enterRef}
             type="button"
-            className="vr-btn vr-btn-ivory"
+            className={PRIMARY}
             onClick={enter}
             disabled={capability === "unknown"}
             aria-describedby="vr-how"
@@ -643,7 +661,7 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
             <div className="vr-launch-row">
               <button
                 type="button"
-                className="vr-btn vr-btn-ivory"
+                className={PRIMARY}
                 onClick={() => {
                   setRoomLite(true);
                   setRoomSafe(true);
@@ -697,6 +715,7 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
                 <span aria-hidden="true"> · </span>
                 <span className="vr-cap-h">H {current.heightCm} cm</span>
               </p>
+              {current.impression ? <p className="vr-cap-impression">{IMPRESSION_CAPTION}</p> : null}
               <p className="vr-cap-note">
                 {view.daylight
                   ? "Shown in daylight, close to true colour."
@@ -838,7 +857,7 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
           {current ? (
             <button
               type="button"
-              className="vr-btn vr-btn-ivory vr-details"
+              className={`${PRIMARY} vr-details`}
               aria-expanded={panel}
               aria-controls="vr-panel"
               onClick={() => {
@@ -853,12 +872,12 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
               <button type="button" className="vr-chip" onClick={() => void copyLink()}>
                 {copied ? "Link copied" : "Copy link"}
               </button>
-              <button type="button" className="vr-btn vr-btn-ivory" onClick={close}>
+              <button type="button" className={PRIMARY} onClick={close}>
                 Close the room
               </button>
             </>
           ) : (
-            <button type="button" className="vr-btn vr-btn-ivory vr-details" onClick={() => go(1)}>
+            <button type="button" className={`${PRIMARY} vr-details`} onClick={() => go(1)}>
               Begin
             </button>
           )}
@@ -894,7 +913,9 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
           </div>
           <h2 className="vr-panel-title">{current.title}</h2>
           <p className="vr-honesty">
-            {current.model
+            {current.impression
+              ? IMPRESSION_CAPTION
+              : current.model
               ? "Demonstration model — representative, not this exact piece"
               : current.standee && !current.isDemo
                 ? "A photograph of this piece, shown as a cut-out — no 3D model yet"
@@ -935,7 +956,7 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
           </dl>
           {story ? <p className="vr-story">{current.story}</p> : null}
           <div className="vr-panel-actions">
-            <a className="vr-btn vr-btn-ivory" href={withBasePath(`/piece/${current.slug}`)}>
+            <a className={PRIMARY} href={withBasePath(`/piece/${current.slug}`)}>
               View the piece
             </a>
             <button
@@ -1036,7 +1057,7 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
       {notice ? (
         <p className="vr-toast" role="status">
           {notice}{" "}
-          <button type="button" className="vr-linkbtn" onClick={() => setNotice(null)}>
+          <button type="button" className="vr-linkbtn" onClick={() => setMissingDismissed(true)}>
             Dismiss
           </button>
         </p>

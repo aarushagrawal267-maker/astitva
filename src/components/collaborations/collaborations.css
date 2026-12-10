@@ -162,6 +162,33 @@
   }
 }
 
+/*
+ * Forced colours (Windows High Contrast): a transparent border is painted in the text colour there, so
+ * every tab would look selected. Unselected rules take the page colour; the selected one Highlight.
+ */
+@media (forced-colors: active) {
+  .collab-tabs__tab {
+    border-block-end-color: Canvas;
+  }
+
+  .collab-tabs__tab[aria-selected="true"] {
+    border-block-end-color: Highlight;
+  }
+}
+
+/* Phones: the rows keep their dividers; the selected tab's left rule takes Highlight. */
+@media (forced-colors: active) and (max-width: 39.99rem) {
+  .collab-tabs__tab,
+  .collab-tabs__tab[aria-selected="true"] {
+    border-block-end-color: CanvasText;
+    border-inline-start-color: Canvas;
+  }
+
+  .collab-tabs__tab[aria-selected="true"] {
+    border-inline-start-color: Highlight;
+  }
+}
+
 .collab-tabs__panel {
   padding-block-start: 40px;
 }

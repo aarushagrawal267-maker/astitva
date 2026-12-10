@@ -96,6 +96,24 @@ html[data-header="lintel"] .hdr {
 
 .hdr__brand svg {
   inline-size: 104px;
+  min-inline-size: 0;
+}
+
+/* Reflow (WCAG 1.4.10): logo, wordmark and the three mobile controls need 358 px. Below 360 px the
+   wordmark steps aside so the Menu button stays whole and no page scrolls sideways at 320 px; the round
+   logo stays and the link keeps its name ("Astitva, home"). */
+.hdr__brand {
+  min-inline-size: 0;
+}
+
+.hdr__utils {
+  flex: none;
+}
+
+@media (max-width: 22.49rem) {
+  .hdr__brand svg {
+    display: none;
+  }
 }
 
 @media (min-width: 64rem) {
@@ -1042,11 +1060,16 @@ html[data-header="lintel"] .hdr {
   display: none;
 }
 
-/* Phones: while the strip is open the page can scroll its last buttons clear of it. */
-@media (max-width: 39.999rem) {
-  html[data-consent-open] body {
-    padding-block-end: calc(var(--consent-h, 0px) + 1.5rem);
-  }
+/* Focus not obscured (WCAG 2.4.11), at every width: while the panel is open, focus scrolling keeps the
+   focused control above it (scroll-padding), and the page gains bottom padding of the panel's height so
+   the last footer links can scroll clear of it too. --consent-h is measured by consent-panel.tsx; the
+   2.25rem covers the panel's bottom inset (0.75rem on phones, 1.5rem from 40rem) plus a little air. */
+html[data-consent-open] {
+  scroll-padding-block-end: calc(var(--consent-h, 0px) + 2.25rem);
+}
+
+html[data-consent-open] body {
+  padding-block-end: calc(var(--consent-h, 0px) + 2.25rem);
 }
 
 /* Tablet and desktop: a small card at bottom-LEFT, clear of the H1 and of the buy column on the right. */

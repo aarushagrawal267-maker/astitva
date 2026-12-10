@@ -36,6 +36,11 @@ export interface PieceCardProps {
   priority?: boolean;
   /** Hide the Save control (e.g. inside the bag). */
   saveable?: boolean;
+  /**
+   * Level of the title heading: one below the heading the grid sits under, so the outline never skips
+   * a level (H3 under a section's H2 by default; H2 where the grid sits straight under the page's H1).
+   */
+  headingLevel?: 2 | 3 | 4;
   className?: string;
 }
 
@@ -46,7 +51,8 @@ function soldToCollector(p: Piece): boolean {
   return false;
 }
 
-export function PieceCard({ piece, craft, priority = false, saveable = true, className }: PieceCardProps) {
+export function PieceCard({ piece, craft, priority = false, saveable = true, headingLevel = 3, className }: PieceCardProps) {
+  const Title = `h${headingLevel}` as const;
   const c = craft ?? getCraft(piece.craftSlug);
   const place = piecePlace(piece);
   const meta = [c?.name, place].filter(Boolean).join(" · ");
@@ -73,11 +79,11 @@ export function PieceCard({ piece, craft, priority = false, saveable = true, cla
         {saveable ? <SaveButton slug={piece.slug} title={piece.title} /> : null}
       </div>
       <div className="sys-card__body">
-        <h3 className="sys-card__title type-card-title" id={titleId}>
+        <Title className="sys-card__title type-card-title" id={titleId}>
           <NextLink href={`/piece/${piece.slug}`} prefetch={false} className="sys-card__link">
             {piece.title}
           </NextLink>
-        </h3>
+        </Title>
         {meta ? <p className="sys-card__meta">{meta}</p> : null}
         <p className="sys-card__price">
           {soldToCollector(piece) ? <span>In a private collection</span> : <Price value={piece.price} from={false} />}

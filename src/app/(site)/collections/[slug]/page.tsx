@@ -76,7 +76,16 @@ export default async function CollectionPage({ params }: { params: Params }) {
         }
       />
 
-      <Section className={pieces.length ? "cat-section" : undefined} aria-label={`Pieces in ${collection.title}`}>
+      <Section
+        className={pieces.length ? "cat-section" : undefined}
+        {...(pieces.length ? { "aria-labelledby": "pieces-heading" } : { "aria-label": `Pieces in ${collection.title}` })}
+      >
+        {/* The grid's cards carry H3 titles; this H2 keeps the outline from jumping H1 → H3. */}
+        {pieces.length ? (
+          <h2 id="pieces-heading" className="sr-only">
+            Pieces in {collection.title}
+          </h2>
+        ) : null}
         {pieces.length === 0 ? (
           <div className="cat-empty">
             <h2 className="type-h3">This collection is being made.</h2>

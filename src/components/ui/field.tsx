@@ -42,15 +42,21 @@ export interface FieldProps {
   optional?: boolean;
   id?: string;
   className?: string;
+  /**
+   * Whether the error region is a polite live region (default true). Forms with an error summary that
+   * takes focus on submit pass `false` until the first submit, so the errors that submit reveals are
+   * read once (by the summary), and later corrections are still announced (§5.12).
+   */
+  live?: boolean;
   children: ReactNode;
 }
 
 /**
  * A labelled form field. Controls inside (Input, Textarea, Select) pick up the id and descriptions
  * from context. Errors render into an always-present polite live region so they are announced
- * (§5.12), and the control keeps its value.
+ * (§5.12), and the control keeps its value. Pass `live={false}` to keep that region quiet (see `live`).
  */
-export function Field({ label, hint, error, required = false, optional = false, id, className, children }: FieldProps) {
+export function Field({ label, hint, error, required = false, optional = false, id, className, live = true, children }: FieldProps) {
   const autoId = useId();
   const controlId = id ?? `field${autoId.replace(/:/g, "")}`;
   const hintId = hint ? `${controlId}-hint` : undefined;
@@ -72,7 +78,7 @@ export function Field({ label, hint, error, required = false, optional = false, 
             {hint}
           </p>
         ) : null}
-        <div id={errorId} aria-live="polite" aria-atomic="true">
+        <div id={errorId} {...(live ? { "aria-live": "polite" as const, "aria-atomic": true } : {})}>
           {errors.map((message) => (
             <p key={message} className="field-error">
               <AlertIcon />

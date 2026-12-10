@@ -211,7 +211,7 @@ export function MotionSpecimen() {
         </Button>
       </div>
       <div className="relative h-16 border-b border-line" aria-hidden="true">
-        <span className="absolute bottom-3 left-0 block h-8 w-8 bg-wine" style={style} />
+        <span className="absolute bottom-3 left-0 block h-8 w-8 bg-accent" style={style} />
       </div>
       <p className="type-caption">{spec.use}</p>
     </div>

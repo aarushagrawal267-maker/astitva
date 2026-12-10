@@ -12,6 +12,7 @@ import { getPiece } from "@/content";
 import { withBasePath } from "@/lib/asset";
 import { AlcovePoster, ALCOVE_STILLS } from "@/components/three/viewing-room/alcove-poster";
 import { getRoomHang, ROOM_CREDIT } from "@/components/three/viewing-room/hang";
+import { IMPRESSION_CAPTION } from "@/components/three/viewing-room/impression";
 import { ViewingRoom } from "@/components/three/viewing-room/viewing-room";
 import "@/components/three/viewing-room/viewing-room.css";
 import "./viewing-room-page.css";
@@ -104,12 +105,12 @@ export default function ViewingRoomPage() {
         </div>
       </section>
 
-      {/* List view: the Room Sheet */}
+      {/* List view: the room sheet */}
       <Section id="room-sheet" tabIndex={-1} aria-labelledby="vr-sheet-h" className="vr-sheet-section">
         <SectionHeading
           id="vr-sheet-h"
           label="View as list"
-          title="The Room Sheet"
+          title="The room sheet"
           intro="The same pieces, in the same order as the room, with where each one stands."
         />
         <CardGrid kind="pieces" aria-label="Pieces in the room, in order">
@@ -134,6 +135,7 @@ export default function ViewingRoomPage() {
                   <p className="vr-sheet-item__facts">
                     by {s.makerLabel} · {s.editionLabel} · {s.dimensions.split(" (")[0]}
                   </p>
+                  {s.impression ? <p className="vr-sheet-item__impression">{IMPRESSION_CAPTION}</p> : null}
                   <div className="vr-sheet-item__links">
                     <TextLink href={`/piece/${s.slug}`}>View the piece</TextLink>
                     {/* A full load, so the room island reads ?piece= and opens at this stop. */}
@@ -164,8 +166,9 @@ export default function ViewingRoomPage() {
           <p className="vr-about__credit">
             {ROOM_CREDIT} The room you see now is a demonstration built in code; the commissioned
             artist&apos;s room, and the makers of its jaali, chowki and lamp, will be credited here. Pieces
-            are shown as representative models or, where no model has been made yet, as cut-outs of their
-            photographs at true size, as labelled.
+            are shown at true size as representative models, as 3D impressions built from a single
+            photograph (not scans of the pieces), or, where no model has been made yet, as cut-outs of
+            their photographs, as labelled.
           </p>
           <h3 className="type-card-title vr-about__sub">Materials of this room</h3>
           <ul className="vr-materials">

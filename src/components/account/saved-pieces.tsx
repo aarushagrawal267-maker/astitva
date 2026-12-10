@@ -44,7 +44,7 @@ export function SavedPieces() {
       <CardGrid kind="pieces" max={3} aria-label="Saved pieces">
         {pieces.map((p) => (
           <div key={p.slug} className="grid gap-3">
-            <PieceCard piece={p} saveable={false} />
+            <PieceCard piece={p} saveable={false} headingLevel={2} />
             <button
               type="button"
               className="justify-self-start type-small text-text-muted underline decoration-line-strong underline-offset-4 hover:text-text"

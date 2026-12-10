@@ -2,7 +2,7 @@
 /**
  * Prepares the founder's piece photographs (docs/build/CHANGES_DEC10.md §6).
  *
- * For every public/products/<slug>/original.jpg it writes, into the same folder:
+ * For every scripts/products/originals/<slug>/original.jpg it writes, into the same folder:
  *   hero.webp      a clean 4:5 crop centred on the piece (960 × 1200)
  *   detail-1.webp  a tighter 4:5 crop (the upper part: face, crown, finial)
  *   detail-2.webp  a tighter 4:5 crop (the hands, the body, the base)
@@ -817,34 +817,34 @@ async function prepare(slug) {
   const heroArea = cfg.hero.maxBottom ? { ...b, H: Math.min(b.H, cfg.hero.maxBottom) } : b;
   const hero = window45(heroArea, b.x0 + b.w / 2, heroCy, Math.max(heroH, (b.w * 1.2 * 5) / 4));
   if (want("hero")) {
-  await sharp(buffer)
-    .extract(hero)
-    .resize(HERO.w, HERO.h, { kernel: "lanczos3" })
-    .webp({ quality: 86, smartSubsample: true })
-    .toFile(path.join(dir, "hero.webp"));
+    await sharp(buffer)
+      .extract(hero)
+      .resize(HERO.w, HERO.h, { kernel: "lanczos3" })
+      .webp({ quality: 86, smartSubsample: true })
+      .toFile(path.join(dir, "hero.webp"));
 
-  // depth layers for the piece page: the piece, and the room with the piece painted out
-  const heroMatte = await sharp(matte)
-    .greyscale()
-    .extract(hero)
-    .resize(HERO.w, HERO.h, { kernel: "lanczos3" })
-    .raw()
-    .toBuffer();
-  const heroRgb = await sharp(buffer)
-    .removeAlpha()
-    .extract(hero)
-    .resize(HERO.w, HERO.h, { kernel: "lanczos3" })
-    .raw()
-    .toBuffer();
-  await sharp(withAlpha(heroRgb, heroMatte, HERO.w * HERO.h), {
-    raw: { width: HERO.w, height: HERO.h, channels: 4 },
-  })
-    .webp({ quality: 84, alphaQuality: 90, smartSubsample: true })
-    .toFile(path.join(dir, "hero-cutout.webp"));
-  const backdrop = await inpaint(heroRgb, heroMatte, HERO.w, HERO.h);
-  await sharp(backdrop, { raw: { width: HERO.w, height: HERO.h, channels: 3 } })
-    .webp({ quality: 80, smartSubsample: true })
-    .toFile(path.join(dir, "hero-backdrop.webp"));
+    // depth layers for the piece page: the piece, and the room with the piece painted out
+    const heroMatte = await sharp(matte)
+      .greyscale()
+      .extract(hero)
+      .resize(HERO.w, HERO.h, { kernel: "lanczos3" })
+      .raw()
+      .toBuffer();
+    const heroRgb = await sharp(buffer)
+      .removeAlpha()
+      .extract(hero)
+      .resize(HERO.w, HERO.h, { kernel: "lanczos3" })
+      .raw()
+      .toBuffer();
+    await sharp(withAlpha(heroRgb, heroMatte, HERO.w * HERO.h), {
+      raw: { width: HERO.w, height: HERO.h, channels: 4 },
+    })
+      .webp({ quality: 84, alphaQuality: 90, smartSubsample: true })
+      .toFile(path.join(dir, "hero-cutout.webp"));
+    const backdrop = await inpaint(heroRgb, heroMatte, HERO.w, HERO.h);
+    await sharp(backdrop, { raw: { width: HERO.w, height: HERO.h, channels: 3 } })
+      .webp({ quality: 80, smartSubsample: true })
+      .toFile(path.join(dir, "hero-backdrop.webp"));
   }
 
   // details: tighter 4:5 crops
@@ -864,14 +864,14 @@ async function prepare(slug) {
   box.width = Math.min(b.W, b.x1 + m + 1) - box.left;
   box.height = Math.min(b.H, b.y1 + m + 1) - box.top;
   if (want("cutout")) {
-  const alpha = await sharp(matte).greyscale().extract(box).raw().toBuffer();
-  const rgb = await sharp(buffer).removeAlpha().extract(box).raw().toBuffer();
-  const rgba = withAlpha(rgb, alpha, box.width * box.height);
-  const scale = Math.min(1, CUTOUT_MAX_H / box.height);
-  await sharp(rgba, { raw: { width: box.width, height: box.height, channels: 4 } })
-    .resize(Math.round(box.width * scale), Math.round(box.height * scale), { kernel: "lanczos3" })
-    .webp({ quality: 88, alphaQuality: 100, smartSubsample: true })
-    .toFile(path.join(dir, "cutout.webp"));
+    const alpha = await sharp(matte).greyscale().extract(box).raw().toBuffer();
+    const rgb = await sharp(buffer).removeAlpha().extract(box).raw().toBuffer();
+    const rgba = withAlpha(rgb, alpha, box.width * box.height);
+    const scale = Math.min(1, CUTOUT_MAX_H / box.height);
+    await sharp(rgba, { raw: { width: box.width, height: box.height, channels: 4 } })
+      .resize(Math.round(box.width * scale), Math.round(box.height * scale), { kernel: "lanczos3" })
+      .webp({ quality: 88, alphaQuality: 100, smartSubsample: true })
+      .toFile(path.join(dir, "cutout.webp"));
   }
 
   console.log(

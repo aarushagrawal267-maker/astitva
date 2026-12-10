@@ -1,7 +1,7 @@
 /*
  * The Viewing Room (§3.28, §5B.8). Tokens only. A solid frame, no glass: the top bar and label rail sit
  * on --wine-deep, the Details panel on --wine with --ivory-lime text, and nothing is drawn over the scene.
- * Threshold, Room Sheet and the rest of the page: src/app/(site)/viewing-room/viewing-room-page.css.
+ * Threshold, the room sheet and the rest of the page: src/app/(site)/viewing-room/viewing-room-page.css.
  */
 
 /* ------------------------------------------------------------------ launch row (on the threshold) */
@@ -11,16 +11,8 @@
 .vr-how, .vr-notice { margin: 0; font-size: var(--type-small-size); line-height: var(--type-small-lh); color: var(--text-muted); max-inline-size: 46ch; }
 .vr-link { color: inherit; text-decoration: underline; text-underline-offset: 0.3em; }
 
-.vr-btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-  min-block-size: 48px; padding: 0 28px; border-radius: 0;
-  font: 500 0.9375rem/1 var(--font-sans); letter-spacing: var(--tracking-button);
-  border: 1px solid transparent; cursor: pointer; text-decoration: none;
-  transition: background-color var(--dur-ui) var(--ease-out), color var(--dur-ui) var(--ease-out);
-}
-.vr-btn-ivory { background: var(--ivory-lime); color: var(--wine-deep); }
-.vr-btn-ivory:hover { background: var(--paper); }
-.vr-btn:disabled { opacity: 0.6; cursor: progress; }
+/* Primary actions use the house button (.btn .btn-primary: gold fill, burgundy label); .vr-btn is a layout hook. */
+.vr-btn { text-decoration: none; }
 
 .vr-chip {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -38,7 +30,7 @@
 .vr-linkbtn, .vr-textbtn { background: none; border: 0; padding: 0; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 0.3em; text-decoration-color: color-mix(in oklab, currentColor 45%, transparent); cursor: pointer; }
 .vr-textbtn { min-block-size: 44px; font-size: var(--type-small-size); }
 .vr-textbtn:hover { text-decoration-color: currentColor; }
-:is(.vr-btn, .vr-chip, .vr-num, .vr-tool, .vr-textbtn, .vr-panel-close, .vr-linkbtn):focus-visible { outline: 2px solid var(--marigold); outline-offset: 3px; }
+:is(.vr-btn, .vr-chip, .vr-num, .vr-tool, .vr-textbtn, .vr-panel-close, .vr-linkbtn):focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 .vr-icon { display: block; flex: none; }
 
 /* ------------------------------------------------------------------------------------- the stage */
@@ -79,7 +71,7 @@
 /* the free rectangle */
 .vr-region { grid-area: scene; position: relative; z-index: 1; min-block-size: 0; outline: none; cursor: grab; overflow: hidden; background: #140a08; }
 .vr-region:active { cursor: grabbing; }
-.vr-region:focus-visible { outline: 2px solid var(--marigold); outline-offset: -4px; }
+.vr-region:focus-visible { outline: 2px solid var(--gold); outline-offset: -4px; }
 .vr-region canvas { display: block; }
 .vr-still { position: absolute; inset: 0; }
 .vr-still img { inline-size: 100%; block-size: 100%; object-fit: cover; display: block; }
@@ -97,7 +89,7 @@
 }
 .vr-progress-text { font-size: var(--type-caption-size); letter-spacing: 0.04em; color: var(--sandstone); text-align: center; font-variant-numeric: tabular-nums; }
 .vr-progress-track { display: block; block-size: 1px; background: color-mix(in oklab, var(--ivory-lime) 20%, transparent); overflow: hidden; }
-.vr-progress-line { display: block; block-size: 100%; background: var(--marigold); transform-origin: left; transition: transform 240ms linear; }
+.vr-progress-line { display: block; block-size: 100%; background: var(--gold); transform-origin: left; transition: transform 240ms linear; }
 
 .vr-toast { position: absolute; z-index: 9; top: 80px; left: 50%; translate: -50% 0; margin: 0; padding: 12px 16px; background: var(--wine-deep); border: 1px solid color-mix(in oklab, var(--ivory-lime) 28%, transparent); font-size: var(--type-small-size); }
 
@@ -116,11 +108,12 @@
   border-block-start: 1px solid color-mix(in oklab, var(--brass-patina) 55%, transparent);
 }
 .vr-caption { grid-area: caption; min-inline-size: 0; }
-.vr-seat { margin: 0 0 6px; font-size: var(--type-caption-size); letter-spacing: 0.08em; text-transform: uppercase; color: color-mix(in oklab, var(--marigold) 55%, var(--sandstone)); }
+.vr-seat { margin: 0 0 6px; font-size: var(--type-caption-size); letter-spacing: 0.08em; text-transform: uppercase; color: color-mix(in oklab, var(--gold) 55%, var(--sandstone)); }
 .vr-cap-title { margin: 0; font: 400 1.625rem/1.15 var(--font-serif); letter-spacing: -0.005em; color: var(--ivory-lime); }
 .vr-cap-meta { margin: 6px 0 0; font-size: var(--type-small-size); line-height: var(--type-small-lh); color: var(--sandstone); }
 .vr-cap-meta a { color: var(--ivory-lime); text-underline-offset: 0.25em; }
 .vr-cap-h { font-variant-numeric: tabular-nums; }
+.vr-cap-impression { margin: 4px 0 0; font-size: var(--type-caption-size); line-height: var(--type-caption-lh); color: var(--gold); }
 .vr-cap-note { margin: 4px 0 0; font-size: var(--type-caption-size); line-height: var(--type-caption-lh); color: color-mix(in oklab, var(--sandstone) 80%, transparent); }
 
 .vr-tools { grid-area: tools; display: flex; align-items: center; gap: 4px; justify-content: flex-end; }
@@ -145,7 +138,7 @@
   font: 400 0.8125rem/1 var(--font-sans); font-variant-numeric: tabular-nums; letter-spacing: 0.08em;
   opacity: 0.55; transition: opacity var(--dur-ui) var(--ease-out);
 }
-.vr-num::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: 0; block-size: 2px; background: var(--marigold); transform: scaleX(0); transition: transform var(--dur-ui) var(--ease-out); }
+.vr-num::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: 0; block-size: 2px; background: var(--gold); transform: scaleX(0); transition: transform var(--dur-ui) var(--ease-out); }
 .vr-num:hover { opacity: 1; }
 .vr-num[aria-current="true"] { opacity: 1; }
 .vr-num[aria-current="true"]::after { transform: scaleX(1); }

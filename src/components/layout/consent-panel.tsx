@@ -9,10 +9,15 @@
  * (always on) and analytics. Nothing non-essential loads before a choice. The choice is kept in a
  * strictly-necessary cookie and broadcast as `astitva:consent`; `onRecord` persists a ConsentRecord with
  * the LegalDocument version once the consent module provides it. "Cookie settings" reopens the panel.
- * Non-modal: it never takes focus on its own.
+ * Non-modal: it never takes focus on its own. It is rendered straight after the skip link so Accept and
+ * Reject come first in the Tab order, and while it is open the page reserves its height (shell.css) so
+ * focus is never hidden behind it (WCAG 2.4.11). Escape, with focus inside, steps back: from the
+ * categories to the short notice, then hides the notice for this page view without recording a choice
+ * (nothing non-essential loads; it returns on the next visit, and "Cookie settings" reopens it). Focus
+ * then goes back to where it was before it entered the panel.
  */
 import NextLink from "next/link";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import { consentCopy } from "@/messages/en/shell";
 import { SHELL_EVENTS } from "./route-state";
 
@@ -47,8 +52,27 @@ export function ConsentPanel({ onRecord }: { onRecord?: (choice: ConsentChoice) 
   const [analytics, setAnalytics] = useState(false);
   const titleId = useId();
   const panelRef = useRef<HTMLElement>(null);
+  const chooseRef = useRef<HTMLButtonElement>(null);
+  const analyticsRef = useRef<HTMLInputElement>(null);
+  /** The element focus came from when it entered the panel; Escape hands focus back to it. */
+  const cameFrom = useRef<HTMLElement | null>(null);
+  /**
+   * Where focus goes after the next render. "Choose" unmounts itself when the categories open, so focus
+   * moves on to the analytics switch instead of falling to <body>; stepping back returns it to "Choose".
+   */
+  const pendingFocus = useRef<"choose" | "analytics" | null>(null);
 
-  // While the panel is open, reserve its height at the foot of the page (applied below 40rem in shell.css).
+  /** Bumped by "Cookie settings", so a repeat request while the categories are already open still focuses. */
+  const [openRequest, setOpenRequest] = useState(0);
+
+  useEffect(() => {
+    const pending = pendingFocus.current;
+    pendingFocus.current = null;
+    if (pending === "analytics") analyticsRef.current?.focus();
+    else if (pending === "choose") chooseRef.current?.focus();
+  }, [visible, choosing, openRequest]);
+
+  // While the panel is open, reserve its height at the foot of the page (scroll-padding and body padding in shell.css).
   useEffect(() => {
     const panel = panelRef.current;
     if (!visible || !panel) return;
@@ -65,14 +89,49 @@ export function ConsentPanel({ onRecord }: { onRecord?: (choice: ConsentChoice) 
     };
   }, [visible, choosing]);
 
+  const onEscape = useEffectEvent((e: KeyboardEvent) => {
+    if (e.key !== "Escape" || e.defaultPrevented) return;
+    e.preventDefault();
+    if (choosing) {
+      pendingFocus.current = "choose";
+      setChoosing(false);
+      return;
+    }
+    const back = cameFrom.current;
+    cameFrom.current = null;
+    setVisible(false);
+    if (back?.isConnected) back.focus({ preventScroll: true });
+  });
+
+  // Escape (with focus inside) steps back; remember where focus came from so it can go back there.
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (!visible || !panel) return;
+    const onKey = (e: KeyboardEvent) => onEscape(e);
+    const onFocusIn = (e: FocusEvent) => {
+      const from = e.relatedTarget;
+      if (from instanceof HTMLElement && !panel.contains(from)) cameFrom.current = from;
+    };
+    panel.addEventListener("keydown", onKey);
+    panel.addEventListener("focusin", onFocusIn);
+    return () => {
+      panel.removeEventListener("keydown", onKey);
+      panel.removeEventListener("focusin", onFocusIn);
+    };
+  }, [visible]);
+
   useEffect(() => {
     const existing = parseConsent(readCookie());
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the cookie is only readable after mount
     if (!existing) setVisible(true);
+    // "Cookie settings" is an explicit request, so focus goes to the categories it opens.
     const reopen = () => {
+      if (document.activeElement instanceof HTMLElement) cameFrom.current = document.activeElement;
+      pendingFocus.current = "analytics";
       setAnalytics(parseConsent(readCookie())?.analytics ?? false);
       setChoosing(true);
       setVisible(true);
+      setOpenRequest((n) => n + 1);
     };
     window.addEventListener(SHELL_EVENTS.openConsent, reopen);
     return () => window.removeEventListener(SHELL_EVENTS.openConsent, reopen);
@@ -104,7 +163,15 @@ export function ConsentPanel({ onRecord }: { onRecord?: (choice: ConsentChoice) 
         {choosing ? null : (
           <>
             <span aria-hidden="true"> · </span>
-            <button type="button" className="consent-panel__choose" onClick={() => setChoosing(true)}>
+            <button
+              ref={chooseRef}
+              type="button"
+              className="consent-panel__choose"
+              onClick={() => {
+                pendingFocus.current = "analytics";
+                setChoosing(true);
+              }}
+            >
               {consentCopy.choose}
             </button>
           </>
@@ -121,7 +188,7 @@ export function ConsentPanel({ onRecord }: { onRecord?: (choice: ConsentChoice) 
             </span>
           </label>
           <label className="checkbox" htmlFor={`${titleId}-a`}>
-            <input id={`${titleId}-a`} aria-label={consentCopy.analyticsLabel} type="checkbox" checked={analytics} onChange={(e) => setAnalytics(e.target.checked)} />
+            <input ref={analyticsRef} id={`${titleId}-a`} aria-label={consentCopy.analyticsLabel} type="checkbox" checked={analytics} onChange={(e) => setAnalytics(e.target.checked)} />
             <span>
               <span className="block font-medium">{consentCopy.analyticsLabel}</span>
               <span className="type-small block text-text-muted">{consentCopy.analyticsHint}</span>

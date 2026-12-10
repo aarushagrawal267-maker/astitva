@@ -1,7 +1,17 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
-import { getCategory, getCraft, getMaker, getPiece, getPieces, MODEL_IMPRESSION_CAPTION, piecePlace, REGION_TBC } from "@/content";
+import {
+  getCategory,
+  getCraft,
+  getMaker,
+  getPiece,
+  getPieces,
+  inCategory,
+  MODEL_IMPRESSION_CAPTION,
+  piecePlace,
+  REGION_TBC,
+} from "@/content";
 import type { Piece } from "@/content/types";
 import {
   CardGrid,
@@ -23,10 +33,10 @@ import "@/components/piece/piece.css";
 
 type Params = { slug: string };
 
-/** Up to four other pieces: the same collection first, then the same craft, then any other. */
+/** Up to four other pieces: the same collection first (home or `alsoIn`), then the same craft, then any other. */
 function relatedPieces(piece: Piece, all: Piece[]): Piece[] {
   const others = all.filter((p) => p.slug !== piece.slug);
-  const sameCategory = others.filter((p) => p.category === piece.category);
+  const sameCategory = others.filter((p) => inCategory(p, piece.category));
   const sameCraft = others.filter((p) => p.craftSlug === piece.craftSlug);
   return [...new Set([...sameCategory, ...sameCraft, ...others])].slice(0, 4);
 }

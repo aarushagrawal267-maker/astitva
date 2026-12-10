@@ -27,6 +27,7 @@ export function loadModelViewer(): Promise<void> {
   };
   pending = import("@google/model-viewer")
     .then(() => customElements.whenDefined("model-viewer"))
+    .then(() => guardArSceneUpdate())
     .then(() => {
       const ctor = customElements.get("model-viewer") as unknown as Partial<ModelViewerStatic> | undefined;
       if (ctor) {
@@ -47,4 +48,31 @@ export function preloadModelViewer(): void {
   loadModelViewer().catch(() => {
     /* the tab will retry and fall back on open */
   });
+}
+
+const GUARDED = Symbol.for("astitva.arSceneUpdateGuard");
+
+/**
+ * model-viewer 4.4 bug: changing `orientation` or `scale` after load calls the AR renderer's onUpdateScene
+ * even when no AR session is presenting, which then throws "Cannot read properties of null (reading 'add')"
+ * on every turn of the piece. The guard lets it run only while a scene is presented in AR. Idempotent; also
+ * called on each model load, as model-viewer replaces its renderer after a lost WebGL context.
+ */
+export async function guardArSceneUpdate(): Promise<void> {
+  try {
+    const { Renderer } = await import("@google/model-viewer/lib/three-components/Renderer.js");
+    const ar = Renderer.singleton.arRenderer as unknown as {
+      presentedScene: unknown;
+      onUpdateScene: () => void;
+      [GUARDED]?: true;
+    };
+    if (ar[GUARDED]) return;
+    const update = ar.onUpdateScene;
+    ar.onUpdateScene = () => {
+      if (ar.presentedScene != null) update();
+    };
+    ar[GUARDED] = true;
+  } catch {
+    /* model-viewer's internals moved: leave it as it is */
+  }
 }

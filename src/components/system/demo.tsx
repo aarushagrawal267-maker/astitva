@@ -18,12 +18,15 @@ export const PREVIEW_NOTICE = "Preview site · pieces marked Demonstration are i
 export const PREVIEW_SHORT = "Preview site · some pieces are demonstrations; prices are provisional";
 export const DEMO_RENDER_CAPTION = "Demonstration render";
 
-/** The site-wide line under the header. Rendered once by the site chrome. */
+/**
+ * The site-wide line under the header. Rendered once by the site chrome, as a labelled complementary
+ * landmark so the line sits inside a landmark like the rest of the page (axe "region").
+ */
 export function PreviewNotice({ className }: { className?: string }) {
   return (
-    <div className={cn("sys-preview", className)} role="note" data-preview-notice="">
+    <aside className={cn("sys-preview", className)} aria-label="Preview notice" data-preview-notice="">
       <p className="sys-page">{PREVIEW_NOTICE}</p>
-    </div>
+    </aside>
   );
 }
 

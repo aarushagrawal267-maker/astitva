@@ -81,7 +81,7 @@ export interface SiteNavigation {
 export interface AccountMenuData {
   signedIn: boolean;
   links: NavLink[];
-  /** Unread letters: a 6 px wine dot with no number; accessible name "Account, [n] new letters". */
+  /** Unread letters: a 6 px gold (--accent) dot with no number; accessible name "Account, [n] new letters". */
   unreadLetters?: number;
 }
 

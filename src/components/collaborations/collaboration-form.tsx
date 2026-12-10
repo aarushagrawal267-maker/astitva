@@ -6,7 +6,7 @@
  * Sending…, thank-you and failure states match the other house forms. Without JavaScript the same form
  * posts straight to FormSubmit.
  */
-import { useId, useRef, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type FormEvent, type SyntheticEvent } from "react";
 import { Button, Field, Input, Select, Textarea } from "@/components/ui";
 import { Link } from "@/components/ui/link";
 import {
@@ -51,12 +51,32 @@ export function CollaborationForm({ tab }: { tab: CollaborationTab }) {
   const [pending, setPending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
   const [doneName, setDoneName] = useState<string | null>(null);
+  // Errors are first read out by the summary, which takes focus on submit. Only after that first
+  // submit do the per-field regions become live, and each answer is rechecked as it is corrected.
+  const [submitted, setSubmitted] = useState(false);
   const [returned, dismissReturned] = useReturnedFromFallback(FORM);
   const hydrated = useHydrated();
   const summaryRef = useRef<HTMLDivElement>(null);
   const doneRef = useRef<HTMLDivElement>(null);
   const headingId = useId();
   const fieldId = (name: string) => `collab-${tab.id}-${name}`;
+
+  /** After the first submit: recheck one answer on blur, and clear its error as soon as it is fixed. */
+  function recheck(e: SyntheticEvent<HTMLFormElement>, on: "blur" | "change") {
+    if (!submitted) return;
+    const el = e.target;
+    if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement)) return;
+    const field = tab.fields.find((f) => f.name === el.name);
+    if (!field) return;
+    const message = validateCollaboration([field], { [field.name]: el.value })[field.name];
+    // While typing, only clear an error; a new one waits for the visitor to leave the field.
+    if (on === "change" && message) return;
+    setErrors((prev) => {
+      if (prev[field.name] === message) return prev;
+      if (message) return { ...prev, [field.name]: message };
+      return Object.fromEntries(Object.entries(prev).filter(([key]) => key !== field.name));
+    });
+  }
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -67,6 +87,7 @@ export function CollaborationForm({ tab }: { tab: CollaborationTab }) {
       const v = formData.get(f.name);
       values[f.name] = typeof v === "string" ? v : "";
     }
+    setSubmitted(true);
     const found = validateCollaboration(tab.fields, values);
     if (Object.keys(found).length > 0) {
       setErrors(found);
@@ -95,6 +116,7 @@ export function CollaborationForm({ tab }: { tab: CollaborationTab }) {
       requestAnimationFrame(() => summaryRef.current?.focus());
       return;
     }
+    setSubmitted(false);
     setDoneName(name);
     requestAnimationFrame(() => doneRef.current?.focus());
   }
@@ -134,6 +156,8 @@ export function CollaborationForm({ tab }: { tab: CollaborationTab }) {
       {...fallbackFormProps}
       noValidate={hydrated}
       onSubmit={(e) => void onSubmit(e)}
+      onBlur={(e) => recheck(e, "blur")}
+      onChange={(e) => recheck(e, "change")}
       aria-label={tab.submitLabel}
       className="collab-form"
     >
@@ -144,7 +168,8 @@ export function CollaborationForm({ tab }: { tab: CollaborationTab }) {
           <Rich line={tab.lead} />
         </p>
       ) : null}
-      <div ref={summaryRef} tabIndex={-1} className="collab-form__summary" aria-live="assertive">
+      {/* Not a live region: focus moves here on submit, which reads it once. */}
+      <div ref={summaryRef} tabIndex={-1} className="collab-form__summary">
         {errorList.length > 0 ? (
           <div className="collab-alert">
             <p className="collab-alert__title">
@@ -179,6 +204,7 @@ export function CollaborationForm({ tab }: { tab: CollaborationTab }) {
               error={errors[f.name]}
               required={f.required}
               optional={!f.required}
+              live={submitted}
             >
               {f.kind === "textarea" ? (
                 <Textarea name={f.name} rows={5} required={f.required} />

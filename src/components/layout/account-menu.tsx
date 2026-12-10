@@ -4,7 +4,7 @@
  * Account menu (§4.6), desktop masthead. A disclosure: the "Account" button shows a short list of
  * links. Signed out: Sign in, Create account, Track an order. Signed in: the account sections, supplied
  * after hydration by the identity module (the header shell stays static). Unread letters show a 6 px
- * wine dot with no number; the accessible name carries the count.
+ * gold (--accent) dot with no number; the accessible name carries the count.
  * Escape closes and returns focus; outside click and focus leaving close.
  */
 import NextLink from "next/link";

@@ -1,5 +1,5 @@
 /*
- * 3D Viewing Room page (RESTRUCTURE_PLAN §4): the full-screen threshold, the Room Sheet (list view),
+ * 3D Viewing Room page (RESTRUCTURE_PLAN §4): the full-screen threshold, the room sheet (list view),
  * About this room and Continue. The room itself (the fixed stage, its controls and the launch row) is
  * styled in src/components/three/viewing-room/viewing-room.css. Rules here are scoped under .vr-page
  * so they win over that file's older page rules whatever the bundle order. Tokens only.
@@ -80,7 +80,7 @@
 
 .vr-threshold__label {
   margin: 0 0 20px;
-  color: color-mix(in oklab, var(--marigold) 55%, var(--sandstone));
+  color: color-mix(in oklab, var(--gold) 55%, var(--sandstone));
 }
 
 .vr-page .vr-threshold .vr-threshold__title {
@@ -214,7 +214,7 @@
   }
 }
 
-/* -------------------------------------------------------------- Room Sheet */
+/* -------------------------------------------------------------- the room sheet */
 
 .vr-sheet-section {
   outline: none;
@@ -258,6 +258,13 @@
   font-size: var(--type-caption-size);
   line-height: var(--type-caption-lh);
   color: var(--text-muted);
+}
+
+.vr-sheet-item__impression {
+  margin: 0;
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-lh);
+  color: var(--gold);
 }
 
 .vr-sheet-item__links {

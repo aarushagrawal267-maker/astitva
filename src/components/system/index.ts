@@ -8,5 +8,5 @@ export { TextLink, type TextLinkProps } from "./text-link";
 export { TextCard, type TextCardProps } from "./text-card";
 export { Split } from "./split";
 export { PreviewNotice, DemoLabel, PREVIEW_NOTICE, PREVIEW_SHORT, DEMO_RENDER_CAPTION } from "./demo";
-// The house button: primary (--wine solid) or secondary (outlined). At most one primary per screen.
+// The house button: primary (--action-bg, gold, solid) or secondary (outlined). At most one primary per screen.
 export { Button, buttonClasses, type ButtonProps } from "@/components/ui/button";

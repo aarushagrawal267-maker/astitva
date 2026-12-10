@@ -116,7 +116,7 @@ async function buildOnce(slug, v, k) {
   root.setMesh(mesh);
   root.setExtras({
     note: "3D impression from photograph — not a scan of the piece",
-    source: `public/products/${slug}/original.jpg`,
+    source: `scripts/products/originals/${slug}/original.jpg`,
     method: "Depth Anything V2 Small monocular depth + silhouette inflation; assumed mirrored back",
   });
   doc.getRoot().getAsset().generator = "astitva scripts/products/3d";

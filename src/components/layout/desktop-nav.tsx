@@ -10,13 +10,14 @@
  * - ArrowDown / ArrowUp on a trigger opens its list and focuses the first / last link.
  * - ArrowLeft / ArrowRight, Home and End move between the top-level items.
  * - Inside a list, ArrowDown / ArrowUp move between links (wrapping), Home / End jump to the ends.
- * - Escape closes the list and returns focus to its trigger. Tab moves on as normal; focus leaving the
+ * - Escape closes the list and returns focus to its trigger (a list opened by hover closes on Escape
+ *   wherever focus is; WCAG 1.4.13). Tab moves on as normal; focus leaving the
  *   item closes its list. An outside click or a route change closes it too.
  * - With a fine pointer, hovering an item opens its list after a short intent delay and leaving it
  *   closes it after a short grace period.
  *
  * The lists are server-rendered (hidden) so every link is in the HTML; `hidden` keeps closed lists out
- * of the tab order and the accessibility tree. The active section carries a 1 px --wine underline.
+ * of the tab order and the accessibility tree. The active section carries a 1 px --accent underline.
  */
 import { useCallback, useEffect, useId, useRef, useState, type FocusEvent, type KeyboardEvent } from "react";
 import { IntentLink } from "./intent-link";
@@ -96,10 +97,20 @@ export function DesktopNav({ items, label }: { items: NavItem[]; label: string }
       if (e.target instanceof Node && !navRef.current?.contains(e.target)) close();
     };
     const onRoute = () => close();
+    // WCAG 1.4.13: a list opened by hover must also be dismissable without moving the pointer, so Escape
+    // closes it wherever focus is. An Escape the item handlers already handled (focus on the open
+    // trigger or in its list, which return focus to the trigger) arrives defaultPrevented; anywhere
+    // else focus stays where it is.
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      close();
+    };
     document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
     window.addEventListener(SHELL_EVENTS.routeChange, onRoute);
     return () => {
       document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
       window.removeEventListener(SHELL_EVENTS.routeChange, onRoute);
     };
   }, [openId, close]);
