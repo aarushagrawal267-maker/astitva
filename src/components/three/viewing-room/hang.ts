@@ -463,7 +463,9 @@ export function getRoomHang(): RoomHang {
       makerSlug: piece.makerSlug,
       craftName: craft?.name ?? piece.craftSlug,
       craftSlug: piece.craftSlug,
-      region: craft ? `${craft.region}, ${craft.state}` : "",
+      // where the piece was made, from its maker (piecePlace): "" while the region is to be confirmed, never the
+      // craft's demo region (a GI name such as Bastar must not be implied for a piece of unknown origin)
+      region: call<string>("piecePlace", piece) ?? "",
       priceLabel: formatPrice(piece.price.amountMinor),
       editionLabel: editionLabel(piece),
       makingTime: `Made in ${piece.leadWeeks[0]}–${piece.leadWeeks[1]} weeks`,

@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { PageHeader } from "@/components/system";
 import { VerifyResult, prerenderedVerifyCodes } from "@/components/provenance";
 import "@/components/provenance/provenance.css";
 
@@ -21,18 +19,12 @@ export function generateStaticParams() {
   return prerenderedVerifyCodes().map((code) => ({ code }));
 }
 
-async function Result({ params }: { params: Params }) {
+/**
+ * VerifyResult renders the page top (the verdict as PageHeader) and the record Sections. The params are awaited
+ * here, with no Suspense fallback: generateStaticParams gives them at build time (docs: dynamic-routes.md, "With
+ * generateStaticParams"), so the prerendered HTML holds the verdict itself and reads without JavaScript.
+ */
+export default async function VerifyResultPage({ params }: { params: Params }) {
   const { code } = await params;
   return <VerifyResult code={decodeURIComponent(code)} />;
-}
-
-/** VerifyResult renders the page top (the verdict as PageHeader) and the record Sections. */
-export default function VerifyResultPage({ params }: { params: Params }) {
-  return (
-    <Suspense
-      fallback={<PageHeader breadcrumb={[{ label: "Verify a piece", href: "/verify" }]} title="Checking the register…" />}
-    >
-      <Result params={params} />
-    </Suspense>
-  );
 }

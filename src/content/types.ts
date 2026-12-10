@@ -33,6 +33,8 @@ export type Piece = {
   priceConfirmed: boolean;
   edition: { kind: "ONE_OF_A_KIND" | "LIMITED" | "OPEN"; size?: number; taken?: number };
   leadWeeks: [number, number]; dimensionsCm: { h: number; w: number; d: number }; weightG: number;
+  /** False while the dimensions are approximate, awaiting the founder's measurements (an "approx." may be shown). */
+  dimensionsConfirmed?: boolean;
   materials: string[]; story: string; care: string[];
   /**
    * `card`: the image for grids and tiles (PieceCard, maker and craft tiles): the cut-out for the founder's pieces

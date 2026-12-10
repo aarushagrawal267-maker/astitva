@@ -83,7 +83,7 @@ const raw: P[] = [
   ["bidri-vase", "Bidri vase", "bidriware", "limited-edition", 24000, "ONE_OF_A_KIND", [20, 10, 10], 650, ["Zinc alloy", "Silver"], "A slender vase with poppy-leaf silver inlay on a matt black ground."],
   ["blue-pottery-bowl", "Blue pottery bowl", "blue-pottery", "home-decor", 6200, "LIMITED", [8, 22, 22], 500, ["Quartz paste", "Oxide glaze"], "A shallow bowl painted with a cobalt floral ring."],
   ["longpi-kettle", "Longpi kettle", "longpi", "home-decor", 7800, "OPEN", [18, 20, 16], 1200, ["Serpentine stone", "Clay", "Cane"], "A black Longpi pot made as a kettle, with a cane-wrapped handle."],
-  ["channapatna-spinning-top", "Channapatna tops (set of three)", "channapatna", "home-decor", 2400, "OPEN", [6, 6, 6], 120, ["Wood", "Lac"], "Three lathe-turned tops in lac colours."],
+  ["channapatna-spinning-top", "Channapatna tops (set of three)", "channapatna", "luxury-gifting", 2400, "OPEN", [6, 6, 6], 120, ["Wood", "Lac"], "Three lathe-turned tops in lac colours."],
   ["pattachitra-panel", "Pattachitra panel", "pattachitra", "artisan-art", 16000, "ONE_OF_A_KIND", [45, 60, 1], 300, ["Treated cotton", "Natural pigments"], "A narrative panel with a dense floral border."],
   ["kalamkari-wall-hanging", "Kalamkari wall hanging", "kalamkari", "home-decor", 11500, "ONE_OF_A_KIND", [90, 60, 0.3], 250, ["Cotton", "Natural dyes"], "Hand-drawn tree-of-life composition in madder and indigo."],
   ["bankura-horse", "Bankura horse", "terracotta", "artisan-art", 5400, "LIMITED", [35, 28, 10], 1800, ["Terracotta"], "The stylised long-necked horse, wheel-thrown in parts and joined by hand."],
@@ -112,8 +112,10 @@ const demoPieces: Piece[] = raw.map(([slug, title, craft, category, inr, kind, [
  * The founder's own pieces (CHANGES_DEC10 §6): real photographs, so no DEMO label. One photograph each: the 3D model
  * and the 36 spin frames in public/products/<slug>/ are an impression built from that one photograph, not a scan, and
  * carry `modelIsImpression` so every 3D and 360° view says so. Price, dimensions and weight are placeholders
- * until the founder confirms them (priceConfirmed: false). Lost-wax castings and hand carvings are one of a kind
- * by method: the mould is broken, the block is cut once.
+ * until the founder confirms them (priceConfirmed: false, dimensionsConfirmed: false). Heights follow §10 (Saraswati
+ * ~45 cm, lotus tile ~30 × 30 × 3 cm, bronze figure ~60 cm, Dhokra couple ~40 cm); width and depth are the extents
+ * of each model.glb, which is built at that height, so the text, the Dimensions overlay, AR and the room agree.
+ * Lost-wax castings and hand carvings are one of a kind by method: the mould is broken, the block is cut once.
  */
 /** Shown with every 3D and 360° view of a piece whose model is an impression from a photograph (`modelIsImpression`). */
 export const MODEL_IMPRESSION_CAPTION = "3D impression from photograph — not a scan of the piece";
@@ -123,8 +125,8 @@ type F = { slug: string; title: string; craft: string; category: CategorySlug; a
   modelMB: number };
 const founder: F[] = [
   {
-    slug: "saraswati-wood-carving", title: "Saraswati, carved in wood", craft: "wood-carving", category: "artisan-art", alsoIn: ["luxury-gifting"], inr: 28000, kind: "ONE_OF_A_KIND",
-    dims: [30, 22, 12], weightG: 1800, materials: ["Wood (species to be confirmed)"], sacred: true, modelMB: 1.2,
+    slug: "saraswati-wood-carving", title: "Saraswati, carved in wood", craft: "wood-carving", category: "artisan-art", inr: 28000, kind: "ONE_OF_A_KIND",
+    dims: [45, 28, 14], weightG: 1800, materials: ["Wood (species to be confirmed)"], sacred: true, modelMB: 1.2,
     story: "Saraswati, goddess of learning, music and the arts, sits on an open lotus with the veena across her lap, a crown on her head and a halo behind it. Her jewellery, the folds of her garment and the petals beneath her were cut by hand with chisel and gouge, and the tool marks are left to be seen. She rises from a stepped base banded with a wave pattern, made to be kept raised: on a shelf, a chowki or a home shrine.",
     care: [
       "Keep raised, on a shelf, chowki or shrine, never on the floor",
@@ -147,8 +149,8 @@ const founder: F[] = [
   },
   {
     // The deity is not named until the founder confirms it with the maker (cultural review 1).
-    slug: "standing-bronze-figure", title: "Standing figure in bronze", craft: "bronze-casting", category: "limited-edition", alsoIn: ["luxury-gifting"], inr: 65000, kind: "ONE_OF_A_KIND",
-    dims: [46, 16, 16], weightG: 3200, materials: ["Bronze"], sacred: true, modelMB: 1,
+    slug: "standing-bronze-figure", title: "Standing figure in bronze", craft: "bronze-casting", category: "limited-edition", inr: 65000, kind: "ONE_OF_A_KIND",
+    dims: [60, 25, 20], weightG: 3200, materials: ["Bronze"], sacred: true, modelMB: 1,
     story: "A standing figure in the South Indian bronze tradition: a tall crown of matted locks, a gentle three-bend pose, raised hands, on a round lotus base. Cast in bronze by the lost-wax method and finished by hand. The deity it depicts will be named here once confirmed with the maker.",
     care: [
       "Keep raised, on a plinth, shelf or shrine, never on the floor",
@@ -161,7 +163,7 @@ const founder: F[] = [
   {
     // Slug kept from the first upload; the title avoids "tribal" as a style label (cultural review 5).
     slug: "dhokra-tribal-couple", title: "Dhokra couple", craft: "dhokra", category: "luxury-gifting", inr: 22000, kind: "ONE_OF_A_KIND",
-    dims: [34, 24, 8], weightG: 2100, materials: ["Brass"], modelMB: 1.2,
+    dims: [40, 29, 7], weightG: 2100, materials: ["Brass"], modelMB: 1.2,
     story: "A couple stand side by side on one base, dressed in their finery: heavy necklaces, armlets, anklets and, on one, a plume of feathers. They were cast in brass by the Dhokra lost-wax method, in which every detail is first laid on in fine threads of wax and the mould is broken to free the casting. That threaded texture survives on their wrapped garments, their jewellery and the base, so no two castings are the same.",
     care: [
       "Dust with a soft, dry brush to reach the wire-work",
@@ -176,7 +178,7 @@ const founderPieces: Piece[] = founder.map((f) => ({
   slug: f.slug, title: f.title, craftSlug: f.craft, makerSlug: `house-${f.craft}`, category: f.category, ...(f.alsoIn ? { alsoIn: f.alsoIn } : {}),
   price: { amountMinor: f.inr * 100, currency: "INR" }, priceConfirmed: false,
   edition: { kind: f.kind }, leadWeeks: f.kind === "OPEN" ? [2, 4] : [3, 6],
-  dimensionsCm: { h: f.dims[0], w: f.dims[1], d: f.dims[2] }, weightG: f.weightG, materials: f.materials, story: f.story, care: f.care,
+  dimensionsCm: { h: f.dims[0], w: f.dims[1], d: f.dims[2] }, dimensionsConfirmed: false, weightG: f.weightG, materials: f.materials, story: f.story, care: f.care,
   images: { hero: product(f.slug, "hero"), card: product(f.slug, "cutout"), details: [product(f.slug, "detail-1"), product(f.slug, "detail-2")], spin: productSpin(f.slug), cutout: product(f.slug, "cutout") },
   model: productModel(f.slug, f.modelMB), modelIsImpression: true, ledger: ledgerFor(f.inr), ...(f.sacred ? { isSacredFigure: true } : {}),
   label: "An ASTITVA piece", isDemo: false,

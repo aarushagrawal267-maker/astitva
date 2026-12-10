@@ -66,16 +66,16 @@ describe("demo serials", () => {
   });
 });
 
-describe("categories (CHANGES_DEC10 §4, persona review 16)", () => {
-  // Each piece's home category. The Channapatna tops moved from Luxury Gifting to Home Décor (persona review 16).
+describe("categories (CHANGES_DEC10 §4)", () => {
+  // Each piece's home category, exactly as the founder's brief assigns them.
   const assignments: Record<string, string[]> = {
-    "home-decor": ["terracotta-lotus-tile", "blue-pottery-bowl", "kalamkari-wall-hanging", "longpi-kettle", "channapatna-spinning-top"],
+    "home-decor": ["terracotta-lotus-tile", "blue-pottery-bowl", "kalamkari-wall-hanging", "longpi-kettle"],
     "artisan-art": ["saraswati-wood-carving", "pattachitra-panel", "dhokra-horse", "bankura-horse"],
-    "luxury-gifting": ["dhokra-tribal-couple", "dhokra-lamp"],
+    "luxury-gifting": ["dhokra-tribal-couple", "dhokra-lamp", "channapatna-spinning-top"],
     "limited-edition": ["standing-bronze-figure", "bidri-vase"],
   };
-  /** Pieces also shown in a further collection (`alsoIn`). */
-  const alsoIn: Record<string, string[]> = { "luxury-gifting": ["saraswati-wood-carving", "standing-bronze-figure"] };
+  /** Pieces also shown in a further collection (`alsoIn`): none, until the founder approves one. */
+  const alsoIn: Record<string, string[]> = {};
 
   it("has the four categories, each with a title, summary, intro and hero image of one of its pieces", () => {
     expect(getCategories().map((c) => c.slug)).toEqual(Object.keys(assignments));
@@ -99,6 +99,23 @@ describe("categories (CHANGES_DEC10 §4, persona review 16)", () => {
     for (const p of getPieces()) expect(p.alsoIn ?? [], p.slug).not.toContain(p.category);
     expect(getPiece("saraswati-wood-carving")?.category).toBe("artisan-art");
     expect(getPiece("standing-bronze-figure")?.category).toBe("limited-edition");
+  });
+});
+
+describe("the founder's pieces' sizes (CHANGES_DEC10 §10)", () => {
+  // Heights from the brief; width and depth are the extents of each model.glb, which is built at that height.
+  const sizes: Record<string, [number, number, number]> = {
+    "saraswati-wood-carving": [45, 28, 14],
+    "terracotta-lotus-tile": [30, 30, 3],
+    "standing-bronze-figure": [60, 25, 20],
+    "dhokra-tribal-couple": [40, 29, 7],
+  };
+  it("gives each the brief's height, marked as not yet confirmed", () => {
+    for (const [slug, [h, w, d]] of Object.entries(sizes)) {
+      const p = getPiece(slug);
+      expect(p?.dimensionsCm, slug).toEqual({ h, w, d });
+      expect(p?.dimensionsConfirmed, slug).toBe(false);
+    }
   });
 });
 

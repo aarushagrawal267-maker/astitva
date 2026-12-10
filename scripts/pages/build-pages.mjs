@@ -5,7 +5,7 @@
  * Runs `next build` with STATIC_EXPORT=1 (next.config.ts: output "export", basePath /astitva,
  * trailingSlash, unoptimized images, no Cache Components, no headers/proxy/Route Handlers), then
  * finishes out/ for Pages: `.nojekyll` (so Jekyll does not drop the `_next/` folder) and `404.html`
- * (Pages serves it for any missing path). PAGES_BASE_PATH overrides the base path ("" for a custom
+ * (Pages serves it for any missing path), without the internal /lab prototype. PAGES_BASE_PATH overrides the base path ("" for a custom
  * root domain). The normal `pnpm build` is unaffected.
  */
 import { spawnSync } from "node:child_process";
@@ -29,6 +29,10 @@ if (!existsSync(path.join(out, "index.html"))) {
   console.error("build:pages: out/index.html is missing; the export did not run.");
   process.exit(1);
 }
+
+// The internal /lab prototype is not part of the public site: its pages are not exported (page.lab.tsx, see
+// next.config.ts), and its demonstration assets in public/lab, which the export copies as-is, are removed here.
+rmSync(path.join(out, "lab"), { recursive: true, force: true });
 
 writeFileSync(path.join(out, ".nojekyll"), "");
 

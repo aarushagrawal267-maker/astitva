@@ -20,6 +20,15 @@ export function checkCharFor(body: string): string | null {
   return body.length > 0 && isCrockford(body) ? crockfordCheckCharacter(body) : null;
 }
 
+/**
+ * True for input that starts like a piece serial or an order number ("AST-BLP-2027-00042", "AST-7K2M9QXD"): "AST"
+ * then a separator, which a certificate code (grouped in fours) never has. The field leaves such input as typed, so
+ * classifyCode can say what it is instead of the mask turning it into a mistyped code.
+ */
+export function isSerialOrOrderInput(raw: string): boolean {
+  return /^\s*AST\s*[-‐-―−._\s]/i.test(raw);
+}
+
 /** Display grouping XXXX-XXXX-XXXX-X for a normalised (possibly partial) code. */
 export function formatCode(norm: string): string {
   return [norm.slice(0, 4), norm.slice(4, 8), norm.slice(8, 12), norm.slice(12, PUBLIC_CODE_LENGTH)].filter(Boolean).join("-");

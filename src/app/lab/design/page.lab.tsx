@@ -69,7 +69,7 @@ const typeSamples: Record<TypeStyleName, string> = {
   "piece-title": "A piece in lost-wax brass, from one mould",
   h2: "Where the price goes",
   h3: "In the maker’s words",
-  "card-title": "A vessel in bell metal, hand-beaten",
+  "card-title": "A horse in brass, cast by the lost-wax method",
   h4: "Delivery address",
   "body-l": "Every piece carries its maker’s name at the weight of its own, and every claim on the page links in one tap to the record that proves it.",
   body: "Calm pages, fast in use: every interaction answers within a tenth of a second, and nothing waits on an animation. Text keeps a measure of about sixty-six characters.",

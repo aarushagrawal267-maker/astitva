@@ -1,7 +1,7 @@
 "use client";
 /** Verify entry (§5B.12): real GET form that works without JS; this island adds masking and inline check feedback. */
 import { useState, type ChangeEvent, type FormEvent } from "react";
-import { classifyCode, formatCode, normaliseCode, HELP } from "./code";
+import { classifyCode, formatCode, isSerialOrOrderInput, normaliseCode, HELP } from "./code";
 import { Button } from "@/components/ui/button";
 import { withBasePath } from "@/lib/asset";
 
@@ -13,7 +13,9 @@ export function VerifyForm({ initial = "" }: { initial?: string }) {
   function onChange(e: ChangeEvent<HTMLInputElement>) {
     const el = e.target;
     const atEnd = el.selectionStart === el.value.length;
-    const next = !composing && atEnd ? formatCode(normaliseCode(el.value).slice(0, 13)) : el.value;
+    // A serial or order number is kept as typed, so the submit check can name it (not mask it into a code).
+    const mask = !composing && atEnd && !isSerialOrOrderInput(el.value);
+    const next = mask ? formatCode(normaliseCode(el.value).slice(0, 13)) : el.value;
     setValue(next);
     if (shown) setShown(null);
   }

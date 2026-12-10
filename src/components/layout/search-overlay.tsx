@@ -99,6 +99,13 @@ export function SearchOverlay() {
               placeholder="Search crafts, makers, pieces"
               value={q}
               onChange={(e) => setQ(e.target.value)}
+              onKeyDown={(e) => {
+                // A search field spends the first Esc on clearing its text; in this dialog Esc closes at once.
+                if (e.key === "Escape" && !e.nativeEvent.isComposing) {
+                  e.preventDefault();
+                  close();
+                }
+              }}
             />
           </form>
           <p className="sr-only" aria-live="polite">

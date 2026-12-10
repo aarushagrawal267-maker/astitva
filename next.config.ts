@@ -26,7 +26,8 @@ const appVersion = commit ? `${packageVersion}+${commit}` : packageVersion;
  * - No headers(), rewrites or proxy: a static host cannot run them (no per-request CSP here).
  * - `pageExtensions: ["tsx"]` leaves out every `.ts` convention file: the proxy (src/proxy.ts), the
  *   server instrumentation, robots.ts and the Route Handlers (api/*, .well-known/*, media/*), none of
- *   which can be exported. Pages, layouts and the other UI conventions are all .tsx.
+ *   which can be exported. Pages, layouts and the other UI conventions are all .tsx. It also leaves out
+ *   the internal /lab prototype pages (page.lab.tsx); build-pages.mjs removes the public/lab assets.
  * - Raw file URLs and plain <a>/<form> targets get the base path from NEXT_PUBLIC_BASE_PATH
  *   (src/lib/asset.ts); next/link and the router add it themselves.
  */
@@ -36,6 +37,9 @@ const basePath = isStaticExport ? (process.env["PAGES_BASE_PATH"] ?? "/astitva")
 const siteUrl = isStaticExport ? `${(process.env["PAGES_ORIGIN"] ?? "https://aarushagrawal267-maker.github.io").replace(/\/+$/, "")}${basePath}/` : "";
 
 const serverOnly: NextConfig = {
+  // The /lab prototype pages are named page.lab.tsx so that only the server build routes them (the proxy
+  // gates them in production); the static export's ["tsx"] leaves them, and their client chunks, out.
+  pageExtensions: ["tsx", "ts", "jsx", "js", "lab.tsx"],
   cacheComponents: true,
   partialPrefetching: true,
   async headers() {
