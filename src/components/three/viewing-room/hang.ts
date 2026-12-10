@@ -14,7 +14,8 @@ export type AnchorKey =
   | "ledge-right"
   | "niche-left"
   | "niche-right"
-  | "wall-right";
+  | "wall-right"
+  | "wall-back-right";
 
 export interface AnchorView {
   /** Seated eye height in metres (§5A.3.1a camera datum). */
@@ -39,6 +40,8 @@ export interface AnchorDef {
   surface: string;
   surfaceCm: number;
   kind: "floor" | "raised" | "wall";
+  /** Wall anchors: the yaw (radians) of the wall's face, 0 facing into the room (+z), -π/2 the right wall. */
+  facing?: number;
   /** The seat cue shown above the caption ("Seen seated, at the chowki"). */
   seat: string;
   view: AnchorView;
@@ -46,7 +49,7 @@ export interface AnchorDef {
 
 const floorView = (azimuthDeg: number, eye = 1.15, downDeg = 17): AnchorView => ({ eye, downDeg, azimuthDeg, fill: 0.5 });
 
-/** Nine anchors composed for seven pieces; empty anchors stay unlit and unnumbered. */
+/** Ten anchors composed for the hang; empty anchors stay unlit and unnumbered. */
 export const ANCHORS: Record<AnchorKey, AnchorDef> = {
   "chowki-centre": { key: "chowki-centre", place: "on the chowki", position: [0, 0.35, -0.55], surface: "chowki", surfaceCm: 35, kind: "floor", seat: "Seen seated, at the chowki", view: { ...floorView(-10), fill: 0.4, lift: 0.18 } },
   "chowki-drape": { key: "chowki-drape", place: "on the chowki, at its edge", position: [0.28, 0.35, -0.4], surface: "chowki", surfaceCm: 35, kind: "floor", seat: "Seen seated, at the chowki", view: floorView(6) },
@@ -56,7 +59,9 @@ export const ANCHORS: Record<AnchorKey, AnchorDef> = {
   "ledge-right": { key: "ledge-right", place: "on the ledge right of the door", position: [1.0, 0.95, -1.85], surface: "ledge", surfaceCm: 95, kind: "raised", seat: "Seen kneeling, at the ledge", view: { eye: 1.35, downDeg: 6, azimuthDeg: -10, fill: 0.52 } },
   "niche-left": { key: "niche-left", place: "in the left niche", position: [-2.35, 1.1, -2.08], surface: "niche sill", surfaceCm: 110, kind: "raised", seat: "Seen kneeling, at the niche", view: { eye: 1.35, downDeg: 4, azimuthDeg: 18, fill: 0.5 } },
   "niche-right": { key: "niche-right", place: "in the right niche", position: [2.35, 1.1, -2.08], surface: "niche sill", surfaceCm: 110, kind: "raised", seat: "Seen kneeling, at the niche", view: { eye: 1.35, downDeg: 4, azimuthDeg: -18, fill: 0.5 } },
-  "wall-right": { key: "wall-right", place: "on the right wall", position: [3.16, 1.55, -0.35], surface: "wall", surfaceCm: 155, kind: "wall", seat: "Seen standing, facing the wall", view: { eye: 1.55, downDeg: 0, azimuthDeg: -90, fill: 0.62 } },
+  "wall-right": { key: "wall-right", place: "on the right wall", position: [3.16, 1.55, -0.35], surface: "wall", surfaceCm: 155, kind: "wall", facing: -Math.PI / 2, seat: "Seen standing, facing the wall", view: { eye: 1.55, downDeg: 0, azimuthDeg: -90, fill: 0.62 } },
+  // between the right ledge and the right niche, at standing eye height: a small tile or panel
+  "wall-back-right": { key: "wall-back-right", place: "on the back wall, between the ledge and the niche", position: [1.7, 1.5, -1.985], surface: "wall", surfaceCm: 150, kind: "wall", facing: 0, seat: "Seen standing, facing the wall", view: { eye: 1.5, downDeg: 0, azimuthDeg: -6, fill: 0.5 } },
 };
 
 /** The order of the walk: the chowki first (§5B.8), then left to right around the room. */
@@ -66,6 +71,7 @@ const ANCHOR_ORDER: AnchorKey[] = [
   "niche-left",
   "ledge-left",
   "ledge-right",
+  "wall-back-right",
   "niche-right",
   "bajot-right",
   "wall-right",
@@ -101,9 +107,19 @@ export interface RoomStop {
   care: string[];
   model: { glb: string; poster: string; sizeMB: number } | null;
   image: string;
+  /** The piece alone on a transparent ground (photographed pieces with no model, CHANGES_DEC10 §6). */
+  cutout: string | null;
+  /**
+   * Shown as a cut-out standee: a photograph of the piece on an upright plane at its true height, turned
+   * towards the visitor within limits. Like flat works it never turns; the same input rakes the lamp.
+   */
+  standee: boolean;
   /** Paintings and textiles: never turned (§3.28.1). */
   flat: boolean;
-  isDemo: true;
+  /** Images of deities are placed raised (a niche or a ledge), never on the floor. */
+  sacred: boolean;
+  /** Demonstration content (renders, illustrative models); false for the house's own photographed pieces. */
+  isDemo: boolean;
 }
 
 export interface RoomHang {
@@ -140,6 +156,29 @@ function isAnchor(v: string | undefined): v is AnchorKey {
   return !!v && v in ANCHORS;
 }
 
+/** The founder's sacred figures (CHANGES_DEC10 §6), in case the content does not flag them yet. */
+const SACRED_SLUGS = new Set(["saraswati-wood-carving", "standing-bronze-figure"]);
+
+function isSacred(p: Piece): boolean {
+  return (p as Piece & { isSacredFigure?: boolean }).isSacredFigure === true || SACRED_SLUGS.has(p.slug);
+}
+
+/**
+ * The cut-out of a photographed piece: the content's own `images.cutout`, else the file that
+ * scripts/products/prepare.mjs writes beside a /products/<slug>/hero.webp. Demonstration renders have none.
+ */
+export function cutoutOf(p: Piece): string | null {
+  const own = (p.images as Piece["images"] & { cutout?: string | null }).cutout;
+  if (own) return own;
+  return /\/products\/[^/]+\/hero\.webp$/.test(p.images.hero) ? p.images.hero.replace(/hero\.webp$/, "cutout.webp") : null;
+}
+
+/** A small, square-ish, shallow relief (the lotus tile): hung on the wall rather than stood up. */
+function isWallTile(p: Piece): boolean {
+  const { h, w, d } = p.dimensionsCm;
+  return !!cutoutOf(p) && !p.model && d <= 8 && h <= 45 && Math.abs(h - w) / Math.max(h, w) < 0.25;
+}
+
 export function getRoomHang(): RoomHang {
   const raw = (call<HangEntry[] | string[]>("viewingRoomHang") ?? []) as (HangEntry | string)[];
   const used = new Set<AnchorKey>();
@@ -161,25 +200,40 @@ export function getRoomHang(): RoomHang {
     const k = isAnchor(wanted) ? take(wanted) : undefined;
     if (k) placed.set(piece.slug, k);
   }
-  // 2. flat works: the tallest hangs on the wall, the next stands on the bajot, then the chowki's edge
-  for (const { piece } of entries.filter((x) => isFlat(x.piece) && !placed.has(x.piece.slug)).sort((a, b) => b.piece.dimensionsCm.h - a.piece.dimensionsCm.h)) {
-    const k = take("wall-right") ?? take("bajot-right") ?? take("chowki-drape");
+  // 2. sacred figures are raised: the niches for those that fit under the arch, else the ledges
+  for (const { piece } of entries.filter((x) => isSacred(x.piece) && !placed.has(x.piece.slug)).sort((a, b) => a.piece.dimensionsCm.h - b.piece.dimensionsCm.h)) {
+    const fitsNiche = piece.dimensionsCm.h <= 50;
+    const k = (fitsNiche ? (take("niche-left") ?? take("niche-right")) : undefined) ?? take("ledge-right") ?? take("ledge-left") ?? (fitsNiche ? undefined : (take("niche-left") ?? take("niche-right")));
     if (k) placed.set(piece.slug, k);
   }
-  // 3. standing pieces: the first is the hero on the chowki, large ones on the plinth, small ones raised
+  // 3. a small square relief tile hangs on the back wall
+  for (const { piece } of entries.filter((x) => isWallTile(x.piece) && !placed.has(x.piece.slug))) {
+    const k = take("wall-back-right");
+    if (k) placed.set(piece.slug, k);
+  }
+  // 4. flat works: the tallest hangs on the wall, the next stands on the bajot, then the chowki's edge
+  for (const { piece } of entries.filter((x) => isFlat(x.piece) && !placed.has(x.piece.slug)).sort((a, b) => b.piece.dimensionsCm.h - a.piece.dimensionsCm.h)) {
+    const k = take("wall-right") ?? take("bajot-right") ?? take("chowki-drape") ?? take("wall-back-right");
+    if (k) placed.set(piece.slug, k);
+  }
+  // 5. standing pieces: the first is the hero on the chowki, large ones on the plinth, small ones raised,
+  //    and the chowki's edge last
   for (const { piece } of entries.filter((x) => !isFlat(x.piece) && !placed.has(x.piece.slug))) {
     const h = piece.dimensionsCm.h;
     const k =
       take("chowki-centre") ??
       (h >= 28 ? (take("plinth-left") ?? take("bajot-right")) : undefined) ??
-      SMALL_ANCHORS.map((a) => (ANCHORS[a].kind === "raised" && h > 45 ? undefined : a)).reduce<AnchorKey | undefined>((acc, a) => acc ?? take(a), undefined);
+      SMALL_ANCHORS.map((a) => (ANCHORS[a].kind === "raised" && h > 45 ? undefined : a)).reduce<AnchorKey | undefined>((acc, a) => acc ?? take(a), undefined) ??
+      take("chowki-drape");
     if (k) placed.set(piece.slug, k);
   }
 
   for (const { piece } of entries) {
     const key = placed.get(piece.slug);
     if (!key) continue;
-    const flat = isFlat(piece);
+    // a tile on the wall is shown flat, like a painting
+    const flat = isFlat(piece) || (key.startsWith("wall") && isWallTile(piece));
+    const cutout = cutoutOf(piece);
     const maker = call<Maker | null>("getMaker", piece.makerSlug);
     const craft = call<Craft | null>("getCraft", piece.craftSlug);
     const d = piece.dimensionsCm;
@@ -208,8 +262,11 @@ export function getRoomHang(): RoomHang {
       care: piece.care,
       model: piece.model,
       image: piece.images.hero,
+      cutout,
+      standee: !piece.model?.glb && !!cutout && !flat,
       flat,
-      isDemo: true,
+      sacred: isSacred(piece),
+      isDemo: (piece as { isDemo?: boolean }).isDemo !== false,
     });
     makers.set(piece.makerSlug, maker?.label ?? piece.makerSlug);
     if (craft) crafts.set(craft.slug, craft.name);
@@ -223,7 +280,7 @@ export function getRoomHang(): RoomHang {
     stops,
     makers: [...makers].map(([slug, label]) => ({ slug, label })),
     crafts: [...crafts].map(([slug, name]) => ({ slug, name })),
-    totalMB: Math.round(stops.reduce((t, s) => t + (s.model?.sizeMB ?? 0), 0.6) * 10) / 10,
+    totalMB: Math.round(stops.reduce((t, s) => t + (s.model?.sizeMB ?? (s.cutout ? 0.05 : 0)), 0.6) * 10) / 10,
     isOpen: stops.length >= MIN_PIECES_TO_OPEN,
   };
 }

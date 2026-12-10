@@ -148,6 +148,8 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
   }
 
   const current = view.stop >= 1 && view.stop <= n ? stops[view.stop - 1] : undefined;
+  /** Flat works and cut-out standees never turn: the turn controls move the lamp instead. */
+  const fixed = !!current && (current.flat || current.standee);
   const isClosing = view.stop === n + 1;
 
   /* ----- stop changes ----- */
@@ -189,8 +191,9 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
         if (view.stop === 0) setView((v) => ({ ...v, glance: Math.max(-0.14, Math.min(0.14, v.glance + delta * 0.3)) }));
         return;
       }
-      const flat = stops[view.stop - 1]?.flat;
-      // flat works never turn: the same input rakes the lamp across them, within ±25°
+      const stop = stops[view.stop - 1];
+      const flat = stop?.flat || stop?.standee;
+      // flat works and cut-out standees never turn: the same input rakes the lamp across them, within ±25°
       setTurns((ts) => ts.map((t, i) => (i === view.stop - 1 ? (flat ? Math.max(-RAKE, Math.min(RAKE, t + delta * 0.6)) : t + delta) : t)));
     },
     [view.stop, n, stops],
@@ -207,7 +210,7 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
   /* ----- first-visit invitation turn: 12°, once per browser, never under Calm ----- */
 
   const onArrive = useCallback(() => {
-    if (calm || view.stop < 1 || view.stop > n || stops[view.stop - 1]?.flat) return;
+    if (calm || view.stop < 1 || view.stop > n || stops[view.stop - 1]?.flat || stops[view.stop - 1]?.standee) return;
     const st = storage();
     if (st?.getItem(INVITE_KEY)) return;
     st?.setItem(INVITE_KEY, "1");
@@ -344,7 +347,7 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
     d.x = e.clientX;
     d.y = e.clientY;
     turnBy(dx * 0.008);
-    if (current && !current.flat) tiltBy(dy * 0.002);
+    if (current && !current.flat && !current.standee) tiltBy(dy * 0.002);
   };
   const onPointerUp = () => {
     drag.current = null;
@@ -594,10 +597,10 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
         <div className="vr-tools" role="toolbar" aria-label="Handle the piece" data-on={current ? "yes" : "no"}>
           {current ? (
             <>
-              <button type="button" className="vr-tool" onClick={() => turnBy(-STEP)} aria-label={current.flat ? "Move the light left" : "Turn left"} title={current.flat ? "Move the light left" : "Turn left"}>
+              <button type="button" className="vr-tool" onClick={() => turnBy(-STEP)} aria-label={fixed ? "Move the light left" : "Turn left"} title={fixed ? "Move the light left" : "Turn left"}>
                 <Icon d={ICON.turnLeft} />
               </button>
-              <button type="button" className="vr-tool" onClick={() => turnBy(STEP)} aria-label={current.flat ? "Move the light right" : "Turn right"} title={current.flat ? "Move the light right" : "Turn right"}>
+              <button type="button" className="vr-tool" onClick={() => turnBy(STEP)} aria-label={fixed ? "Move the light right" : "Turn right"} title={fixed ? "Move the light right" : "Turn right"}>
                 <Icon d={ICON.turnRight} />
               </button>
               <button type="button" className="vr-tool" onClick={() => zoomBy(-0.1)} aria-label="Zoom in" title="Zoom in" disabled={view.zoom <= 0.6}>
@@ -682,7 +685,15 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
             </button>
           </div>
           <h2 className="vr-panel-title">{current.title}</h2>
-          <p className="vr-honesty">{current.model ? "Demonstration model — representative, not this exact piece" : "Demonstration photograph — no model of this piece yet"}</p>
+          <p className="vr-honesty">
+            {current.model
+              ? "Demonstration model — representative, not this exact piece"
+              : current.standee && !current.isDemo
+                ? "A photograph of this piece, shown as a cut-out — no 3D model yet"
+                : current.isDemo
+                  ? "Demonstration photograph — no model of this piece yet"
+                  : "A photograph of this piece — no 3D model yet"}
+          </p>
           <p className="vr-panel-maker">
             by <a href={withBasePath(`/artisans/${current.makerSlug}`)}>{current.makerLabel}</a>
           </p>

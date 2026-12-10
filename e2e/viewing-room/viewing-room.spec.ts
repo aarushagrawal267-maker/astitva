@@ -41,6 +41,21 @@ test("threshold and Room Sheet are server-rendered", async ({ page }) => {
   await expect(page.locator("[data-demo-badge]")).toHaveCount(0);
 });
 
+/** The founder's four photographed pieces (CHANGES_DEC10 §6), shown in the room as cut-outs. */
+const PHOTOGRAPHED = ["saraswati-wood-carving", "terracotta-lotus-tile", "standing-bronze-figure", "dhokra-tribal-couple"];
+
+test("the hang: no Kansa Lota; the photographed pieces are in, sacred figures raised, the tile on the wall", async ({ page }) => {
+  await page.goto("/viewing-room");
+  const sheet = roomSheet(page);
+  await expect(sheet).not.toContainText(/kansa|lota/i);
+  await expect(page.locator("#sheet-bell-metal-lota")).toHaveCount(0);
+  for (const slug of PHOTOGRAPHED) await expect(page.locator(`#sheet-${slug}`)).toHaveCount(1);
+  for (const slug of ["saraswati-wood-carving", "standing-bronze-figure"]) {
+    await expect(page.locator(`#sheet-${slug}`)).toContainText(/Shown (in the (left|right) niche|on the ledge)/);
+  }
+  await expect(page.locator("#sheet-terracotta-lotus-tile")).toContainText(/Shown on the (back|right) wall/);
+});
+
 test("a Room Sheet entry opens its piece", async ({ page }) => {
   await page.goto("/viewing-room");
   const first = roomSheet(page).getByRole("listitem").first();
@@ -109,6 +124,24 @@ test("enter, move between pieces, open details, close", async ({ page }) => {
   await close.click();
   await expect(page.getByRole("heading", { level: 1, name: "The Viewing Room" })).toBeVisible();
   await expect(threshold.getByRole("button", { name: `Return to the Viewing Room, piece 2 of ${n}` })).toBeVisible();
+});
+
+test("a photographed piece stands as a cut-out: the controls move the lamp, the panel says so", async ({ page }) => {
+  await page.goto("/viewing-room?piece=saraswati-wood-carving");
+  const threshold = page.getByRole("region", { name: "The Viewing Room", exact: true });
+  const enter = threshold.getByRole("button", { name: /^(Enter the room|Return to the Viewing Room)/ });
+  const load = threshold.getByRole("button", { name: /^Load the 3D room/ });
+  const unavailable = threshold.getByText("3D is not available in this browser", { exact: false });
+  await expect(enter.or(load).or(unavailable)).toBeVisible();
+  if (await load.isVisible()) await load.click();
+  test.skip(!(await enter.isVisible()), "No WebGL 2 in this browser");
+  await expect(enter).toBeEnabled();
+  await enter.click();
+  await expect(page.getByRole("button", { name: "Move the light left" })).toBeVisible();
+  await page.getByRole("button", { name: "Details", exact: true }).click();
+  const panel = page.getByRole("complementary", { name: /^About / });
+  await expect(panel).toContainText("Saraswati");
+  await expect(panel).toContainText("shown as a cut-out");
 });
 
 test("unknown ?piece= shows a notice", async ({ page }) => {

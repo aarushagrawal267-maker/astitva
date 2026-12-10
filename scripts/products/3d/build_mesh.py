@@ -406,6 +406,25 @@ def build_figure(slug, cfg, out):
     step = max(1, int(round((Ybot - ytop) / 420)))
     mesh = relief_solid(m, fsoft, zf, zb, step, {"edge": e})
 
+    # wrap the photo round the steep flanks: on surfaces that turn away from the camera, sample the texture
+    # a little inside the silhouette (in proportion to height and steepness) instead of smearing the edge pixel
+    dts = cv2.GaussianBlur(dt, (0, 0), 2.0)
+    gx_, gy_ = np.gradient(dts)[1], np.gradient(dts)[0]
+    gl = np.sqrt(gx_ ** 2 + gy_ ** 2) + 1e-6
+    inx, iny = gx_ / gl, gy_ / gl  # inward unit direction
+
+    def wrap(z, P, k):
+        g = np.gradient(z)
+        steep = 1 - 1 / np.sqrt(1 + g[0] ** 2 + g[1] ** 2)
+        near_edge = 1 - smoothstep(0, px(0.010), dt)  # only the flanks near the silhouette
+        amt = np.minimum(k * np.abs(z) * steep * near_edge, px(0.010))
+        a = sample(amt, P[:, 0], P[:, 1])
+        return P[:, 0] + a * sample(inx, P[:, 0], P[:, 1]), P[:, 1] + a * sample(iny, P[:, 0], P[:, 1])
+
+    wrap_k = bp.get("wrap", 0.6)
+    fx_, fy_ = wrap(zf, mesh["Pf"], wrap_k)
+    bx_, by_ = wrap(zb, mesh["Pb"], wrap_k)
+
     # --- base rows
     if "profile" in b:
         prof = np.array(b["profile"], np.float64)
@@ -479,8 +498,8 @@ def build_figure(slug, cfg, out):
         Nm = vertex_normals(Pm.astype(np.float64), Fm.astype(np.int64)) if normals is None else normals
         prims.append(dict(name=name, material=material, P=Pm, N=Nm, UV=uv.astype(np.float32), F=Fm))
 
-    add("front", mesh["Pf"], mesh["Ff"], uv_front(mesh["Pf"][:, 0], mesh["Pf"][:, 1]), "piece")
-    add("back", mesh["Pb"], mesh["Fb"], uv_back(mesh["Pb"][:, 0], mesh["Pb"][:, 1]), "piece")
+    add("front", mesh["Pf"], mesh["Ff"], uv_front(fx_, fy_), "piece")
+    add("back", mesh["Pb"], mesh["Fb"], uv_back(bx_, by_), "piece")
     add("side", mesh["Pw"], mesh["Fw"], uv_front(mesh["Pw"][:, 0], mesh["Pw"][:, 1]), "piece")
     for i, (P, F, uv) in enumerate(build_base(rows, b["shape"], offset, uv_front, uv_cap)):
         add(f"base{i}", P, F, uv, "piece")

@@ -73,7 +73,7 @@ export function framing(stop: RoomStop, aspect: number): Shot {
   const dist = pos.distanceTo(look);
   // lens: the piece fills `fill` of the frame height, and its turning width fits in 55% of the width
   const tall = h * 1.04;
-  const wide = stop.flat ? stop.widthM : Math.max(stop.widthM, stop.depthM) * 1.08;
+  const wide = stop.flat || stop.standee ? stop.widthM : Math.max(stop.widthM, stop.depthM) * 1.08;
   const fill = a.view.fill * (portrait ? 0.86 : 1);
   const vfovH = 2 * Math.atan(tall / fill / 2 / dist);
   const hfovW = 2 * Math.atan(wide / 0.55 / 2 / dist);
@@ -105,7 +105,7 @@ function useNormalised(object: THREE.Object3D, heightM: number) {
   }, [object, heightM]);
 }
 
-/** The room renders seven pieces at once, so it loads the lightweight room rendition (about 25k triangles,
+/** The room renders every piece at once, so it loads the lightweight room rendition (about 25k triangles,
  *  1024px textures) built by scripts/demo/make-room-models.mjs, not the full piece-page model. */
 function roomRendition(url: string): string {
   return url.replace(/\/demo\/models\/([^/]+\.glb)$/, "/demo/models/room/$1");
@@ -120,7 +120,7 @@ function GltfPiece({ url, heightM }: { url: string; heightM: number }) {
 /** Representative stand-in where no model has been made yet: a turned form in the piece's material. */
 function StandInPiece({ stop }: { stop: RoomStop }) {
   const mats = stop.materials.join(" ").toLowerCase();
-  const metal = /brass|bronze|bell|copper|silver|metal|dhokra|kansa/.test(mats);
+  const metal = /brass|bronze|copper|silver|metal|dhokra/.test(mats);
   const wood = /wood|teak|sheesham|rosewood/.test(mats);
   const colour = metal ? "#b8893a" : wood ? "#7b4a2a" : /stone|marble/.test(mats) ? "#d9ccb4" : "#a65a3a";
   const h = stop.heightM;
@@ -152,11 +152,16 @@ const FLAT_CROPS: Record<string, [number, number, number, number]> = {
 };
 
 function useWorkTexture(stop: RoomStop) {
-  const tex = useTexture(asset(stop.image));
+  // a photographed work's cut-out is already the work alone, edge to edge
+  const tex = useTexture(asset(stop.cutout ?? stop.image));
   return useMemo(() => {
     const t = tex.clone();
     t.colorSpace = THREE.SRGBColorSpace;
     t.anisotropy = 8;
+    if (stop.cutout) {
+      t.needsUpdate = true;
+      return t;
+    }
     const crop = FLAT_CROPS[stop.slug];
     const [x0, y0, x1, y1] =
       crop ??
@@ -170,7 +175,7 @@ function useWorkTexture(stop: RoomStop) {
     t.offset.set(x0 / 800, 1 - y1 / 1000);
     t.needsUpdate = true;
     return t;
-  }, [tex, stop.slug, stop.widthM, stop.heightM]);
+  }, [tex, stop.slug, stop.widthM, stop.heightM, stop.cutout]);
 }
 
 /** A cloth hanging from a teak rod with brass finials; soft vertical folds (never moving). */
@@ -192,7 +197,7 @@ function Hanging({ stop }: { stop: RoomStop }) {
     return g;
   }, [w, h]);
   return (
-    <group rotation={[0, -Math.PI / 2, 0]}>
+    <group rotation={[0, stop.anchor.facing ?? -Math.PI / 2, 0]}>
       <mesh geometry={geo} castShadow receiveShadow>
         <meshStandardMaterial map={map} roughness={0.92} side={THREE.DoubleSide} />
       </mesh>
@@ -246,6 +251,131 @@ function StandingPanel({ stop }: { stop: RoomStop }) {
   );
 }
 
+/* ---------- photographed pieces: cut-out standees (CHANGES_DEC10 §6) ---------- */
+
+/** How far a standee turns towards the visitor from its resting face (it is a photograph, never seen edge-on). */
+const STANDEE_LIMIT = 32 * DEG;
+/** The transparent margin scripts/products/prepare.mjs leaves round each cut-out, at most, in pixels. */
+const CUTOUT_MARGIN_PX = 8;
+
+function useCutout(url: string) {
+  const tex = useTexture(asset(url));
+  return useMemo(() => {
+    const t = tex.clone();
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 4;
+    t.needsUpdate = true;
+    const img = t.image as { width?: number; height?: number } | undefined;
+    return { map: t, aspect: (img?.width ?? 1) / Math.max(1, img?.height ?? 1), heightPx: img?.height ?? 1000 };
+  }, [tex]);
+}
+
+let contactTexture: THREE.CanvasTexture | null = null;
+/** A soft oval of shade where the standee meets its surface (drawn once, shared). */
+function contactShadow(): THREE.CanvasTexture {
+  if (contactTexture) return contactTexture;
+  const c = document.createElement("canvas");
+  c.width = 128;
+  c.height = 64;
+  const g = c.getContext("2d");
+  if (g) {
+    const grad = g.createRadialGradient(64, 32, 2, 64, 32, 62);
+    grad.addColorStop(0, "rgba(20,10,6,0.75)");
+    grad.addColorStop(0.55, "rgba(20,10,6,0.32)");
+    grad.addColorStop(1, "rgba(20,10,6,0)");
+    g.setTransform(1, 0, 0, 0.5, 0, 16);
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 128, 128);
+  }
+  contactTexture = new THREE.CanvasTexture(c);
+  return contactTexture;
+}
+
+/**
+ * A cut-out standee: the photograph of the piece on an upright plane at the piece's true height, its
+ * background removed (alpha test, so it sorts and shadows like a solid), standing on its anchor. It turns
+ * towards the visitor, within ±32°, so it is never seen edge-on, and it takes the room's lamp and shadow.
+ */
+function Standee({ stop, url }: { stop: RoomStop; url: string }) {
+  const { map, aspect, heightPx } = useCutout(url);
+  const camera = useThree((s) => s.camera);
+  const ref = useRef<THREE.Group>(null);
+  // the plane carries the cut-out's transparent margin, so it is a touch taller than the piece
+  const h = stop.heightM * (heightPx / Math.max(1, heightPx - 2 * CUTOUT_MARGIN_PX));
+  const w = h * aspect;
+  const lift = (h - stop.heightM) / 2;
+  const rest = stop.anchor.facing ?? 0;
+  const [ax, , az] = stop.anchor.position;
+
+  const mats = useMemo(() => {
+    const face = new THREE.MeshStandardMaterial({
+      map,
+      alphaTest: 0.45,
+      side: THREE.DoubleSide,
+      roughness: 0.82,
+      metalness: 0,
+      // a photograph carries its own light: a little of it glows through so the shade side never goes black
+      emissive: new THREE.Color("#ffffff"),
+      emissiveMap: map,
+      emissiveIntensity: 0.14,
+    });
+    const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: 0.45 });
+    const shade = new THREE.MeshBasicMaterial({ map: contactShadow(), transparent: true, depthWrite: false, opacity: 0.85, toneMapped: false });
+    return { face, depth, shade };
+  }, [map]);
+  useEffect(
+    () => () => {
+      mats.face.dispose();
+      mats.depth.dispose();
+      mats.shade.dispose();
+      map.dispose();
+    },
+    [mats, map],
+  );
+
+  useFrame((_, dt) => {
+    const g = ref.current;
+    if (!g) return;
+    let d = Math.atan2(camera.position.x - ax, camera.position.z - az) - rest;
+    d = Math.atan2(Math.sin(d), Math.cos(d));
+    const want = rest + THREE.MathUtils.clamp(d, -STANDEE_LIMIT, STANDEE_LIMIT);
+    g.rotation.y = THREE.MathUtils.damp(g.rotation.y, want, 6, dt);
+  });
+
+  return (
+    <>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.003, 0.01]} material={mats.shade} renderOrder={1}>
+        <planeGeometry args={[w * 0.95, Math.min(0.22, w * 0.45)]} />
+      </mesh>
+      <group ref={ref} rotation={[0, rest, 0]}>
+        <mesh position={[0, h / 2 - lift, 0]} material={mats.face} customDepthMaterial={mats.depth} castShadow={!roomLite()}>
+          <planeGeometry args={[w, h]} />
+        </mesh>
+      </group>
+    </>
+  );
+}
+
+/** A relief tile on the wall: its photograph on a shallow fired-clay slab, a finger's breadth proud of the plaster. */
+function WallTile({ stop }: { stop: RoomStop }) {
+  const map = useWorkTexture(stop);
+  const w = stop.widthM;
+  const h = stop.heightM;
+  const t = Math.min(0.03, Math.max(0.012, stop.depthM));
+  return (
+    <group rotation={[0, stop.anchor.facing ?? 0, 0]}>
+      <mesh position={[0, 0, t / 2]} castShadow receiveShadow>
+        <boxGeometry args={[w * 0.985, h * 0.985, t]} />
+        <meshStandardMaterial color="#a95f40" roughness={0.9} />
+      </mesh>
+      <mesh position={[0, 0, t + 0.0015]} receiveShadow>
+        <planeGeometry args={[w, h]} />
+        <meshStandardMaterial map={map} roughness={0.88} alphaTest={0.4} />
+      </mesh>
+    </group>
+  );
+}
+
 class PieceBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
   override state = { failed: false };
   static getDerivedStateFromError() {
@@ -259,12 +389,18 @@ class PieceBoundary extends Component<{ fallback: ReactNode; children: ReactNode
 function Piece({ stop, yaw, onSelect }: { stop: RoomStop; yaw: number; onSelect: (i: number) => void }) {
   const ref = useRef<THREE.Group>(null);
   useFrame((_, dt) => {
-    if (!ref.current || stop.flat) return;
+    if (!ref.current || stop.flat || stop.standee) return;
     ref.current.rotation.y = THREE.MathUtils.damp(ref.current.rotation.y, yaw, 9, dt);
   });
   const stand = <StandInPiece stop={stop} />;
   let body: ReactNode;
-  if (stop.flat) body = stop.anchor.kind === "wall" ? <Hanging stop={stop} /> : <StandingPanel stop={stop} />;
+  if (stop.flat) body = stop.anchor.kind === "wall" ? stop.cutout ? <WallTile stop={stop} /> : <Hanging stop={stop} /> : <StandingPanel stop={stop} />;
+  else if (stop.standee && stop.cutout)
+    body = (
+      <PieceBoundary fallback={stand}>
+        <Standee stop={stop} url={stop.cutout} />
+      </PieceBoundary>
+    );
   else if (stop.model?.glb)
     body = (
       <PieceBoundary fallback={stand}>
@@ -309,10 +445,11 @@ function PieceLamp({ stop, rake, daylight, calm }: { stop: RoomStop | undefined;
     const t = new THREE.Vector3(x, wall ? y : y + stop.heightM * 0.5, z);
     // the lamp sits above and in front of the piece, on the visitor's right; flat works rake
     let off: THREE.Vector3;
-    if (wall) off = new THREE.Vector3(-1.5, 0.9, 0.55);
+    // on a wall the lamp stands out in the room, to the visitor's right, turned with the wall
+    if (wall) off = new THREE.Vector3(0.55, 0.9, 1.5).applyAxisAngle(new THREE.Vector3(0, 1, 0), stop.anchor.facing ?? -Math.PI / 2);
     else if (stop.anchor.kind === "raised") off = new THREE.Vector3(0.45, 1.1, 1.3);
     else off = new THREE.Vector3(0.55, 1.45, 0.95);
-    if (stop.flat) {
+    if (stop.flat || stop.standee) {
       const limit = Math.max(-RAKE_LIMIT, Math.min(RAKE_LIMIT, rake));
       off.applyAxisAngle(wall ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(0, 1, 0), wall ? limit : -limit);
     }
