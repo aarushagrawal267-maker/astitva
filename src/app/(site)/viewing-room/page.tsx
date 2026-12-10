@@ -166,9 +166,9 @@ export default function ViewingRoomPage() {
           <p className="vr-about__credit">
             {ROOM_CREDIT} The room you see now is a demonstration built in code; the commissioned
             artist&apos;s room, and the makers of its jaali, chowki and lamp, will be credited here. Pieces
-            are shown at true size as representative models, as 3D impressions built from a single
-            photograph (not scans of the pieces), or, where no model has been made yet, as cut-outs of
-            their photographs, as labelled.
+            are shown at true size as representative models, as 3D impressions built from a single photograph
+            (not scans of the pieces), or, where no model has been made yet, as cut-outs of their photographs,
+            as labelled.
           </p>
           <h3 className="type-card-title vr-about__sub">Materials of this room</h3>
           <ul className="vr-materials">

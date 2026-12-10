@@ -4,7 +4,10 @@
  * room (client).
  */
 
-/** The caption every 3D impression carries, wherever the piece is shown in the room. */
+/**
+ * The caption every 3D impression carries, wherever the piece is shown in the room. The same words as the
+ * content's MODEL_IMPRESSION_CAPTION, kept here so the client room does not bundle the content layer.
+ */
 export const IMPRESSION_CAPTION = "3D impression from photograph — not a scan of the piece";
 
 /**

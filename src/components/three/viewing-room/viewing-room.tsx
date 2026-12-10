@@ -185,7 +185,8 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
   })();
   const deepLinkUsed = useRef(false);
   const [missingDismissed, setMissingDismissed] = useState(false);
-  const notice = deepLink && deepLink.i < 0 && !missingDismissed ? "That piece is no longer in the room." : null;
+  const notice =
+    deepLink && deepLink.i < 0 && !missingDismissed ? "That piece is no longer in the room." : null;
 
   const current = view.stop >= 1 && view.stop <= n ? stops[view.stop - 1] : undefined;
   /** Flat works and cut-out standees never turn: the turn controls move the lamp instead. */
@@ -916,12 +917,12 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
             {current.impression
               ? IMPRESSION_CAPTION
               : current.model
-              ? "Demonstration model — representative, not this exact piece"
-              : current.standee && !current.isDemo
-                ? "A photograph of this piece, shown as a cut-out — no 3D model yet"
-                : current.isDemo
-                  ? "Demonstration photograph — no model of this piece yet"
-                  : "A photograph of this piece — no 3D model yet"}
+                ? "Demonstration model — representative, not this exact piece"
+                : current.standee && !current.isDemo
+                  ? "A photograph of this piece, shown as a cut-out — no 3D model yet"
+                  : current.isDemo
+                    ? "Demonstration photograph — no model of this piece yet"
+                    : "A photograph of this piece — no 3D model yet"}
           </p>
           <p className="vr-panel-maker">
             by <a href={withBasePath(`/artisans/${current.makerSlug}`)}>{current.makerLabel}</a>
