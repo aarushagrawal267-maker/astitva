@@ -43,7 +43,7 @@
 
   .svc-steps__title {
     margin: 0;
-    color: var(--text);
+    color: var(--heading);
   }
 
   .svc-steps__body {
@@ -165,7 +165,7 @@
 
   .svc-example__title {
     margin: 0;
-    color: var(--text);
+    color: var(--heading);
   }
 
   .svc-example__caption {
@@ -222,7 +222,7 @@
 
   .svc-note__title {
     margin: 0;
-    color: var(--text);
+    color: var(--heading);
   }
 
   .svc-note__body {

@@ -79,7 +79,7 @@ export default async function MakerFolioPage({ params }: Params) {
       {words ? (
         <Section aria-labelledby="words-heading" heading={{ title: "In their words", id: "words-heading" }}>
           <blockquote className="m-0 max-w-[40ch]">
-            <p className="m-0 font-serif type-h3 text-ink text-balance">&ldquo;{words}&rdquo;</p>
+            <p className="m-0 font-serif type-h3 text-heading text-balance">&ldquo;{words}&rdquo;</p>
           </blockquote>
         </Section>
       ) : null}

@@ -143,3 +143,32 @@
 .cat-suggest { margin: 0; color: var(--text-muted); font-size: var(--type-small-size); }
 .cat-suggest a { color: var(--link); text-underline-offset: 4px; }
 .cat-suggest a:hover { color: var(--accent-hover); }
+
+/* -------- Feature tile: the four categories on /collections (CHANGES_DEC10 §1).
+ * The light image plate sits in a gold hairline mount on a raised burgundy ground; the title is the
+ * cream serif heading, with a gold rule above it and a gold cue below. Hover and focus brighten the mount. */
+.cat-feature {
+  gap: 20px; padding: 12px; background-color: var(--surface-raised); color: var(--text);
+  border: 1px solid color-mix(in srgb, var(--accent-line) 55%, transparent);
+  transition: border-color var(--dur-ui) var(--ease-out);
+}
+@media (min-width: 64rem) { .cat-feature { gap: 24px; padding: 16px; } }
+.cat-feature .sys-plate__frame { outline: 1px solid color-mix(in srgb, var(--accent-line) 40%, transparent); outline-offset: -1px; }
+.cat-feature .sys-plate__frame > img { transition: scale var(--dur-reveal) var(--ease-house); }
+.cat-feature .sys-card__body { gap: 10px; padding: 0 8px 12px; }
+.cat-feature .sys-card__body::before { content: ""; inline-size: 40px; block-size: 1px; background-color: var(--accent); margin-block-end: 6px; }
+.cat-feature .sys-card__title { font-family: var(--font-serif); color: var(--heading); }
+.cat-feature .sys-card__meta { color: var(--text-muted); max-inline-size: 48ch; }
+.cat-feature__cue {
+  margin: 6px 0 0; color: var(--accent); font-size: var(--type-small-size); line-height: var(--type-small-lh);
+  letter-spacing: var(--tracking-button); font-weight: 500;
+}
+.cat-feature__arrow { display: inline-block; transition: translate var(--dur-micro) var(--ease-out); }
+.cat-feature:hover, .cat-feature:focus-within { border-color: var(--accent); }
+.cat-feature:hover .cat-feature__cue { color: var(--accent-hover); }
+@media (hover: hover) and (pointer: fine) {
+  .cat-feature:hover .sys-plate__frame > img { scale: 1.03; }
+  .cat-feature:hover .cat-feature__arrow { translate: calc(3px * var(--motion-scale)) 0; }
+}
+@media (prefers-reduced-motion: reduce) { .cat-feature .sys-plate__frame > img { transition: none; } }
+@media (forced-colors: active) { .cat-feature { border-color: CanvasText; } }

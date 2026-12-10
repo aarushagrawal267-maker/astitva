@@ -43,6 +43,8 @@ export default function CollectionsIndex() {
                 alt={c.hero.alt}
                 priority={i < 2}
                 as="h3"
+                variant="feature"
+                cue="Explore the collection"
               />
             );
           })}

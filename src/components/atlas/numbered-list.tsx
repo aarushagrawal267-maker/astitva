@@ -17,7 +17,7 @@ export function NumberedList({ items, className, "aria-label": ariaLabel }: { it
     <ol className={cn("m-0 list-none border-b border-line p-0", className)} aria-label={ariaLabel}>
       {items.map((item, i) => (
         <li key={item.key} className="grid grid-cols-[3rem_minmax(0,1fr)] gap-x-4 border-t border-line py-6 lg:grid-cols-[4rem_minmax(0,1fr)] lg:py-7">
-          <span aria-hidden="true" className="type-label pt-1 text-teak tabular-nums">
+          <span aria-hidden="true" className="type-label pt-1 text-accent tabular-nums">
             {String(i + 1).padStart(2, "0")}
           </span>
           <div>

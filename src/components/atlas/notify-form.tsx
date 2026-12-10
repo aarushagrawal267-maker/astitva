@@ -49,10 +49,10 @@ export function NotifyForm({ craftName }: { craftName: string }) {
       <FallbackFields form="craft-interest" subject={`Craft interest — ${craftName}`} anchor="notify" />
       <input type="hidden" name="craft" value={craftName} />
       <label htmlFor="notify-email">Tell me when {craftName} arrives</label>
-      <input id="notify-email" name="email" type="email" required autoComplete="email" className="input min-h-11 border border-[var(--stone-strong)] px-3"
+      <input id="notify-email" name="email" type="email" required autoComplete="email" className="input min-h-11 px-3"
         aria-invalid={state.status === "invalid" || undefined} aria-describedby={state.status === "invalid" || state.status === "failed" ? "notify-err" : undefined} />
-      {state.status === "invalid" && <p id="notify-err" className="text-[var(--error)] text-sm">Enter an email address, like name@example.com.</p>}
-      {state.status === "failed" && <p id="notify-err" role="alert" className="text-[var(--error)] text-sm">{state.error}</p>}
+      {state.status === "invalid" && <p id="notify-err" className="text-error-text text-sm">Enter an email address, like name@example.com.</p>}
+      {state.status === "failed" && <p id="notify-err" role="alert" className="text-error-text text-sm">{state.error}</p>}
       <Button type="submit" variant="secondary" className="self-start" pending={sending} pendingLabel={SENDING_LABEL} disabled={sending}>Register interest</Button>
     </form>
   );

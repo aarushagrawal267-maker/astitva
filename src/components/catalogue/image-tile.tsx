@@ -2,6 +2,9 @@
  * ImageTile: the imaged card for everything that is not a piece (collections, crafts, journal
  * entries). Built like the PieceCard so a grid reads as one system: Plate → title (Card title) → one
  * line of meta (Small). One stretched link, no badges. Sits in a CardGrid.
+ *
+ * `variant="feature"` is the premium category tile on /collections (CHANGES_DEC10 §1): the light image
+ * plate inside a gold hairline mount on a raised burgundy ground, a cream serif title and a gold cue.
  */
 import NextLink from "next/link";
 import { Plate, type PlateAspect } from "@/components/system/plate";
@@ -19,20 +22,30 @@ export interface ImageTileProps {
   priority?: boolean;
   /** Heading level; H3 by default (tiles sit under a section's H2). */
   as?: "h2" | "h3";
+  /** `card` (default) for grids of crafts and entries; `feature` for the large category tiles. */
+  variant?: "card" | "feature";
+  /** A short gold cue under a feature tile's meta, such as "Explore the collection". Decorative: the title is the link. */
+  cue?: string | undefined;
   className?: string;
 }
 
-export function ImageTile({ href, title, meta, image, fallbackSrc, alt = "", aspect = "4:5", priority = false, as: Tag = "h3", className }: ImageTileProps) {
+export function ImageTile({ href, title, meta, image, fallbackSrc, alt = "", aspect = "4:5", priority = false, as: Tag = "h3", variant = "card", cue, className }: ImageTileProps) {
+  const feature = variant === "feature";
   return (
-    <article className={cn("sys-card", className)}>
+    <article className={cn("sys-card", feature && "cat-feature", className)} data-variant={variant}>
       <Plate src={image} fallbackSrc={fallbackSrc} alt={alt} aspect={aspect} priority={priority} />
       <div className="sys-card__body">
-        <Tag className="sys-card__title type-card-title text-balance">
+        <Tag className={cn("sys-card__title text-balance", feature ? "type-h3" : "type-card-title")}>
           <NextLink href={href} prefetch={false} className="sys-card__link">
             {title}
           </NextLink>
         </Tag>
         {meta ? <p className="sys-card__meta">{meta}</p> : null}
+        {feature && cue ? (
+          <p className="cat-feature__cue" aria-hidden="true">
+            {cue} <span className="cat-feature__arrow">&rarr;</span>
+          </p>
+        ) : null}
       </div>
     </article>
   );

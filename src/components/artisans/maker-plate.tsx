@@ -46,13 +46,13 @@ export function MakerPlate({ image, work, fallbackSrc, label, craftName, distric
   }
   return (
     <figure className={cn("sys-plate", className)} data-aspect="4:5" data-testid="maker-plate" data-portrait="none">
-      <div className="sys-plate__frame bg-sandstone-tint">
-        <div className="absolute inset-[6%] flex flex-col justify-between border border-line p-[8%]" aria-hidden="true">
+      <div className="sys-plate__frame bg-surface-raised text-text">
+        <div className="absolute inset-[6%] flex flex-col justify-between border border-accent-line/60 p-[8%]" aria-hidden="true">
           <span className="type-label text-text-muted">{since ? `At the bench since ${since}` : "A maker of"}</span>
-          <span className={cn("font-serif text-ink text-balance", size === "hero" ? "type-h2" : "type-h3")}>{craftName}</span>
+          <span className={cn("font-serif text-heading text-balance", size === "hero" ? "type-h2" : "type-h3")}>{craftName}</span>
           <span className="flex items-end justify-between gap-4">
             <span className="type-small text-text-muted">{place}</span>
-            <span className="block h-px w-12 bg-line-strong" />
+            <span className="block h-px w-12 bg-accent" />
           </span>
         </div>
       </div>

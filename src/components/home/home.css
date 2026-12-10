@@ -34,7 +34,7 @@
   .home-hero__title {
     margin: 0;
     max-inline-size: 12ch;
-    color: var(--text);
+    color: var(--heading);
   }
 
   .home-hero__standfirst {
