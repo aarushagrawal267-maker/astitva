@@ -59,7 +59,7 @@ export interface HomeModel {
   pieces: Piece[];
   /** The room band: a founder piece, as its 3D-impression poster or (until one exists) its photograph. */
   room: HomeRoomPlate | null;
-  /** Six crafts, each shown through a render not used elsewhere on the page. */
+  /** Six crafts as a compact row of 1:1 thumbnails, each a close-up no other craft tile repeats. */
   crafts: HomeTile[];
   journal: (HomeTile & { date: string })[];
   roomSizeMB: number | null;
@@ -98,21 +98,8 @@ export const HOME_COLLECTIONS: { slug: string; title: string; meta: string }[] =
   { slug: "luxury-gifting", title: "Luxury Gifting", meta: "Pieces chosen to be given" },
   { slug: "limited-edition", title: "Limited Edition", meta: "Made once, or in small numbered editions" },
 ];
-/** Craft → the render its tile uses: a piece's whole render, or the craft's own render (null). */
-const CRAFT_TILES: [craft: string, piece: string | null][] = [
-  ["dhokra", null],
-  ["kalamkari", null],
-  ["blue-pottery", "blue-pottery-bowl"],
-  ["pattachitra", null],
-  ["channapatna", "channapatna-spinning-top"],
-  ["terracotta", null],
-];
-/** Journal post → a close-up from a piece (piece slug, detail index) that tells the story. */
-const JOURNAL_PLATES: Record<string, [piece: string, detail: number]> = {
-  "what-lost-wax-means": ["dhokra-horse", 1],
-  "reading-a-handmade-surface": ["longpi-kettle", 1],
-  "why-provenance-matters": ["bidri-vase", 0],
-};
+/** The crafts in the Home row, in order (then any other craft, up to six). */
+const CRAFT_TILES = ["dhokra", "kalamkari", "blue-pottery", "pattachitra", "channapatna", "terracotta"];
 
 const fmt = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
 
@@ -122,9 +109,10 @@ function formatDate(iso: string): string {
   return Number.isNaN(d.getTime()) ? iso : fmt.format(d);
 }
 
-/** The 800 px render where one exists (demo renders only; tiles are at most a third of the page wide). */
-function small(src: string): string {
-  return src.includes("/demo/images/") ? src.replace(/\/hero\.webp$/, "/hero-800.webp") : src;
+/** A post's single cover image (finish-gate 17); the content layer may not carry `cover` yet. */
+function coverOf(post: JournalPost): string {
+  const cover = (post as JournalPost & { cover?: string }).cover;
+  return cover || post.image;
 }
 
 function place(c: Craft): string {
@@ -193,25 +181,26 @@ export function loadHome(): HomeModel {
       }
     : null;
 
-  // Crafts: the cast list, then any other craft, each with a render no other plate on the page uses.
+  // Crafts: a compact row of six 1:1 thumbnails, each a close-up (a detail image of one of the craft's
+  // pieces, else the craft's own image). No image URL appears twice in the row.
   const tiles: HomeTile[] = [];
-  const cast = new Map(CRAFT_TILES);
-  for (const c of [...CRAFT_TILES.map(([s]) => craftMap.get(s)), ...crafts]) {
+  const seen = new Set<string>();
+  for (const c of [...CRAFT_TILES.map((s) => craftMap.get(s)), ...crafts]) {
     if (!c || tiles.length === 6 || tiles.some((t) => t.slug === c.slug)) continue;
-    const piece = pieceMap.get(cast.get(c.slug) ?? "");
-    const image = piece && !used.has(piece.slug) ? piece.images.hero : c.image;
+    const candidates = [...pieces.filter((p) => p.craftSlug === c.slug).flatMap((p) => p.images.details), c.image].filter(Boolean);
+    const image = candidates.find((src) => !seen.has(src));
     if (!image) continue;
-    if (piece) used.add(piece.slug);
-    tiles.push({ slug: c.slug, title: c.name, meta: place(c), image: small(image), fallbackSrc: image, alt: `${c.name}, ${place(c)}` });
+    seen.add(image);
+    tiles.push({ slug: c.slug, title: c.name, meta: place(c), image, fallbackSrc: c.image, alt: "" });
   }
 
+  // Journal: each post's one `cover` (used wherever the post appears), else its image.
   const journal = [...getJournal()]
     .sort((a, b) => b.date.localeCompare(a.date))
     .slice(0, 3)
     .map((post: JournalPost) => {
-      const [slug, i] = JOURNAL_PLATES[post.slug] ?? ["", 0];
-      const detail = pieceMap.get(slug)?.images.details[i];
-      return { slug: post.slug, title: post.title, meta: formatDate(post.date), date: post.date, image: detail ?? post.image, fallbackSrc: post.image, alt: "" };
+      const cover = coverOf(post);
+      return { slug: post.slug, title: post.title, meta: formatDate(post.date), date: post.date, image: cover, fallbackSrc: post.image, alt: "" };
     });
 
   const models = pieces.flatMap((p) => (p.model ? [p.model] : []));

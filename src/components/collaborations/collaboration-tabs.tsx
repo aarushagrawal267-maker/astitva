@@ -6,14 +6,39 @@
  * ArrowLeft / ArrowRight (wrapping), Home and End to move between tabs. Each tabpanel holds its form
  * (its fields are focusable, so the panel itself takes no tab stop);
  * the panels stay mounted (hidden when not selected) so typed answers survive switching tabs.
+ *
+ * Links can open a tab directly: /collaborations?as=artisan|buyer|organisation (or #buyer). The address
+ * is read after hydration (the static HTML shows the artisan tab), and choosing a tab rewrites ?as= in
+ * place, so a shared or reloaded link opens the same tab.
  */
-import { useId, useRef, useState, type KeyboardEvent } from "react";
-import { COLLABORATION_COPY, COLLABORATION_TABS, type CollaborationTabId } from "./collaboration-fields";
+import { useId, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
+import { COLLABORATION_COPY, COLLABORATION_TABS, tabFromLocation, type CollaborationTabId } from "./collaboration-fields";
 import { CollaborationForm } from "./collaboration-form";
+
+const noopSubscribe = () => () => {};
+const readTabFromUrl = () => tabFromLocation(window.location.search, window.location.hash);
+
+/** Writes ?as=<tab> into the address without a navigation or a new history entry. */
+function rememberTab(id: CollaborationTabId) {
+  try {
+    const url = new URL(window.location.href);
+    url.searchParams.set("as", id);
+    if (tabFromLocation("", url.hash)) url.hash = "";
+    window.history.replaceState(window.history.state, "", url);
+  } catch {
+    /* ignore: the tab still changes */
+  }
+}
 
 export function CollaborationTabs() {
   const baseId = useId();
-  const [selected, setSelected] = useState<CollaborationTabId>("artisan");
+  const fromUrl = useSyncExternalStore(noopSubscribe, readTabFromUrl, () => null);
+  const [chosen, setChosen] = useState<CollaborationTabId | null>(null);
+  const selected: CollaborationTabId = chosen ?? fromUrl ?? "artisan";
+  const setSelected = (id: CollaborationTabId) => {
+    setChosen(id);
+    rememberTab(id);
+  };
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const tabId = (id: string) => `${baseId}-tab-${id}`;
   const panelId = (id: string) => `${baseId}-panel-${id}`;
