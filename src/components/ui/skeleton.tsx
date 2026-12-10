@@ -9,7 +9,7 @@ export interface SkeletonProps {
 }
 
 /**
- * A flat --sandstone-tint block at final geometry, shown only after 300 ms: no spinner, no shimmer.
+ * A flat --surface-raised block at final geometry, shown only after 300 ms: no spinner, no shimmer.
  * Live-data surfaces only (search, bag, account, making journal). The container sets aria-busy, and
  * keeps the skeleton at least 400 ms once shown so it does not flash.
  */

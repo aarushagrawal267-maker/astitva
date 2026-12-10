@@ -20,7 +20,7 @@
   letter-spacing: 0.08em;
   font-variant-numeric: lining-nums tabular-nums;
 }
-.verify-input.input::placeholder { color: var(--stone-strong, var(--teak)); }
+.verify-input.input::placeholder { color: var(--text-muted); }
 .verify-error { margin: 0; min-block-size: 1.5em; font-size: var(--type-small-size); color: var(--error); }
 .verify-error:empty { min-block-size: 0; }
 .verify-form .btn { justify-self: start; min-inline-size: 10rem; }
@@ -34,7 +34,7 @@
   padding-block: 24px;
   border-block-end: 1px solid var(--line);
 }
-.verify-how__n, .cert-steps__n { font-family: var(--font-serif); font-size: var(--type-h3-size); line-height: 1; color: var(--teak); font-variant-numeric: lining-nums tabular-nums; }
+.verify-how__n, .cert-steps__n { font-family: var(--font-serif); font-size: var(--type-h3-size); line-height: 1; color: var(--text-muted); font-variant-numeric: lining-nums tabular-nums; }
 .verify-how__title, .cert-steps__title { margin: 0; font-family: var(--font-serif); font-size: var(--type-h4-size); line-height: var(--type-h4-lh); font-weight: 400; color: var(--text); }
 .verify-how__body, .cert-steps__body { margin: 8px 0 0; font-size: var(--type-body-size); line-height: var(--type-body-lh); color: var(--text); max-inline-size: 60ch; }
 .cert-steps__body code, .cert-payload code { font-size: 0.875em; overflow-wrap: anywhere; }
@@ -62,8 +62,8 @@
 /* The Register label and its glyph carry the tone; the H1 stays ink. */
 .verdict .sys-ph__label { display: inline-flex; align-items: center; gap: 10px; }
 .verdict-glyph { inline-size: 20px; block-size: 20px; flex: none; }
-.verdict[data-tone="olive"] .sys-ph__label { color: var(--olive); }
-.verdict[data-tone="teak"] .sys-ph__label { color: var(--teak); }
+.verdict[data-tone="olive"] .sys-ph__label { color: var(--success); }
+.verdict[data-tone="teak"] .sys-ph__label { color: var(--text-muted); }
 .verdict[data-tone="error"] .sys-ph__label { color: var(--error); }
 .verdict .sys-ph__title { max-inline-size: 20ch; text-wrap: balance; }
 .verdict .sys-ph__actions { display: block; }
@@ -79,7 +79,7 @@
   display: grid;
   gap: 32px;
   padding: 24px;
-  background-color: var(--surface-raised, var(--paper));
+  background-color: var(--surface-raised);
   outline: 1px solid var(--line);
   outline-offset: -8px;
 }
@@ -137,7 +137,7 @@
   padding: 16px;
   font-size: var(--type-caption-size);
   line-height: 1.6;
-  background-color: var(--surface-raised, var(--paper));
+  background-color: var(--surface-raised);
   border: 1px solid var(--line);
 }
 .cert-steps + .cert-links, .cert-payload + .cert-links { margin-block-start: 16px; }

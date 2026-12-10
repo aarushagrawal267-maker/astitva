@@ -55,10 +55,10 @@ export function BagDrawer() {
         aria-label="Your bag"
         tabIndex={-1}
         inert={!isOpen}
-        className={`absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-paper p-6 shadow-xl transition-transform duration-300 motion-reduce:transition-none ${isOpen ? "translate-x-0" : "translate-x-full"}`}
+        className={`absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-surface-raised p-6 shadow-xl transition-transform duration-300 motion-reduce:transition-none ${isOpen ? "translate-x-0" : "translate-x-full"}`}
       >
         <div className="flex items-center justify-between gap-4 pb-5">
-          <h2 className="type-h3 m-0 text-ink">
+          <h2 className="type-h3 m-0 text-text">
             Your bag{bag.count ? <span className="type-small ms-3 align-middle text-text-muted tabular-nums">{bag.count} {bag.count === 1 ? "piece" : "pieces"}</span> : null}
           </h2>
           <button type="button" className="btn btn-text gap-2 no-underline" onClick={() => close()}>
@@ -80,7 +80,7 @@ export function BagDrawer() {
         </div>
         {bag.lines.length > 0 && (
           <div className="grid gap-4 border-t border-line-strong pt-5">
-            <p className="m-0 flex items-baseline justify-between type-body text-ink">
+            <p className="m-0 flex items-baseline justify-between type-body text-text">
               <span>Subtotal</span>
               <span className="tabular-nums">{formatInr(bag.subtotalMinor)}</span>
             </p>

@@ -74,7 +74,7 @@ function ChoiceGroup<K extends keyof ViewingPreferences>({
             />
             <span>
               <span className="block">{o.label}</span>
-              {o.hint ? <span className="type-small block text-teak">{o.hint}</span> : null}
+              {o.hint ? <span className="type-small block text-text-muted">{o.hint}</span> : null}
             </span>
           </label>
         ))}
@@ -91,8 +91,8 @@ export function ViewingPreferencesPanel() {
   const { preferences, setPreference, reset } = usePreferences();
   const motion = useMotionDescription();
   return (
-    <div className="text-ink">
-      <p className="type-small mb-2 text-teak" aria-live="polite">
+    <div className="text-text">
+      <p className="type-small mb-2 text-text-muted" aria-live="polite">
         Motion: {policyText[motion.policy]} ({sourceText[motion.source]})
       </p>
       <ChoiceGroup legend="Motion" name="motion" options={motionOptions} value={preferences.motion} onChange={setPreference} />

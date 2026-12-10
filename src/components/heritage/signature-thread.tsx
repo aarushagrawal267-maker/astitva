@@ -30,8 +30,8 @@ export interface SignatureThreadScan {
 
 export interface SignatureThreadProps {
   /**
-   * wine: on --ivory-lime (content, certificate). sandstone: on --teak (the footer).
-   * ink / ivory: print and lamp-light certificate views only.
+   * Burgundy theme: wine (default) draws in the gold --accent-line; ink follows --text; sandstone and
+   * ivory are light tones for the footer and lamp-light views. Every tone reads on burgundy.
    */
   tone?: SignatureThreadTone;
   /** The scanned block-print strip, once delivered. */

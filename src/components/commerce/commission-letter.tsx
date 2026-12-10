@@ -62,7 +62,7 @@ export function CommissionLetter({ order }: { order: PlacedCommission }) {
           <CheckIcon aria-hidden="true" />
           Your commission request has reached the house.
         </p>
-        <p className="type-small m-0 text-teak">Test mode — no payment was taken.</p>
+        <p className="type-small m-0 text-text-muted">Test mode — no payment was taken.</p>
       </div>
 
       <article ref={letter} tabIndex={-1} aria-labelledby="letter-title" className="cm-letter">
@@ -77,7 +77,7 @@ export function CommissionLetter({ order }: { order: PlacedCommission }) {
           <p className="type-label m-0 text-text-muted">
             Commission <span className="cm-letter__ref">{order.ref}</span>
           </p>
-          <h2 id="letter-title" className="type-h2 m-0 text-ink">
+          <h2 id="letter-title" className="type-h2 m-0 text-text">
             A Commission Letter
           </h2>
         </div>
@@ -106,7 +106,7 @@ export function CommissionLetter({ order }: { order: PlacedCommission }) {
             {order.lines.map((l) => (
               <tr key={l.slug}>
                 <th scope="row" className="font-normal">
-                  <span className="block text-ink">{l.title}</span>
+                  <span className="block text-text">{l.title}</span>
                   <span className="type-small block text-text-muted">{lineMeta(l.slug).craft}</span>
                 </th>
                 <td className="cm-num">{l.qty}</td>
@@ -154,7 +154,7 @@ export function CommissionLetter({ order }: { order: PlacedCommission }) {
         </dl>
 
         <section aria-labelledby="letter-next" className="grid gap-4">
-          <h3 id="letter-next" className="type-h4 m-0 text-ink">
+          <h3 id="letter-next" className="type-h4 m-0 text-text">
             What happens next
           </h3>
           <ol className="cm-letter__next type-body">
@@ -166,7 +166,7 @@ export function CommissionLetter({ order }: { order: PlacedCommission }) {
 
         <p className="cm-letter__sign type-body-l m-0">
           <span>With gratitude,</span>
-          <span className="text-ink">The house of ASTITVA</span>
+          <span className="text-text">The house of ASTITVA</span>
         </p>
       </article>
 

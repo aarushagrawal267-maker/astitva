@@ -1,62 +1,69 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { getCollections, getCrafts, getPieces } from "@/content";
-import type { Piece } from "@/content/types";
-import { CardGrid, PageHeader, Section } from "@/components/system";
-import { ImageTile, ListingBody, ListingView } from "@/components/catalogue";
+import { getCategories, getCrafts, getPieces } from "@/content";
+import { CardGrid, PageHeader, Section, TextLink } from "@/components/system";
+import { ImageTile } from "@/components/catalogue";
+import { CraftTile } from "@/components/atlas";
 import "@/components/catalogue/catalogue.css";
 
 export const metadata: Metadata = {
-  title: "Collection",
-  description: "Every piece the house can commission, made to order by verified Indian master artisans, and the collections they are gathered in.",
+  title: "Collections",
+  description: "Home Décor, Artisan Art, Luxury Gifting and Limited Edition: handmade pieces by Indian artisans, and the crafts they come from.",
   alternates: { canonical: "/collections" },
 };
 
-/** Collection (RESTRUCTURE_PLAN §4): browse and buy. PageHeader, the filter bar and grid, then the collections. */
-export default async function CollectionsIndex() {
-  const [collections, pieces, crafts] = [getCollections(), getPieces(), getCrafts()];
-  const bySlug = new Map(pieces.map((p) => [p.slug, p]));
-  const craftImage = new Map(crafts.map((c) => [c.slug, c.image]));
-  // Each collection is shown by a different piece, so no two covers repeat.
-  const used = new Set<string>();
-  const tiles = collections.map((c) => {
-    const members = c.pieceSlugs.map((s) => bySlug.get(s)).filter((p): p is Piece => Boolean(p));
-    const cover = members.find((p) => !used.has(p.slug)) ?? members[0];
-    if (cover) used.add(cover.slug);
-    return { c, cover, count: members.length };
-  });
+/**
+ * Collections (CHANGES_DEC10 §4): the four categories as large image tiles, then "Browse by craft"
+ * (#crafts), where the craft pages are reached from now that the menu has no Crafts tab.
+ */
+export default function CollectionsIndex() {
+  const [categories, crafts, pieces] = [getCategories(), getCrafts(), getPieces()];
+  const count = (slug: string) => pieces.filter((p) => p.category === slug).length;
+  const craftsWithPieces = crafts.filter((c) => pieces.some((p) => p.craftSlug === c.slug));
+
   return (
     <>
       <PageHeader
-        label="Collection"
-        title="Pieces gathered by an idea, made by a named hand."
-        standfirst="Each collection is hung like a room: one thought, many makers. Every piece is made after you commission it."
+        label="Collections"
+        title="Collections"
+        standfirst="Four ways into the house: pieces for the home, works of art, gifts, and pieces made only once or in very small numbers."
+        actions={<TextLink href="/collections/all">See all {pieces.length} pieces</TextLink>}
       />
 
-      <Section className="cat-section" aria-label="All pieces">
-        <Suspense fallback={<ListingBody pieces={pieces} searchParams={{}} path="/collections" extendedFilters />}>
-          <ListingView pieces={pieces} path="/collections" extendedFilters />
-        </Suspense>
+      <Section aria-labelledby="categories-heading" heading={{ title: "The four collections", id: "categories-heading", action: { label: "All pieces", href: "/collections/all" } }}>
+        <CardGrid max={2} aria-label="Collections">
+          {categories.map((c, i) => {
+            const n = count(c.slug);
+            return (
+              <ImageTile
+                key={c.slug}
+                href={`/collections/${c.slug}`}
+                title={c.title}
+                meta={`${c.summary} ${n} ${n === 1 ? "piece" : "pieces"}.`}
+                image={c.hero.src}
+                alt={c.hero.alt}
+                priority={i < 2}
+                as="h3"
+              />
+            );
+          })}
+        </CardGrid>
       </Section>
 
       <Section
+        id="crafts"
         tone="sandstone"
-        aria-labelledby="collections-list"
-        heading={{ title: "The collections", id: "collections-list", intro: "Rooms of the house: each gathered around one idea." }}
+        className="scroll-mt-24"
+        aria-labelledby="crafts-heading"
+        heading={{
+          label: "Browse by craft",
+          title: "The crafts behind the pieces",
+          id: "crafts-heading",
+          intro: "Each craft is practised where it belongs. Open one to see how it is made, who makes it and its pieces.",
+        }}
       >
-        <CardGrid kind="pieces" aria-label="Collections">
-          {tiles.map(({ c, cover, count }, i) => (
-            <ImageTile
-              key={c.slug}
-              className="cat-coll-card"
-              href={`/collections/${c.slug}`}
-              title={c.title}
-              meta={`${count} ${count === 1 ? "piece" : "pieces"}`}
-              image={cover?.images.hero}
-              fallbackSrc={cover ? craftImage.get(cover.craftSlug) : crafts[0]?.image}
-              alt={cover ? `${cover.title}, from ${c.title}` : ""}
-              priority={i < 2}
-            />
+        <CardGrid kind="pieces" max={4} aria-label="Crafts">
+          {craftsWithPieces.map((c, i) => (
+            <CraftTile key={c.slug} craft={c} priority={i < 4} />
           ))}
         </CardGrid>
       </Section>

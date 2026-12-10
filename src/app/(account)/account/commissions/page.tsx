@@ -40,7 +40,7 @@ export default function CommissionsPage() {
             </dl>
             <figure className="grid gap-3">
               <figcaption className="type-label text-text-muted">The latest note</figcaption>
-              <blockquote className="max-w-[56ch] border-l border-wine pl-5 type-body-l text-ink">
+              <blockquote className="max-w-[56ch] border-l border-accent-line pl-5 type-body-l text-text">
                 <p>{c.lastMessage}</p>
               </blockquote>
               <p className="pl-5 type-small text-text-muted">The house, on behalf of the painter</p>

@@ -28,7 +28,8 @@ export type HouseFormName =
   | "craft-interest"
   | "commission-request"
   | "account-request"
-  | "email-preferences";
+  | "email-preferences"
+  | "collaboration";
 
 export type SubmitResult = { ok: true } | { ok: false; error: string };
 

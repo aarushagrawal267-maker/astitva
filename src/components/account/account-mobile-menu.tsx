@@ -18,7 +18,7 @@ export function AccountMobileMenu() {
               <Link
                 href={section.href}
                 variant="plain"
-                className="flex min-h-16 items-center justify-between gap-4 py-3 text-ink no-underline"
+                className="flex min-h-16 items-center justify-between gap-4 py-3 text-text no-underline"
               >
                 <span className="grid">
                   <span className="type-body">{section.label}</span>

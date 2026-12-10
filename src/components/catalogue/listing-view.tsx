@@ -9,7 +9,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import type { Piece } from "@/content/types";
-import { getCrafts, getMakers } from "@/content";
+import { REGION_TBC, getCrafts, getMakers } from "@/content";
 import { Filters } from "./filters";
 import { CompareGrid, HangGrid, LoadMore, type Lookups } from "./grids";
 import { NoMatches } from "./empty-states";
@@ -45,7 +45,7 @@ export function ListingBody({ pieces, searchParams, path, allowHang = false, ext
   const craftOptions = crafts.filter((c) => present.has(c.slug));
   const priceBands = PRICE_BANDS.filter((b) => !b.legacy && pieces.some((p) => inPriceBand(p, b)));
   const kinds = KINDS.filter((k) => pieces.some((p) => p.edition.kind === k.key));
-  const regions = [...new Set(craftOptions.map((c) => c.region))].sort();
+  const regions = [...new Set(craftOptions.map((c) => c.region))].filter((r) => r !== REGION_TBC).sort();
   const materials = [...new Set(pieces.flatMap((p) => p.materials))].sort();
   const makerOptions = makers.filter((m) => pieces.some((p) => p.makerSlug === m.slug));
   const removeKey = (key: string) => hrefWith(path, searchParams, key === "kind" ? { kind: null, private: null, show: null } : { [key]: null, show: null });

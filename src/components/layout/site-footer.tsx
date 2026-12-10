@@ -1,39 +1,33 @@
 /**
- * The footer (RESTRUCTURE_PLAN §1, §3): four link columns (Shop, About Us, Client care, Legal); then
- * ship-to and the newsletter; then the seller details (placeholders until counsel confirms them); then
- * the base line with the quiet preview note and "Return to top". Server component with small client
- * islands. Same page grid as the header.
+ * The footer (RESTRUCTURE_PLAN §1, §3; founder changes 10 Dec, §2 and §8): the larger round logo with
+ * the wordmark; four link columns (Shop, About Us, Client care, Legal); then ship-to and the newsletter;
+ * then the one "Customer care & grievance officer" block (telephone, email, hours); then the base line
+ * with the quiet preview note and "Return to top". Server component with small client islands. Same
+ * page grid as the header.
  */
 import NextLink from "next/link";
 import { PREVIEW_SHORT } from "@/components/system/demo";
 import { ViewingPreferencesSheet } from "@/components/ui/viewing-preferences";
 import { homeCopy, shellCopy } from "@/messages/en/shell";
-import { Wordmark } from "./brand";
+import { Logo, Wordmark } from "./brand";
 import { CookieSettingsButton, ReturnToTop } from "./footer-actions";
 import { NewsletterForm } from "./newsletter-form";
 import { ShipToSelector } from "./ship-to";
-import type { FooterColumn, SellerInfo } from "./types";
+import type { CustomerCare, FooterColumn } from "./types";
 
 export interface SiteFooterProps {
   columns: FooterColumn[];
-  seller: SellerInfo;
+  customerCare: CustomerCare;
 }
 
-export function SiteFooter({ columns, seller }: SiteFooterProps) {
-  const sellerRows: [string, string | undefined][] = [
-    [shellCopy.sellerFields.legalName, seller.legalName],
-    [shellCopy.sellerFields.registeredAddress, seller.registeredAddress],
-    [shellCopy.sellerFields.customerCare, seller.customerCare],
-    [shellCopy.sellerFields.grievanceOfficer, `${seller.grievanceOfficer} · ${seller.grievanceContact}`],
-    [shellCopy.sellerFields.gstin, seller.gstin],
-    [shellCopy.sellerFields.cin, seller.cin],
-    [shellCopy.sellerFields.paymentMethods, seller.paymentMethods],
-  ];
+export function SiteFooter({ columns, customerCare }: SiteFooterProps) {
+  const fields = shellCopy.customerCareFields;
   return (
     <footer className="ftr" data-ground="teak">
       <div className="sys-page">
         <div className="ftr__brand">
           <NextLink href="/" prefetch={false} className="ftr__mark" aria-label={shellCopy.homeLabel}>
+            <Logo size="large" className="ftr__logo" />
             <Wordmark />
           </NextLink>
           <p className="ftr__tagline">
@@ -83,19 +77,27 @@ export function SiteFooter({ columns, seller }: SiteFooterProps) {
           <NewsletterForm />
         </div>
 
-        <section className="ftr__seller" aria-labelledby="footer-seller">
-          <h2 id="footer-seller" className="ftr__heading">
-            {shellCopy.sellerHeading}
+        <section className="ftr__care" aria-labelledby="footer-care" data-customer-care="">
+          <h2 id="footer-care" className="ftr__heading">
+            {shellCopy.customerCareHeading}
           </h2>
           <dl>
-            {sellerRows
-              .filter((row): row is [string, string] => Boolean(row[1]))
-              .map(([term, value]) => (
-                <div key={term}>
-                  <dt>{term}</dt>
-                  <dd>{value}</dd>
-                </div>
-              ))}
+            <div>
+              <dt>{fields.phone}</dt>
+              <dd>
+                <a href={customerCare.phoneHref}>{customerCare.phoneDisplay}</a>
+              </dd>
+            </div>
+            <div>
+              <dt>{fields.email}</dt>
+              <dd>
+                <a href={`mailto:${customerCare.email}`}>{customerCare.email}</a>
+              </dd>
+            </div>
+            <div>
+              <dt>{fields.hours}</dt>
+              <dd>{customerCare.hours}</dd>
+            </div>
           </dl>
         </section>
 

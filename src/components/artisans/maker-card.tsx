@@ -13,6 +13,8 @@ export interface MakerCardData {
   /** The craft's render, shown when there is neither a portrait nor a piece from the bench. */
   craftImage?: string | null | undefined;
   isDemo: boolean;
+  /** One of the house's own workshops: shown as such, not as an independently verified maker. */
+  isHouseWorkshop?: boolean | undefined;
 }
 
 /**
@@ -48,7 +50,7 @@ export function MakerCard({ maker, priority = false }: { maker: MakerCardData; p
         </h3>
         <p className="sys-card__meta">{namesCraft || !maker.craftName ? place : `${maker.craftName} · ${place}`}</p>
         <p className="sys-card__meta">
-          Verified{pieces.length ? ` · ${pieces.length === 1 ? "1 piece" : `${pieces.length} pieces`}` : ""}
+          {maker.isHouseWorkshop ? "The house's own workshop" : "Verified"}{pieces.length ? ` · ${pieces.length === 1 ? "1 piece" : `${pieces.length} pieces`}` : ""}
         </p>
       </div>
     </article>

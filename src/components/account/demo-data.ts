@@ -6,7 +6,7 @@
  * an order here names the same piece as /piece/<slug> and its certificate code resolves on /verify.
  * Only the order, journal, commission and address records are local to the account preview.
  */
-import { demoCertificate, getCraft, getMaker, getPiece } from "@/content";
+import { demoCertificate, demoCertificateCodes, getCraft, getMaker, getPiece } from "@/content";
 
 export interface DemoMoney {
   amountMinor: number;
@@ -110,6 +110,19 @@ function pieceFacts(slug: string) {
   };
 }
 
+/** The delivered demo order and its certificate: the Bidri vase. */
+const DELIVERED_PIECE = "bidri-vase";
+
+/** The current demo certificate code for a piece, read from the content layer so it resolves on /verify. */
+function certificateCodeFor(slug: string): string {
+  const code = demoCertificateCodes.find((c) => {
+    const cert = demoCertificate(c);
+    return cert.status === "DEMO" && cert.piece.slug === slug;
+  });
+  if (!code) throw new Error(`Account demo data: no current demo certificate for "${slug}"`);
+  return code;
+}
+
 export const DEMO_ORDERS: DemoOrder[] = [
   {
     id: "ord-demo-1042",
@@ -170,7 +183,7 @@ export const DEMO_ORDERS: DemoOrder[] = [
   {
     id: "ord-demo-0987",
     reference: "AST-DEM00987",
-    ...pieceFacts("bell-metal-lota"),
+    ...pieceFacts(DELIVERED_PIECE),
     placedOn: "2026-08-11",
     status: "delivered",
     statusLine: "Delivered on 12 November 2026",
@@ -179,9 +192,9 @@ export const DEMO_ORDERS: DemoOrder[] = [
       { id: "k1", stage: "Accepted by the maker", date: "2026-08-13", note: "Accepted.", done: true },
       {
         id: "k2",
-        stage: "Hammered and polished",
+        stage: "Engraved, inlaid and darkened",
         date: "2026-10-09",
-        note: "Raised by hammer from a cast ingot, then scraped and polished on the lathe.",
+        note: "The poppy-leaf design was engraved and inlaid with silver, then the ground darkened with Bidar soil paste and polished.",
         done: true,
       },
       {
@@ -219,7 +232,7 @@ function certificateFor(id: string, orderId: string, code: string, madeBetween: 
 }
 
 export const DEMO_CERTIFICATES: DemoCertificate[] = [
-  certificateFor("cert-demo-0987", "ord-demo-0987", "DEM0-2026-0001-H", "August to October 2026"),
+  certificateFor("cert-demo-0987", "ord-demo-0987", certificateCodeFor(DELIVERED_PIECE), "August to October 2026"),
 ];
 
 export const DEMO_COMMISSIONS: DemoCommission[] = [

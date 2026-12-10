@@ -46,7 +46,7 @@ export default function AccountOverviewPage() {
           {summary.map(([label, value], i) => (
             <div key={label} className={i > 0 ? "border-l border-line py-5 pl-5 sm:pl-8" : "py-5 pr-5"}>
               <dt className="type-small text-text-muted">{label}</dt>
-              <dd className="mt-1 type-h3 type-numerals text-ink">{value}</dd>
+              <dd className="mt-1 type-h3 type-numerals text-text">{value}</dd>
             </div>
           ))}
         </dl>
@@ -65,7 +65,7 @@ export default function AccountOverviewPage() {
             </div>
             <div className="grid content-start justify-items-start gap-3">
               <p className="type-label text-text-muted">On the bench</p>
-              <h2 id="bench-heading" className="type-h3 text-ink">
+              <h2 id="bench-heading" className="type-h3 text-text">
                 {inMaking.pieceTitle}
               </h2>
               <p className="type-body">{inMaking.statusLine}.</p>
@@ -86,7 +86,7 @@ export default function AccountOverviewPage() {
         <Section contained={false} aria-labelledby="bespoke-heading">
           <div className="grid justify-items-start gap-3">
             <p className="type-label text-text-muted">Bespoke</p>
-            <h2 id="bespoke-heading" className="max-w-[28ch] type-h3 text-ink">
+            <h2 id="bespoke-heading" className="max-w-[28ch] type-h3 text-text">
               {commission.title}
             </h2>
             <p className="type-body">{commission.status}.</p>

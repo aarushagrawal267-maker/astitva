@@ -2,7 +2,7 @@
  * PageHeader: the only page top (RESTRUCTURE_PLAN §3), on every page except Home and the Viewing Room's
  * room view.
  *
- * - Breadcrumb (Small, --teak), except on top-level pages (omit `breadcrumb`).
+ * - Breadcrumb (Small, --text-muted), except on top-level pages (omit `breadcrumb`).
  * - Label (craft or section), then the H1 (serif, H1 scale).
  * - Optional standfirst: one paragraph, Body L, max 60ch.
  * - Optional image plate (4:5), right-aligned on desktop only.

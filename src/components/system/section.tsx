@@ -2,8 +2,8 @@
  * Section and SectionHeading (RESTRUCTURE_PLAN §3).
  *
  * Section: the vertical rhythm, 96 px on desktop and 64 px on mobile between sections. Tones: `paper`
- * (the page ground, default), `sandstone` (a tinted band) and `lamp` (the house by lamp-light, wine
- * ground; at most one per page). Two paper sections in a row share one gap, never a double one.
+ * (the page ground, burgundy, default), `sandstone` (a raised burgundy band; the name is historical) and
+ * `lamp` (the deeper burgundy band with a warm glow and gold hairlines; at most one per page). Two paper sections in a row share one gap, never a double one.
  *
  * SectionHeading: an optional Label, the H2, an optional one-paragraph intro, and an optional
  * "View all →" TextLink aligned right.

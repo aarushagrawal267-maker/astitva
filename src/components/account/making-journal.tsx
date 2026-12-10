@@ -40,16 +40,16 @@ export function MakingJournal({ entries, photos }: { entries: JournalEntry[]; ph
                 aria-hidden="true"
                 className={cn(
                   "absolute top-1.5 -left-[calc(2rem+5px)] size-[9px] rounded-full border lg:-left-[calc(3rem+5px)]",
-                  entry.done ? "border-wine bg-wine" : "border-line-strong bg-paper",
-                  isCurrent && "outline outline-1 outline-offset-4 outline-wine",
+                  entry.done ? "border-marker bg-marker" : "border-line-strong bg-surface",
+                  isCurrent && "outline outline-1 outline-offset-4 outline-marker",
                 )}
               />
               <div>
                 <p className="type-label text-text-muted">
                   {entry.done ? <time dateTime={entry.date}>{formatDate(entry.date)}</time> : "Still to come"}
-                  {isCurrent ? <span className="ml-3 text-wine">Now</span> : null}
+                  {isCurrent ? <span className="ml-3 text-link">Now</span> : null}
                 </p>
-                <h3 className={cn("mt-1 type-h4", entry.done ? "text-ink" : "text-text-muted")}>
+                <h3 className={cn("mt-1 type-h4", entry.done ? "text-text" : "text-text-muted")}>
                   {entry.stage}
                 </h3>
                 <p className={cn("mt-2 max-w-[52ch] type-body", !entry.done && "text-text-muted")}>

@@ -49,8 +49,9 @@ export default function GiftingPage() {
         title="A gift with a maker's name on it"
         standfirst="Every gift carries the name of the person who made it, a certificate and a card in your words. Plan around your date before you choose."
         plate={{
-          src: asset("/demo/images/bell-metal-lota/detail-2.webp"),
-          caption: "Bell metal, hand-beaten. Detail.",
+          src: asset("/products/dhokra-tribal-couple/detail-1.webp"),
+          caption: "Dhokra tribal couple, lost-wax brass. Detail.",
+          demo: false,
         }}
         enquire={{ label: "Ask for help with a gift", href: "#enquire" }}
         secondary={{ label: "Plan by delivery date", href: "#planner" }}

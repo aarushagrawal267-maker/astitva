@@ -1,11 +1,12 @@
 /*
  * Base element styles (§5.2.1 native chrome, §5.3 rules, §5.12 focus).
  * Colours come only from the semantic layer so a [data-light="lamp"] scope re-lights everything.
+ * Burgundy theme (CHANGES_DEC10 §1): the page is dark, so native chrome is asked for in its dark scheme.
  */
 
 @layer base {
   html {
-    color-scheme: light;
+    color-scheme: dark;
     background-color: var(--surface);
     color: var(--text);
     font-family: var(--font-sans);
@@ -18,8 +19,8 @@
     -moz-osx-font-smoothing: grayscale;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
-    caret-color: var(--wine);
-    accent-color: var(--wine);
+    caret-color: var(--accent);
+    accent-color: var(--accent);
     hanging-punctuation: first allow-end;
     hyphens: manual;
     scroll-padding-block-start: var(--header-offset, 0px);
@@ -75,8 +76,8 @@
   }
 
   ::selection {
-    background-color: var(--sandstone-tint);
-    color: var(--ink);
+    background-color: var(--action-bg);
+    color: var(--action-text);
   }
 
   /*
@@ -114,15 +115,15 @@
     border-block-start: var(--hairline) solid var(--line);
   }
 
-  /* Autofill paints --paper with --ink text (§5.2.1). */
+  /* Autofill keeps the field's own fill and text (§5.2.1), not the browser's pale yellow. */
   input:-webkit-autofill,
   input:-webkit-autofill:hover,
   input:-webkit-autofill:focus,
   textarea:-webkit-autofill,
   select:-webkit-autofill {
-    -webkit-text-fill-color: var(--ink);
-    -webkit-box-shadow: 0 0 0 1000px var(--paper) inset;
-    caret-color: var(--wine);
+    -webkit-text-fill-color: var(--field-text);
+    -webkit-box-shadow: 0 0 0 1000px var(--field-bg) inset;
+    caret-color: var(--accent);
   }
 
   /*

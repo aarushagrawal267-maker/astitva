@@ -1,0 +1,225 @@
+/*
+ * Collaborations (founder changes 10 Dec, §7): the founder's screenshot — a burgundy page, cream text,
+ * dark fields and a gold button. Semantic tokens only (--surface, --text, --action-bg …), so the page
+ * follows the house theme (§1: burgundy ground, cream text, gold accent); no hex values here.
+ */
+
+.collab {
+  background-color: var(--surface);
+  color: var(--text);
+  padding-block: 56px 80px;
+}
+
+@media (min-width: 64rem) {
+  .collab {
+    padding-block: 96px 120px;
+  }
+}
+
+.collab__inner {
+  max-inline-size: 60rem;
+}
+
+.collab__label {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-lh);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.collab__heading {
+  margin: 16px 0 0;
+  max-inline-size: 22ch;
+  color: var(--text);
+  font-family: var(--font-serif);
+  font-size: var(--type-h1-size);
+  line-height: var(--type-h1-lh);
+  letter-spacing: var(--type-h1-tracking);
+  font-weight: var(--type-h1-weight);
+}
+
+.collab__intro {
+  margin: 20px 0 0;
+  max-inline-size: 56ch;
+  color: var(--text-muted);
+  font-size: var(--type-body-l-size);
+  line-height: var(--type-body-l-lh);
+}
+
+/* ------------------------------------------------------------------ tabs */
+
+.collab-tabs {
+  margin-block-start: 48px;
+  scroll-margin-block-start: var(--header-offset, 0px);
+}
+
+.collab-tabs__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  border-block-end: 1px solid var(--line);
+}
+
+.collab-tabs__tab {
+  min-block-size: 48px;
+  margin-block-end: -1px;
+  padding: 8px 0;
+  border: 0;
+  border-block-end: 2px solid transparent;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--type-body-size);
+  text-align: start;
+  cursor: pointer;
+  transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+}
+
+.collab-tabs__tab:hover {
+  color: var(--text);
+}
+
+.collab-tabs__tab[aria-selected="true"] {
+  border-block-end-color: var(--accent-line);
+  color: var(--text);
+}
+
+.collab-tabs__panel {
+  padding-block-start: 40px;
+}
+
+/* ------------------------------------------------------------------ form */
+
+.collab-form {
+  display: grid;
+  gap: 24px;
+}
+
+.collab-form__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+
+@media (min-width: 48rem) {
+  .collab-form__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .collab-form__wide {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Labels and hints read on the page ground; the fields themselves take the house field style. */
+.collab .field-label {
+  color: var(--text);
+}
+
+.collab .field-label .text-teak,
+.collab .field-hint {
+  color: var(--text-muted);
+}
+
+.collab-form__summary {
+  outline: none;
+}
+
+.collab-alert {
+  padding: 16px;
+  border-inline-start: 2px solid var(--error);
+  background-color: var(--surface-raised);
+  color: var(--text);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-lh);
+}
+
+.collab-alert__title {
+  margin: 0;
+  font-size: var(--type-body-size);
+  font-weight: 600;
+}
+
+.collab-alert p:not(.collab-alert__title) {
+  margin: 8px 0 0;
+}
+
+.collab-alert ul {
+  margin: 8px 0 0;
+  padding-inline-start: 20px;
+  list-style: disc;
+}
+
+.collab-alert a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.collab-form__note {
+  margin: 0;
+  max-inline-size: 60ch;
+  color: var(--text-muted);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-lh);
+}
+
+.collab-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+}
+
+.collab-form__fallback {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-lh);
+}
+
+/* ------------------------------------------------------------------ sent */
+
+.collab-done {
+  padding: 32px;
+  border: 1px solid var(--line);
+  background-color: var(--surface-raised);
+  color: var(--text);
+  outline: none;
+}
+
+@media (min-width: 48rem) {
+  .collab-done {
+    padding: 48px;
+  }
+}
+
+.collab-done__label {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-lh);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.collab-done__heading {
+  margin: 24px 0 0;
+  color: var(--text);
+  font-family: var(--font-serif);
+  font-size: var(--type-h3-size);
+  line-height: var(--type-h3-lh);
+  font-weight: var(--type-h3-weight);
+}
+
+.collab-done__body {
+  margin: 24px 0 0;
+  max-inline-size: 56ch;
+  color: var(--text);
+}
+
+.collab-done__again {
+  margin-block-start: 32px;
+}

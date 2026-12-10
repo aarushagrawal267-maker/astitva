@@ -17,7 +17,7 @@ export function buttonClasses({ variant = "primary", className }: ButtonStyleOpt
 
 export interface ButtonProps extends ComponentPropsWithoutRef<"button"> {
   /**
-   * primary: one per view, --action-bg fill. secondary: 1 px --text outline. quiet: over media only
+   * primary: one per view, gold --action-bg fill with burgundy text. secondary: 1 px gold outline. quiet: over media only
    * (1 px --ivory-lime outline, fills on hover). text: an underlined text button.
    */
   variant?: ButtonVariant;

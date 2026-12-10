@@ -33,7 +33,7 @@ function Glyph({ kind }: { kind: string }) {
       {kind === "closed" && <path d="M13 20.5l4.5 4.5L27 15.5" fill="none" stroke="currentColor" strokeWidth="2" />}
       {kind === "paused" && <path d="M16.5 13v14M23.5 13v14" stroke="currentColor" strokeWidth="2" />}
       {kind === "barred" && <path d="M12 28L28 12" stroke="currentColor" strokeWidth="2" />}
-      {kind === "notched" && <path d="M20 1v9" stroke="var(--surface, #fff)" strokeWidth="5" />}
+      {kind === "notched" && <path d="M20 1v9" stroke="var(--surface)" strokeWidth="5" />}
     </svg>
   );
 }

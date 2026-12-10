@@ -51,7 +51,7 @@ export const MATERIAL_CARE: readonly MaterialCare[] = [
   {
     key: "wood",
     title: "Wood and lacquer",
-    noun: "turned wood and lac",
+    noun: "carved or turned wood, and lac",
     handling: "Keep away from direct heat, strong sun and standing water. Lac softens with warmth.",
     cleaning: "Dust gently with a soft dry cloth. No sprays, oils or wax.",
     keeping: "Store at room temperature, out of damp, where pieces cannot knock together.",
@@ -74,7 +74,7 @@ export function materialCareFor(craft: Pick<Craft, "family">): MaterialCare {
   return MATERIAL_CARE.find((m) => m.key === key) ?? CLAY;
 }
 
-/** "Bastar, Chhattisgarh"; a region that already names its state is not repeated ("Odisha and Assam"). */
+/** "Bastar, Chhattisgarh"; a region that already names its state is not repeated. */
 export function craftPlace(craft: Pick<Craft, "region" | "state">): string {
   return craft.region.includes(craft.state) ? craft.region : `${craft.region}, ${craft.state}`;
 }

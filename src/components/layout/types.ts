@@ -1,7 +1,6 @@
 /**
  * Data contract for the public shell (RESTRUCTURE_PLAN §1, §3). The header, mobile menu and footer
- * render whatever they are given; src/messages/en/navigation.ts holds the route skeleton and
- * content-nav.ts fills the Collection and Crafts lists from the content layer.
+ * render whatever they are given; src/messages/en/navigation.ts holds the menus (static labels).
  *
  * Everything here is plain serialisable data so it can cross the server/client boundary.
  */
@@ -16,7 +15,7 @@ export interface NavLink {
   matchPrefix?: boolean;
 }
 
-/** A top-level item with a simple text dropdown (Collection, Crafts, About Us, Contact Us). */
+/** A top-level item with a simple text dropdown (Collections, About Us, Contact Us). */
 export interface NavMenu {
   kind: "menu";
   id: string;
@@ -26,11 +25,11 @@ export interface NavMenu {
   links: NavLink[];
   /** Paths (and their children) that make this item the active section. */
   section: string[];
-  /** Mobile menu: expandable (About Us, Contact Us) or a plain link to `href` (Collection, Crafts). */
+  /** Mobile menu: expandable in place, or a plain link to `href`. */
   expandOnMobile?: boolean;
 }
 
-/** A top-level direct link (Home, Makers, 3D Viewing Room). */
+/** A top-level direct link (Home, Makers, 3D Viewing Room, Collaborations). */
 export interface NavDirect {
   kind: "link";
   id: string;
@@ -51,27 +50,24 @@ export interface FooterColumn {
   withPreferenceControls?: boolean;
 }
 
-/** Seller block required by the E-Commerce Rules 2020. Placeholders until counsel confirms them. */
-export interface SellerInfo {
-  legalName: string;
-  registeredAddress: string;
-  customerCare: string;
-  grievanceOfficer: string;
-  grievanceContact: string;
-  gstin?: string;
-  cin?: string;
-  /** Plain text, never badges. */
-  paymentMethods?: string;
+/** The one customer care and grievance officer contact in the footer (founder changes 10 Dec, §8). */
+export interface CustomerCare {
+  /** As shown: "7489 832 460". */
+  phoneDisplay: string;
+  /** tel: link with country code: "tel:+917489832460". */
+  phoneHref: string;
+  email: string;
+  hours: string;
 }
 
 export interface SiteNavigation {
-  /** Home · Collection · Crafts · Makers · 3D Viewing Room · About Us · Contact Us. */
+  /** Home · Collections · Makers · 3D Viewing Room · Collaborations · About Us · Contact Us. */
   primary: NavItem[];
   /** Shop · About Us · Client care · Legal. */
   footer: FooterColumn[];
   /** Mobile menu rows after the seven items: Account, Verify a piece. */
   mobileSecondary: NavLink[];
-  seller: SellerInfo;
+  customerCare: CustomerCare;
 }
 
 /** Signed-in state for the Account menu, when known. */

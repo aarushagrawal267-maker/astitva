@@ -3,9 +3,10 @@
  * the account menu, search, the bag and the mobile menu.
  *
  * ≥1024 px, two rows on the page grid:
- *   1. the ASTITVA wordmark (home) on the left; Search · Account · Bag (n) on the right, as words;
+ *   1. the round logo and the ASTITVA wordmark (one link, home) on the left; Search · Account · Bag (n)
+ *      on the right, as words;
  *   2. the primary navigation, left-aligned under the wordmark.
- * <1024 px, one row: wordmark, then Search and Bag as icons and a "Menu" button that opens the sheet.
+ * <1024 px, one row: logo and wordmark, then Search and Bag as icons and a "Menu" button that opens the sheet.
  *
  * Under the header, on every page, the single preview line. Sticky; it slides away on a long scroll
  * down and returns on scroll up (HeaderController writes html[data-header]).
@@ -16,7 +17,7 @@ import { PreviewNotice } from "@/components/system/demo";
 import { shellCopy } from "@/messages/en/shell";
 import { AccountMenu } from "./account-menu";
 import { BagTrigger } from "./bag-trigger";
-import { Wordmark } from "./brand";
+import { Logo, Wordmark } from "./brand";
 import { DesktopNav } from "./desktop-nav";
 import { HeaderController } from "./header-controller";
 import { MobileMenu } from "./mobile-menu";
@@ -35,6 +36,7 @@ export function SiteHeader({ items, mobileSecondary, account }: SiteHeaderProps)
       <header className="hdr" data-site-header="">
         <div className="sys-page hdr__bar">
           <NextLink href="/" prefetch={false} className="hdr__brand" aria-label={shellCopy.homeLabel}>
+            <Logo className="hdr__logo" />
             <Wordmark />
           </NextLink>
           <div className="hdr__utils">

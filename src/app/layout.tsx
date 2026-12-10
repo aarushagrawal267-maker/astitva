@@ -5,7 +5,6 @@ import { asset } from "@/lib/asset";
 import { ToastProvider } from "@/components/ui/toast";
 import { PREFERENCES_HEAD_SCRIPT } from "@/lib/preferences/head-script";
 import { PreferencesSync } from "@/lib/preferences/preferences-sync";
-import { colorHex } from "@/styles/tokens";
 import { fontVariables } from "./fonts";
 import "./globals.css";
 

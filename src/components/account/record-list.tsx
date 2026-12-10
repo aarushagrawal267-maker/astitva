@@ -37,7 +37,7 @@ export function RecordList({
           </Link>
           <div className="grid gap-1.5">
             <p className="type-label text-text-muted">{r.label}</p>
-            <h2 className="type-card-title text-ink">
+            <h2 className="type-card-title text-text">
               <Link href={r.href} variant="nav">
                 {r.title}
               </Link>

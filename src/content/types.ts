@@ -1,18 +1,42 @@
 // Frontend-only content layer (founder instruction: frontend first, no backend yet).
-// All data below is DEMONSTRATION content and must render with the DEMO badge.
+// Most records are DEMONSTRATION content (isDemo: true) and render with the DEMO label. The founder's own
+// pieces (CHANGES_DEC10 §6), their crafts and the house workshops that make them are real (isDemo: false).
 export type Money = { amountMinor: number; currency: "INR" };
-export type Craft = { slug: string; name: string; region: string; state: string; family: string; summary: string; process: string[]; materials: string[]; giStatus: string; image: string; isDemo: true };
-export type Maker = { slug: string; label: string; craftSlug: string; district: string; state: string; /** Year the maker began; empty when not yet confirmed (demo records). */ since: string; statement: string; image: string | null; isDemo: true };
+
+/** The four fixed collections (CHANGES_DEC10 §4). */
+export type CategorySlug = "home-decor" | "artisan-art" | "luxury-gifting" | "limited-edition";
+export type Category = {
+  slug: CategorySlug; title: string; summary: string;
+  /** The category's lead image: a piece in it, shown whole. */
+  hero: { src: string; alt: string; pieceSlug: string };
+};
+
+export type Craft = { slug: string; name: string; region: string; state: string; family: string; summary: string; process: string[]; materials: string[]; giStatus: string; image: string; isDemo: boolean };
+export type Maker = {
+  slug: string; label: string; craftSlug: string; district: string; state: string;
+  /** Year the maker began; empty when not yet confirmed. */ since: string;
+  /** The maker's own words; empty when none have been given. */ statement: string;
+  image: string | null; isDemo: boolean;
+  /** One of the house's own workshops (named by craft; no invented names). */
+  isHouseWorkshop?: boolean;
+};
 export type Piece = {
-  slug: string; title: string; craftSlug: string; makerSlug: string; collectionSlugs: string[];
-  price: Money; edition: { kind: "ONE_OF_A_KIND" | "LIMITED" | "OPEN"; size?: number; taken?: number };
+  slug: string; title: string; craftSlug: string; makerSlug: string; category: CategorySlug;
+  price: Money;
+  /** False while the price is a placeholder awaiting the founder (shown as normal; nothing extra to visitors). */
+  priceConfirmed: boolean;
+  edition: { kind: "ONE_OF_A_KIND" | "LIMITED" | "OPEN"; size?: number; taken?: number };
   leadWeeks: [number, number]; dimensionsCm: { h: number; w: number; d: number }; weightG: number;
   materials: string[]; story: string; care: string[];
-  images: { hero: string; details: string[]; spin: string[] }; model: { glb: string; poster: string; sizeMB: number } | null;
+  /** `cutout`: a transparent-background image for the Viewing Room (pieces without a 3D model). */
+  images: { hero: string; details: string[]; spin: string[]; cutout?: string }; model: { glb: string; poster: string; sizeMB: number } | null;
   ledger: { artisan: number; materials: number; packaging: number; overhead: number; taxes: number };
-  label: string; isDemo: true;
+  /** A deity or sacred figure: shown and placed with respect (no playful framing, never on the floor). */
+  isSacredFigure?: boolean;
+  label: string; isDemo: boolean;
 };
-export type Collection = { slug: string; title: string; summary: string; pieceSlugs: string[]; isDemo: true };
 export type JournalPost = { slug: string; title: string; dek: string; date: string; body: string[]; image: string; isDemo: true };
-// Implemented in src/content/index.ts: getCrafts, getCraft, getMakers, getMaker, getPieces, getPiece,
-// getCollections, getCollection, getJournal, getPost, searchAll(q), demoSerial(slug), demoCertificate(code) (DEMO, SUPERSEDED, SUSPENDED, REVOKED, NOT_FOUND, MALFORMED), demoCertificateCodes, demoStatusCertificates, viewingRoomHang() (7 piece slugs with anchor ids).
+// Implemented in src/content/index.ts: getCategories, getCategory, getCrafts, getCraft, getMakers, getMaker, getPieces,
+// getPiece, getJournal, getPost, searchAll(q), demoSerial(slug), demoCertificate(code) (DEMO, SUPERSEDED, SUSPENDED,
+// REVOKED, NOT_FOUND, MALFORMED), demoCertificateCodes, demoStatusCertificates, viewingRoomHang() (9 piece slugs, each
+// with the Viewing Room anchor key it stands at).

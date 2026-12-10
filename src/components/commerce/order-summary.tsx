@@ -38,7 +38,7 @@ export function SummaryLines({ lines }: { lines: BagLine[] }) {
           <li key={l.slug}>
             <Plate src={meta.image} fallbackSrc={meta.fallback} alt="" aspect="1:1" />
             <div className="min-w-0">
-              <p className="type-small m-0 text-ink">{l.title}</p>
+              <p className="type-small m-0 text-text">{l.title}</p>
               <p className="type-caption m-0 text-text-muted">
                 {meta.craft}
                 {l.qty > 1 ? ` · ${l.qty} pieces` : ""}
@@ -81,7 +81,7 @@ export function SummaryTotals({ subtotalMinor, count, delivery }: { subtotalMino
 export function SummarySheet({ title, headingId, children }: { title: string; headingId: string; children: ReactNode }) {
   return (
     <section aria-labelledby={headingId} className="cm-sheet">
-      <h2 id={headingId} className="cm-sheet__title type-h4 text-ink">
+      <h2 id={headingId} className="cm-sheet__title type-h4 text-text">
         {title}
       </h2>
       <div className="grid gap-6">{children}</div>

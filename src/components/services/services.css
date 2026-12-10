@@ -37,7 +37,7 @@
     font-family: var(--font-serif);
     font-size: var(--type-card-title-size);
     line-height: var(--type-card-title-lh);
-    color: var(--teak);
+    color: var(--text-muted);
     font-variant-numeric: lining-nums tabular-nums;
   }
 
@@ -63,7 +63,7 @@
     margin: 0;
     font-size: var(--type-small-size);
     line-height: var(--type-small-lh);
-    color: var(--teak);
+    color: var(--text-muted);
     font-variant-numeric: lining-nums tabular-nums;
   }
 

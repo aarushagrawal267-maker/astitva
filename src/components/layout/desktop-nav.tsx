@@ -1,8 +1,9 @@
 "use client";
 
 /**
- * Primary navigation for 1024 px and up (RESTRUCTURE_PLAN §1): Home · Collection · Crafts · Makers ·
- * 3D Viewing Room · About Us · Contact Us. Four items open a simple text dropdown; the others are links.
+ * Primary navigation for 1024 px and up (founder changes 10 Dec, §3): Home · Collections · Makers ·
+ * 3D Viewing Room · Collaborations · About Us · Contact Us. Collections, About Us and Contact Us open a
+ * simple text dropdown; the others are links.
  *
  * Disclosure navigation (WAI-ARIA APG "disclosure navigation menu"):
  * - Each dropdown trigger is a <button aria-expanded aria-controls>. Enter, Space or click toggles it.

@@ -21,7 +21,7 @@ export function SiteChrome({ children, mainClassName }: { children: ReactNode; m
       <main id="main" tabIndex={-1} className={mainClassName}>
         {children}
       </main>
-      <SiteFooter columns={nav.footer} seller={nav.seller} />
+      <SiteFooter columns={nav.footer} customerCare={nav.customerCare} />
       <ConsentPanel />
       <Suspense fallback={null}>
         <RouteEffects />

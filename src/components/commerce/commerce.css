@@ -68,7 +68,7 @@
 
   .cm-rows dd {
     margin: 0;
-    color: var(--ink);
+    color: var(--text);
     font-variant-numeric: tabular-nums lining-nums;
     text-align: end;
   }
@@ -80,7 +80,7 @@
   }
 
   .cm-rows__total dt {
-    color: var(--ink);
+    color: var(--text);
   }
 
   .cm-rows__total dd {
@@ -145,7 +145,7 @@
 
   .cm-line__amount {
     flex: none;
-    color: var(--ink);
+    color: var(--text);
     font-variant-numeric: tabular-nums lining-nums;
   }
 
@@ -195,7 +195,7 @@
   }
 
   .cm-mini__amount {
-    color: var(--ink);
+    color: var(--text);
     font-variant-numeric: tabular-nums lining-nums;
   }
 
@@ -247,13 +247,13 @@
   }
 
   .cm-steps li[data-state="done"] {
-    border-block-start-color: var(--ink);
-    color: var(--ink);
+    border-block-start-color: var(--text);
+    color: var(--text);
   }
 
   .cm-steps li[data-state="current"] {
-    border-block-start-color: var(--wine);
-    color: var(--ink);
+    border-block-start-color: var(--marker);
+    color: var(--text);
   }
 
   .cm-steps__num {
@@ -373,23 +373,23 @@
   }
 
   .cm-option:hover {
-    border-color: var(--teak);
+    border-color: var(--accent-line);
   }
 
   .cm-option:has(input:checked) {
-    border-color: var(--wine);
-    box-shadow: inset 0 0 0 1px var(--wine);
+    border-color: var(--marker);
+    box-shadow: inset 0 0 0 1px var(--marker);
   }
 
   .cm-option input {
     inline-size: 1.25rem;
     block-size: 1.25rem;
     margin: 0.15em 0 0;
-    accent-color: var(--wine);
+    accent-color: var(--marker);
   }
 
   .cm-option__price {
-    color: var(--ink);
+    color: var(--text);
     font-variant-numeric: tabular-nums;
   }
 
@@ -415,7 +415,7 @@
   .cm-review dd {
     grid-area: 2 / 1 / auto / -1;
     margin: 0;
-    color: var(--ink);
+    color: var(--text);
   }
 
   .cm-review .cm-review__edit {
@@ -454,7 +454,7 @@
     padding: 16px 20px;
     border-inline-start: 2px solid var(--error);
     background-color: var(--surface-raised);
-    color: var(--ink);
+    color: var(--text);
   }
 
   .cm-error:focus {
@@ -565,7 +565,7 @@
     gap: 24px;
     padding: 32px 24px;
     border: var(--hairline) solid var(--line);
-    background-color: var(--paper);
+    background-color: var(--surface-raised);
     color: var(--text);
   }
 
@@ -593,7 +593,7 @@
     font-family: var(--font-serif);
     font-size: 1.375rem;
     letter-spacing: 0.24em;
-    color: var(--ink);
+    color: var(--text);
   }
 
   .cm-letter__body {
@@ -653,7 +653,7 @@
   .cm-letter__table tfoot tr:last-child td {
     padding-block-start: 16px;
     border-block-start: var(--hairline) solid var(--line-strong);
-    color: var(--ink);
+    color: var(--text);
   }
 
   .cm-letter__table tfoot tr:last-child td {
@@ -676,7 +676,7 @@
 
   .cm-letter__facts dd {
     margin: 4px 0 0;
-    color: var(--ink);
+    color: var(--text);
   }
 
   .cm-letter__next {
@@ -744,7 +744,7 @@
   }
 
   .cm-timeline li[data-state="done"]:not(:last-child)::after {
-    background-color: var(--ink);
+    background-color: var(--text);
   }
 
   .cm-timeline__dot {
@@ -760,14 +760,14 @@
   }
 
   li[data-state="done"] > .cm-timeline__dot {
-    border-color: var(--ink);
-    background-color: var(--ink);
+    border-color: var(--text);
+    background-color: var(--text);
   }
 
   li[data-state="current"] > .cm-timeline__dot {
-    border: 2px solid var(--wine);
-    background-color: var(--wine);
-    box-shadow: 0 0 0 4px var(--surface), 0 0 0 5px var(--wine);
+    border: 2px solid var(--marker);
+    background-color: var(--marker);
+    box-shadow: 0 0 0 4px var(--surface), 0 0 0 5px var(--marker);
   }
 
   .cm-timeline__name {
@@ -776,7 +776,7 @@
 
   li[data-state="done"] .cm-timeline__name,
   li[data-state="current"] .cm-timeline__name {
-    color: var(--ink);
+    color: var(--text);
   }
 
   .cm-timeline__note {

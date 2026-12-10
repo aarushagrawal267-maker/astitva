@@ -27,3 +27,11 @@ test("journal sits under About Us and its index opens a post", async ({ page }) 
   await expect(page).toHaveURL(/\/journal\/[^/]+$/);
   await expect(page.locator("h1")).toHaveCount(1);
 });
+
+test("About and the journal no longer mention the Kansa Lota", async ({ page }) => {
+  for (const path of ["/about", "/journal"]) {
+    await page.goto(path);
+    await expect(page.getByRole("main")).not.toContainText(/kansa|lota|bell metal/i);
+    await expect(page.locator('main [src*="bell-metal"], main a[href*="bell-metal"], main a[href$="/crafts"]')).toHaveCount(0);
+  }
+});

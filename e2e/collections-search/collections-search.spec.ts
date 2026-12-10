@@ -1,31 +1,54 @@
 import { expect, test } from "@playwright/test";
 
-/** Collection (RESTRUCTURE_PLAN §4): PageHeader, filter bar, CardGrid of PieceCards; and search. */
+/** Collections (CHANGES_DEC10 §4): the four categories and browse by craft; category listings with filters; and search. */
 
 test.beforeEach(async ({ context, baseURL }) => {
   await context.addCookies([{ name: "astitva_consent", value: "v1.a0", url: baseURL ?? "http://localhost:3100" }]);
 });
 
 test.describe("collections and search", () => {
-  test("collections index lists pieces and collections, and opens one", async ({ page }) => {
+  test("collections index shows the four categories and browse by craft, and opens one", async ({ page }) => {
     await page.goto("/collections");
     await expect(page.locator("h1")).toHaveCount(1);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Pieces gathered by an idea, made by a named hand.");
-    const all = page.getByRole("region", { name: "All pieces", exact: true });
-    await expect(all.getByRole("list", { name: "Pieces" }).getByRole("article").first()).toBeVisible();
-    // No DEMO pills on cards or filters (§2).
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Collections");
+    const categories = page.getByRole("list", { name: "Collections", exact: true }).getByRole("article");
+    await expect(categories).toHaveCount(4);
+    for (const name of ["Home Décor", "Artisan Art", "Luxury Gifting", "Limited Edition"]) {
+      await expect(categories.getByRole("link", { name, exact: true })).toHaveAttribute("href", /\/collections\/[a-z-]+$/);
+    }
+    // No DEMO pills on cards (§2).
     await expect(page.locator("[data-demo-badge]")).toHaveCount(0);
 
-    const collections = page.getByRole("region", { name: "The collections", exact: true });
-    await collections.getByRole("article").first().getByRole("link").click();
-    await expect(page).toHaveURL(/\/collections\/[^/]+$/);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-    await expect(page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "Collection" })).toHaveAttribute(
+    // Browse by craft (CHANGES_DEC10 §4): craft tiles link to the craft pages.
+    const crafts = page.locator("#crafts").getByRole("list", { name: "Crafts", exact: true });
+    await expect(crafts.getByRole("link", { name: "Wood carving", exact: true })).toHaveAttribute("href", /\/crafts\/wood-carving$/);
+    await expect(crafts.getByRole("link", { name: "Bronze casting (lost-wax)", exact: true })).toBeVisible();
+
+    await categories.getByRole("link", { name: "Artisan Art", exact: true }).click();
+    await expect(page).toHaveURL(/\/collections\/artisan-art$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Artisan Art");
+    await expect(page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "Collections" })).toHaveAttribute(
       "href",
       /\/collections$/,
     );
     await expect(page.locator("[data-mode]")).toHaveAttribute("data-mode", "hang");
+    await expect(page.getByRole("list", { name: "Pieces" }).getByRole("link", { name: "Saraswati, carved in wood" })).toBeVisible();
     await expect(page.locator("[data-demo-badge]")).toHaveCount(0);
+  });
+
+  test("each category lists its own pieces", async ({ page }) => {
+    const cases: [string, string, string][] = [
+      ["home-decor", "Home Décor", "Lotus and bird, terracotta wall tile"],
+      ["luxury-gifting", "Luxury Gifting", "Dhokra tribal couple"],
+      ["limited-edition", "Limited Edition", "Standing figure in bronze"],
+    ];
+    for (const [slug, title, piece] of cases) {
+      await page.goto(`/collections/${slug}`);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+      await expect(page.getByRole("list", { name: "Pieces" }).getByRole("link", { name: piece, exact: true })).toBeVisible();
+    }
+    const res = await page.goto("/collections/no-such-collection");
+    expect(res?.status()).toBe(404);
   });
 
   test("a sort switches to compare mode and a card opens its piece", async ({ page }) => {
@@ -62,10 +85,12 @@ test.describe("collections and search", () => {
     await expect(save).toHaveAttribute("aria-pressed", "true");
   });
 
-  test("Collection is the active section in the header", async ({ page, isMobile }) => {
-    test.skip(isMobile, "desktop nav only");
-    await page.goto("/collections");
-    const nav = page.getByRole("banner").getByRole("navigation", { name: "Main" });
-    await expect(nav.getByRole("button", { name: "Collection", exact: true })).toHaveAttribute("data-active", "");
+  test("all pieces lists every piece, the founder's four included", async ({ page }) => {
+    await page.goto("/collections/all");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("All pieces");
+    const grid = page.getByRole("list", { name: "Pieces" });
+    for (const name of ["Saraswati, carved in wood", "Lotus and bird, terracotta wall tile", "Standing figure in bronze", "Dhokra tribal couple"]) {
+      await expect(grid.getByRole("link", { name, exact: true })).toBeVisible();
+    }
   });
 });

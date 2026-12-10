@@ -14,10 +14,10 @@ export default async function ArtisansPage() {
   const craftOf = new Map(crafts.map((c) => [c.slug, c]));
   const cards = makers.map((m) => ({
     slug: m.slug, label: m.label, craftSlug: m.craftSlug, craftName: craftOf.get(m.craftSlug)?.name ?? "",
-    district: m.district, state: m.state, since: m.since, image: m.image, craftImage: craftOf.get(m.craftSlug)?.image ?? null, isDemo: m.isDemo,
+    district: m.district, state: m.state, since: m.since, image: m.image, craftImage: craftOf.get(m.craftSlug)?.image ?? null, isDemo: m.isDemo, isHouseWorkshop: m.isHouseWorkshop ?? false,
   }));
   const craftOptions = crafts.filter((c) => makers.some((m) => m.craftSlug === c.slug)).map((c) => ({ value: c.slug, label: c.name }));
-  const regions = [...new Set(makers.map((m) => m.state))].sort().map((s) => ({ value: s, label: s }));
+  const regions = [...new Set(makers.map((m) => m.state).filter(Boolean))].sort().map((s) => ({ value: s, label: s }));
 
   return (
     <>

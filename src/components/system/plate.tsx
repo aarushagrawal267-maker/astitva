@@ -2,7 +2,8 @@
  * Plate: every image on the site sits in one (RESTRUCTURE_PLAN §3).
  *
  * - Fixed aspect: 4:5 for pieces, 3:2 for scenes, 1:1 for thumbnails.
- * - A --paper ground and no border, radius or shadow.
+ * - A light --plate ground (paper, in every light) and no border, radius or shadow, so pieces read
+ *   clearly framed on the burgundy page.
  * - An optional caption below, in Caption type.
  * - Never empty: pass `fallbackSrc` (the craft's render) for records without an image; a file that
  *   fails to load degrades to a captioned sandstone plate (DemoImage), never a broken-image glyph.

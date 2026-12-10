@@ -1,5 +1,6 @@
 /**
- * The house seal (§5.6, §5B.12, §5B.17): a single circular ink line around the अ monogram.
+ * The house seal (§5.6, §5B.12, §5B.17): a single circular line around the अ monogram.
+ * Burgundy theme: `ink` (default) follows --text (cream); `wine` and `olive` draw in gold --accent.
  *
  * The seal appears in content only where the house attests something: the certificate, /verify
  * ACTIVE, /authenticity, the Commission Letter and the Home colophon (112 px). It is static: marks

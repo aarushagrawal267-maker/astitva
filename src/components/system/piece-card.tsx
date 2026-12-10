@@ -1,7 +1,7 @@
 /**
  * PieceCard: the one piece card (RESTRUCTURE_PLAN §3), used everywhere a piece is listed.
  *
- *   Plate 4:5 → title (Card title) → craft · region (Small, --teak) → price (tabular).
+ *   Plate 4:5 → title (Card title) → craft · region (Small, --text-muted) → price (tabular).
  *
  * No badges or pills on the image (the site-wide preview notice covers demonstration content), no
  * border, radius, shadow or zoom. One stretched link to the piece plus Save: two tab stops. On a fine

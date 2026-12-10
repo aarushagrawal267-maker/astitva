@@ -1,7 +1,8 @@
 /**
  * How a maker is named and pictured across the Makers pages, cards and search.
  *
- * - Name: a published maker goes by the name they gave the house. A demonstration record carries an
+ * - Name: a published maker goes by the name they gave the house. The house's own workshops are named by
+ *   their craft ("The house's wood carving workshop"); no names are invented. A demonstration record carries an
  *   internal label ("Demonstration maker · …"), so it is shown as its workshop ("The Dhokra workshop");
  *   the page's one Demonstration label and the site notice carry the rest.
  * - Picture: the portrait when published; otherwise a whole piece from the maker's bench (never a crop
@@ -21,14 +22,18 @@ export interface MakerName {
   namesCraft: boolean;
 }
 
-export function makerName(maker: { label: string }, craftName: string): MakerName {
+export function makerName(maker: { label: string; isHouseWorkshop?: boolean | undefined }, craftName: string): MakerName {
+  if (maker.isHouseWorkshop) {
+    // "The house's wood carving workshop": already names its craft.
+    return { name: maker.label, inSentence: maker.label.replace(/^The\b/, "the"), namesCraft: true };
+  }
   if (craftName && INTERNAL_LABEL.test(maker.label)) {
     return { name: `The ${craftName} workshop`, inSentence: `the ${craftName} workshop`, namesCraft: true };
   }
   return { name: maker.label, inSentence: maker.label, namesCraft: false };
 }
 
-/** "Bastar, Chhattisgarh"; a district that already names its state is not repeated ("Odisha and Assam"). */
+/** "Bastar, Chhattisgarh"; a district that already names its state is not repeated. */
 export function makerPlace(district: string, state: string): string {
   if (!state || district.includes(state)) return district;
   if (!district) return state;

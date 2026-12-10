@@ -70,9 +70,28 @@ html[data-header="lintel"] .hdr {
 .hdr__brand {
   display: inline-flex;
   align-items: center;
+  gap: 10px;
   min-block-size: 44px;
   color: var(--ink);
   --focus-offset: 4px;
+}
+
+/* The round logo beside the wordmark: 44 px on small screens, 56 px from 1024 px (§2). */
+.hdr__logo {
+  flex: none;
+  inline-size: 44px;
+  block-size: 44px;
+}
+
+@media (min-width: 64rem) {
+  .hdr__brand {
+    gap: 14px;
+  }
+
+  .hdr__logo {
+    inline-size: 56px;
+    block-size: 56px;
+  }
 }
 
 .hdr__brand svg {
@@ -634,7 +653,23 @@ html[data-header="lintel"] .hdr {
 
 .ftr__mark {
   display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
   color: var(--ivory-lime);
+}
+
+/* The larger logo above the footer wordmark (§2). */
+.ftr__logo {
+  inline-size: 96px;
+  block-size: 96px;
+}
+
+@media (min-width: 64rem) {
+  .ftr__logo {
+    inline-size: 128px;
+    block-size: 128px;
+  }
 }
 
 .ftr__mark svg {
@@ -867,13 +902,13 @@ html[data-header="lintel"] .hdr {
   font-size: var(--type-small-size);
 }
 
-.ftr__seller {
+.ftr__care {
   margin-block-start: 48px;
   padding-block-start: 32px;
   border-block-start: 1px solid var(--line);
 }
 
-.ftr__seller dl {
+.ftr__care dl {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px var(--grid-gutter);
@@ -881,28 +916,32 @@ html[data-header="lintel"] .hdr {
 }
 
 @media (min-width: 40rem) {
-  .ftr__seller dl {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .ftr__care dl {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
-@media (min-width: 64rem) {
-  .ftr__seller dl {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-}
-
-.ftr__seller dt {
+.ftr__care dt {
   color: var(--sandstone);
   font-size: var(--type-caption-size);
   line-height: var(--type-caption-lh);
 }
 
-.ftr__seller dd {
+.ftr__care dd {
   margin: 2px 0 0;
   color: var(--ivory-lime);
   font-size: var(--type-small-size);
   line-height: var(--type-small-lh);
+}
+
+.ftr__care a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 24px;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
 }
 
 .ftr__base {

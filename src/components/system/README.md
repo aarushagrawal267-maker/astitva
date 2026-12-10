@@ -12,15 +12,26 @@ import { Page, PageHeader, Section, SectionHeading, Plate, PieceCard, CardGrid, 
 |---|---|
 | `Page` | The content wrapper. `grid` lays children on the 12-column grid. |
 | `PageHeader` | The only page top (not on Home or the Viewing Room's room view). `breadcrumb` (omit on top-level pages), `label`, `title` (H1), `standfirst` (one paragraph), `plate` (4:5, desktop only), `titleAside`, `actions`. 64/48 px padding on desktop, 40/32 on mobile, hairline below. |
-| `Section` | Vertical rhythm: 96 px desktop / 64 px mobile. `tone`: `paper` (default), `sandstone`, `lamp` (at most one per page). `heading` is a shorthand for `SectionHeading`. |
+| `Section` | Vertical rhythm: 96 px desktop / 64 px mobile. `tone`: `paper` (default, the burgundy page), `sandstone` (raised burgundy band), `lamp` (deeper burgundy with a warm glow; at most one per page). `heading` is a shorthand for `SectionHeading`. |
 | `SectionHeading` | Label, H2, optional intro and an optional right-aligned `action` ("View all →"). |
-| `Plate` | Every image. `aspect` 4:5 (pieces), 3:2 (scenes), 1:1 (thumbnails); `caption`; `demo` adds "Demonstration render"; `fallbackSrc` (the craft's render) so a plate is never empty. |
+| `Plate` | Every image, on a light (paper) plate in every light. `aspect` 4:5 (pieces), 3:2 (scenes), 1:1 (thumbnails); `caption`; `demo` adds "Demonstration render"; `fallbackSrc` (the craft's render) so a plate is never empty. |
 | `PieceCard` | The one piece card: Plate 4:5, title, craft · region, price. Also exported from `@/components/catalogue`. |
 | `CardGrid` | 4 / 3 / 2 / 1 columns at 1280 / 1024 / 640 / below; `kind="pieces"` keeps 2 on mobile; `max` caps columns. Each child becomes an `<li>`. |
 | `TextCard` | An imageless card (principles, channels, "read more"): hairline, label, title, text, optional link. |
 | `Split` | Aside in columns 1–5, main content in 7–12; stacks below 1024 px. |
 | `TextLink` | Every secondary link, with a trailing →. Uses next/link (base path handled). |
-| `Button` | Re-exported from `ui`: `primary` (wine) or `secondary` (outlined). At most one primary per screen. |
+| `Button` | Re-exported from `ui`: `primary` (gold fill, burgundy text) or `secondary` (gold outline). At most one primary per screen. |
+
+## Colour (burgundy theme, CHANGES_DEC10 §1)
+
+Use only the semantic tokens (Tailwind `bg-surface`, `text-text`, `text-heading`, `text-text-muted`, `text-accent`,
+`border-line`, …), never the daylight materials (`bg-paper`, `text-ink`, `text-teak`, `text-wine`, `text-olive`,
+`text-error`) for page text or grounds: those are dark-on-dark on #390C22. Grounds: `surface` (page #390C22),
+`surface-raised` / `surface-band` (#45122B), `surface-band-strong` (#2A0818), lamp `surface` (#2A0818) with `glow`.
+Text: `text` (cream), `heading`, `text-muted`, `link` / `accent` (gold), `error-text`, `success-text`. Fields:
+`field-bg`, `field-text`, `field-placeholder`, `field-border`; `focus` is gold. Buttons: `action-bg` (gold) and
+`action-text` (burgundy). Light image plates: `plate` (paper) with `plate-text` (ink). `src/styles/tokens/tokens.test.ts`
+checks every text/ground pair against WCAG 2.2 AA.
 
 ## Demonstration labelling (one rule)
 

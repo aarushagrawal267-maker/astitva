@@ -7,6 +7,7 @@
  * Accessibility (§4.3): the accessible name sits on the surrounding link ("Astitva, home"); the SVGs are
  * aria-hidden and focusable="false". `data-mark` lets the brand test count marks per viewport (§5B.17).
  */
+import { asset } from "@/lib/asset";
 import { cn } from "@/lib/cn";
 
 export interface MarkProps {
@@ -51,5 +52,28 @@ export function Monogram({ className }: MarkProps) {
         अ
       </text>
     </svg>
+  );
+}
+
+/**
+ * The round ASTITVA logo (founder changes 10 Dec, §2): a raster file from public/brand, through asset()
+ * so it resolves under the static export's base path. Decorative here: the surrounding link carries the
+ * accessible name, so alt is empty. `size` is the rendered box in CSS pixels; the 160 px file covers
+ * header sizes at 2x, the 512 px file the footer.
+ */
+export function Logo({ className, size = "small" }: MarkProps & { size?: "small" | "large" }) {
+  const large = size === "large";
+  const src = asset(large ? "/brand/astitva-logo-512.webp" : "/brand/astitva-logo-160.webp");
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- a fixed-size brand file; the static export does not optimise images
+    <img
+      src={src}
+      alt=""
+      width={large ? 512 : 160}
+      height={large ? 512 : 160}
+      decoding="async"
+      className={cn("block rounded-full", className)}
+      data-mark="logo"
+    />
   );
 }

@@ -75,7 +75,7 @@ export function RelatedLinks({ links, title = "Read next" }: { links: ReadonlyAr
 export function LegalDraftBanner({ version, updated, className }: { version: string; updated: string; className?: string }) {
   return (
     <div role="note" className={cn("border-y border-line py-4 type-body", className)}>
-      <p className="type-label m-0 text-teak">Draft — pending counsel review</p>
+      <p className="type-label m-0 text-text-muted">Draft — pending counsel review</p>
       <p className="mt-2 mb-0">Version {version}, last revised {updated}. This text is a working draft and is not yet binding. The approved version will replace it here.</p>
     </div>
   );
@@ -121,7 +121,7 @@ export function ImpactFigure({ label, value, source }: { label: string; value: n
           <span aria-hidden="true" className="block font-serif text-[clamp(3rem,2.4rem+2.4vw,4.5rem)] leading-none text-text-muted">
             —
           </span>
-          <span className="type-label mt-3 block text-teak">Not yet published</span>
+          <span className="type-label mt-3 block text-text-muted">Not yet published</span>
         </dd>
       ) : (
         <dd className="m-0 mt-4 font-serif text-[clamp(3rem,2.4rem+2.4vw,4.5rem)] leading-none text-text tabular-nums">{value.toLocaleString("en-IN")}</dd>

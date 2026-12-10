@@ -58,7 +58,7 @@ export default function QuotePage({ params }: { params: Params }) {
         <div className="cm-layout">
           <section aria-labelledby="quote-terms" className="cm-layout__main cm-quote">
             <div className="grid gap-6">
-              <h2 id="quote-terms" className="type-h3 m-0 text-ink">
+              <h2 id="quote-terms" className="type-h3 m-0 text-text">
                 The commission
               </h2>
               <dl className="cm-review type-body">
@@ -71,7 +71,7 @@ export default function QuotePage({ params }: { params: Params }) {
               </dl>
             </div>
             <div className="grid gap-4">
-              <h2 className="type-h4 m-0 text-ink">Included</h2>
+              <h2 className="type-h4 m-0 text-text">Included</h2>
               <Assurances />
               <p className="type-small m-0 text-text-muted">
                 Sketches for your approval before painting begins, and photographs from the workshop as it
@@ -81,7 +81,7 @@ export default function QuotePage({ params }: { params: Params }) {
           </section>
           <aside className="cm-layout__aside">
             <section aria-labelledby="quote-price" className="cm-sheet">
-              <h2 id="quote-price" className="cm-sheet__title type-h4 text-ink">
+              <h2 id="quote-price" className="cm-sheet__title type-h4 text-text">
                 Your quote
               </h2>
               <div className="grid gap-6">

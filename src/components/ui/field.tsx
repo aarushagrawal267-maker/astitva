@@ -33,7 +33,7 @@ export function useFieldControl(props: {
 export interface FieldProps {
   /** Always visible above the control; never a placeholder (§5.8). */
   label: ReactNode;
-  /** Help text under the control, in --teak. */
+  /** Help text under the control, in --text-muted. */
   hint?: ReactNode;
   /** Error messages; shown under the control in --error with an icon and announced politely. */
   error?: string | readonly string[] | undefined;
@@ -64,7 +64,7 @@ export function Field({ label, hint, error, required = false, optional = false, 
       <div className={cn("field", className)}>
         <label htmlFor={controlId} className="field-label">
           {label}
-          {optional ? <span className="font-normal text-teak"> (optional)</span> : null}
+          {optional ? <span className="font-normal text-text-muted"> (optional)</span> : null}
         </label>
         {children}
         {hint ? (

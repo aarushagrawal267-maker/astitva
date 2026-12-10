@@ -9,6 +9,11 @@
  *
  * Components never reference a material token directly; they use the semantic aliases
  * (`--surface`, `--text`, `--action-bg` …), remapped by `[data-light="lamp"]` scopes.
+ *
+ * Theme (docs/build/CHANGES_DEC10.md §1, 10 Dec 2026): the whole site is set on deep burgundy with
+ * cream text, antique-gold accents and gold hairlines. The default light (still keyed "daylight" so
+ * existing `data-light="daylight"` scopes keep working) is the burgundy page; "lamp" is the deeper
+ * burgundy band with a warm glow. Image plates stay light (`--plate`: paper) so pieces read clearly.
  */
 
 /* ------------------------------------------------------------------ colour */
@@ -44,11 +49,33 @@ export const threeOnlyColors = {
   "shadow-teak": "#2A1612",
 } as const;
 
-export const uiColors = { ...coreColors, ...supportingColors } as const;
+/**
+ * The burgundy theme (CHANGES_DEC10 §1). Ground #390C22, raised #45122B, deep bands and fields #2A0818;
+ * cream text, muted cream secondary text, antique gold from the logo for accents, buttons and focus.
+ * `gold-hairline` is gold at about 35% on the ground (decorative dividers); `burgundy-glow` is the peak of
+ * the lamp band's warm glow, so text on the brightest point of the band is tested too.
+ */
+export const themeColors = {
+  burgundy: "#390C22",
+  "burgundy-raised": "#45122B",
+  "burgundy-deep": "#2A0818",
+  "burgundy-glow": "#4A1A1C",
+  cream: "#F3E9DA",
+  "cream-bright": "#FBF5EA",
+  "cream-muted": "#D9C6B0",
+  gold: "#C9A24A",
+  "gold-bright": "#D8B565",
+  "gold-hairline": "#6B4130",
+  "error-light": "#F2A296",
+  "success-light": "#B9D39A",
+} as const;
+
+export const uiColors = { ...coreColors, ...supportingColors, ...themeColors } as const;
 export const colorHex = { ...uiColors, ...threeOnlyColors } as const;
 
 export type CoreColor = keyof typeof coreColors;
 export type SupportingColor = keyof typeof supportingColors;
+export type ThemeColor = keyof typeof themeColors;
 export type UiColor = keyof typeof uiColors;
 export type ColorToken = keyof typeof colorHex;
 
@@ -56,45 +83,65 @@ export type ColorToken = keyof typeof colorHex;
 export type Light = "daylight" | "lamp";
 
 /**
- * Semantic layer (§5.2 "Semantic layer", §5.2.1, §5.8, §5.12).
- * `surface-band` uses `--sandstone-tint` by default; `surface-band-strong` is the heavier
- * `--sandstone` band (only `--ink`, `--wine` and 14 px+ `--teak` text may sit on it).
+ * Semantic layer (§5.2 "Semantic layer", §5.2.1, §5.8, §5.12), re-set for the burgundy theme.
+ * - ground: `surface` (the page), `surface-raised` (cards, dialogs, sheets, toasts), `surface-band`
+ *   (the `sandstone` Section tone), `surface-band-strong`, `glow` (the lamp band's warm peak).
+ * - text: `text` (body), `heading`, `text-muted` (secondary), `link`, `accent` (gold), `error-text`, `success-text`.
+ * - lines: `line` (gold hairline, decorative), `line-strong` (3:1 control boundaries), `accent-line` (full gold).
+ * - fields: `field-bg`, `field-text`, `field-placeholder`, `field-border`.
+ * - buttons: `action-bg` / `action-bg-hover` (gold) with `action-text` (burgundy).
+ * - focus: `focus` (gold ring) and `focus-halo`; `marker` (active state).
+ * - plates: `plate` / `plate-text` stay light in both lights so pieces read clearly.
  */
 export const semanticColors = {
-  surface: { daylight: "ivory-lime", lamp: "wine-deep" },
-  "surface-raised": { daylight: "paper", lamp: "wine" },
-  "surface-band": { daylight: "sandstone-tint", lamp: "wine" },
-  "surface-band-strong": { daylight: "sandstone", lamp: "wine" },
-  text: { daylight: "ink", lamp: "ivory-lime" },
-  "text-muted": { daylight: "teak", lamp: "sandstone" },
-  line: { daylight: "stone-line", lamp: "teak" },
-  "line-strong": { daylight: "stone-strong", lamp: "stone-strong" },
-  "accent-line": { daylight: "brass-patina", lamp: "brass-patina" },
-  "action-bg": { daylight: "wine", lamp: "ivory-lime" },
-  "action-text": { daylight: "ivory-lime", lamp: "wine" },
-  "action-bg-hover": { daylight: "wine-deep", lamp: "paper" },
-  link: { daylight: "wine", lamp: "ivory-lime" },
-  focus: { daylight: "wine", lamp: "marigold" },
-  "focus-halo": { daylight: "paper", lamp: "wine-deep" },
-  marker: { daylight: "wine", lamp: "marigold" },
+  surface: { daylight: "burgundy", lamp: "burgundy-deep" },
+  "surface-raised": { daylight: "burgundy-raised", lamp: "burgundy" },
+  "surface-band": { daylight: "burgundy-raised", lamp: "burgundy" },
+  "surface-band-strong": { daylight: "burgundy-deep", lamp: "burgundy" },
+  glow: { daylight: "burgundy-raised", lamp: "burgundy-glow" },
+  text: { daylight: "cream", lamp: "cream" },
+  heading: { daylight: "cream-bright", lamp: "cream-bright" },
+  "text-muted": { daylight: "cream-muted", lamp: "cream-muted" },
+  accent: { daylight: "gold", lamp: "gold" },
+  "accent-hover": { daylight: "gold-bright", lamp: "gold-bright" },
+  "error-text": { daylight: "error-light", lamp: "error-light" },
+  "success-text": { daylight: "success-light", lamp: "success-light" },
+  line: { daylight: "gold-hairline", lamp: "gold-hairline" },
+  "line-strong": { daylight: "brass-patina", lamp: "brass-patina" },
+  "accent-line": { daylight: "gold", lamp: "gold" },
+  "action-bg": { daylight: "gold", lamp: "gold" },
+  "action-text": { daylight: "burgundy-deep", lamp: "burgundy-deep" },
+  "action-bg-hover": { daylight: "gold-bright", lamp: "gold-bright" },
+  link: { daylight: "gold", lamp: "gold" },
+  "field-bg": { daylight: "burgundy-deep", lamp: "burgundy" },
+  "field-text": { daylight: "cream", lamp: "cream" },
+  "field-placeholder": { daylight: "cream-muted", lamp: "cream-muted" },
+  "field-border": { daylight: "brass-patina", lamp: "brass-patina" },
+  focus: { daylight: "gold", lamp: "gold" },
+  "focus-halo": { daylight: "burgundy-deep", lamp: "burgundy-deep" },
+  marker: { daylight: "gold", lamp: "marigold" },
+  plate: { daylight: "paper", lamp: "paper" },
+  "plate-text": { daylight: "ink", lamp: "ink" },
 } as const satisfies Record<string, Record<Light, UiColor>>;
 
 export type SemanticColor = keyof typeof semanticColors;
 
 /**
- * Ground overrides for focus rings and text on non-lamp dark grounds (§5.12 "Focus rings by ground").
- * `data-ground="teak"` is the footer; `data-ground="photo"` is any control sitting on photography.
+ * Ground overrides for focus rings and text on other grounds (§5.12 "Focus rings by ground").
+ * `data-ground="teak"` is the footer (the name is kept; in the burgundy theme it is the deep burgundy
+ * band with gold hairlines); `data-ground="photo"` is any control sitting on photography.
  */
 export const groundOverrides = {
   teak: {
-    surface: "teak",
-    text: "ivory-lime",
-    "text-muted": "sandstone",
-    link: "ivory-lime",
-    line: "stone-strong",
-    focus: "marigold",
-    "focus-halo": "wine-deep",
-    marker: "marigold",
+    surface: "burgundy-deep",
+    text: "cream",
+    heading: "cream-bright",
+    "text-muted": "cream-muted",
+    link: "gold",
+    line: "gold-hairline",
+    focus: "gold",
+    "focus-halo": "burgundy",
+    marker: "gold",
   },
   photo: {
     focus: "marigold",
@@ -125,7 +172,7 @@ export interface TypeStyle {
   wrap: "balance" | "pretty";
   /** Small styles get +0.01em tracking in lamp-light (§5.3 lamp compensations). */
   lampTracking?: boolean;
-  /** Label and Caption are set in `--text-muted` (`--teak` in daylight). */
+  /** Label and Caption are set in `--text-muted` (muted cream). */
   muted?: boolean;
 }
 

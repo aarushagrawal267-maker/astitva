@@ -47,7 +47,7 @@ export function AuthAside({ blocks }: { blocks: AuthAsideBlock[] }) {
     <div className="grid gap-10">
       {blocks.map((block) => (
         <section key={block.title} className="grid justify-items-start gap-3 border-t border-line pt-8">
-          <h2 className="type-h4 text-ink">{block.title}</h2>
+          <h2 className="type-h4 text-text">{block.title}</h2>
           {block.text ? <p className="max-w-[44ch] type-body text-text-muted">{block.text}</p> : null}
           {block.points?.length ? (
             <ul className="mt-1 grid w-full max-w-[44ch]">
@@ -56,7 +56,7 @@ export function AuthAside({ blocks }: { blocks: AuthAsideBlock[] }) {
                   key={point}
                   className="flex gap-3 border-b border-line py-2.5 type-small text-text first:border-t"
                 >
-                  <span aria-hidden="true" className="text-wine">
+                  <span aria-hidden="true" className="text-link">
                     ·
                   </span>
                   {point}

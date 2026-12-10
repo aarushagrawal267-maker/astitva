@@ -133,7 +133,7 @@ function ToastItem({ toast, onDismiss }: { toast: ToastRecord; onDismiss: (id: n
       {toast.action ? (
         <button
           type="button"
-          className="btn btn-text -my-2.5 shrink-0 text-wine"
+          className="btn btn-text -my-2.5 shrink-0 text-link"
           onClick={() => {
             toast.action?.onAction();
             onDismiss(toast.id);
@@ -142,7 +142,7 @@ function ToastItem({ toast, onDismiss }: { toast: ToastRecord; onDismiss: (id: n
           {toast.action.label}
         </button>
       ) : null}
-      <button type="button" className="btn btn-text -my-2.5 min-w-11 shrink-0 text-ink no-underline" onClick={() => onDismiss(toast.id)}>
+      <button type="button" className="btn btn-text -my-2.5 min-w-11 shrink-0 text-text no-underline" onClick={() => onDismiss(toast.id)}>
         <CloseIcon />
         <span className="sr-only">Dismiss notification</span>
       </button>

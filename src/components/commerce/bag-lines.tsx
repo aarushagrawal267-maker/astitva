@@ -27,7 +27,7 @@ export function BagLines({ lines, variant = "page" }: { lines: BagLine[]; varian
             <div className="cm-line__body">
               <div className="cm-line__head">
                 <div className="min-w-0">
-                  <p className="cm-line__title type-card-title m-0 text-ink">
+                  <p className="cm-line__title type-card-title m-0 text-text">
                     <NextLink href={`/piece/${l.slug}`} prefetch={false}>
                       {l.title}
                     </NextLink>

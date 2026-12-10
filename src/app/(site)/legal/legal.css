@@ -39,7 +39,7 @@
     font-family: var(--font-serif);
     font-size: var(--type-card-title-size);
     line-height: var(--type-card-title-lh);
-    color: var(--teak);
+    color: var(--text-muted);
     font-variant-numeric: lining-nums tabular-nums;
   }
 
@@ -65,7 +65,7 @@
     font-size: var(--type-caption-size);
     line-height: var(--type-caption-lh);
     letter-spacing: var(--type-caption-tracking);
-    color: var(--teak);
+    color: var(--text-muted);
     font-variant-numeric: lining-nums tabular-nums;
   }
 
@@ -160,7 +160,7 @@
   .legal-toc__num {
     flex: none;
     min-inline-size: 1.25rem;
-    color: var(--teak);
+    color: var(--text-muted);
     font-variant-numeric: lining-nums tabular-nums;
   }
 
@@ -170,13 +170,13 @@
 
   .legal-draft {
     padding: 20px 24px;
-    border-inline-start: 2px solid var(--teak);
-    background-color: var(--sandstone-tint);
+    border-inline-start: 2px solid var(--accent-line);
+    background-color: var(--surface-band);
   }
 
   .legal-draft__label {
     margin: 0;
-    color: var(--teak);
+    color: var(--text-muted);
   }
 
   .legal-draft__body {
@@ -204,7 +204,7 @@
   }
 
   .legal-clause__num {
-    color: var(--teak);
+    color: var(--text-muted);
     font-variant-numeric: lining-nums tabular-nums;
   }
 

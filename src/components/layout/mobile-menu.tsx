@@ -4,8 +4,8 @@
  * Mobile menu (below 1024 px; RESTRUCTURE_PLAN §1): a full-height sheet on the house Sheet (Radix
  * Dialog: focus trapped, Escape and a visible Close dismiss it, focus returns to "Menu").
  *
- * The same seven items in the same order. About Us and Contact Us expand in place (a button with
- * aria-expanded); the others are links. Then Account and Verify a piece, and the quiet preview line.
+ * The same seven items in the same order. Collections, About Us and Contact Us expand in place (a
+ * button with aria-expanded); the others are links. Then Account and Verify a piece, and the quiet preview line.
  * Navigation closes the sheet.
  */
 import { useEffect, useId, useState } from "react";

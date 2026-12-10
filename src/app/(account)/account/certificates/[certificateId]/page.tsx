@@ -31,7 +31,7 @@ export default async function CertificatePage({ params }: { params: Params }) {
           <div className="grid justify-items-center gap-4 text-center">
             <Seal size={72} label={null} />
             <p className="type-label text-text-muted">Certificate of making · demonstration, not valid</p>
-            <h2 className="type-h2 text-ink">{c.pieceTitle}</h2>
+            <h2 className="type-h2 text-text">{c.pieceTitle}</h2>
             <p className="type-label type-numerals" translate="no">
               {c.code}
             </p>

@@ -76,23 +76,23 @@ export function AboutContent() {
           aside={
             <div>
               <p className="type-label m-0">Our tagline</p>
-              <p lang="hi" className="mt-6 mb-0 font-devanagari text-[clamp(2rem,1.4rem+2.4vw,3.25rem)] leading-[1.35] text-ink">
+              <p lang="hi" className="mt-6 mb-0 font-devanagari text-[clamp(2rem,1.4rem+2.4vw,3.25rem)] leading-[1.35] text-text">
                 {homeCopy.tagline}
               </p>
-              <p className="mt-4 mb-0 type-body-l italic text-ink" translate="no">
+              <p className="mt-4 mb-0 type-body-l italic text-text" translate="no">
                 {homeCopy.transliteration}
               </p>
-              <p className="mt-1 mb-0 type-small text-teak">{homeCopy.meaning}</p>
+              <p className="mt-1 mb-0 type-small text-text-muted">{homeCopy.meaning}</p>
             </div>
           }
         >
-          <h2 id="about-idea" className="type-h2 m-0 text-ink">
+          <h2 id="about-idea" className="type-h2 m-0 text-text">
             The idea
           </h2>
-          <p className="mt-6 mb-0 type-body-l text-ink">
+          <p className="mt-6 mb-0 type-body-l text-text">
             Own a piece made for you by a master you can name, with proof of where it came from and where your money went.
           </p>
-          <p className="mt-6 mb-0 type-body text-teak">
+          <p className="mt-6 mb-0 type-body text-text-muted">
             The house keeps the permanent record of who made what, and where. It is where a piece is commissioned and its making
             followed, and where visitors are received: in the journal, in the crafts, and in the 3D Viewing Room, where pieces can be
             seen from every side before they are commissioned.
@@ -142,11 +142,10 @@ export function AboutContent() {
           aside={
             <div className="max-w-[24rem]">
               <Plate
-                src="/demo/images/bell-metal-lota/hero.webp"
-                alt="A round-bellied kansa water vessel"
+                src="/products/saraswati-wood-carving/hero.webp"
+                alt="Saraswati, carved in wood: the goddess seated on a lotus, holding a veena"
                 aspect="4:5"
-                caption="Kansa lota, Odisha"
-                demo
+                caption="Saraswati, carved in wood · the house's wood-carving workshop"
               />
             </div>
           }
@@ -174,7 +173,7 @@ export function AboutContent() {
         >
           <ul className="m-0 list-none p-0">
             {notList.map((line) => (
-              <li key={line} className="border-t border-line py-5 type-body-l text-ink last:border-b">
+              <li key={line} className="border-t border-line py-5 type-body-l text-text last:border-b">
                 {line}
               </li>
             ))}

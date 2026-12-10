@@ -22,6 +22,7 @@ import {
   scriptMetrics,
   semanticColors,
   supportingColors,
+  themeColors,
   typeScale,
   uiColors,
   type Light,
@@ -149,6 +150,7 @@ export function renderTokensCss(): string {
   const root: string[] = [];
   for (const [name, hex] of Object.entries(coreColors)) root.push(`--${name}: ${hex};`);
   for (const [name, hex] of Object.entries(supportingColors)) root.push(`--${name}: ${hex};`);
+  for (const [name, hex] of Object.entries(themeColors)) root.push(`--${name}: ${hex};`);
   root.push(
     `--tracking-numerals: ${numeralTracking}em;`,
     `--tracking-button: ${buttonTracking}em;`,

@@ -19,12 +19,13 @@ export const metadata: Metadata = {
 };
 
 /**
- * Home (RESTRUCTURE_PLAN §4): hero → the house → featured pieces → 3D Viewing Room → crafts → how a
- * piece is made → verify → journal → contact. Built only from the page system. No 3D or Motion here
+ * Home (RESTRUCTURE_PLAN §4, CHANGES_DEC10): hero (the founder's Dhokra tribal couple) → the house →
+ * shop by collection → featured pieces → 3D Viewing Room → crafts → how a piece is made → verify →
+ * collaborations → journal → contact. Built only from the page system and tokens. No 3D or Motion here
  * (eslint astitva/no-heavy-bundles-home-shop); the one client island is the verify field.
  */
 export default function HomePage() {
-  const { hero, pieces, room, crafts, journal, roomSizeMB } = loadHome();
+  const { hero, collections, pieces, room, crafts, journal, roomSizeMB } = loadHome();
   return (
     <div className="home">
       {/* Hero: one piece, the H1, two buttons. On phones the piece comes first (CSS order). */}
@@ -45,24 +46,16 @@ export default function HomePage() {
                 </NextLink>
               </Button>
               <Button asChild variant="secondary">
-                <NextLink href="/crafts" prefetch={false}>
+                <NextLink href="/collections#crafts" prefetch={false}>
                   Explore the crafts
                 </NextLink>
               </Button>
             </div>
           </div>
-          {hero ? (
-            <div className="home-hero__plate">
-              <Plate
-                src={hero.piece.images.hero}
-                alt={`${hero.piece.title}, ${hero.craft.name}. ${hero.piece.story}`}
-                aspect="4:5"
-                caption={`${hero.piece.title} · ${hero.craft.region}`}
-                demo
-                priority
-              />
-            </div>
-          ) : null}
+          {/* The founder's own piece: a photograph, so no "Demonstration render" line. */}
+          <div className="home-hero__plate" data-piece={hero.slug}>
+            <Plate src={hero.image} alt={hero.alt} aspect="4:5" caption={hero.caption} priority />
+          </div>
         </Page>
       </section>
 
@@ -89,7 +82,27 @@ export default function HomePage() {
         </Split>
       </Section>
 
-      {/* Featured pieces */}
+      {/* Shop by collection: the four collections as large tiles */}
+      {collections.length > 0 ? (
+        <Section
+          id="collections"
+          aria-labelledby="collections-h"
+          heading={{
+            id: "collections-h",
+            label: "Collections",
+            title: "Shop by collection",
+            action: { label: "All pieces", href: "/collections/all" },
+          }}
+        >
+          <CardGrid max={4} className="home-collections">
+            {collections.map((c) => (
+              <ImageTile key={c.slug} href={c.href} title={c.title} meta={c.meta} image={c.image} fallbackSrc={c.fallbackSrc} alt={c.alt} />
+            ))}
+          </CardGrid>
+        </Section>
+      ) : null}
+
+      {/* Featured pieces: the founder's four pieces first */}
       {pieces.length > 0 ? (
         <Section
           id="pieces"
@@ -155,7 +168,7 @@ export default function HomePage() {
             label: "Crafts",
             title: "The crafts of the house",
             intro: "Each craft is chosen with the people who practise it, in the place it belongs to.",
-            action: { label: "All crafts", href: "/crafts" },
+            action: { label: "Browse by craft", href: "/collections#crafts" },
           }}
         >
           <CardGrid kind="pieces" max={3}>
@@ -203,6 +216,32 @@ export default function HomePage() {
         >
           <VerifyField label="Certificate code" />
           <TextLink href="/authenticity">How authenticity works</TextLink>
+        </Split>
+      </Section>
+
+      {/* Collaborations band */}
+      <Section tone="sandstone" aria-labelledby="collab-h" className="home-collab">
+        <Split
+          aside={
+            <div>
+              <p className="type-label m-0">Collaborations</p>
+              <h2 id="collab-h" className="type-h2 home-collab__title">
+                Artisans, buyers and organisations — build with us
+              </h2>
+            </div>
+          }
+        >
+          <p className="type-body-l home-collab__text">
+            Artisans and groups, buyers and organisations: tell us who you are and what you would like to make together. Our team
+            reviews every submission and replies within 5 working days.
+          </p>
+          <div className="home-actions">
+            <Button asChild>
+              <NextLink href="/collaborations" prefetch={false}>
+                Collaborate with us
+              </NextLink>
+            </Button>
+          </div>
         </Split>
       </Section>
 

@@ -19,7 +19,9 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { name } = makerName(maker, craft?.name ?? "");
   return {
     title: name,
-    description: `${name}: ${craft?.name ?? "craft"} from ${makerPlace(maker.district, maker.state)}. A verified maker working with the house.`,
+    description: maker.isHouseWorkshop
+      ? `${name}: ${craft?.name ?? "craft"} made for ASTITVA.`
+      : `${name}: ${craft?.name ?? "craft"} from ${makerPlace(maker.district, maker.state)}. A verified maker working with the house.`,
   };
 }
 
@@ -37,6 +39,8 @@ export default async function MakerFolioPage({ params }: Params) {
   const { name, inSentence } = makerName(maker, craftName);
   const place = makerPlace(maker.district, maker.state);
   const fromBench = benchPieces(maker.slug);
+  // One of the house's own workshops: named by its craft, region and record still to be confirmed.
+  const house = maker.isHouseWorkshop ?? false;
   const steps = craft?.process ?? [];
   // A demonstration record has no words from a maker, so the block stays out until a real one does.
   const words = maker.isDemo ? "" : maker.statement;
@@ -53,7 +57,7 @@ export default async function MakerFolioPage({ params }: Params) {
     ["Craft", craftName],
     ["Workshop", place],
     ["Materials", craft?.materials.join(", ") ?? ""],
-    ["Verification", "Identity · Workshop visit · Craft skill · Paid directly"],
+    ["Verification", house ? "" : "Identity · Workshop visit · Craft skill · Paid directly"],
   ].filter(([, v]) => v);
 
   return (
@@ -63,11 +67,11 @@ export default async function MakerFolioPage({ params }: Params) {
         label={place}
         title={name}
         {...(maker.isDemo ? { titleAside: <DemoLabel /> } : {})}
-        standfirst={craft ? `At the bench in ${place}. ${craft.summary}` : `At the bench in ${place}.`}
+        standfirst={house ? craft?.summary : craft ? `At the bench in ${place}. ${craft.summary}` : `At the bench in ${place}.`}
         plate={{ ...plate, fallbackSrc: craft?.image, demo: maker.isDemo }}
         actions={
           <p className="m-0 type-small text-text-muted" data-testid="folio-status">
-            Verified{maker.since ? ` · Working with the house since ${maker.since}` : ""} · Accepting commissions
+            {house ? "The house's own workshop" : "Verified"}{maker.since ? ` · Working with the house since ${maker.since}` : ""} · Accepting commissions
           </p>
         }
       />
@@ -141,7 +145,9 @@ export default async function MakerFolioPage({ params }: Params) {
           <p className="m-0 max-w-[60ch] type-small text-text-muted">
             {maker.isDemo
               ? "This folio is an illustration. Every maker reviews and approves their own folio before it is published."
-              : `This folio was reviewed and approved by ${name}.`}
+              : house
+                ? "The house's own workshop. Its region and fuller record will be added here once confirmed."
+                : `This folio was reviewed and approved by ${name}.`}
           </p>
           <div className="flex flex-wrap gap-x-8 gap-y-3">
             <TextLink href="/house/charter">Our charter with makers</TextLink>

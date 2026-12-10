@@ -9,7 +9,7 @@
  * 4. Image plates: a tiny "Demonstration render" caption under the image (<Plate demo />), never a pill
  *    on top of the image.
  *
- * Everything here is quiet type: Small or Caption size, --teak, no fill, no border.
+ * Everything here is quiet type: Small or Caption size, --text-muted, no fill, no border.
  */
 import { cn } from "@/lib/cn";
 

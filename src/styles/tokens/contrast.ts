@@ -70,6 +70,30 @@ export const textPairs: readonly DeclaredPair[] = [
   { fg: "ivory-lime", bg: "teak", specRatio: 8.61, min: WCAG.AAA, use: "Footer text" },
   { fg: "sandstone", bg: "teak", specRatio: 5.69, min: WCAG.AA, use: "Footer secondary text" },
   { fg: "ink", bg: "marigold", specRatio: 7.18, min: WCAG.AAA, use: "DEMO badge, in both lights" },
+  /* The burgundy theme (CHANGES_DEC10 §1). */
+  { fg: "cream", bg: "burgundy", specRatio: 13.99, min: WCAG.AAA, use: "Body text on the page" },
+  { fg: "cream-bright", bg: "burgundy", specRatio: 15.49, min: WCAG.AAA, use: "Headings on the page" },
+  { fg: "cream-muted", bg: "burgundy", specRatio: 10.13, min: WCAG.AAA, use: "Secondary text, captions, labels" },
+  { fg: "gold", bg: "burgundy", specRatio: 7.0, min: WCAG.AA, use: "Links, accents, secondary button label" },
+  { fg: "error-light", bg: "burgundy", specRatio: 8.31, min: WCAG.AAA, use: "Error text" },
+  { fg: "success-light", bg: "burgundy", specRatio: 10.28, min: WCAG.AAA, use: "Confirmation text" },
+  { fg: "cream", bg: "burgundy-raised", specRatio: 12.72, min: WCAG.AAA, use: "Text on cards, bands, dialogs" },
+  { fg: "cream-bright", bg: "burgundy-raised", specRatio: 14.08, min: WCAG.AAA, use: "Headings on cards and bands" },
+  { fg: "cream-muted", bg: "burgundy-raised", specRatio: 9.21, min: WCAG.AAA, use: "Secondary text on cards and bands" },
+  { fg: "gold", bg: "burgundy-raised", specRatio: 6.37, min: WCAG.AA, use: "Links and accents on cards and bands" },
+  { fg: "error-light", bg: "burgundy-raised", specRatio: 7.56, min: WCAG.AAA, use: "Error text on bands" },
+  { fg: "success-light", bg: "burgundy-raised", specRatio: 9.35, min: WCAG.AAA, use: "Confirmation text on bands" },
+  { fg: "cream", bg: "burgundy-deep", specRatio: 15.25, min: WCAG.AAA, use: "Lamp band, footer, form field values" },
+  { fg: "cream-bright", bg: "burgundy-deep", specRatio: 16.88, min: WCAG.AAA, use: "Headings in the lamp band and footer" },
+  { fg: "cream-muted", bg: "burgundy-deep", specRatio: 11.04, min: WCAG.AAA, use: "Placeholders; secondary text in the lamp band" },
+  { fg: "gold", bg: "burgundy-deep", specRatio: 7.63, min: WCAG.AAA, use: "Links in the lamp band and footer" },
+  { fg: "error-light", bg: "burgundy-deep", specRatio: 9.06, min: WCAG.AAA, use: "Error text in the lamp band" },
+  { fg: "success-light", bg: "burgundy-deep", specRatio: 11.21, min: WCAG.AAA, use: "Confirmation text in the lamp band" },
+  { fg: "cream", bg: "burgundy-glow", specRatio: 12.01, min: WCAG.AAA, use: "Text at the peak of the lamp glow" },
+  { fg: "cream-muted", bg: "burgundy-glow", specRatio: 8.69, min: WCAG.AAA, use: "Secondary text at the peak of the lamp glow" },
+  { fg: "gold", bg: "burgundy-glow", specRatio: 6.01, min: WCAG.AA, use: "Links at the peak of the lamp glow" },
+  { fg: "burgundy-deep", bg: "gold", specRatio: 7.63, min: WCAG.AAA, use: "Primary button label" },
+  { fg: "burgundy-deep", bg: "gold-bright", specRatio: 9.35, min: WCAG.AAA, use: "Primary button label, hover" },
 ];
 
 /** §5.2 "Non-text pairings" (component boundaries, icons, focus indicators): 3:1 required. */
@@ -88,6 +112,13 @@ export const nonTextPairs: readonly DeclaredPair[] = [
   { fg: "stone-strong", bg: "sandstone-tint", specRatio: 3.1, min: WCAG.NON_TEXT, use: "Input borders, inactive icons" },
   { fg: "stone-strong", bg: "wine", specRatio: 3.97, min: WCAG.NON_TEXT, use: "UI boundaries in lamp-light" },
   { fg: "stone-strong", bg: "wine-deep", specRatio: 4.37, min: WCAG.NON_TEXT, use: "UI boundaries in lamp-light" },
+  /* The burgundy theme (CHANGES_DEC10 §1). */
+  { fg: "gold", bg: "burgundy", specRatio: 7.0, min: WCAG.NON_TEXT, use: "Focus ring, markers, secondary button outline" },
+  { fg: "gold", bg: "burgundy-raised", specRatio: 6.37, min: WCAG.NON_TEXT, use: "Focus ring on cards and bands" },
+  { fg: "gold", bg: "burgundy-deep", specRatio: 7.63, min: WCAG.NON_TEXT, use: "Focus ring on fields and in the lamp band" },
+  { fg: "brass-patina", bg: "burgundy", specRatio: 4.27, min: WCAG.NON_TEXT, use: "Field and checkbox borders" },
+  { fg: "brass-patina", bg: "burgundy-raised", specRatio: 3.88, min: WCAG.NON_TEXT, use: "Field borders on bands" },
+  { fg: "brass-patina", bg: "burgundy-deep", specRatio: 4.65, min: WCAG.NON_TEXT, use: "Field borders against the field fill" },
 ];
 
 /**
@@ -111,6 +142,14 @@ export const forbiddenPairs: readonly (Omit<DeclaredPair, "min"> & { max: number
   { fg: "stone-line", bg: "ivory-lime", specRatio: 1.54, max: WCAG.NON_TEXT, use: "Decorative dividers only" },
   { fg: "sandstone", bg: "ivory-lime", specRatio: 1.51, max: WCAG.NON_TEXT, use: "Surface change never conveys state alone" },
   { fg: "paper", bg: "ivory-lime", specRatio: 1.11, max: WCAG.NON_TEXT, use: "Surface change never conveys state alone" },
+  /* The burgundy theme: daylight colours that must not be used as text on the burgundy page. */
+  { fg: "ink", bg: "burgundy", specRatio: 1.05, max: WCAG.NON_TEXT, use: "Never text on the page; ink is for light plates only" },
+  { fg: "teak", bg: "burgundy", specRatio: 1.66, max: WCAG.NON_TEXT, use: "Use --text-muted on the page" },
+  { fg: "wine", bg: "burgundy", specRatio: 1.02, max: WCAG.NON_TEXT, use: "Use --accent / --link on the page" },
+  { fg: "error", bg: "burgundy", specRatio: 2.3, max: WCAG.NON_TEXT, use: "Use --error-text on the page" },
+  { fg: "olive", bg: "burgundy", specRatio: 2.46, max: WCAG.NON_TEXT, use: "Verified badge is gold on the page" },
+  { fg: "gold-hairline", bg: "burgundy", specRatio: 1.94, max: WCAG.NON_TEXT, use: "Decorative hairline only; never a control boundary" },
+  { fg: "burgundy-deep", bg: "burgundy", specRatio: 1.09, max: WCAG.NON_TEXT, use: "The field fill never marks the field alone: --field-border does" },
 ];
 
 /** WCAG level label for a ratio as normal text. */

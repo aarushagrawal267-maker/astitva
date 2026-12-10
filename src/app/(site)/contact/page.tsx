@@ -9,6 +9,7 @@ import {
   TextCard,
   TextLink,
 } from "@/components/system";
+import { customerCare } from "@/messages/en/navigation";
 import { findFaq, TOP_FAQ_IDS } from "../faq/faqs";
 import "./contact.css";
 
@@ -80,7 +81,12 @@ export default function ContactPage() {
             </p>
             <ChannelDetails
               rows={[
-                ["Telephone or WhatsApp", "[Appointment telephone or WhatsApp number]"],
+                [
+                  "Telephone or WhatsApp",
+                  <a key="phone" className="underline underline-offset-4" href={customerCare.phoneHref}>
+                    {customerCare.phoneDisplay}
+                  </a>,
+                ],
                 ["Where", "The studio, or by video call"],
               ]}
             />

@@ -123,7 +123,7 @@ export function SearchResults() {
             return (
               <MakerCard
                 key={m.slug}
-                maker={{ slug: m.slug, label: m.label, craftName: c?.name ?? "", district: m.district, state: m.state, since: m.since, image: m.image, craftImage: c?.image ?? null, isDemo: m.isDemo }}
+                maker={{ slug: m.slug, label: m.label, craftName: c?.name ?? "", district: m.district, state: m.state, since: m.since, image: m.image, craftImage: c?.image ?? null, isDemo: m.isDemo, isHouseWorkshop: m.isHouseWorkshop ?? false }}
               />
             );
           })}

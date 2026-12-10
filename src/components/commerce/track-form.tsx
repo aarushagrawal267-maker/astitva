@@ -103,7 +103,7 @@ export function TrackForm({ initialRef = "" }: { initialRef?: string }) {
             />
           ) : (
             <section aria-labelledby="track-missing" className="grid gap-3 border-t border-line pt-8">
-              <h2 id="track-missing" className="type-h3 m-0 text-ink">
+              <h2 id="track-missing" className="type-h3 m-0 text-text">
                 We cannot find <span className="tabular-nums" translate="no">{shown}</span>
               </h2>
               <p className="type-body m-0 max-w-[60ch] text-text-muted">
@@ -135,7 +135,7 @@ function Status({ refCode, placed, pieces, totalMinor, current, dates, demo = fa
     <section aria-labelledby="track-status" className="grid gap-8 border-t border-line pt-8">
       <div className="grid gap-2">
         <p className="type-label m-0 text-text-muted">{demo ? "Demonstration commission" : `Placed ${placed}`}</p>
-        <h2 id="track-status" className="type-h3 m-0 text-ink">
+        <h2 id="track-status" className="type-h3 m-0 text-text">
           Commission <span className="tabular-nums" translate="no">{refCode}</span>
         </h2>
         <p className="type-body m-0 text-text-muted">

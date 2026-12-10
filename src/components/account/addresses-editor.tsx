@@ -53,7 +53,7 @@ export function AddressesEditor({ initial }: { initial: DemoAddress[] }) {
             <li key={a.id} className="grid content-start gap-2 border-b border-line py-6">
               <p className="type-label text-text-muted">
                 {a.label}
-                {a.isDefault ? <span className="text-wine"> · Default for delivery</span> : null}
+                {a.isDefault ? <span className="text-link"> · Default for delivery</span> : null}
               </p>
               <address className="type-body not-italic" translate="no">
                 {a.name}
@@ -68,7 +68,7 @@ export function AddressesEditor({ initial }: { initial: DemoAddress[] }) {
               {!a.isDefault ? (
                 <button
                   type="button"
-                  className="mt-2 justify-self-start type-small text-text-muted underline decoration-line-strong underline-offset-4 hover:text-ink"
+                  className="mt-2 justify-self-start type-small text-text-muted underline decoration-line-strong underline-offset-4 hover:text-text"
                   onClick={() => {
                     setAddresses((list) => list.filter((x) => x.id !== a.id));
                     setStatus("Address removed.");

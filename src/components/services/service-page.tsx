@@ -24,8 +24,8 @@ export interface ServiceHeaderProps {
   /** The page's promise, as the H1. */
   title: string;
   standfirst: string;
-  /** A 4:5 detail image (desktop only), with a short caption. */
-  plate: { src: string; caption: string };
+  /** A 4:5 detail image (desktop only), with a short caption. `demo: false` for the founder's own photographs. */
+  plate: { src: string; caption: string; demo?: boolean };
   /** In-page link to the enquiry form, e.g. { label: "Send your brief", href: "#enquire" }. */
   enquire: { label: string; href: string };
   /** A second secondary link, e.g. to the house's terms or a related page. */
@@ -54,7 +54,7 @@ export function ServiceHeader({
       label={label}
       title={<>{title}</>}
       standfirst={standfirst}
-      plate={{ src: plate.src, alt: "", caption: plate.caption, demo: true }}
+      plate={{ src: plate.src, alt: "", caption: plate.caption, demo: plate.demo ?? true }}
       actions={
         <>
           <TextLink href={enquire.href}>{enquire.label}</TextLink>

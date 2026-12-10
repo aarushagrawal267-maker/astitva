@@ -4,13 +4,15 @@
  * so once, so nothing on Home carries a per-item pill. No figure is typed into copy: the room size is
  * computed from the model manifests.
  *
- * Art direction: each image appears once on the page. The hero, the four featured pieces, the room
- * band, the six craft tiles and the three journal plates are cast from different renders, and every
- * plate shows its object whole at the plate's aspect (4:5 objects, 3:2 only for a landscape piece or a
- * close-up). Each choice falls back to the data, so the page still fills if a record goes away.
+ * Art direction (CHANGES_DEC10 §6): the hero is one of the founder's own pieces (the Dhokra tribal
+ * couple, a real photograph, so no "Demonstration render" line). The featured grid opens with the
+ * founder's four pieces; the collection tiles, room band, craft tiles and journal plates are cast from
+ * other renders, and every plate shows its object whole at the plate's aspect. Each choice falls back
+ * to the data, so the page still fills if a record goes away.
  */
 import { getCrafts, getJournal, getPieces } from "@/content";
 import type { Craft, JournalPost, Piece } from "@/content/types";
+import { asset } from "@/lib/asset";
 
 export interface HomeTile {
   slug: string;
@@ -21,10 +23,25 @@ export interface HomeTile {
   alt: string;
 }
 
+/** One of the four collections (CHANGES_DEC10 §4), shown as a large tile linking to /collections/<slug>. */
+export interface HomeCollectionTile extends HomeTile {
+  href: string;
+}
+
+export interface HomeHero {
+  slug: string;
+  title: string;
+  image: string;
+  alt: string;
+  caption: string;
+}
+
 export interface HomeModel {
-  /** The hero piece: one fully documented, editioned piece. */
-  hero: { piece: Piece; craft: Craft } | null;
-  /** Four pieces from four crafts and four makers, never the hero. */
+  /** The hero: one of the founder's own pieces (a photograph, not a render). */
+  hero: HomeHero;
+  /** The four collections, each a large tile. */
+  collections: HomeCollectionTile[];
+  /** The founder's four pieces first, then up to four more. */
   pieces: Piece[];
   /** The room band: a landscape piece from the room, whole in a 3:2 plate. */
   room: { piece: Piece; craft: Craft } | null;
@@ -42,22 +59,39 @@ export const MAKING_STEPS = [
   { title: "Signed, numbered, delivered", body: "The piece leaves with its serial and certificate, insured to your door." },
 ] as const;
 
-const HERO = "bell-metal-lota";
-const FEATURED = ["dhokra-horse", "bidri-vase", "kalamkari-wall-hanging", "longpi-kettle"];
+/** The founder's piece in the hero; its photographs are at /products/<slug>/ (CHANGES_DEC10 §6). */
+const HERO = {
+  slug: "dhokra-tribal-couple",
+  title: "Dhokra tribal couple",
+  image: "/products/dhokra-tribal-couple/hero.webp",
+  alt: "Dhokra tribal couple: a pair of lost-wax brass figures standing together on one base.",
+  caption: "Dhokra tribal couple · from the house's Dhokra workshop",
+};
+/** The founder's four real pieces (CHANGES_DEC10 §6), shown first in the featured grid. */
+export const FOUNDER_PIECES = ["dhokra-tribal-couple", "saraswati-wood-carving", "terracotta-lotus-tile", "standing-bronze-figure"] as const;
+/** The rest of the featured grid, after the founder's pieces. */
+const FEATURED = ["kalamkari-wall-hanging", "longpi-kettle", "channapatna-spinning-top", "dhokra-horse"];
 const ROOM = "pattachitra-panel";
+/** The four collections (CHANGES_DEC10 §4), each tile cast from a render not used elsewhere on the page. */
+export const HOME_COLLECTIONS: { slug: string; title: string; meta: string; piece: string }[] = [
+  { slug: "home-decor", title: "Home Décor", meta: "Tiles, vessels and hangings for the home", piece: "blue-pottery-bowl" },
+  { slug: "artisan-art", title: "Artisan Art", meta: "Carving, painting and casting by master hands", piece: "bankura-horse" },
+  { slug: "luxury-gifting", title: "Luxury Gifting", meta: "Pieces chosen to be given", piece: "dhokra-lamp" },
+  { slug: "limited-edition", title: "Limited Edition", meta: "Numbered pieces in small editions", piece: "bidri-vase" },
+];
 /** Craft → the render its tile uses: a piece's whole render, or the craft's own render (null). */
 const CRAFT_TILES: [craft: string, piece: string | null][] = [
-  ["dhokra", "dhokra-lamp"],
+  ["dhokra", null],
   ["kalamkari", null],
   ["blue-pottery", "blue-pottery-bowl"],
   ["pattachitra", null],
   ["channapatna", "channapatna-spinning-top"],
-  ["terracotta", "bankura-horse"],
+  ["terracotta", null],
 ];
 /** Journal post → a close-up from a piece (piece slug, detail index) that tells the story. */
 const JOURNAL_PLATES: Record<string, [piece: string, detail: number]> = {
   "what-lost-wax-means": ["dhokra-horse", 1],
-  "reading-a-handmade-surface": ["bell-metal-lota", 1],
+  "reading-a-handmade-surface": ["longpi-kettle", 1],
   "why-provenance-matters": ["bidri-vase", 0],
 };
 
@@ -69,9 +103,9 @@ function formatDate(iso: string): string {
   return Number.isNaN(d.getTime()) ? iso : fmt.format(d);
 }
 
-/** The 800 px render where one exists (tiles are at most a third of the page wide). */
+/** The 800 px render where one exists (demo renders only; tiles are at most a third of the page wide). */
 function small(src: string): string {
-  return src.replace(/\/hero\.webp$/, "/hero-800.webp");
+  return src.includes("/demo/images/") ? src.replace(/\/hero\.webp$/, "/hero-800.webp") : src;
 }
 
 function place(c: Craft): string {
@@ -90,20 +124,43 @@ export function loadHome(): HomeModel {
     return p && craft ? { piece: p, craft } : null;
   };
 
-  const heroPiece = [pieceMap.get(HERO), ...pieces.filter((p) => p.edition.kind !== "OPEN"), ...pieces].find(documented);
-  const used = new Set<string>(heroPiece ? [heroPiece.slug] : []);
+  // Hero: the founder's Dhokra tribal couple. The photograph path is fixed (the media agent writes it);
+  // the title and story come from the record once it is in the content layer.
+  const heroRecord = pieceMap.get(HERO.slug);
+  const hero: HomeHero = {
+    slug: HERO.slug,
+    title: heroRecord?.title ?? HERO.title,
+    image: asset(HERO.image),
+    alt: heroRecord ? `${heroRecord.title}. ${heroRecord.story}` : HERO.alt,
+    caption: HERO.caption,
+  };
 
-  // Featured: the cast list first, then any piece of an unused craft and maker.
+  // Featured, first part: the founder's four pieces (they are only in the grid, never on another plate).
+  const used = new Set<string>([HERO.slug]);
   const chosen: Piece[] = [];
-  const usedCrafts = new Set<string>();
-  const usedMakers = new Set<string>();
-  for (const p of [...FEATURED.map((s) => pieceMap.get(s)), ...pieces]) {
-    if (chosen.length === 4) break;
-    if (!documented(p) || used.has(p.slug) || usedCrafts.has(p.craftSlug) || usedMakers.has(p.makerSlug)) continue;
+  for (const slug of FOUNDER_PIECES) {
+    const p = pieceMap.get(slug);
+    if (!p || !p.images.hero) continue;
     chosen.push(p);
     used.add(p.slug);
-    usedCrafts.add(p.craftSlug);
-    usedMakers.add(p.makerSlug);
+  }
+
+  // Collections: four large tiles, each from a render no other plate on the page uses.
+  const collections: HomeCollectionTile[] = HOME_COLLECTIONS.map((c) => {
+    const p = pieceMap.get(c.piece);
+    const piece = documented(p) && !used.has(p.slug) ? p : pieces.find((x) => documented(x) && !used.has(x.slug));
+    if (piece) used.add(piece.slug);
+    const image = piece?.images.hero ?? "";
+    return { slug: c.slug, href: `/collections/${c.slug}`, title: c.title, meta: c.meta, image: small(image), fallbackSrc: image, alt: "" };
+  });
+
+  // Featured, second part: the cast list, then any other piece, up to four more.
+  const featuredMax = chosen.length + 4;
+  for (const p of [...FEATURED.map((s) => pieceMap.get(s)), ...pieces]) {
+    if (chosen.length >= featuredMax) break;
+    if (!documented(p) || used.has(p.slug) || p.slug === ROOM) continue;
+    chosen.push(p);
+    used.add(p.slug);
   }
 
   const roomPiece = [pieceMap.get(ROOM), ...pieces.filter((p) => !used.has(p.slug))].find(documented);
@@ -134,7 +191,8 @@ export function loadHome(): HomeModel {
   const roomSizeMB = models.length > 0 ? Math.round(models.slice(0, 7).reduce((n, m) => n + m.sizeMB, 0) * 10) / 10 : null;
 
   return {
-    hero: withCraft(heroPiece),
+    hero,
+    collections,
     pieces: chosen,
     room: withCraft(roomPiece),
     crafts: tiles,

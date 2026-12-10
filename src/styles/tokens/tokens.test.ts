@@ -19,6 +19,7 @@ import {
   semanticColors,
   semanticHex,
   supportingColors,
+  themeColors,
   typeScale,
   uiColors,
   type Light,
@@ -50,6 +51,23 @@ describe("palette (§5.2)", () => {
       success: "#3F5A2A",
     });
     expect(colorHex["shadow-teak"]).toBe("#2A1612");
+  });
+
+  it("has the burgundy theme values (CHANGES_DEC10 §1)", () => {
+    expect(themeColors).toEqual({
+      burgundy: "#390C22",
+      "burgundy-raised": "#45122B",
+      "burgundy-deep": "#2A0818",
+      "burgundy-glow": "#4A1A1C",
+      cream: "#F3E9DA",
+      "cream-bright": "#FBF5EA",
+      "cream-muted": "#D9C6B0",
+      gold: "#C9A24A",
+      "gold-bright": "#D8B565",
+      "gold-hairline": "#6B4130",
+      "error-light": "#F2A296",
+      "success-light": "#B9D39A",
+    });
   });
 
   it("keeps --shadow-teak out of the 2D UI", () => {
@@ -93,20 +111,50 @@ describe("pairings that fail (§5.2) really fail", () => {
   });
 });
 
-describe("semantic layer: every text alias passes on every ground of its light", () => {
+describe("semantic layer: the burgundy theme (CHANGES_DEC10 §1)", () => {
   const lights: Light[] = ["daylight", "lamp"];
-  const texts: SemanticColor[] = ["text", "text-muted", "link"];
-  const grounds: SemanticColor[] = ["surface", "surface-raised", "surface-band", "surface-band-strong"];
+  const texts: SemanticColor[] = ["text", "heading", "text-muted", "link", "accent", "accent-hover", "error-text", "success-text"];
+  const grounds: SemanticColor[] = ["surface", "surface-raised", "surface-band", "surface-band-strong", "glow", "field-bg"];
+
+  it("the page ground is #390C22 with cream text, gold accents and gold buttons with burgundy text", () => {
+    expect(semanticHex("surface", "daylight")).toBe("#390C22");
+    expect(semanticHex("text", "daylight")).toBe("#F3E9DA");
+    expect(semanticHex("accent", "daylight")).toBe("#C9A24A");
+    expect(semanticHex("action-bg", "daylight")).toBe("#C9A24A");
+    expect(semanticHex("action-text", "daylight")).toBe("#2A0818");
+    expect(semanticHex("field-bg", "daylight")).toBe("#2A0818");
+    expect(semanticHex("focus", "daylight")).toBe("#C9A24A");
+  });
+
+  it("the lamp band is deeper than the page and glows warmer than its ground", () => {
+    expect(semanticHex("surface", "lamp")).toBe("#2A0818");
+    const deep = contrastRatio(semanticHex("surface", "lamp"), "#000000");
+    expect(deep).toBeLessThan(contrastRatio(semanticHex("surface", "daylight"), "#000000"));
+    expect(contrastRatio(semanticHex("glow", "lamp"), "#000000")).toBeGreaterThan(deep);
+  });
+
+  it("image plates stay light in both lights, with ink on them", () => {
+    for (const light of lights) {
+      expect(semanticHex("plate", light)).toBe(uiColors.paper);
+      expect(contrastRatio(semanticHex("plate-text", light), semanticHex("plate", light))).toBeGreaterThanOrEqual(WCAG.AAA);
+      expect(contrastRatio(semanticHex("plate", light), semanticHex("surface", light))).toBeGreaterThanOrEqual(WCAG.AAA);
+    }
+  });
+
   for (const light of lights) {
     for (const t of texts) {
       for (const g of grounds) {
-        it(`${light}: --${t} on --${g}`, () => {
+        it(`${light}: --${t} on --${g} meets AA`, () => {
           const ratio = contrastRatio(semanticHex(t, light), semanticHex(g, light));
           expect(ratio).toBeGreaterThanOrEqual(WCAG.AA);
         });
       }
     }
-    it(`${light}: --action-text on --action-bg (and its hover)`, () => {
+    it(`${light}: --field-text and --field-placeholder on --field-bg meet AA`, () => {
+      expect(contrastRatio(semanticHex("field-text", light), semanticHex("field-bg", light))).toBeGreaterThanOrEqual(WCAG.AAA);
+      expect(contrastRatio(semanticHex("field-placeholder", light), semanticHex("field-bg", light))).toBeGreaterThanOrEqual(WCAG.AA);
+    });
+    it(`${light}: --action-text on --action-bg (and its hover) reaches AAA`, () => {
       expect(contrastRatio(semanticHex("action-text", light), semanticHex("action-bg", light))).toBeGreaterThanOrEqual(WCAG.AAA);
       expect(contrastRatio(semanticHex("action-text", light), semanticHex("action-bg-hover", light))).toBeGreaterThanOrEqual(WCAG.AAA);
     });
@@ -121,26 +169,27 @@ describe("semantic layer: every text alias passes on every ground of its light",
     it(`${light}: --marker reaches 3:1 on the page ground`, () => {
       expect(contrastRatio(semanticHex("marker", light), semanticHex("surface", light))).toBeGreaterThanOrEqual(WCAG.NON_TEXT);
     });
+    it(`${light}: --line-strong, --field-border and --accent-line reach 3:1 on every ground and on the field fill`, () => {
+      for (const b of ["line-strong", "field-border", "accent-line"] as const) {
+        for (const g of grounds) {
+          expect(contrastRatio(semanticHex(b, light), semanticHex(g, light)), `--${b} on --${g}`).toBeGreaterThanOrEqual(WCAG.NON_TEXT);
+        }
+      }
+    });
   }
 
-  it("daylight: --line-strong (input borders) reaches 3:1 where inputs may sit", () => {
-    for (const g of ["surface", "surface-raised", "surface-band"] as const) {
-      expect(contrastRatio(semanticHex("line-strong", "daylight"), semanticHex(g, "daylight"))).toBeGreaterThanOrEqual(WCAG.NON_TEXT);
-    }
-  });
-
-  it("teak ground (footer): text, muted text, link and focus pass", () => {
+  it("teak ground (footer, now deep burgundy): text, headings, muted text, link and focus pass", () => {
     const t = groundOverrides.teak;
     const ground = uiColors[t.surface];
-    for (const fg of [t.text, t.link] as UiColor[]) expect(contrastRatio(uiColors[fg], ground)).toBeGreaterThanOrEqual(WCAG.AAA);
+    for (const fg of [t.text, t.heading, t.link] as UiColor[]) expect(contrastRatio(uiColors[fg], ground)).toBeGreaterThanOrEqual(WCAG.AAA);
     expect(contrastRatio(uiColors[t["text-muted"]], ground)).toBeGreaterThanOrEqual(WCAG.AA);
     expect(contrastRatio(uiColors[t.focus], ground)).toBeGreaterThanOrEqual(WCAG.NON_TEXT);
   });
 
-  it("brass is never a text alias and olive never appears in lamp-light", () => {
-    for (const alias of ["text", "text-muted", "link", "action-text"] as const) {
-      expect(semanticColors[alias].daylight).not.toBe("brass-patina");
-      expect(semanticColors[alias].lamp).not.toBe("brass-patina");
+  it("no daylight material colour is a text alias on the burgundy page", () => {
+    const daylightInks: UiColor[] = ["ink", "teak", "wine", "olive", "error", "success", "brass-patina"];
+    for (const alias of ["text", "heading", "text-muted", "link", "accent", "error-text", "success-text", "field-text"] as const) {
+      for (const light of lights) expect(daylightInks).not.toContain(semanticColors[alias][light]);
     }
     for (const map of Object.values(semanticColors)) expect(map.lamp).not.toBe("olive");
   });
@@ -228,8 +277,10 @@ describe("generated CSS", () => {
   });
 
   it("remaps the semantic layer under [data-light=lamp] and collapses motion under Calm", () => {
-    expect(css).toMatch(/\[data-light="lamp"\] \{[^}]*--surface: var\(--wine-deep\);/);
-    expect(css).toMatch(/\[data-light="lamp"\] \{[^}]*--focus: var\(--marigold\);/);
+    expect(css).toMatch(/:root,\n\[data-light="daylight"\] \{[^}]*--surface: var\(--burgundy\);/);
+    expect(css).toMatch(/\[data-light="lamp"\] \{[^}]*--surface: var\(--burgundy-deep\);/);
+    expect(css).toMatch(/\[data-light="lamp"\] \{[^}]*--focus: var\(--gold\);/);
+    expect(css).toContain("--burgundy: #390C22;");
     expect(css).toMatch(/html\[data-motion="reduced"\] \{[^}]*--dur-reveal: var\(--dur-reduced\);/);
     expect(css).toContain("@media (prefers-reduced-motion: reduce)");
     expect(css).toContain("--dur-reduced: 120ms;");

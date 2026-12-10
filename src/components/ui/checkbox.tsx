@@ -6,7 +6,7 @@ import { CheckIcon } from "./icons";
 
 export interface CheckboxProps extends Omit<ComponentPropsWithoutRef<"input">, "type"> {
   label: ReactNode;
-  /** Shown under the label in --teak. */
+  /** Shown under the label in --text-muted. */
   hint?: ReactNode;
   invalid?: boolean;
   ref?: Ref<HTMLInputElement>;
@@ -33,7 +33,7 @@ export function Checkbox({ label, hint, invalid = false, className, id, ...rest 
       <span>
         <span className="block">{label}</span>
         {hint ? (
-          <span id={hintId} className="block type-small text-teak">
+          <span id={hintId} className="block type-small text-text-muted">
             {hint}
           </span>
         ) : null}

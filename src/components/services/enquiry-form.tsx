@@ -134,11 +134,11 @@ export function EnquiryForm({ kind, fields, submitLabel, responseTime }: { kind:
     const first = done?.name.split(" ")[0];
     return (
       <div ref={doneRef} tabIndex={-1} role="status" aria-labelledby={headingId} className="border border-line-strong bg-surface-raised p-8 md:p-12 outline-none">
-        <p className="type-label m-0 text-teak">Enquiry sent</p>
-        <h3 id={headingId} className="mt-6 font-serif text-h3 text-ink">{first ? `Thank you, ${first} — your message has reached the house.` : "Thank you — your message has reached the house."}</h3>
+        <p className="type-label m-0 text-text-muted">Enquiry sent</p>
+        <h3 id={headingId} className="mt-6 font-serif text-h3 text-text">{first ? `Thank you, ${first} — your message has reached the house.` : "Thank you — your message has reached the house."}</h3>
         <dl className="mt-6 grid gap-4 border-y border-line py-6 sm:grid-cols-2">
-          {done ? <div><dt className="text-label text-text-muted">Reference</dt><dd className="mt-1 font-mono text-h4 text-ink" data-testid="enquiry-reference">{done.ref}</dd></div> : null}
-          <div><dt className="text-label text-text-muted">Expected reply</dt><dd className="mt-1 text-body text-ink">{responseTime}</dd></div>
+          {done ? <div><dt className="text-label text-text-muted">Reference</dt><dd className="mt-1 font-mono text-h4 text-text" data-testid="enquiry-reference">{done.ref}</dd></div> : null}
+          <div><dt className="text-label text-text-muted">Expected reply</dt><dd className="mt-1 text-body text-text">{responseTime}</dd></div>
         </dl>
         <p className="mt-6 max-w-[56ch] text-body text-text">
           {replySentence(responseTime)} A person from the house writes back to the address you gave.

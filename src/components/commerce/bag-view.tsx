@@ -18,7 +18,7 @@ export function BagView() {
     <div className="cm-layout">
       <section aria-labelledby="bag-pieces" className="cm-layout__main">
         <div className="mb-6 flex items-baseline justify-between gap-4">
-          <h2 id="bag-pieces" className="type-h4 m-0 text-ink">
+          <h2 id="bag-pieces" className="type-h4 m-0 text-text">
             {bag.count} {bag.count === 1 ? "piece" : "pieces"}
           </h2>
           <TextLink href="/collections">Continue browsing</TextLink>

@@ -1,30 +1,37 @@
 import { expect, test } from "@playwright/test";
 
-/** Crafts (RESTRUCTURE_PLAN §4): index = PageHeader + a grid of craft tiles (image, name, region). */
+/**
+ * Crafts (CHANGES_DEC10 §3–4): craft information lives in Collections. /crafts is a short page pointing
+ * to "Browse by craft" on /collections; craft pages stay at /crafts/<slug> with a Collections breadcrumb.
+ */
 
 test.beforeEach(async ({ context, baseURL }) => {
   await context.addCookies([{ name: "astitva_consent", value: "v1.a0", url: baseURL ?? "http://localhost:3100" }]);
 });
 
-test("index lists craft tiles and opens a craft page", async ({ page }) => {
+test("/crafts points to Browse by craft on /collections", async ({ page }) => {
   await page.goto("/crafts");
   await expect(page.locator("h1")).toHaveCount(1);
-  await expect(page.getByRole("heading", { level: 1, name: "The Craft Atlas" })).toBeVisible();
-  await expect(page.getByRole("main").getByRole("navigation", { name: "Breadcrumb" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("The crafts are now in Collections");
+  await page.getByRole("main").getByRole("link", { name: "Browse by craft" }).click();
+  await expect(page).toHaveURL(/\/collections#crafts$/);
+  await expect(page.locator("#crafts")).toBeVisible();
+});
 
-  const grid = page.getByRole("list", { name: "Crafts", exact: true });
+test("browse by craft lists craft tiles and opens a craft page", async ({ page }) => {
+  await page.goto("/collections");
+  const grid = page.locator("#crafts").getByRole("list", { name: "Crafts", exact: true });
   const tiles = grid.getByRole("article");
   expect(await tiles.count()).toBeGreaterThan(1);
   const dhokra = tiles.filter({ has: page.getByRole("link", { name: "Dhokra", exact: true }) });
   await expect(dhokra).toContainText("Bastar");
-  // No DEMO pills in craft indexes (§2).
   await expect(page.locator("[data-demo-badge]")).toHaveCount(0);
 
   await tiles.first().getByRole("link").click();
   await expect(page).toHaveURL(/\/crafts\/[^/?]+$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
   const crumbs = page.getByRole("navigation", { name: "Breadcrumb" });
-  await expect(crumbs.getByRole("link", { name: "Crafts" })).toHaveAttribute("href", /\/crafts$/);
+  await expect(crumbs.getByRole("link", { name: "Collections" })).toHaveAttribute("href", /\/collections$/);
   await expect(crumbs.getByRole("listitem").last()).toHaveAttribute("aria-current", "page");
 });
 
@@ -35,19 +42,25 @@ test("craft page header names the craft and its region", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 2 }).first()).toBeVisible();
 });
 
-test("Crafts is the active section in the header", async ({ page, isMobile }) => {
-  test.skip(isMobile, "desktop nav only");
-  await page.goto("/crafts");
-  const nav = page.getByRole("banner").getByRole("navigation", { name: "Main" });
-  await expect(nav.getByRole("button", { name: "Crafts", exact: true })).toHaveAttribute("data-active", "");
+test("the founder's crafts have pages, made by the house's own workshops", async ({ page }) => {
+  for (const [slug, name, piece] of [
+    ["wood-carving", "Wood carving", "Saraswati, carved in wood"],
+    ["bronze-casting", "Bronze casting (lost-wax)", "Standing figure in bronze"],
+  ] as const) {
+    await page.goto(`/crafts/${slug}`);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
+    await expect(page.getByText("Region to be confirmed").first()).toBeVisible();
+    await expect(page.locator("#pieces").getByRole("link", { name: piece, exact: true })).toBeVisible();
+    await expect(page.locator("#makers")).toContainText("The house's");
+  }
 });
 
-test("index works by keyboard at 390 px", async ({ page }) => {
+test("browse by craft works by keyboard at 390 px", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/crafts");
+  await page.goto("/collections");
   const scrollW = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(scrollW).toBeLessThanOrEqual(390);
-  const first = page.getByRole("list", { name: "Crafts", exact: true }).getByRole("link").first();
+  const first = page.locator("#crafts").getByRole("list", { name: "Crafts", exact: true }).getByRole("link").first();
   await first.focus();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/crafts\/[^/?]+$/);

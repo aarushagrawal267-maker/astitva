@@ -49,7 +49,7 @@ export default function MakerCharterPage() {
                 <>
                   <p className="m-0">{c.promise}</p>
                   <p className="type-small mt-3 mb-0 text-text-muted">
-                    <span className="type-label text-teak">How we evidence it</span>
+                    <span className="type-label text-text-muted">How we evidence it</span>
                     <span className="mt-1 block">{c.evidence}</span>
                   </p>
                 </>

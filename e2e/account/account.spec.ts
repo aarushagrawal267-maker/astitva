@@ -21,7 +21,14 @@ test.describe("account preview", () => {
   test("delivered order links to a DEMO certificate", async ({ page }) => {
     await page.goto("/account/orders/ord-demo-0987");
     await page.getByRole("link", { name: "View the certificate" }).click();
-    await expect(page.getByTestId("certificate")).toContainText("DEM0-2026-0001-H");
+    await expect(page.getByTestId("certificate")).toContainText("DEM0-2026-0003-D");
+  });
+
+  test("demo orders and certificates no longer mention the Kansa Lota", async ({ page }) => {
+    for (const path of ["/account/orders", "/account/certificates", "/account/orders/ord-demo-0987"]) {
+      await page.goto(path);
+      await expect(page.getByRole("main")).not.toContainText(/kansa|lota|bell metal/i);
+    }
   });
 
   test("saved pieces read from localStorage and can be removed", async ({ page }) => {

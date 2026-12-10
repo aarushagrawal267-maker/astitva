@@ -5,7 +5,7 @@ test.beforeEach(async ({ context, baseURL }) => {
 });
 
 const cases: [string, RegExp][] = [
-  ["DEM0-2026-0001-H", /DEMO: not a real certificate/],
+  ["DEM0-2026-0003-D", /DEMO: not a real certificate/],
   ["DEM0-2026-0101-F", /This certificate was replaced/],
   ["DEM0-2026-0102-D", /Under review: do not rely on this certificate yet/],
   ["DEM0-2026-0103-B", /This certificate is no longer valid/],
@@ -47,7 +47,7 @@ test("entry form validates and redirects", async ({ page }) => {
 test("a certificate page is complete without JavaScript", async ({ browser }) => {
   const ctx = await browser.newContext({ javaScriptEnabled: false });
   const page = await ctx.newPage();
-  await page.goto("/verify/DEM0-2026-0001-H");
+  await page.goto("/verify/DEM0-2026-0003-D");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(/DEMO: not a real certificate/);
   await ctx.close();
 });

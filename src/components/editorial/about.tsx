@@ -3,7 +3,7 @@
  * Impact and Journal read as one book. Every page in it carries the same two pieces of wayfinding:
  *
  * - `AboutNav`, a quiet strip of the six pages directly under the PageHeader (the current page has
- *   the 1 px --wine underline used by the header), scrolling sideways on a phone;
+ *   the 1 px --marker underline used by the header), scrolling sideways on a phone;
  * - `NextChapter`, one large link to the next page in the sequence, at the foot of the page.
  *
  * Labels and order come from the header's About Us menu, so the three never disagree.
@@ -49,7 +49,7 @@ export function AboutNav({ current }: { current: AboutHref }) {
                   className={cn(
                     "inline-block py-4 type-small no-underline transition-colors duration-150",
                     "decoration-1 underline-offset-[6px] hover:text-text hover:underline",
-                    active ? "text-text underline decoration-[var(--wine)]" : "text-text-muted decoration-current",
+                    active ? "text-text underline decoration-[var(--marker)]" : "text-text-muted decoration-current",
                   )}
                 >
                   {l.label}

@@ -99,7 +99,7 @@ export function DeliveryPlanner() {
       </p>
       {shown.length === 0 ? (
         <div className="mt-6 border border-line bg-surface-raised p-6">
-          <p className="font-serif text-h4 text-ink">No piece here can arrive by that date.</p>
+          <p className="font-serif text-h4 text-text">No piece here can arrive by that date.</p>
           <p className="mt-2 text-body text-text">
             Give it as a commission. A letter names the maker once they accept (&ldquo;Awaiting your
             maker&rdquo; before that), with a QR code to the making journal. The piece follows later.
@@ -110,10 +110,10 @@ export function DeliveryPlanner() {
           {shown.map((r) => (
             <li key={r.slug} className="flex flex-wrap items-baseline justify-between gap-2 py-4">
               <div>
-                <p className="font-serif text-card-title text-ink">{r.name}</p>
+                <p className="font-serif text-card-title text-text">{r.name}</p>
                 <p className="text-small text-text-muted">{r.maker}</p>
               </div>
-              <p className="text-small text-ink type-numerals">
+              <p className="text-small text-text type-numerals">
                 {r.window
                   ? `Arrives ${fmt.format(r.window[0])} – ${fmt.format(r.window[1])}`
                   : `Up to ${Math.ceil(r.makingMaxDays / 7)} weeks’ making`}

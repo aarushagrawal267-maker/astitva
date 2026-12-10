@@ -29,7 +29,7 @@ export default function OrdersPage() {
           </p>
         </>
       ),
-      aside: <p className="type-numerals type-body text-ink">{formatInr(order.total)}</p>,
+      aside: <p className="type-numerals type-body text-text">{formatInr(order.total)}</p>,
       image: { src: piece?.images.hero, fallbackSrc: craft?.image, alt: order.pieceTitle },
     };
   });

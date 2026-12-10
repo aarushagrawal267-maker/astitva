@@ -73,7 +73,7 @@ export default async function CraftPage({ params }: { params: Params }) {
   return (
     <article>
       <PageHeader
-        breadcrumb={[{ label: "Crafts", href: "/crafts" }]}
+        breadcrumb={[{ label: "Collections", href: "/collections" }]}
         label={place}
         title={craft.name}
         standfirst={craft.summary}
@@ -158,7 +158,7 @@ export default async function CraftPage({ params }: { params: Params }) {
                 {masters.map((m) => (
                   <MakerCard
                     key={m.slug}
-                    maker={{ slug: m.slug, label: m.label, craftName: craft.name, district: m.district, state: m.state, since: m.since, image: m.image, craftImage: craft.image, isDemo: m.isDemo }}
+                    maker={{ slug: m.slug, label: m.label, craftName: craft.name, district: m.district, state: m.state, since: m.since, image: m.image, craftImage: craft.image, isDemo: m.isDemo, isHouseWorkshop: m.isHouseWorkshop ?? false }}
                   />
                 ))}
               </CardGrid>
@@ -207,7 +207,7 @@ export default async function CraftPage({ params }: { params: Params }) {
       )}
 
       {more.length > 0 && (
-        <Section tone="sandstone" aria-labelledby="more" heading={{ label: "The atlas", title: "More crafts", id: "more", action: { label: "All crafts", href: "/crafts" } }}>
+        <Section tone="sandstone" aria-labelledby="more" heading={{ label: "Browse by craft", title: "More crafts", id: "more", action: { label: "All crafts", href: "/collections#crafts" } }}>
           <CardGrid kind="pieces" aria-label="More crafts">
             {more.map((c) => <CraftTile key={c.slug} craft={c} />)}
           </CardGrid>
@@ -246,7 +246,7 @@ function MakerFeature({ maker, craft, pieces }: { maker: Maker; craft: Craft; pi
         <p className="mt-2 mb-0 type-small text-text-muted">
           {craft.name} · {place}
         </p>
-        <p className="mt-6 mb-0 max-w-[60ch] type-body-l text-text">{maker.statement}</p>
+        {maker.statement ? <p className="mt-6 mb-0 max-w-[60ch] type-body-l text-text">{maker.statement}</p> : null}
         <dl className="mt-8 mb-0 border-b border-line">
           {([["Craft", craft.name], ["Workshop", place], ["At the bench since", maker.since]] as const)
             .filter(([, v]) => v)

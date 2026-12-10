@@ -24,14 +24,14 @@ export default function TrackPage() {
           </div>
           <aside className="cm-layout__aside">
             <section aria-labelledby="track-stages" className="cm-sheet">
-              <h2 id="track-stages" className="cm-sheet__title type-h4 text-ink">
+              <h2 id="track-stages" className="cm-sheet__title type-h4 text-text">
                 The life of a commission
               </h2>
               <ol className="cm-letter__next type-small">
                 {STAGES.map((s) => (
                   <li key={s.name}>
                     <span>
-                      <span className="block text-ink">{s.name}</span>
+                      <span className="block text-text">{s.name}</span>
                       <span className="block text-text-muted">{s.note}</span>
                     </span>
                   </li>

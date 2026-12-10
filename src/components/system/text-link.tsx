@@ -1,5 +1,5 @@
 /**
- * TextLink: every secondary link on the site ("View all →", "Read the Maker Charter →"). Sans, ink,
+ * TextLink: every secondary link on the site ("View all →", "Read the Maker Charter →"). Sans, --text,
  * a 1 px underline that tightens on hover, and a trailing arrow that moves 2 px. Uses next/link, so the
  * static export's base path is applied automatically.
  */

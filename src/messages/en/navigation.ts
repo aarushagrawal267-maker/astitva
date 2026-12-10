@@ -1,15 +1,25 @@
 /**
  * The site's navigation, in one place (docs/build/RESTRUCTURE_PLAN.md §1 and §3).
  *
- * Top navigation, in this order: Home · Collection · Crafts · Makers · 3D Viewing Room · About Us ·
- * Contact Us. Dropdowns are simple aligned text lists: no images, no badges, no descriptions. The
- * Collection and Crafts lists are filled from the content layer by components/layout/content-nav.ts;
- * here they hold only their landing link, so nothing is invented.
+ * Top navigation, in this order (founder changes 10 Dec, §3): Home · Collections · Makers ·
+ * 3D Viewing Room · Collaborations · About Us · Contact Us. There is no Crafts tab: craft pages are
+ * reached from "Browse by craft" on /collections. Dropdowns are simple aligned text lists: no images,
+ * no badges, no descriptions. The Collections list is the four fixed categories (§4).
  *
- * Footer: four columns (Shop, About Us, Client care, Legal). Every link points at a route that exists.
- * Copy is literal and quiet, sentence case.
+ * Footer: four columns (Shop, About Us, Client care, Legal), then one customer care and grievance
+ * block (§8). Every link points at a route that exists. Copy is literal and quiet, sentence case.
  */
-import type { FooterColumn, NavItem, NavLink, SellerInfo, SiteNavigation } from "@/components/layout/types";
+import type { CustomerCare, FooterColumn, NavItem, NavLink, SiteNavigation } from "@/components/layout/types";
+
+/** The Collections dropdown: All pieces, the four categories (§4), then Browse by craft. */
+export const collectionLinks: NavLink[] = [
+  { label: "All pieces", href: "/collections" },
+  { label: "Home Décor", href: "/collections/home-decor", matchPrefix: true },
+  { label: "Artisan Art", href: "/collections/artisan-art", matchPrefix: true },
+  { label: "Luxury Gifting", href: "/collections/luxury-gifting", matchPrefix: true },
+  { label: "Limited Edition", href: "/collections/limited-edition", matchPrefix: true },
+  { label: "Browse by craft", href: "/collections#crafts" },
+];
 
 export const aboutLinks: NavLink[] = [
   { label: "Our story", href: "/about" },
@@ -33,19 +43,12 @@ export function defaultPrimaryNavigation(): NavItem[] {
     { kind: "link", id: "home", label: "Home", href: "/", section: ["/"] },
     {
       kind: "menu",
-      id: "collection",
-      label: "Collection",
+      id: "collections",
+      label: "Collections",
       href: "/collections",
-      section: ["/collections", "/piece"],
-      links: [{ label: "All pieces", href: "/collections" }],
-    },
-    {
-      kind: "menu",
-      id: "crafts",
-      label: "Crafts",
-      href: "/crafts",
-      section: ["/crafts"],
-      links: [{ label: "All crafts", href: "/crafts" }],
+      section: ["/collections", "/piece", "/crafts"],
+      links: collectionLinks,
+      expandOnMobile: true,
     },
     { kind: "link", id: "makers", label: "Makers", href: "/artisans", section: ["/artisans"] },
     {
@@ -56,6 +59,7 @@ export function defaultPrimaryNavigation(): NavItem[] {
       section: ["/viewing-room"],
       mark: "3D",
     },
+    { kind: "link", id: "collaborations", label: "Collaborations", href: "/collaborations", section: ["/collaborations"] },
     {
       kind: "menu",
       id: "about",
@@ -84,7 +88,7 @@ export function defaultFooterColumns(): FooterColumn[] {
       heading: "Shop",
       links: [
         { label: "All pieces", href: "/collections" },
-        { label: "Crafts", href: "/crafts" },
+        { label: "Browse by craft", href: "/collections#crafts" },
         { label: "Makers", href: "/artisans" },
         { label: "3D Viewing Room", href: "/viewing-room" },
         { label: "Bespoke commissions", href: "/bespoke" },
@@ -102,6 +106,7 @@ export function defaultFooterColumns(): FooterColumn[] {
         { label: "Authenticity", href: "/authenticity" },
         { label: "Impact", href: "/impact" },
         { label: "Journal", href: "/journal" },
+        { label: "Collaborations", href: "/collaborations" },
         { label: "Artisan partnerships", href: "/partners" },
       ],
     },
@@ -131,18 +136,21 @@ export function defaultFooterColumns(): FooterColumn[] {
   ];
 }
 
-/**
- * Seller details are confirmed by legal counsel and the CA before launch and then come from Setting.
- * Until then the fields show the house placeholder grammar, never invented values.
- */
-export const placeholderSeller: SellerInfo = {
-  legalName: "[Legal entity name]",
-  registeredAddress: "[Registered address]",
-  customerCare: "[Customer care email and telephone]",
-  grievanceOfficer: "[Grievance officer name]",
-  grievanceContact: "[Grievance officer contact]",
-  gstin: "[GSTIN]",
+/** The one customer care and grievance contact (founder changes 10 Dec, §8). */
+export const customerCare: CustomerCare = {
+  phoneDisplay: "7489 832 460",
+  phoneHref: "tel:+917489832460",
+  email: "astitva.india23@gmail.com",
+  hours: "Monday to Saturday, India Standard Time",
 };
+
+/**
+ * Kept for pages outside the shell that still read one customer care line (the maintenance page).
+ * The legal entity, address, GSTIN and separate grievance fields are gone (§8).
+ */
+export const placeholderSeller = {
+  customerCare: `${customerCare.email} · ${customerCare.phoneDisplay}`,
+} as const;
 
 export function defaultNavigation(): SiteNavigation {
   return {
@@ -152,7 +160,7 @@ export function defaultNavigation(): SiteNavigation {
       { label: "Account", href: "/account", matchPrefix: true },
       { label: "Verify a piece", href: "/verify", matchPrefix: true },
     ],
-    seller: placeholderSeller,
+    customerCare,
   };
 }
 

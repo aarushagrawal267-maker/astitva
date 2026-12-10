@@ -52,7 +52,7 @@
   .sys-crumbs li + li::before {
     content: "/";
     margin-inline-end: 8px;
-    color: var(--stone-strong);
+    color: var(--line-strong);
   }
 
   .sys-crumbs a {
@@ -61,7 +61,7 @@
   }
 
   .sys-crumbs a:hover {
-    color: var(--text);
+    color: var(--accent);
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 3px;
@@ -74,7 +74,7 @@
   .sys-ph__title {
     margin: 0;
     max-inline-size: 18ch;
-    color: var(--text);
+    color: var(--heading);
   }
 
   /*
@@ -176,13 +176,27 @@
     padding-block-start: 0;
   }
 
+  /* The tinted band: a raised burgundy (the tone keeps its old name). */
   .sys-section[data-tone="sandstone"] {
-    background-color: var(--sandstone-tint);
+    background-color: var(--surface-band);
+    color: var(--text);
   }
 
+  /*
+   * The lamp band: deeper burgundy with a warm glow from above and gold hairlines at its edges, so it
+   * stays visibly distinct from the page. --glow is the brightest point; text is tested on it.
+   */
   .sys-section[data-tone="lamp"] {
+    border-block: 1px solid var(--line);
     background-color: var(--surface);
+    background-image: radial-gradient(ellipse 70% 80% at 50% 0%, var(--glow), transparent 72%);
     color: var(--text);
+  }
+
+  @media (forced-colors: active) {
+    .sys-section[data-tone="lamp"] {
+      background-image: none;
+    }
   }
 
   .sys-sh {
@@ -210,7 +224,7 @@
 
   .sys-sh__title {
     margin: 0;
-    color: var(--text);
+    color: var(--heading);
   }
 
   .sys-sh__intro {
@@ -272,11 +286,13 @@
     margin: 0;
   }
 
+  /* Image plates stay light (CHANGES_DEC10 §1) so pieces read clearly, framed on the burgundy page. */
   .sys-plate__frame {
     position: relative;
     overflow: hidden;
     aspect-ratio: 4 / 5;
-    background-color: var(--paper);
+    background-color: var(--plate);
+    color: var(--plate-text);
   }
 
   .sys-plate[data-aspect="3:2"] .sys-plate__frame {
@@ -340,7 +356,8 @@
     position: relative;
     overflow: hidden;
     aspect-ratio: 4 / 5;
-    background-color: var(--paper);
+    background-color: var(--plate);
+    color: var(--plate-text);
   }
 
   .sys-card__img {
@@ -379,10 +396,11 @@
     block-size: 44px;
     border: 0;
     background: none;
-    color: var(--ink);
+    color: var(--plate-text);
     cursor: pointer;
   }
 
+  /* The save control sits on the light plate, so it keeps the plate's wine ring (15:1 on paper). */
   .sys-card .cat-save:focus-visible {
     outline: 2px solid var(--wine);
     outline-offset: -4px;
@@ -396,7 +414,7 @@
 
   .sys-card__title {
     margin: 0;
-    color: var(--text);
+    color: var(--heading);
   }
 
   .sys-card__link {
@@ -480,7 +498,7 @@
 
   /* ---------------------------------------------------------- demonstration */
 
-  /* The one site-wide notice: Small type, --teak, a hairline below. */
+  /* The one site-wide notice: Small type, muted cream, a gold hairline below. */
   .sys-preview {
     border-block-end: 1px solid var(--line);
     background-color: var(--surface);
@@ -492,7 +510,7 @@
     font-family: var(--font-sans);
     font-size: var(--type-small-size);
     line-height: var(--type-small-lh);
-    color: var(--teak);
+    color: var(--text-muted);
   }
 
   @media (max-width: 39.99rem) {
@@ -534,7 +552,7 @@
 
   .sys-textcard__title {
     margin: 0;
-    color: var(--text);
+    color: var(--heading);
   }
 
   .sys-textcard__body {

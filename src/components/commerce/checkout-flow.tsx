@@ -81,7 +81,7 @@ function Steps({ step, onGo }: { step: number; onGo: (n: number) => void }) {
 function PaneHead({ title, intro, headingRef }: { title: string; intro?: ReactNode; headingRef: Ref<HTMLHeadingElement> }) {
   return (
     <div className="cm-pane__head">
-      <h2 ref={headingRef} tabIndex={-1} className="type-h3 m-0 text-ink outline-none">
+      <h2 ref={headingRef} tabIndex={-1} className="type-h3 m-0 text-text outline-none">
         {title}
       </h2>
       {intro ? <p className="type-body m-0 text-text-muted">{intro}</p> : null}
@@ -241,9 +241,9 @@ export function CheckoutFlow() {
         <div className="cm-layout__main">
           <details className="cm-disclosure">
             <summary>
-              <span className="type-body text-ink">Order summary</span>
+              <span className="type-body text-text">Order summary</span>
               <span className="flex items-center gap-3">
-                <span className="type-body tabular-nums text-ink">{formatInr(step >= 1 ? total : bag.subtotalMinor)}</span>
+                <span className="type-body tabular-nums text-text">{formatInr(step >= 1 ? total : bag.subtotalMinor)}</span>
                 <ChevronDownIcon aria-hidden="true" />
               </span>
             </summary>
@@ -305,7 +305,7 @@ export function CheckoutFlow() {
                   <label key={k} className="cm-option">
                     <input type="radio" name="ship" value={k} checked={ship === k} onChange={() => setShip(k)} />
                     <span>
-                      <span className="type-body block text-ink">{DELIVERY[k].label}</span>
+                      <span className="type-body block text-text">{DELIVERY[k].label}</span>
                       <span className="type-small block text-text-muted">{DELIVERY[k].detail}</span>
                     </span>
                     <span className="cm-option__price type-body">{DELIVERY[k].minor ? formatInr(DELIVERY[k].minor) : "Complimentary"}</span>
@@ -385,7 +385,7 @@ export function CheckoutFlow() {
             <form noValidate onSubmit={place} className="cm-pane">
               <PaneHead headingRef={heading} title="Payment" />
               <div className="cm-notice">
-                <p className="type-label m-0 text-ink">Test mode</p>
+                <p className="type-label m-0 text-text">Test mode</p>
                 <p className="type-body m-0">
                   No card details are collected and no payment will be taken. Placing your request sends it to
                   the house, and a member of the house writes to you to confirm it.

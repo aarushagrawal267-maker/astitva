@@ -44,3 +44,9 @@ test("gifting planner keeps state in the URL", async ({ page }) => {
   await page.goto("/gifting");
   await expect(page.getByText("Set a delivery country to see estimated arrival dates.")).toBeVisible();
 });
+
+test("gifting no longer mentions the Kansa Lota", async ({ page }) => {
+  await page.goto("/gifting?to=India&arrive=2099-01-01");
+  await expect(page.getByRole("main")).not.toContainText(/kansa|lota|bell metal/i);
+  await expect(page.locator('main [src*="bell-metal"]')).toHaveCount(0);
+});

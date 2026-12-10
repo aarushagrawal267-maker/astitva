@@ -28,7 +28,7 @@ export function SavedPieces() {
   if (pieces.length === 0) {
     return (
       <div className="grid justify-items-start gap-4 border-t border-line pt-8" data-testid="saved-empty">
-        <h2 className="type-h3 text-ink">Nothing kept yet</h2>
+        <h2 className="type-h3 text-text">Nothing kept yet</h2>
         <p className="max-w-[52ch] type-body">
           Save a piece from its page and it waits here for you, in this browser.
         </p>
@@ -47,7 +47,7 @@ export function SavedPieces() {
             <PieceCard piece={p} saveable={false} />
             <button
               type="button"
-              className="justify-self-start type-small text-text-muted underline decoration-line-strong underline-offset-4 hover:text-ink"
+              className="justify-self-start type-small text-text-muted underline decoration-line-strong underline-offset-4 hover:text-text"
               onClick={() => remove(p.slug)}
             >
               Remove from Saved

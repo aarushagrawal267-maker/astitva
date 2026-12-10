@@ -34,13 +34,13 @@ export function SheetContent({ title, description, side = "right", closeLabel = 
         {...rest}
       >
         <div className="mb-8 flex items-start justify-between gap-6">
-          <DialogPrimitive.Title className="type-h3 text-ink">{title}</DialogPrimitive.Title>
-          <DialogPrimitive.Close className="btn btn-text -my-2 shrink-0 gap-2 text-ink no-underline">
+          <DialogPrimitive.Title className="type-h3 text-heading">{title}</DialogPrimitive.Title>
+          <DialogPrimitive.Close className="btn btn-text -my-2 shrink-0 gap-2 text-text no-underline">
             <CloseIcon />
             <span>{closeLabel}</span>
           </DialogPrimitive.Close>
         </div>
-        {description ? <DialogPrimitive.Description className="type-small mb-6 text-teak">{description}</DialogPrimitive.Description> : null}
+        {description ? <DialogPrimitive.Description className="type-small mb-6 text-text-muted">{description}</DialogPrimitive.Description> : null}
         <div className="flex-1">{children}</div>
       </DialogPrimitive.Content>
     </DialogPrimitive.Portal>

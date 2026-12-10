@@ -48,7 +48,9 @@ export function isCurrentPath(pathname: string | null, href: string, matchPrefix
   return pathname.startsWith(path.endsWith("/") ? path : `${path}/`);
 }
 
+/** A link to a part of a page ("/collections#crafts") is never the current page; its page link is. */
 export function linkIsCurrent(pathname: string | null, link: Pick<NavLink, "href" | "matchPrefix">): boolean {
+  if (link.href.includes("#")) return false;
   return isCurrentPath(pathname, link.href, link.matchPrefix ?? false);
 }
 
