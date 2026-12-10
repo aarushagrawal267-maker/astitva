@@ -53,8 +53,8 @@ const CONFIG = {
     screen: true,
     hero: { pad: 0.14, bottomPad: 0.1 },
     details: [
-      [0.5, 0.25, 0.46],
-      [0.5, 0.72, 0.5],
+      [0.5, 0.3, 0.6],
+      [0.5, 0.72, 0.6],
     ],
   },
   "standing-bronze-figure": {
@@ -64,8 +64,8 @@ const CONFIG = {
     screen: true,
     hero: { pad: 0.1, bottomPad: 0.06 },
     details: [
-      [0.58, 0.18, 0.36],
-      [0.5, 0.78, 0.42],
+      [0.5, 0.3, 0.62],
+      [0.5, 0.76, 0.6],
     ],
   },
   "terracotta-lotus-tile": {
@@ -80,8 +80,8 @@ const CONFIG = {
     screen: true,
     hero: { pad: 0.2, bottomPad: 0.2 },
     details: [
-      [0.5, 0.3, 0.5],
-      [0.5, 0.68, 0.52],
+      [0.56, 0.36, 0.76],
+      [0.45, 0.66, 0.76],
     ],
   },
   "dhokra-tribal-couple": {
@@ -90,8 +90,8 @@ const CONFIG = {
     screen: false,
     hero: { pad: 0.12, bottomPad: 0.1 },
     details: [
-      [0.5, 0.2, 0.4],
-      [0.5, 0.62, 0.5],
+      [0.5, 0.26, 0.6],
+      [0.5, 0.66, 0.62],
     ],
   },
 };
@@ -183,10 +183,123 @@ async function cleanBase(file, cfg) {
       .png()
       .toBuffer();
   }
+  if (cfg.screen) {
+    const d = await descreen(buf);
+    buf = d.buffer;
+    if (d.notches.length) console.log(`  descreened: grid periods ${d.notches.join(", ")} px`);
+  }
   let img = sharp(buf);
   if (cfg.screen) img = img.median(3).sharpen({ sigma: 0.9, m1: 0.6, m2: 1.6 }).modulate({ saturation: 1.04 });
   else img = img.sharpen({ sigma: 0.6, m1: 0.4, m2: 1.0 });
   return { buffer: await img.png().toBuffer(), square };
+}
+
+/* ---------------- descreening ---------------- */
+
+/** In-place radix-2 FFT (re, im of length 2^n); `inverse` scales by 1/n. */
+function fft(re, im, inverse = false) {
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++) {
+    let bit = n >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if (i < j) {
+      [re[i], re[j]] = [re[j], re[i]];
+      [im[i], im[j]] = [im[j], im[i]];
+    }
+  }
+  for (let len = 2; len <= n; len <<= 1) {
+    const ang = ((inverse ? 2 : -2) * Math.PI) / len;
+    const wr = Math.cos(ang);
+    const wi = Math.sin(ang);
+    for (let i = 0; i < n; i += len) {
+      let cr = 1;
+      let ci = 0;
+      for (let k = 0; k < len / 2; k++) {
+        const a = i + k;
+        const b = a + len / 2;
+        const tr = re[b] * cr - im[b] * ci;
+        const ti = re[b] * ci + im[b] * cr;
+        re[b] = re[a] - tr;
+        im[b] = im[a] - ti;
+        re[a] += tr;
+        im[a] += ti;
+        const nr = cr * wr - ci * wi;
+        ci = cr * wi + ci * wr;
+        cr = nr;
+      }
+    }
+  }
+  if (inverse) for (let i = 0; i < n; i++) ((re[i] /= n), (im[i] /= n));
+}
+
+/**
+ * Removes a screen's pixel grid from a photograph of it. The grid shows as fine vertical stripes, so
+ * the horizontal spectrum of every row peaks at periods of 2–4 px. They are found from the
+ * average spectrum and filtered out of each row; everything else is untouched.
+ */
+async function descreen(buffer) {
+  const { data, info } = await sharp(buffer).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { width: W, height: H } = info;
+  let N = 1;
+  while (N < W) N <<= 1;
+  const re = new Float64Array(N);
+  const im = new Float64Array(N);
+  const load = (y, c) => {
+    let mean = 0;
+    for (let x = 0; x < W; x++) mean += data[(y * W + x) * 3 + c];
+    mean /= W;
+    re.fill(0);
+    im.fill(0);
+    // mirror-pad to N so the row's ends do not ring
+    for (let x = 0; x < N; x++) {
+      const sx = x < W ? x : Math.max(0, 2 * W - x - 2);
+      re[x] = data[(y * W + sx) * 3 + c] - mean;
+    }
+    return mean;
+  };
+  // 1. the average spectrum of the luminance-ish green channel
+  const avg = new Float64Array(N / 2);
+  for (let y = 0; y < H; y += 4) {
+    load(y, 1);
+    fft(re, im);
+    for (let k = 0; k < N / 2; k++) avg[k] += Math.hypot(re[k], im[k]);
+  }
+  // 2. the grid's finest stripes (periods under about 2.6 px) carry no detail of the piece worth
+  //    keeping at this resolution: a smooth horizontal low-pass takes them out
+  const kHi = N / 2.75;
+  const kCut = N / 2.4;
+  const gain = new Float64Array(N).fill(1);
+  for (let k = 0; k <= N / 2; k++) {
+    const g = k <= kHi ? 1 : k >= kCut ? 0 : 0.5 + 0.5 * Math.cos((Math.PI * (k - kHi)) / (kCut - kHi));
+    gain[k] = g;
+    if (k > 0) gain[N - k] = g;
+  }
+  // 3. coarser grid harmonics (2.6–4.2 px) stand clear of their neighbourhood: notch them
+  const notches = [];
+  const kMin = Math.floor(N / 4.2);
+  for (let k = kMin; k < kHi; k++) {
+    let local = 0;
+    let cnt = 0;
+    for (let j = k - 30; j <= k + 30; j++) if (j >= kMin - 30 && j < N / 2 && Math.abs(j - k) > 8) ((local += avg[j]), cnt++);
+    local /= Math.max(1, cnt);
+    if (avg[k] > 2.2 * local && avg[k] >= avg[k - 1] && avg[k] >= avg[k + 1]) notches.push(k);
+  }
+  for (const k of notches)
+    for (let j = -8; j <= 8; j++) {
+      const g = 1 - Math.exp(-(j * j) / (2 * 3 * 3));
+      for (const b of [k + j, N - (k + j)]) if (b > 0 && b < N) gain[b] = Math.min(gain[b], g);
+    }
+  const out = Buffer.alloc(W * H * 3);
+  for (let y = 0; y < H; y++)
+    for (let c = 0; c < 3; c++) {
+      const mean = load(y, c);
+      fft(re, im);
+      for (let k = 0; k < N; k++) ((re[k] *= gain[k]), (im[k] *= gain[k]));
+      fft(re, im, true);
+      for (let x = 0; x < W; x++) out[(y * W + x) * 3 + c] = Math.max(0, Math.min(255, Math.round(re[x] + mean)));
+    }
+  return { buffer: await sharp(out, { raw: { width: W, height: H, channels: 3 } }).png().toBuffer(), notches: ["< 2.6", ...notches.map((k) => (N / k).toFixed(2))] };
 }
 
 /* ---------------- background removal ---------------- */
@@ -208,7 +321,8 @@ async function modelMatte(buffer) {
   const modelPath = process.env.BG_MODEL;
   const ort = modelPath && existsSync(modelPath) ? await loadOrt() : null;
   if (!ort) return null;
-  session ??= await ort.InferenceSession.create(modelPath);
+  // no memory arena: the model is large and the second pass would otherwise double the peak
+  session ??= await ort.InferenceSession.create(modelPath, { enableCpuMemArena: false, enableMemPattern: false, intraOpNumThreads: 2 });
   const S = 1024;
   const { width: W, height: H } = await sharp(buffer).metadata();
   const { data } = await sharp(buffer).removeAlpha().resize(S, S, { fit: "fill", kernel: "lanczos3" }).raw().toBuffer({ resolveWithObject: true });
@@ -257,16 +371,37 @@ async function floodMatte(buffer) {
   return sharp(m, { raw: { width: W, height: H, channels: 1 } }).blur(0.8).png().toBuffer();
 }
 
+/**
+ * The model sees 1024 × 1024, so a slender piece in a wide room loses its fine parts (a raised hand's
+ * attribute, a feather). A second pass on a crop round the piece found by the first sees it at full size.
+ */
+async function modelMatteTwoPass(buffer, focus) {
+  const first = await modelMatte(buffer);
+  if (!first) return null;
+  const b = await bounds(await keepPiece(first, focus));
+  if (b.x1 < 0) return first;
+  const mx = Math.round(b.w * 0.25 + 24);
+  const my = Math.round(b.h * 0.08 + 24);
+  const crop = { left: Math.max(0, b.x0 - mx), top: Math.max(0, b.y0 - my), width: 0, height: 0 };
+  crop.width = Math.min(b.W, b.x1 + mx + 1) - crop.left;
+  crop.height = Math.min(b.H, b.y1 + my + 1) - crop.top;
+  const second = await modelMatte(await sharp(buffer).extract(crop).png().toBuffer());
+  const placed = await sharp({ create: { width: b.W, height: b.H, channels: 3, background: "#000" } })
+    .composite([{ input: await sharp(second).toColourspace("srgb").png().toBuffer(), left: crop.left, top: crop.top }])
+    .greyscale()
+    .png()
+    .toBuffer();
+  return keepPiece(placed, focus);
+}
+
 async function matteFor(slug, buffer, focus) {
   const cached = path.join(MASKS, `${slug}.png`);
   if (existsSync(cached)) return { matte: await sharp(cached).greyscale().png().toBuffer(), method: "cached matte" };
-  const fromModel = await modelMatte(buffer);
+  const fromModel = await modelMatteTwoPass(buffer, focus);
   if (fromModel) {
     mkdirSync(MASKS, { recursive: true });
-    // keep only the largest connected object, then cache
-    const clean = await keepPiece(fromModel, focus);
-    await sharp(clean).greyscale().png({ compressionLevel: 9 }).toFile(cached);
-    return { matte: clean, method: "BiRefNet" };
+    await sharp(fromModel).greyscale().png({ compressionLevel: 9 }).toFile(cached);
+    return { matte: fromModel, method: "BiRefNet" };
   }
   return { matte: await keepPiece(await floodMatte(buffer), focus), method: "flood fill" };
 }
@@ -306,9 +441,32 @@ async function keepPiece(matte, focus) {
     const f = Math.round(focus[1]) * W + Math.round(focus[0]);
     if (label[f] >= 0) best = label[f];
   }
-  // a 6 px neighbourhood of the kept region keeps its soft edge
+  // detached parts inside the piece's own bounds (a held flower, a finial) stay
+  let bx0 = W;
+  let by0 = H;
+  let bx1 = 0;
+  let by1 = 0;
+  for (let i = 0; i < W * H; i++)
+    if (label[i] === best) {
+      const x = i % W;
+      const y = (i - x) / W;
+      bx0 = Math.min(bx0, x);
+      bx1 = Math.max(bx1, x);
+      by0 = Math.min(by0, y);
+      by1 = Math.max(by1, y);
+    }
+  const slack = Math.round((by1 - by0) * 0.03);
+  // any region reaching outside those bounds is a prop (a vase, a lamp) and goes
+  const outside = new Set();
+  for (let i = 0; i < W * H; i++) {
+    if (label[i] < 0 || label[i] === best || outside.has(label[i])) continue;
+    const x = i % W;
+    const y = (i - x) / W;
+    if (x < bx0 - slack || x > bx1 + slack || y < by0 - slack || y > by1 + slack) outside.add(label[i]);
+  }
+  // a 6 px neighbourhood of the kept regions keeps their soft edge
   const keep = new Uint8Array(W * H);
-  for (let i = 0; i < W * H; i++) if (label[i] === best) keep[i] = 1;
+  for (let i = 0; i < W * H; i++) if (label[i] >= 0 && !outside.has(label[i])) keep[i] = 1;
   const grown = await sharp(Buffer.from(keep.map((v) => v * 255)), { raw: { width: W, height: H, channels: 1 } }).dilate(6).extractChannel(0).raw().toBuffer();
   const out = Buffer.alloc(W * H);
   for (let i = 0; i < W * H; i++) out[i] = grown[i] ? data[i] : 0;

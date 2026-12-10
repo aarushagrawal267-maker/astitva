@@ -117,8 +117,8 @@ function Swatch({ name, hex }: { name: UiColor; hex: string }) {
       <figcaption className="grid gap-1 [overflow-wrap:anywhere]">
         <code className="type-small type-numerals font-medium [overflow-wrap:anywhere]">--{name}</code>
         <span className="type-caption type-numerals">{hex}</span>
-        <span className="type-caption">{m.from}</span>
-        <span className="type-small text-text">{m.role}</span>
+        <span className="type-caption">{m?.from ?? "House theme colour"}</span>
+        <span className="type-small text-text">{m?.role ?? "Burgundy theme (10 Dec 2026)"}</span>
       </figcaption>
     </figure>
   );

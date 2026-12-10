@@ -168,7 +168,7 @@ function PieceMock() {
       </section>
 
       <aside aria-label="Piece label" className="grid content-start gap-6 lg:col-span-4 lg:col-start-9">
-        <p className="type-label text-teak">Brass and bell-metal · [district], [state]</p>
+        <p className="type-label text-teak">Brass · [district], [state]</p>
         <h2 className="type-piece-title text-ink">
           Demonstration brass lota <DemoBadge />
         </h2>
