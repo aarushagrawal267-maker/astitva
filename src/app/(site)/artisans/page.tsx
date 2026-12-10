@@ -3,6 +3,7 @@ import { ArtisanIndex } from "@/components/artisans/artisan-index";
 import Link from "next/link";
 import { Button, PageHeader, Section } from "@/components/system";
 import { getCrafts, getMakers } from "@/content";
+import { REPLY_WINDOW } from "@/messages/en/shell";
 
 export const metadata: Metadata = {
   title: "The makers",
@@ -49,7 +50,7 @@ export default async function ArtisansPage() {
               Are you an artisan?
             </h2>
             <p className="mt-3 mb-0 type-body text-text-muted">
-              Alone or as a group, tell us about your craft. We reply within 5 working days.
+              Alone or as a group, tell us about your craft. We reply within {REPLY_WINDOW.collaborations}.
             </p>
           </div>
           <Button asChild>

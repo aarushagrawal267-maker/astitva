@@ -39,7 +39,7 @@ export const legalDocs: Record<string, LegalDoc> = {
         heading: "Prices and payment",
         body: ["Prices are in Indian rupees and include applicable taxes unless stated."],
       },
-      { heading: "Delivery", body: ["We deliver within India. Risk passes on delivery."] },
+      { heading: "Delivery", body: ["We deliver across India. Worldwide delivery opens soon; these terms will be updated when it does. Risk passes on delivery."] },
       { heading: "Cancellations and returns", body: ["Terms to be confirmed by counsel."] },
       { heading: "Governing law", body: ["To be confirmed by counsel."] },
     ],

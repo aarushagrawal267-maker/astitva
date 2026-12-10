@@ -12,11 +12,12 @@ import {
 } from "@/components/services";
 import { CardGrid, TextLink } from "@/components/system";
 import { asset } from "@/lib/asset";
+import { REPLY_WINDOW } from "@/messages/en/shell";
 
 export const metadata: Metadata = {
   title: "Bespoke commissions",
   description:
-    "Commission a new piece from a named master. How a brief works, the timeline, the deposit and the form.",
+    "Commission a new piece from a workshop the house works with. How a brief works, the timeline, the deposit and the form.",
   alternates: { canonical: "/bespoke" },
 };
 
@@ -71,8 +72,8 @@ export default function BespokePage() {
         title="Commission something that does not yet exist"
         standfirst="Tell us what you need. We introduce you to a master whose hands suit it, agree the drawing with you, and you follow the making week by week."
         plate={{
-          src: asset("/demo/images/dhokra-horse/detail-1.webp"),
-          caption: "Dhokra, lost-wax brass. Detail.",
+          src: asset("/demo/images/dhokra-horse/hero-800.webp"),
+          caption: "Dhokra horse, lost-wax brass.",
         }}
         enquire={{ label: "Send your brief", href: "#enquire" }}
         secondary={{ label: "How a commission is made", href: "#process" }}
@@ -89,7 +90,7 @@ export default function BespokePage() {
             {
               title: "Send your brief",
               body: "Use the form below. A person from the house reads every brief.",
-              meta: "Reply in 2 working days",
+              meta: `Reply in ${REPLY_WINDOW.bespoke}`,
             },
             {
               title: "Meet your maker",
@@ -194,11 +195,11 @@ export default function BespokePage() {
 
       <ServiceEnquiry
         title="Send your brief"
-        intro="A person from the house replies within two working days."
+        intro={`A person from the house replies within ${REPLY_WINDOW.bespoke}.`}
         kind="BESPOKE"
         fields={FIELDS}
         submitLabel="Send your brief"
-        responseTime="Within 2 working days"
+        responseTime={`Within ${REPLY_WINDOW.bespoke}`}
       />
     </>
   );

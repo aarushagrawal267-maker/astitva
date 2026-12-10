@@ -3,8 +3,8 @@ import { expect, test } from "@playwright/test";
 
 /**
  * Contact Us (RESTRUCTURE_PLAN §4): PageHeader "Contact Us"; three channel cards; the house email
- * (the founder removed the Contact form; the Bespoke, Gifting and Trade forms remain); studio address
- * placeholder; response time; FAQ link.
+ * (the founder removed the Contact form; the Bespoke, Gifting and Trade forms remain); private
+ * viewings by appointment (no placeholder address); response time; FAQ link.
  */
 
 test.beforeEach(async ({ context, baseURL }) => {
@@ -27,15 +27,18 @@ test("page header and the three channel cards", async ({ page }) => {
   await expect(channels.getByRole("link", { name: "Request an appointment" })).toHaveAttribute("href", /#enquiry$/);
   await expect(channels.getByRole("link", { name: "Bespoke commissions" })).toHaveAttribute("href", /\/bespoke$/);
   await expect(channels.getByRole("link", { name: "Trade & interiors" })).toHaveAttribute("href", /\/trade$/);
-  await expect(channels.getByRole("link", { name: "Gifting" })).toHaveAttribute("href", /\/gifting$/);
+  await expect(channels.getByRole("link", { name: "Gift help & corporate gifting" })).toHaveAttribute("href", /\/gifting$/);
+  // Client care: the real email and hours, no bracketed placeholders.
+  await expect(channels.getByRole("link", { name: "astitva.india23@gmail.com" })).toHaveAttribute("href", "mailto:astitva.india23@gmail.com");
+  await expect(main).not.toContainText("[");
 });
 
-test("enquiry section: response time, studio address and the FAQ link", async ({ page }) => {
+test("enquiry section: response time, private viewings and the FAQ link", async ({ page }) => {
   await page.goto("/contact");
   const enquiry = page.getByRole("region", { name: "Write to us" });
   await expect(enquiry.getByText(/Within two working days/)).toBeVisible();
-  await expect(enquiry.locator("address")).toContainText("[Studio name]");
-  await expect(enquiry.getByText("Visits by appointment only.")).toBeVisible();
+  await expect(enquiry.locator("address")).toHaveCount(0);
+  await expect(enquiry.getByText("Private viewings by appointment; we send the address when we confirm.")).toBeVisible();
   await expect(enquiry.getByRole("link", { name: "Read the FAQ" })).toHaveAttribute("href", /\/faq$/);
 });
 

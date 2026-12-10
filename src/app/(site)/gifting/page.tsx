@@ -11,8 +11,10 @@ import {
   ServiceSection,
   type EnquiryField,
 } from "@/components/services";
-import { Plate, TextLink } from "@/components/system";
+import { CardGrid, PieceCard, Plate, Section, TextLink } from "@/components/system";
+import { getPieces } from "@/content";
 import { asset } from "@/lib/asset";
+import { REPLY_WINDOW } from "@/messages/en/shell";
 
 export const metadata: Metadata = {
   title: "Gifting",
@@ -24,6 +26,9 @@ export const metadata: Metadata = {
 const FIELDS: readonly EnquiryField[] = [
   { name: "name", label: "Your name", kind: "text", required: true, autoComplete: "name" },
   { name: "email", label: "Email", kind: "email", required: true, autoComplete: "email" },
+  { name: "phone", label: "Phone or WhatsApp", kind: "tel", autoComplete: "tel" },
+  { name: "company", label: "Company", kind: "text", autoComplete: "organization", hint: "For a corporate order." },
+  { name: "country", label: "Country the gift goes to", kind: "text", required: true, autoComplete: "country-name" },
   {
     name: "occasion",
     label: "Occasion",
@@ -37,21 +42,31 @@ const FIELDS: readonly EnquiryField[] = [
     kind: "number",
     hint: "Twenty or more is handled as a corporate order.",
   },
+  {
+    name: "budget",
+    label: "Budget per gift",
+    kind: "select",
+    options: ["Under ₹5,000", "₹5,000 – ₹15,000", "₹15,000 – ₹50,000", "Above ₹50,000", "Not sure yet"],
+  },
   { name: "date", label: "Needed by", kind: "date" },
   { name: "message", label: "Tell us about the gift", kind: "textarea", required: true, minLength: 20 },
 ];
+
+/** Luxury Gifting, the house's own pieces first, four at most. */
+const GIFT_PIECES = [...getPieces({ category: "luxury-gifting" })]
+  .sort((a, b) => Number(a.isDemo) - Number(b.isDemo))
+  .slice(0, 4);
 
 export default function GiftingPage() {
   return (
     <>
       <ServiceHeader
         label="Gifting"
-        title="A gift with a maker's name on it"
-        standfirst="Every gift carries the name of the person who made it, a certificate and a card in your words. Plan around your date before you choose."
+        title="A gift that arrives with its story"
+        standfirst="Every gift travels with the name of the workshop that made it, a certificate and a card in your words. Plan around your date before you choose."
         plate={{
-          src: asset("/products/dhokra-tribal-couple/detail-1.webp"),
-          caption: "Dhokra tribal couple, lost-wax brass. Detail.",
-          demo: false,
+          src: asset("/demo/images/dhokra-lamp/hero-800.webp"),
+          caption: "Dhokra hanging lamp, lost-wax brass.",
         }}
         enquire={{ label: "Ask for help with a gift", href: "#enquire" }}
         secondary={{ label: "Plan by delivery date", href: "#planner" }}
@@ -65,12 +80,32 @@ export default function GiftingPage() {
       >
         <RuledSteps
           steps={[
-            { title: "The maker is named", body: "The recipient learns who made the piece, and where." },
+            {
+              title: "The making is told",
+              body: "The recipient learns which workshop made the piece and how, and the maker's name once they agree to it.",
+            },
             { title: "No guessed dates", body: "We show an arrival window only once we know the country." },
             { title: "Nothing disposable", body: "The box is teak and is meant to be kept." },
           ]}
         />
       </ServiceSection>
+
+      <Section
+        id="chosen"
+        aria-labelledby="chosen-title"
+        heading={{
+          id: "chosen-title",
+          title: "Chosen to be given",
+          intro: "Pieces from Luxury Gifting, each sent with the story of its making.",
+          action: { label: "Shop Luxury Gifting", href: "/collections/luxury-gifting" },
+        }}
+      >
+        <CardGrid kind="pieces">
+          {GIFT_PIECES.map((p) => (
+            <PieceCard key={p.slug} piece={p} />
+          ))}
+        </CardGrid>
+      </Section>
 
       <ServiceSection
         id="planner"
@@ -98,11 +133,10 @@ export default function GiftingPage() {
       >
         <Plate
           className="svc-figure"
-          src={asset("/demo/images/longpi-kettle/hero.webp")}
-          alt="A black Longpi stone kettle with a cane handle"
-          aspect="3:2"
-          caption="Longpi kettle, before boxing."
-          demo
+          src={asset("/products/dhokra-tribal-couple/hero.webp")}
+          alt="Dhokra couple: two figures cast in brass, standing side by side on one base"
+          aspect="4:5"
+          caption="Dhokra couple, lost-wax brass. Photographed by the house."
         />
         <RuledFacts
           items={[
@@ -113,9 +147,9 @@ export default function GiftingPage() {
             ],
             [
               "Certificate and care card",
-              "The certificate is verifiable online; the care card is written in the recipient's language.",
+              "The certificate can be checked online; the care card is in English, or Hindi on request.",
             ],
-            ["The maker's signed tag", "Tied to the piece at the bench, before it leaves the workshop."],
+            ["The workshop's tag", "Tied to the piece at the bench, before it leaves the workshop."],
           ]}
         />
       </ServiceSection>
@@ -132,16 +166,19 @@ export default function GiftingPage() {
             sixteen weeks and tell us early; we will say plainly what can and cannot be made in time.
           </p>
         </ServiceProse>
-        <TextLink href="#enquire">Ask about a corporate order</TextLink>
+        <div className="flex flex-wrap gap-x-8 gap-y-3">
+          <TextLink href="/collaborations?as=organisation">Ask about a corporate order</TextLink>
+          <TextLink href="/collaborations?as=buyer">Buying in quantity or for resale? Send a buyer enquiry</TextLink>
+        </div>
       </ServiceSection>
 
       <ServiceEnquiry
         title="Ask for help with a gift"
-        intro="A person from the house replies within one working day."
+        intro={`A person from the house replies within ${REPLY_WINDOW.gifting}.`}
         kind="GIFTING"
         fields={FIELDS}
         submitLabel="Send gifting request"
-        responseTime="Within 1 working day"
+        responseTime={`Within ${REPLY_WINDOW.gifting}`}
       />
     </>
   );

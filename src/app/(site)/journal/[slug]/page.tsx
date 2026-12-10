@@ -1,17 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ABOUT_CRUMB, AboutNav, Article, JournalCard, readingMinutes } from "@/components/editorial";
+import { ABOUT_CRUMB, AboutNav, Article, JournalCard, isDemoRender, readingMinutes } from "@/components/editorial";
 import { CardGrid, PageHeader, Section } from "@/components/system";
 import { getJournal, getPost } from "@/content";
 
 type Props = { params: Promise<{ slug: string }> };
-
-/** A line from each essay, set as its pull quote. Quoted verbatim from the essay's own text. */
-const PULL_QUOTES: Record<string, string> = {
-  "what-lost-wax-means": "Variation is the record of the method, not a flaw.",
-  "reading-a-handmade-surface": "Learning to see these marks is the easiest way to understand what you are buying and why it costs what it does.",
-  "why-provenance-matters": "Provenance answers who made a piece, where, and with what.",
-};
 
 export async function generateStaticParams() {
   return getJournal().map((p) => ({ slug: p.slug }));
@@ -22,21 +15,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return post ? { title: post.title, description: post.dek } : { title: "Not found" };
 }
 
-/** /journal/[slug]: PageHeader, the essay (lede, text, a margin pull quote), then more from the Journal. */
+/**
+ * /journal/[slug]: PageHeader, the essay (lede, then text), then more from the Journal. No margin pull
+ * quote: it only repeated a line the reader meets in the text.
+ */
 export default async function JournalPostPage({ params }: Props) {
   const post = getPost((await params).slug);
   if (!post) notFound();
   const [lede, ...body] = post.body;
-  const quote = PULL_QUOTES[post.slug];
   const more = getJournal().filter((p) => p.slug !== post.slug).slice(0, 3);
   return (
     <>
       <PageHeader
         breadcrumb={[ABOUT_CRUMB, { label: "Journal", href: "/journal" }]}
-        label="Journal"
         title={post.title}
         standfirst={post.dek}
-        plate={{ src: post.image, alt: "", demo: true }}
+        plate={{ src: post.cover, alt: "", demo: isDemoRender(post.cover) }}
       />
       <AboutNav current="/journal" />
       <Section aria-label="Essay">
@@ -44,9 +38,8 @@ export default async function JournalPostPage({ params }: Props) {
           <Article
             date={post.date}
             minutes={readingMinutes(post.body)}
-            image={{ src: post.image, alt: "" }}
+            image={{ src: post.cover, alt: "" }}
             lede={lede}
-            {...(quote ? { quote } : {})}
           >
             {body.map((para) => (
               <p key={para}>{para}</p>
@@ -62,7 +55,7 @@ export default async function JournalPostPage({ params }: Props) {
         >
           <CardGrid max={more.length >= 3 ? 3 : 2}>
             {more.map((p) => (
-              <JournalCard key={p.slug} slug={p.slug} title={p.title} dek={p.dek} date={p.date} image={p.image} />
+              <JournalCard key={p.slug} slug={p.slug} title={p.title} dek={p.dek} date={p.date} cover={p.cover} />
             ))}
           </CardGrid>
         </Section>

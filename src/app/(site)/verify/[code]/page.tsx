@@ -30,7 +30,7 @@ async function Result({ params }: { params: Params }) {
 export default function VerifyResultPage({ params }: { params: Params }) {
   return (
     <Suspense
-      fallback={<PageHeader breadcrumb={[{ label: "Verify a piece", href: "/verify" }]} label="The Register" title="Checking the register…" />}
+      fallback={<PageHeader breadcrumb={[{ label: "Verify a piece", href: "/verify" }]} title="Checking the register…" />}
     >
       <Result params={params} />
     </Suspense>

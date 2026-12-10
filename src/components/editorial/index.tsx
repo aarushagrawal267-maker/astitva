@@ -12,7 +12,7 @@ export const ABOUT_CRUMB: Crumb = { label: "About Us", href: "/about" };
 export const CONTACT_CRUMB: Crumb = { label: "Contact Us", href: "/contact" };
 
 export { AboutNav, NextChapter, type AboutHref } from "./about";
-export { Article, JournalCard, JournalLead, PullQuote, formatLongDate, readingMinutes, type JournalItem } from "./long-read";
+export { Article, JournalCard, JournalLead, PullQuote, formatLongDate, isDemoRender, readingMinutes, type JournalItem } from "./long-read";
 
 export interface EditorialPageProps {
   title: string;

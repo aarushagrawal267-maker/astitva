@@ -13,7 +13,7 @@ test("legal pages show draft banner", async ({ page }) => {
 test("impact shows no invented figures", async ({ page }) => {
   await page.goto("/impact");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("What reaches the makers");
-  await expect(page.getByText(/appears once real, verified records exist/).first()).toBeVisible();
+  await expect(page.getByText("Figures are published here after the first settled payouts.")).toBeVisible();
 });
 
 test("journal sits under About Us and its index opens a post", async ({ page }) => {

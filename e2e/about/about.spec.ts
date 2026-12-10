@@ -15,9 +15,11 @@ test("page header: label, one H1 and a standfirst; no breadcrumb on a top-level 
   await page.goto("/about");
   await expect(page).toHaveTitle(/About Us/);
   await expect(page.locator("h1")).toHaveCount(1);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Identity, made by hand.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Every craft has its own identity.");
   const main = page.getByRole("main");
-  await expect(main.getByText("ASTITVA is a house of provenance.", { exact: false }).first()).toBeVisible();
+  await expect(main.getByText("ASTITVA keeps the record of Indian handcraft", { exact: false }).first()).toBeVisible();
+  // No promise of a named master the founder's own pieces cannot yet keep.
+  await expect(main).not.toContainText(/named (Indian )?master|master you can name/i);
   await expect(main.getByRole("navigation", { name: "Breadcrumb" })).toHaveCount(0);
 });
 
@@ -26,10 +28,12 @@ test("brand story: tagline, the idea, philosophy and what ASTITVA is not", async
   const main = page.getByRole("main");
   await expect(main.getByText("हर हुनर का अपना अस्तित्व")).toBeVisible();
   await expect(main.getByText("Har Hunar Ka Apna Astitva")).toBeVisible();
-  for (const h2 of ["The idea", "Slow by design.", "What makes a piece ASTITVA", "What ASTITVA is not", "More about the house"]) {
+  for (const h2 of ["The idea", "What we hold to.", "What makes a piece ASTITVA", "What ASTITVA is not", "More about the house"]) {
     await expect(main.getByRole("heading", { level: 2, name: h2, exact: true })).toBeVisible();
   }
-  await expect(main.getByText("If the maker is not named and fairly paid, it is not an ASTITVA piece.")).toBeVisible();
+  await expect(main.getByText("If the maker is not known, recorded and fairly paid, it is not an ASTITVA piece.")).toBeVisible();
+  // The belief is not set beside the Saraswati, a house-workshop piece whose maker is not yet named.
+  await expect(main.locator('[src*="saraswati"]')).toHaveCount(0);
   await expect(main.getByRole("link", { name: "Enter the 3D Viewing Room" })).toHaveAttribute("href", /\/viewing-room$/);
 });
 
@@ -59,12 +63,13 @@ test("links on to How we work, Maker Charter, Authenticity, Impact and Journal",
   await further.getByRole("link", { name: "Read the Charter", exact: true }).click();
   await expect(page).toHaveURL(/\/house\/charter$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+  await expect(page.getByRole("main").getByRole("link", { name: "Register to collaborate" })).toHaveAttribute("href", /\/collaborations\?as=artisan$/);
 });
 
 test("/house renders the same page and points to /about", async ({ page }) => {
   const res = await page.goto("/house");
   expect(res?.status()).toBe(200);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Identity, made by hand.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Every craft has its own identity.");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/about$/);
 });
 

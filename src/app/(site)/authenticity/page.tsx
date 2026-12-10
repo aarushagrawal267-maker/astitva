@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Authenticity", description: "What a 
 
 /** What a certificate records, each as recorded by the house's team at handover. */
 const RECORDS = [
-  { term: "Maker", detail: "The master who made the piece, by name or by a label the maker chose." },
+  { term: "Maker", detail: "The workshop that made the piece, and its maker by name, or by a label they chose, once they agree." },
   { term: "Craft and region", detail: "The craft, and the district where the piece was made." },
   { term: "Materials", detail: "What the piece is made of." },
   { term: "Date of completion", detail: "The date the piece was completed." },

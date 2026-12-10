@@ -4,6 +4,7 @@ import { ABOUT_CRUMB, AboutNav, LegalDraftBanner, NextChapter, PullQuote } from 
 import { RuledSteps } from "@/components/services";
 import { Button, PageHeader, Section, SectionHeading, Split } from "@/components/system";
 import { BELIEF } from "../../about/about-content";
+import { REPLY_WINDOW } from "@/messages/en/shell";
 
 export const metadata: Metadata = { title: "Maker Charter", description: "The public commitments the house makes to every maker, and how each one is evidenced." };
 
@@ -68,7 +69,7 @@ export default function MakerCharterPage() {
         heading={{
           id: "charter-join",
           title: "Work with the house",
-          intro: "If you practise a craft, alone or as a group, tell us about your work. We reply within 5 working days.",
+          intro: `If you practise a craft, alone or as a group, tell us about your work. We reply within ${REPLY_WINDOW.collaborations}.`,
         }}
       >
         <Button asChild>

@@ -2,6 +2,7 @@
  * The three Collaborations forms (founder changes 10 Dec, §7): who the visitor is, the fields asked of
  * them, and the button label. Labels are the keys of the email the house receives, so they read plainly.
  */
+import { REPLY_WINDOW } from "@/messages/en/shell";
 
 export type CollaborationTabId = "artisan" | "buyer" | "organisation";
 
@@ -62,7 +63,7 @@ export const COLLABORATION_TABS: readonly CollaborationTab[] = [
     subjectLabel: "Artisan or group",
     nameField: "name",
     submitLabel: "Register to collaborate",
-    responseTime: "Within 5 working days",
+    responseTime: `Within ${REPLY_WINDOW.collaborations}`,
     lead: [
       "A family member or cluster coordinator may fill this in for the maker. ",
       { label: "Read the Maker Charter", href: "/house/charter" },
@@ -133,7 +134,7 @@ export const COLLABORATION_TABS: readonly CollaborationTab[] = [
     subjectLabel: "Buyer",
     nameField: "name",
     submitLabel: "Send buyer enquiry",
-    responseTime: "Within 2 working days",
+    responseTime: `Within ${REPLY_WINDOW.clientCare}`,
     lead: ["Buying a single piece? ", { label: "Browse Collections", href: "/collections" }],
     fields: [
       { name: "name", label: "Full name", kind: "text", required: true, autoComplete: "name", errorRequired: "Enter your full name." },
@@ -164,7 +165,7 @@ export const COLLABORATION_TABS: readonly CollaborationTab[] = [
     subjectLabel: "Organisation",
     nameField: "organisation",
     submitLabel: "Send proposal",
-    responseTime: "Within 2 working days",
+    responseTime: `Within ${REPLY_WINDOW.clientCare}`,
     fields: [
       {
         name: "organisation",

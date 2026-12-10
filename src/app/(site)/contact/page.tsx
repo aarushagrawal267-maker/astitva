@@ -10,6 +10,7 @@ import {
   TextLink,
 } from "@/components/system";
 import { customerCare } from "@/messages/en/navigation";
+import { REPLY_WINDOW } from "@/messages/en/shell";
 import { findFaq, TOP_FAQ_IDS } from "../faq/faqs";
 import "./contact.css";
 
@@ -20,7 +21,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/contact" },
 };
 
-const RESPONSE_TIME = "Within two working days";
+const RESPONSE_TIME = `Within ${REPLY_WINDOW.clientCare}`;
 
 /** The ruled "how" lines at the foot of a channel card (email, number, hours). */
 function ChannelDetails({ rows }: { rows: ReadonlyArray<readonly [label: string, value: ReactNode]> }) {
@@ -37,9 +38,9 @@ function ChannelDetails({ rows }: { rows: ReadonlyArray<readonly [label: string,
 }
 
 /**
- * Contact Us (RESTRUCTURE_PLAN §4): PageHeader; three channel cards; the enquiry form beside the
- * response time, studio address (a placeholder until confirmed) and the FAQ link; then the questions
- * people ask first.
+ * Contact Us (RESTRUCTURE_PLAN §4): PageHeader; three channel cards; the house email beside the
+ * response time, private viewings and the FAQ link (the founder removed the contact form; the Bespoke,
+ * Gifting and Trade forms remain); then the questions people ask first.
  */
 export default function ContactPage() {
   const faqs = TOP_FAQ_IDS.map(findFaq).filter((f) => f !== undefined);
@@ -48,7 +49,7 @@ export default function ContactPage() {
       <PageHeader
         label="Client care"
         title="Contact Us"
-        standfirst="A person from the house reads every message and replies within two working days. Choose the way that suits you, or write to us below."
+        standfirst={`A person from the house reads every message and replies within ${REPLY_WINDOW.clientCare}. Choose the way that suits you, or write to us below.`}
       />
 
       <Section aria-labelledby="channels-h">
@@ -65,8 +66,13 @@ export default function ContactPage() {
             </p>
             <ChannelDetails
               rows={[
-                ["Email", "[Client care email address]"],
-                ["Hours", "Monday to Saturday, India Standard Time"],
+                [
+                  "Email",
+                  <a key="email" className="underline underline-offset-4" href={`mailto:${customerCare.email}`}>
+                    {customerCare.email}
+                  </a>,
+                ],
+                ["Hours", customerCare.hours],
               ]}
             />
           </TextCard>
@@ -109,7 +115,7 @@ export default function ContactPage() {
                       Trade &amp; interiors
                     </TextLink>
                     <TextLink href="/gifting" plain>
-                      Gifting
+                      Gift help &amp; corporate gifting
                     </TextLink>
                   </span>,
                 ],
@@ -132,20 +138,13 @@ export default function ContactPage() {
               <dl className="contact-facts">
                 <div>
                   <dt>Response time</dt>
-                  <dd>{RESPONSE_TIME}, Monday to Saturday (India Standard Time).</dd>
+                  <dd>
+                    {RESPONSE_TIME}. {customerCare.hours}.
+                  </dd>
                 </div>
                 <div>
-                  <dt>Studio</dt>
-                  <dd>
-                    <address>
-                      [Studio name]
-                      <br />
-                      [Street address]
-                      <br />
-                      [City, State, PIN code], India
-                    </address>
-                    <span className="contact-facts__note">Visits by appointment only.</span>
-                  </dd>
+                  <dt>Private viewings</dt>
+                  <dd>Private viewings by appointment; we send the address when we confirm.</dd>
                 </div>
                 <div>
                   <dt>Before you write</dt>
@@ -162,8 +161,8 @@ export default function ContactPage() {
               Write to the house by email. A person from the house replies to every message.
             </p>
             <p className="type-h3 mt-6 mb-0">
-              <a className="underline underline-offset-4" href="mailto:astitva.india23@gmail.com">
-                astitva.india23@gmail.com
+              <a className="underline underline-offset-4" href={`mailto:${customerCare.email}`}>
+                {customerCare.email}
               </a>
             </p>
             <p className="type-small mt-4 mb-0 text-text-muted">

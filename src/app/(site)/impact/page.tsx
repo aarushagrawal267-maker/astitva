@@ -15,8 +15,9 @@ const figures: { label: string; value: number | null; method: string }[] = [
   { label: "Districts reached", value: null, method: "From the district on each maker’s record." },
 ];
 
-/** /impact: four figures (empty until records exist), then how each will be calculated. */
+/** /impact: the figures once any exist (until then, one plain sentence), then how each will be calculated. */
 export default function ImpactPage() {
+  const published = figures.some((f) => f.value !== null);
   return (
     <>
       <PageHeader
@@ -28,17 +29,18 @@ export default function ImpactPage() {
       <AboutNav current="/impact" />
 
       <Section aria-labelledby="impact-figures">
-        <div className="mb-10 flex flex-wrap items-baseline justify-between gap-x-12 gap-y-3">
-          <h2 id="impact-figures" className="type-h3 m-0 text-text">
-            The figures
-          </h2>
-          <p className="type-small m-0 max-w-[52ch] text-text-muted">Not yet published: each figure appears once real, verified records exist.</p>
-        </div>
-        <dl className="m-0 grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
-          {figures.map((f) => (
-            <ImpactFigure key={f.label} label={f.label} value={f.value} />
-          ))}
-        </dl>
+        <h2 id="impact-figures" className="type-h3 m-0 text-text">
+          The figures
+        </h2>
+        {published ? (
+          <dl className="m-0 mt-10 grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
+            {figures.map((f) => (
+              <ImpactFigure key={f.label} label={f.label} value={f.value} />
+            ))}
+          </dl>
+        ) : (
+          <p className="type-body-l mt-4 mb-0 max-w-[52ch] text-text">Figures are published here after the first settled payouts.</p>
+        )}
       </Section>
 
       <Section tone="sandstone" aria-labelledby="impact-method">

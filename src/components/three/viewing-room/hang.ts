@@ -161,6 +161,12 @@ export const ANCHORS: Record<AnchorKey, AnchorDef> = {
   },
 };
 
+/** Where the chowki's two anchors move when both hold a piece (the chowki is 90 × 60 cm, centred at x 0, z -0.55). */
+const CHOWKI_SHARED: Partial<Record<AnchorKey, Partial<AnchorDef>>> = {
+  "chowki-centre": { position: [-0.2, 0.35, -0.47], view: { ...floorView(-14), fill: 0.42, lift: 0.18 } },
+  "chowki-drape": { place: "on the chowki, behind", position: [0.17, 0.35, -0.72], view: floorView(10) },
+};
+
 /** The order of the walk: the chowki first (§5B.8), then left to right around the room. */
 const ANCHOR_ORDER: AnchorKey[] = [
   "chowki-centre",
@@ -358,6 +364,13 @@ export function getRoomHang(): RoomHang {
     if (k) placed.set(piece.slug, k);
   }
 
+  // Two pieces on the chowki: the figure steps forward and left, the work at the edge moves to the back
+  // right, so neither hides the other from its seat.
+  const shared =
+    [...placed.values()].includes("chowki-centre") && [...placed.values()].includes("chowki-drape");
+  const anchorFor = (k: AnchorKey): AnchorDef =>
+    shared && CHOWKI_SHARED[k] ? { ...ANCHORS[k], ...CHOWKI_SHARED[k] } : ANCHORS[k];
+
   for (const { piece } of entries) {
     const key = placed.get(piece.slug);
     if (!key) continue;
@@ -370,7 +383,7 @@ export function getRoomHang(): RoomHang {
     const inch = (cm: number) => (cm / 2.54).toFixed(1);
     stops.push({
       index: 0,
-      anchor: ANCHORS[key],
+      anchor: anchorFor(key),
       slug: piece.slug,
       title: piece.title,
       label: piece.label,

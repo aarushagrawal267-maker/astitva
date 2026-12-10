@@ -85,12 +85,18 @@ test("each tab has the agreed fields", async ({ page }) => {
   ]) {
     await expect(panel.getByLabel(label)).toBeVisible();
   }
-  await expect(panel.getByText("After you send this, please share photos of your products by WhatsApp or email.")).toBeVisible();
+  for (const label of ["You are filling this in as", "Language for our call"]) {
+    await expect(panel.getByLabel(label, { exact: true })).toBeVisible();
+  }
+  await expect(panel.getByText(/After you send this, please share photographs of your work on/)).toBeVisible();
+  await expect(panel.getByRole("link", { name: "WhatsApp +91 74898 32460" })).toHaveAttribute("href", "https://wa.me/917489832460");
+  await expect(panel.getByRole("link", { name: "Read the Maker Charter" })).toHaveAttribute("href", /\/house\/charter$/);
 
   await page.getByRole("tab", { name: TABS[1] }).click();
   for (const label of ["Full name", "Company", "Country", "Phone or WhatsApp", "Email", "What you are looking for"]) {
     await expect(page.getByRole("tabpanel").getByLabel(label)).toBeVisible();
   }
+  await expect(page.getByRole("tabpanel").getByRole("link", { name: "Browse Collections" })).toHaveAttribute("href", /\/collections$/);
 
   await page.getByRole("tab", { name: TABS[2] }).click();
   const org = page.getByRole("tabpanel");
@@ -114,6 +120,8 @@ test("an empty form shows errors and sends nothing", async ({ page }) => {
   await form.getByRole("button", { name: "Register to collaborate" }).click();
   await expect(form.getByText(/Check (\d+ answers|one answer) below/)).toBeVisible();
   await expect(form.getByLabel("Full name or group name")).toHaveAttribute("aria-invalid", "true");
+  await expect(form.getByText("Enter a phone or WhatsApp number.").first()).toBeVisible();
+  await expect(form.getByText("Tell us about your work and your goals.").first()).toBeVisible();
   await form.getByLabel("Full name or group name").fill("Meera Das");
   await form.getByLabel("Phone or WhatsApp").fill("abc");
   await form.getByRole("button", { name: "Register to collaborate" }).click();
@@ -133,7 +141,7 @@ test("buyer enquiry: Sending…, then thanks; the email has the subject, label k
   await form.getByLabel("What you are looking for").fill("Home décor, 40 pieces, by March.");
   await form.getByRole("button", { name: "Send buyer enquiry" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Thank you, Asha Rao — your message has reached the house." })).toBeVisible();
-  await expect(page.getByText("We reply within 5 working days.", { exact: false })).toBeVisible();
+  await expect(page.getByText("We reply within two working days.", { exact: false })).toBeVisible();
 
   expect(bodies).toHaveLength(1);
   const body = bodies[0] ?? {};
@@ -161,4 +169,36 @@ test("organisation proposal: a refused send shows the error and keeps the answer
   await form.getByRole("button", { name: "Send proposal" }).click();
   await expect(form.getByTestId("collaboration-send-error")).toContainText("Your message was not sent.");
   await expect(form.getByLabel("Organisation name")).toHaveValue("Craft Trust");
+});
+
+test("a link can open a tab, and choosing a tab is kept in the address", async ({ page }) => {
+  await page.goto("/collaborations?as=buyer");
+  const tabs = page.getByRole("tablist").getByRole("tab");
+  await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("tabpanel").getByRole("button", { name: "Send buyer enquiry" })).toBeVisible();
+
+  await tabs.nth(2).click();
+  await expect(page).toHaveURL(/[?&]as=organisation\b/);
+
+  await page.goto("/collaborations#organisation");
+  await expect(tabs.nth(2)).toHaveAttribute("aria-selected", "true");
+
+  await page.goto("/collaborations?as=nobody");
+  await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true");
+});
+
+test("phones: the three tabs stack full width without wrapping a label", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto("/collaborations");
+  const tabs = page.getByRole("tablist").getByRole("tab");
+  const boxes = await Promise.all([0, 1, 2].map((i) => tabs.nth(i).boundingBox()));
+  const [a, b, c] = boxes;
+  expect(a && b && c).toBeTruthy();
+  if (a && b && c) {
+    expect(b.y).toBeGreaterThan(a.y);
+    expect(c.y).toBeGreaterThan(b.y);
+    expect(Math.abs(a.width - c.width)).toBeLessThan(2);
+  }
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  expect(overflow).toBe(false);
 });

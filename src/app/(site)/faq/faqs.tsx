@@ -82,8 +82,9 @@ export const FAQ_GROUPS: readonly FaqGroup[] = [
         question: "Do you deliver outside India?",
         answer: (
           <p>
-            Not yet. We deliver within India today and will say so here, and in the terms of sale, when
-            international delivery opens.
+            Delivery is across India today; worldwide delivery opens soon. Until then, if a piece must reach
+            another country, ask the house and we will tell you plainly what is possible. This page and the
+            terms of sale will say when it opens.
           </p>
         ),
       },

@@ -33,7 +33,6 @@ export default function VerifyPage() {
     <>
       <PageHeader
         breadcrumb={[{ label: "Contact Us", href: "/contact" }]}
-        label="The Register"
         title="Verify a piece"
         standfirst="Enter the code printed on the certificate card. The check is private: nothing about the owner is ever shown."
       />

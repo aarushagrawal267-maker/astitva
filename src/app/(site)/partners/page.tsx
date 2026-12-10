@@ -4,6 +4,7 @@ import { RuledList, RuledSteps, ServiceHeader, ServiceProse, ServiceSection } fr
 import { ABOUT_CRUMB } from "@/components/editorial";
 import { Button, TextLink } from "@/components/system";
 import { asset } from "@/lib/asset";
+import { REPLY_WINDOW } from "@/messages/en/shell";
 
 /** Artisans register on Collaborations (one artisan form for the whole site); this page explains the terms. */
 const REGISTER = "/collaborations?as=artisan";
@@ -90,7 +91,7 @@ export default function PartnersPage() {
         id="register"
         tone="sandstone"
         title="Register to collaborate"
-        intro="One short form, on Collaborations. We reply within 5 working days, in your language where we can."
+        intro={`One short form, on Collaborations. We reply within ${REPLY_WINDOW.collaborations}, in your language where we can.`}
       >
         <Button asChild>
           <Link href={REGISTER} prefetch={false}>

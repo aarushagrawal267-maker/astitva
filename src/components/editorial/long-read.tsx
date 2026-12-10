@@ -54,17 +54,21 @@ export interface JournalItem {
   title: string;
   dek: string;
   date: string;
-  image: string;
+  /** The post's one cover image (JournalPost.cover), used everywhere the post is shown. */
+  cover: string;
 }
+
+/** A cover from the demonstration renders carries the Demonstration line; the house's own photographs do not. */
+export const isDemoRender = (src: string) => src.includes("/demo/");
 
 /**
  * A journal item for a CardGrid: Plate 3:2, date, serif title, standfirst. The title is the card's only
  * link and stretches over the whole card.
  */
-export function JournalCard({ slug, title, dek, date, image, priority = false }: JournalItem & { priority?: boolean }) {
+export function JournalCard({ slug, title, dek, date, cover, priority = false }: JournalItem & { priority?: boolean }) {
   return (
     <article className="group relative flex h-full flex-col">
-      <Plate src={image} alt="" aspect="3:2" demo priority={priority} />
+      <Plate src={cover} alt="" aspect="3:2" demo={isDemoRender(cover)} priority={priority} />
       <p className="type-label mt-5 mb-0 text-text-muted">
         <time dateTime={date}>{formatLongDate(date)}</time>
       </p>
@@ -83,11 +87,11 @@ export function JournalCard({ slug, title, dek, date, image, priority = false }:
 }
 
 /** The newest essay, set large: Plate 3:2 across seven columns, the text beside it. One link. */
-export function JournalLead({ slug, title, dek, date, image, minutes }: JournalItem & { minutes: number }) {
+export function JournalLead({ slug, title, dek, date, cover, minutes }: JournalItem & { minutes: number }) {
   return (
     <article className="group relative grid gap-6 lg:grid-cols-12 lg:items-end lg:gap-x-6">
       <div className="lg:col-span-7">
-        <Plate src={image} alt="" aspect="3:2" demo priority />
+        <Plate src={cover} alt="" aspect="3:2" demo={isDemoRender(cover)} priority />
       </div>
       <div className="lg:col-span-4 lg:col-start-9 lg:pb-10">
         <p className="type-label m-0 text-text-muted">
@@ -137,7 +141,7 @@ export function Article({
     <div className="grid gap-y-8 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-6 lg:gap-y-16">
       {image ? (
         <div className="lg:hidden">
-          <Plate src={image.src} alt={image.alt} aspect="3:2" demo priority />
+          <Plate src={image.src} alt={image.alt} aspect="3:2" demo={isDemoRender(image.src)} priority />
         </div>
       ) : null}
       <aside aria-label="About this essay" className="lg:col-span-3 lg:row-start-1">

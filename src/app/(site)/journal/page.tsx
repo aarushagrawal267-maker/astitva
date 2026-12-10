@@ -12,7 +12,6 @@ export default function JournalPage() {
     <>
       <PageHeader
         breadcrumb={[ABOUT_CRUMB]}
-        label="About Us"
         title="Journal"
         standfirst="Long reads on crafts, makers and materials: how a piece is made, how to read its surface, and why its record matters."
       />
@@ -20,13 +19,13 @@ export default function JournalPage() {
       <Section aria-label="Essays">
         {lead ? (
           <>
-            <JournalLead {...lead} minutes={readingMinutes(lead.body)} />
+            <JournalLead slug={lead.slug} title={lead.title} dek={lead.dek} date={lead.date} cover={lead.cover} minutes={readingMinutes(lead.body)} />
             {rest.length ? (
               <div className="mt-16 border-t border-line pt-10 lg:mt-24 lg:pt-12">
                 <SectionHeading as="h2" title="Earlier essays" />
                 <CardGrid max={rest.length >= 3 ? 3 : 2}>
                   {rest.map((p) => (
-                    <JournalCard key={p.slug} slug={p.slug} title={p.title} dek={p.dek} date={p.date} image={p.image} />
+                    <JournalCard key={p.slug} slug={p.slug} title={p.title} dek={p.dek} date={p.date} cover={p.cover} />
                   ))}
                 </CardGrid>
               </div>

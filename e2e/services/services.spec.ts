@@ -1,6 +1,9 @@
 import { expect, test } from "@playwright/test";
 
-/** Bespoke / Gifting / Trade / Partners (RESTRUCTURE_PLAN §4): PageHeader + Sections, ending in the enquiry form. */
+/**
+ * Bespoke / Gifting / Trade (RESTRUCTURE_PLAN §4): PageHeader + Sections, ending in the enquiry form. Partners
+ * explains the terms and sends artisans to the one artisan form, on Collaborations.
+ */
 
 test.beforeEach(async ({ context, baseURL }) => {
   await context.addCookies([{ name: "astitva_consent", value: "v1.a0", url: baseURL ?? "http://localhost:3100" }]);
@@ -8,9 +11,8 @@ test.beforeEach(async ({ context, baseURL }) => {
 
 const pages = [
   { path: "/bespoke", h1: /Commission something/, submit: "Send your brief" },
-  { path: "/gifting", h1: /A gift with a maker/, submit: "Send gifting request" },
+  { path: "/gifting", h1: /A gift that arrives with its story/, submit: "Send gifting request" },
   { path: "/trade", h1: /Specify craft/, submit: "Apply for trade" },
-  { path: "/partners", h1: /Work with the house/, submit: "Express interest" },
 ];
 
 for (const p of pages) {
@@ -24,18 +26,29 @@ for (const p of pages) {
   });
 }
 
-test("partners: valid enquiry shows preview success with reference", async ({ page }) => {
+test("partners: no second artisan form; it sends artisans to the Collaborations artisan tab", async ({ page }) => {
   await page.goto("/partners");
-  const form = page.getByRole("form", { name: "Express interest" });
-  await form.getByLabel("Your name", { exact: true }).fill("Meera Das");
-  await form.getByLabel("Phone or WhatsApp", { exact: true }).fill("+91 98200 00000");
-  await form.getByLabel("You are filling this in as", { exact: true }).selectOption("A cluster coordinator");
-  await form.getByLabel("Craft", { exact: true }).fill("Kantha embroidery");
-  await form.getByLabel("Village or district, and state", { exact: true }).fill("Bolpur, West Bengal");
-  await form.getByLabel(/You may contact me/).check();
-  await form.getByRole("button", { name: "Express interest" }).click();
-  await expect(page.getByText("Preview — enquiries are not sent yet").first()).toBeVisible();
-  await expect(page.getByTestId("enquiry-reference")).toHaveText(/^PTN-\d{4}-\d{4}$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Work with the house/);
+  await expect(page.getByRole("main").locator("form")).toHaveCount(0);
+  const register = page.getByRole("main").getByRole("link", { name: "Register to collaborate" });
+  await expect(register.first()).toHaveAttribute("href", /\/collaborations\?as=artisan$/);
+  await expect(page.getByRole("link", { name: "Read the full Maker Charter" })).toHaveAttribute("href", /\/house\/charter$/);
+});
+
+test("trade and gifting send buyers and companies to the right Collaborations tab", async ({ page }) => {
+  await page.goto("/trade");
+  await expect(page.getByRole("link", { name: "Send a buyer enquiry" })).toHaveAttribute("href", /\/collaborations\?as=buyer$/);
+  await page.goto("/gifting");
+  await expect(page.getByRole("link", { name: "Ask about a corporate order" })).toHaveAttribute("href", /\/collaborations\?as=organisation$/);
+  await expect(page.getByRole("link", { name: /Send a buyer enquiry/ })).toHaveAttribute("href", /\/collaborations\?as=buyer$/);
+  await expect(page.getByRole("link", { name: "Shop Luxury Gifting" })).toHaveAttribute("href", /\/collections\/luxury-gifting$/);
+});
+
+test("gifting planner rows link to the piece and show its price", async ({ page }) => {
+  await page.goto("/gifting?to=India#planner");
+  const row = page.locator("#planner li").first();
+  await expect(row.getByRole("link")).toHaveAttribute("href", /\/piece\/[^/]+$/);
+  await expect(row).toContainText("₹");
 });
 
 test("gifting planner keeps state in the URL", async ({ page }) => {

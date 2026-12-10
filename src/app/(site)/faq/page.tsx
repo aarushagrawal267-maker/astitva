@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { REPLY_WINDOW } from "@/messages/en/shell";
 import { CONTACT_CRUMB } from "@/components/editorial";
 import { PageHeader, Section, SectionHeading, Split, TextLink } from "@/components/system";
 import { FAQ_GROUPS } from "./faqs";
@@ -22,7 +23,7 @@ export default function FaqPage() {
         breadcrumb={[CONTACT_CRUMB]}
         label="Client care"
         title="Questions and answers"
-        standfirst="What people most often ask the house, answered plainly. If yours is not here, a person from the house will reply within two working days."
+        standfirst={`What people most often ask the house, answered plainly. If yours is not here, a person from the house will reply within ${REPLY_WINDOW.clientCare}.`}
       />
 
       <Section aria-label="Questions by topic">
@@ -69,7 +70,7 @@ export default function FaqPage() {
         <Split aside={<SectionHeading id="faq-more-h" label="Still asking?" title="Write to the house" />}>
           <div className="faq-more">
             <p className="type-body-l faq-more__text">
-              A person from the house reads every message and replies within two working days, Monday to
+              A person from the house reads every message and replies within {REPLY_WINDOW.clientCare}, Monday to
               Saturday.
             </p>
             <div className="faq-more__links">

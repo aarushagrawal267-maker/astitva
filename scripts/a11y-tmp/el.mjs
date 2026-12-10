@@ -1,0 +1,10 @@
+import { chromium } from '@playwright/test';
+const [route, sel, out, w, h] = process.argv.slice(2);
+const b = await chromium.launch(); const ctx = await b.newContext({viewport:{width:+(w||390),height:+(h||844)}, reducedMotion:'reduce'});
+await ctx.addInitScript(() => { try { localStorage.setItem('astitva_consent', 'v1.a0'); } catch {} });
+const p = await ctx.newPage();
+await p.goto('http://localhost:3600/astitva' + route, {waitUntil:'networkidle'}); await p.waitForTimeout(400);
+const l = p.locator(sel).first(); await l.scrollIntoViewIfNeeded(); await p.waitForTimeout(400);
+console.log(await l.evaluate(e => { const cs = getComputedStyle(e); return { bg: cs.backgroundColor, bgimg: cs.backgroundImage.slice(0,100), color: cs.color, transition: cs.transition.slice(0,100) }; }));
+await p.screenshot({ path: '/tmp/claude-0/-home-user-astitva/0b0a9122-2acd-5cd6-b743-ba52a603cce4/scratchpad/' + out });
+await b.close();
