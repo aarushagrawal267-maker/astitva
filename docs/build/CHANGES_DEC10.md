@@ -11,7 +11,7 @@ Every agent reads this file first and keeps to its own files.
 - Product image plates stay light (paper/ivory) so pieces read clearly, framed on the burgundy page.
 
 ## 2. Logo
-Files in `public/brand/`: `astitva-logo.png` (1024), `astitva-logo-512.webp`, `astitva-logo-160.webp`, `icon-32/180/192/512.png`.
+Files in `public/brand/`: `astitva-logo-512.webp`, `astitva-logo-160.webp`, `icon-32/180/192/512.png`. The 1024 px source PNG is kept at `scripts/brand/astitva-logo-source.png` (not shipped).
 Header: round logo (about 56 px desktop, 44 px mobile) beside the ASTITVA wordmark; footer: larger logo; browser tab/app icons from the icon files.
 
 ## 3. Navigation
