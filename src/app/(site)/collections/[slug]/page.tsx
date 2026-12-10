@@ -80,7 +80,7 @@ export default async function CollectionPage({ params }: { params: Params }) {
         {pieces.length === 0 ? (
           <div className="cat-empty">
             <h2 className="type-h3">This collection is being made.</h2>
-            <p>Its first pieces are with the makers now. Until they are shown here, one of the house's workshops can make one to your brief.</p>
+            <p>Its first pieces are with the makers now. Until they are shown here, one of the house&rsquo;s workshops can make one to your brief.</p>
             <p className="cat-empty-actions">
               <TextLink href="/bespoke">Commission something of your own</TextLink>
               <TextLink href="/collections/all">See every piece</TextLink>

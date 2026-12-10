@@ -6,9 +6,11 @@ import {
   ServiceEnquiry,
   ServiceHeader,
   ServiceNote,
+  ServiceProse,
   ServiceSection,
   type EnquiryField,
 } from "@/components/services";
+import { TextLink } from "@/components/system";
 import { asset } from "@/lib/asset";
 
 export const metadata: Metadata = {
@@ -49,8 +51,8 @@ const FIELDS: readonly EnquiryField[] = [
 
 const CRAFTS = [
   ["Textile and weaving", "Wall panels, upholstery cloth and runners. Up to 3 m widths on request."],
-  ["Metalwork", "Bidri, dhokra and repoussé for hardware, lighting and objects."],
-  ["Painting", "Pattachitra and Gond commissions for walls, suites and menus."],
+  ["Metalwork", "Bidri and Dhokra for hardware, lighting and objects."],
+  ["Painting", "Pattachitra as original panels for walls and suites, signed by the painter. We do not reproduce paintings onto print or menus."],
   ["Woodwork and stone", "Carved panels, screens and inlay to drawing."],
 ] as const;
 
@@ -58,8 +60,7 @@ export default function TradePage() {
   return (
     <>
       <ServiceHeader
-        label="Trade & interiors"
-        title="Specify craft by named masters"
+        title="Specify craft from the workshops that make it"
         standfirst="For interior designers, architects, hotels and restaurants. We help you specify, sample and schedule hand-made work, with trade pricing once your account is approved."
         plate={{
           src: asset("/demo/images/kalamkari-wall-hanging/detail-1.webp"),
@@ -129,6 +130,13 @@ export default function TradePage() {
         </ServiceNote>
       </ServiceSection>
 
+      <ServiceSection id="resale" title="Buying in quantity or for resale?" intro="For shops, galleries and buyers ordering in number.">
+        <ServiceProse>
+          <p>Send a buyer enquiry on Collaborations: the categories you want, the quantities and your timeline.</p>
+        </ServiceProse>
+        <TextLink href="/collaborations?as=buyer">Send a buyer enquiry</TextLink>
+      </ServiceSection>
+
       <ServiceEnquiry
         id="apply"
         title="Apply for trade"
@@ -138,6 +146,7 @@ export default function TradePage() {
         submitLabel="Apply for trade"
         responseTime="Within 3 working days"
       />
+
     </>
   );
 }

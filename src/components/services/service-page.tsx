@@ -19,8 +19,11 @@ import "./services.css";
 const CONTACT: Crumb = { label: "Contact Us", href: "/contact" };
 
 export interface ServiceHeaderProps {
-  /** The service's name, shown as the Label above the H1 (e.g. "Bespoke"). */
-  label: string;
+  /**
+   * The service's name, shown as the Label above the H1 (e.g. "Bespoke"). Leave it out where the
+   * breadcrumb already places the page, so the header carries one way-finding line, not two.
+   */
+  label?: string;
   /** The page's promise, as the H1. */
   title: string;
   standfirst: string;
@@ -51,7 +54,7 @@ export function ServiceHeader({
   return (
     <PageHeader
       breadcrumb={[parent]}
-      label={label}
+      {...(label ? { label } : {})}
       title={<>{title}</>}
       standfirst={standfirst}
       plate={{ src: plate.src, alt: "", caption: plate.caption, demo: plate.demo ?? true }}

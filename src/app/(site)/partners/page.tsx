@@ -1,44 +1,19 @@
 import type { Metadata } from "next";
-import {
-  RuledList,
-  RuledSteps,
-  ServiceEnquiry,
-  ServiceHeader,
-  ServiceProse,
-  ServiceSection,
-  type EnquiryField,
-} from "@/components/services";
+import Link from "next/link";
+import { RuledList, RuledSteps, ServiceHeader, ServiceProse, ServiceSection } from "@/components/services";
 import { ABOUT_CRUMB } from "@/components/editorial";
-import { TextLink } from "@/components/system";
+import { Button, TextLink } from "@/components/system";
 import { asset } from "@/lib/asset";
+
+/** Artisans register on Collaborations (one artisan form for the whole site); this page explains the terms. */
+const REGISTER = "/collaborations?as=artisan";
 
 export const metadata: Metadata = {
   title: "Partner with us",
   description:
-    "For artisans and craft clusters. What partnership means, how we verify, what we ask, and a short form a coordinator can fill in.",
+    "For artisans and craft clusters: what partnership with the house means, how we verify and what we ask. Register on Collaborations.",
   alternates: { canonical: "/partners" },
 };
-
-const FIELDS: readonly EnquiryField[] = [
-  { name: "name", label: "Your name", kind: "text", required: true, autoComplete: "name" },
-  { name: "phone", label: "Phone or WhatsApp", kind: "tel", required: true, autoComplete: "tel" },
-  {
-    name: "filler",
-    label: "You are filling this in as",
-    kind: "select",
-    required: true,
-    options: ["The artisan", "A family member", "A cluster coordinator", "Someone else helping"],
-  },
-  { name: "craft", label: "Craft", kind: "text", required: true },
-  { name: "district", label: "Village or district, and state", kind: "text", required: true },
-  {
-    name: "language",
-    label: "Language for our call",
-    kind: "select",
-    options: ["Hindi", "English", "Bengali", "Odia", "Kannada", "Other"],
-  },
-  { name: "about", label: "Anything you want us to know", kind: "textarea" },
-];
 
 export default function PartnersPage() {
   return (
@@ -47,12 +22,12 @@ export default function PartnersPage() {
         parent={ABOUT_CRUMB}
         label="Artisan partnerships"
         title="Work with the house"
-        standfirst="For artisans and craft clusters. The form is short and can be filled in by a coordinator or family member on the maker’s behalf."
+        standfirst="For artisans and craft clusters: what partnership means, how we verify and what we ask. To begin, register on Collaborations; a coordinator or family member can fill it in on the maker’s behalf."
         plate={{
-          src: asset("/demo/images/bankura-horse/detail-1.webp"),
-          caption: "Bankura terracotta. Detail.",
+          src: asset("/demo/images/bankura-horse/hero-800.webp"),
+          caption: "Bankura horse, terracotta.",
         }}
-        enquire={{ label: "Express interest", href: "#interest" }}
+        enquire={{ label: "Register to collaborate", href: REGISTER }}
         secondary={{ label: "What partnership means", href: "#charter" }}
       />
 
@@ -66,7 +41,7 @@ export default function PartnersPage() {
           steps={[
             {
               title: "Your name on your work",
-              body: "Every piece carries the maker's name, place and words.",
+              body: "Every piece names your workshop, and your name, place and words once you agree.",
             },
             { title: "You set the time", body: "Making windows come from you. We do not ask you to rush." },
             {
@@ -111,15 +86,18 @@ export default function PartnersPage() {
         <TextLink href="/house/charter">Read the full Maker Charter</TextLink>
       </ServiceSection>
 
-      <ServiceEnquiry
-        id="interest"
-        title="Express interest"
-        intro="We call back within five working days, in your language where we can."
-        kind="ARTISAN_PARTNERSHIP"
-        fields={FIELDS}
-        submitLabel="Express interest"
-        responseTime="A call within 5 working days"
-      />
+      <ServiceSection
+        id="register"
+        tone="sandstone"
+        title="Register to collaborate"
+        intro="One short form, on Collaborations. We reply within 5 working days, in your language where we can."
+      >
+        <Button asChild>
+          <Link href={REGISTER} prefetch={false}>
+            Register to collaborate
+          </Link>
+        </Button>
+      </ServiceSection>
     </>
   );
 }
