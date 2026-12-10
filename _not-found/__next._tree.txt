@@ -1,0 +1,8 @@
+:HL["/astitva/_next/static/chunks/24pnkwl-2qxuz.css","style"]
+:HL["/astitva/_next/static/chunks/1ppvb4ty_mlr1.css","style"]
+:HL["/astitva/_next/static/chunks/14hihyh021viy.css","style"]
+:HL["/astitva/_next/static/chunks/3gfunz5z4p7bi.css","style"]
+:HL["/astitva/brand/astitva-logo-160.webp","image"]
+2:[["children",{"s":"__PAGE__","h":160}]]
+1:[["children",{"s":"/_not-found","h":64,"c":"$Q2"}]]
+0:{"b":"c1gRdpRVJytW0rQ1X258-","t":{"t":{"s":"","h":16,"c":"$Q1"}}}

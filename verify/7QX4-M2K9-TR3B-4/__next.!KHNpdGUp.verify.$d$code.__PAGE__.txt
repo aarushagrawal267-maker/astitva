@@ -1,0 +1,37 @@
+3:"$Sreact.fragment"
+4:"/astitva/_next/static/chunks/0dui861dz3j0f.js"
+5:I[78177,["$4"],"default"]
+6:I[66830,["$4"],"default"]
+d:"/astitva/_next/static/chunks/1zc56gjn2hyuf.js"
+e:"/astitva/_next/static/chunks/1mludl35v8lzr.js"
+f:"/astitva/_next/static/chunks/27hmtdwem-xcv.js"
+10:"/astitva/_next/static/chunks/3gmki92aax646.js"
+11:"/astitva/_next/static/chunks/3getz27jovqcr.js"
+12:"/astitva/_next/static/chunks/2ym0mnt_njlfw.js"
+13:I[77818,["$4","$d","$e","$f","$10","$11","$12"],""]
+14:I[63029,["$4","$d","$e","$f","$10","$11","$12"],"CheckedAt"]
+15:I[73825,["$4","$d","$e","$f","$10","$11","$12"],"VerifyForm"]
+16:I[64615,["$4"],"OutletBoundary"]
+17:"$Sreact.suspense"
+1a:"ViewportBoundary"
+1b:I[64615,["$4"],"$1a"]
+1c:"MetadataBoundary"
+1d:I[64615,["$4"],"$1c"]
+1e:I[58585,["$4"],"IconMark"]
+:HL["/astitva/_next/static/chunks/1o__c8byw7xhd.css","style"]
+8:X
+8:C
+9:X
+c:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$3","c",{"children":[[["$","div",null,{"className":"verdict","data-state":"NOT_FOUND","data-tone":"ink","data-testid":"verdict","children":["$","header",null,{"className":"sys-ph","children":["$","div",null,{"className":"sys-page sys-ph__inner","children":[["$","div",null,{"className":"sys-ph__text","children":[["$","nav",null,{"aria-label":"Breadcrumb","className":"sys-crumbs","children":["$","ol",null,{"children":[[["$","li","/contact",{"children":["$","$L13",null,{"href":"/contact","prefetch":false,"children":"Contact Us"}]}],["$","li","/verify",{"children":["$","$L13",null,{"href":"/verify","prefetch":false,"children":"Verify a piece"}]}]],["$","li",null,{"aria-current":"page","children":"We cannot find this code"}]]}]}],["$","p",null,{"className":"sys-ph__label type-label","children":[["$","svg",null,{"className":"verdict-glyph","width":"20","height":"20","viewBox":"0 0 40 40","aria-hidden":"true","focusable":"false","children":[["$","circle",null,{"cx":"20","cy":"20","r":"17","fill":"none","stroke":"currentColor","strokeWidth":"2","strokeDasharray":"62 14"}],false,false,false,false]}],["$","span",null,{"children":["The Register · ","Not in the register"]}]]}],["$","h1",null,{"className":"sys-ph__title type-h1","children":["We cannot find this code",null]}],["$","p",null,{"className":"sys-ph__standfirst type-body-l","children":"Check the code against the card. Treat a piece that cannot be verified with caution."}],["$","div",null,{"className":"sys-ph__actions","children":["$","div",null,{"className":"verdict-foot","children":[["$","dl",null,{"className":"verdict-meta","children":[["$","div",null,{"children":[["$","dt",null,{"children":"Code"}],["$","dd",null,{"className":"tabular","data-testid":"verdict-code","children":"7QX4-M2K9-TR3B-4"}]]}],["$","div",null,{"children":[["$","dt",null,{"children":"Checked"}],["$","dd",null,{"className":"tabular","children":["$","$L14",null,{}]}]]}],null]}],["$","p",null,{"className":"verdict-trust","children":"Trust this page only when you open it yourself, from the card or by typing the address /verify. A screenshot or a forwarded link is not a check."}]]}]}]]}],null]}]}]}],["$","section",null,{"className":"sys-section verify-record","data-tone":"paper","aria-label":"The record","children":["$","div",null,{"className":"sys-page","children":[null,[false,false,false,["$","div",null,{"className":"sys-split","children":[["$","div",null,{"className":"sys-split__aside","children":["$","div",null,{"className":"sys-sh","children":[["$","div",null,{"className":"sys-sh__text","children":[null,["$","h2",null,{"id":"nf-h","className":"sys-sh__title type-h2","children":"Check the code"}],["$","p",null,{"className":"sys-sh__intro type-body","children":"The register has no certificate under this code. Compare it with the card and try again."}]]}],null]}]}],["$","div",null,{"className":"sys-split__main","children":[["$","ul",null,{"className":"cert-tips","children":[["$","li",null,{"children":"The code is 13 characters, printed on the certificate card as XXXX-XXXX-XXXX-X."}],["$","li",null,{"children":"I and L read as 1; O reads as 0. Spaces and dashes are ignored."}],["$","li",null,{"children":"A piece that cannot be verified should be treated with caution."}]]}],["$","div",null,{"className":"cert-retry","children":["$","$L15",null,{}]}],["$","div",null,{"className":"cert-links","children":["$","$L13",null,{"prefetch":false,"className":"sys-textlink","href":"/contact","children":[["$","span",null,{"className":"sys-textlink__label","children":"Contact the register"}],["$","span",null,{"className":"sys-textlink__arrow","aria-hidden":"true","children":"→"}]]}]}]]}]]}],null]]}]}],null],[["$","link","0",{"rel":"stylesheet","href":"/astitva/_next/static/chunks/1o__c8byw7xhd.css","precedence":"next"}],["$","script","script-0",{"src":"/astitva/_next/static/chunks/2ym0mnt_njlfw.js","async":true}]],["$","$L16",null,{"children":["$","$17",null,{"name":"Next.MetadataOutlet","children":"$@18"}]}]]}],"p":"$@19","v":null,"s":"$9"}}]]
+a:[["children",{"s":{"n":"code","t":"d","k":"7QX4-M2K9-TR3B-4","s":[]},"h":96,"d":{"r":["$","$3","c",{"children":[null,["$","$L5",null,{"parallelRouterKey":"children","template":["$","$L6",null,{}]}]]}],"p":"$@b","v":"$8","s":"$9"},"c":"$Qc"}]]
+2:[["children",{"s":"verify","h":64,"d":{"r":["$","$3","c",{"children":[null,["$","$L5",null,{"parallelRouterKey":"children","template":["$","$L6",null,{}]}]]}],"p":"$@7","v":"$8","s":"$9"},"c":"$Qa"}]]
+1:[["children",{"s":"(site)","c":"$Q2"}]]
+0:{"t":{"t":{"s":"","h":16,"c":"$Q1"},"h":{"r":["$","$3","h",{"children":[null,["$","$L1b",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}],["$","meta","2",{"name":"theme-color","content":"#390C22"}],["$","meta","3",{"name":"color-scheme","content":"light"}]]}],["$","$L1d",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$17",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Certificate check · ASTITVA"}],["$","meta","1",{"name":"description","content":"The register's answer for one ASTITVA certificate code."}],["$","meta","2",{"name":"robots","content":"noindex, nofollow"}],["$","link","3",{"rel":"shortcut icon","href":"/astitva/brand/icon-32.png","type":"image/png"}],["$","link","4",{"rel":"icon","href":"/astitva/brand/icon-32.png","sizes":"32x32","type":"image/png"}],["$","link","5",{"rel":"icon","href":"/astitva/brand/icon-192.png","sizes":"192x192","type":"image/png"}],["$","link","6",{"rel":"icon","href":"/astitva/brand/icon-512.png","sizes":"512x512","type":"image/png"}],["$","link","7",{"rel":"apple-touch-icon","href":"/astitva/brand/icon-180.png","sizes":"180x180","type":"image/png"}],["$","$L1e","8",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@1f","v":null,"s":"$9"}},"u":"$@20","b":"c1gRdpRVJytW0rQ1X258-"}
+18:null
+20:true
+9:300
+9:C
+b:"$undefined"
+7:"$undefined"
+1f:"$undefined"
+19:"$undefined"

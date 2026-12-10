@@ -1,0 +1,36 @@
+3:"$Sreact.fragment"
+4:"/astitva/_next/static/chunks/0dui861dz3j0f.js"
+5:I[78177,["$4"],"default"]
+6:I[66830,["$4"],"default"]
+b:"$Sreact.suspense"
+c:"/astitva/_next/static/chunks/1zc56gjn2hyuf.js"
+d:"/astitva/_next/static/chunks/1mludl35v8lzr.js"
+e:"/astitva/_next/static/chunks/27hmtdwem-xcv.js"
+f:"/astitva/_next/static/chunks/3gmki92aax646.js"
+10:"/astitva/_next/static/chunks/3getz27jovqcr.js"
+11:"/astitva/_next/static/chunks/1fed_kfbr2slk.js"
+12:I[59777,["$4","$c","$d","$e","$f","$10","$11"],"TrackForm"]
+13:"TrackFormFromQuery"
+14:I[59777,["$4","$c","$d","$e","$f","$10","$11"],"$13"]
+15:I[77818,["$4","$c","$d","$e","$f","$10","$11"],""]
+16:I[64615,["$4"],"OutletBoundary"]
+19:"ViewportBoundary"
+1a:I[64615,["$4"],"$19"]
+1b:"MetadataBoundary"
+1c:I[64615,["$4"],"$1b"]
+1d:I[58585,["$4"],"IconMark"]
+:HL["/astitva/_next/static/chunks/3gfunz5z4p7bi.css","style"]
+8:X
+8:C
+9:X
+a:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$3","c",{"children":[[["$","header",null,{"className":"sys-ph","children":["$","div",null,{"className":"sys-page sys-ph__inner","children":[["$","div",null,{"className":"sys-ph__text","children":[null,null,["$","h1",null,{"className":"sys-ph__title type-h1","children":["Track a commission",null]}],["$","p",null,{"className":"sys-ph__standfirst type-body-l","children":"Follow your piece from the maker's workshop to your door. Enter the reference printed on your Commission Letter."}],null]}],null]}]}],["$","section",null,{"className":"sys-section","data-tone":"paper","children":["$","div",null,{"className":"sys-page","children":[null,["$","div",null,{"className":"cm-layout","children":[["$","div",null,{"className":"cm-layout__main","children":["$","$b",null,{"fallback":["$","$L12",null,{}],"children":["$","$L14",null,{}]}]}],["$","aside",null,{"className":"cm-layout__aside","children":["$","section",null,{"aria-labelledby":"track-stages","className":"cm-sheet","children":[["$","h2",null,{"id":"track-stages","className":"cm-sheet__title type-h4 text-text","children":"The life of a commission"}],["$","ol",null,{"className":"cm-letter__next type-small","children":[["$","li","Request received",{"children":["$","span",null,{"children":[["$","span",null,{"className":"block text-text","children":"Request received"}],["$","span",null,{"className":"block text-text-muted","children":"The house has your request and writes within two working days to confirm it."}]]}]}],["$","li","With the maker",{"children":["$","span",null,{"children":[["$","span",null,{"className":"block text-text","children":"With the maker"}],["$","span",null,{"className":"block text-text-muted","children":"Your maker has begun. Notes and photographs follow from the workshop."}]]}]}],["$","li","Signed and certified",{"children":["$","span",null,{"children":[["$","span",null,{"className":"block text-text","children":"Signed and certified"}],["$","span",null,{"className":"block text-text-muted","children":"The piece is checked, signed, numbered and issued its certificate of provenance."}]]}]}],["$","li","Dispatched",{"children":["$","span",null,{"children":[["$","span",null,{"className":"block text-text","children":"Dispatched"}],["$","span",null,{"className":"block text-text-muted","children":"It leaves insured, with a tracking link from the courier."}]]}]}],["$","li","Delivered",{"children":["$","span",null,{"children":[["$","span",null,{"className":"block text-text","children":"Delivered"}],["$","span",null,{"className":"block text-text-muted","children":"Signed for at your door."}]]}]}]]}],["$","p",null,{"className":"type-small mb-0 mt-6 text-text-muted","children":["Questions about a commission?"," ",["$","$L15",null,{"prefetch":false,"className":"sys-textlink","href":"/contact","children":[["$","span",null,{"className":"sys-textlink__label","children":"Write to client care"}],null]}],"."]}]]}]}]]}]]}]}]],[["$","link","0",{"rel":"stylesheet","href":"/astitva/_next/static/chunks/3gfunz5z4p7bi.css","precedence":"next"}],["$","script","script-0",{"src":"/astitva/_next/static/chunks/1fed_kfbr2slk.js","async":true}]],["$","$L16",null,{"children":["$","$b",null,{"name":"Next.MetadataOutlet","children":"$@17"}]}]]}],"p":"$@18","v":null,"s":"$9"}}]]
+2:[["children",{"s":"track","h":64,"d":{"r":["$","$3","c",{"children":[null,["$","$L5",null,{"parallelRouterKey":"children","template":["$","$L6",null,{}]}]]}],"p":"$@7","v":"$8","s":"$9"},"c":"$Qa"}]]
+1:[["children",{"s":"(shop)","c":"$Q2"}]]
+0:{"t":{"t":{"s":"","h":16,"c":"$Q1"},"h":{"r":["$","$3","h",{"children":[null,["$","$L1a",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}],["$","meta","2",{"name":"theme-color","content":"#390C22"}],["$","meta","3",{"name":"color-scheme","content":"light"}]]}],["$","$L1c",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$b",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Track a commission · ASTITVA"}],["$","meta","1",{"name":"description","content":"Named work by named makers, with the record of who made it."}],["$","meta","2",{"name":"robots","content":"noindex"}],["$","link","3",{"rel":"shortcut icon","href":"/astitva/brand/icon-32.png","type":"image/png"}],["$","link","4",{"rel":"icon","href":"/astitva/brand/icon-32.png","sizes":"32x32","type":"image/png"}],["$","link","5",{"rel":"icon","href":"/astitva/brand/icon-192.png","sizes":"192x192","type":"image/png"}],["$","link","6",{"rel":"icon","href":"/astitva/brand/icon-512.png","sizes":"512x512","type":"image/png"}],["$","link","7",{"rel":"apple-touch-icon","href":"/astitva/brand/icon-180.png","sizes":"180x180","type":"image/png"}],["$","$L1d","8",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@1e","v":null,"s":"$9"}},"u":"$@1f","b":"c1gRdpRVJytW0rQ1X258-"}
+17:null
+1f:true
+9:300
+9:C
+7:"$undefined"
+1e:"$undefined"
+18:"$undefined"

@@ -1,0 +1,13 @@
+:HL["/astitva/_next/static/chunks/24pnkwl-2qxuz.css","style"]
+:HL["/astitva/_next/static/chunks/1ppvb4ty_mlr1.css","style"]
+:HL["/astitva/_next/static/chunks/14hihyh021viy.css","style"]
+:HL["/astitva/_next/static/media/17a9e52c335dcc4c-s.p.1pv4tz9e8k6lo.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/astitva/_next/static/media/57e0617e513a8990-s.p.2zl7o7q6z2lqj.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/astitva/_next/static/chunks/3gfunz5z4p7bi.css","style"]
+:HL["/astitva/_next/static/chunks/3h_uwzdfsk_3d.css","style"]
+:HL["/astitva/brand/astitva-logo-160.webp","image"]
+4:[["children",{"s":"__PAGE__","h":160}]]
+3:[["children",{"s":{"n":"slug","t":"d","k":"channapatna-spinning-top","s":[]},"h":96,"c":"$Q4"}]]
+2:[["children",{"s":"piece","h":64,"c":"$Q3"}]]
+1:[["children",{"s":"(site)","c":"$Q2"}]]
+0:{"b":"c1gRdpRVJytW0rQ1X258-","t":{"t":{"s":"","h":16,"c":"$Q1"}}}

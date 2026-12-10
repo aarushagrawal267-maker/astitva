@@ -1,0 +1,47 @@
+3:"/astitva/_next/static/chunks/0dui861dz3j0f.js"
+4:"LoadingBoundaryProvider"
+5:I[78177,["$3"],"$4"]
+6:"$Sreact.fragment"
+7:I[78177,["$3"],"default"]
+8:I[66830,["$3"],"default"]
+f:"/astitva/_next/static/chunks/1zc56gjn2hyuf.js"
+10:"/astitva/_next/static/chunks/1mludl35v8lzr.js"
+11:"/astitva/_next/static/chunks/27hmtdwem-xcv.js"
+12:"/astitva/_next/static/chunks/3gmki92aax646.js"
+13:"/astitva/_next/static/chunks/3getz27jovqcr.js"
+14:"/astitva/_next/static/chunks/40bk02v5bbx2d.js"
+15:I[77818,["$3","$f","$10","$11","$12","$13","$14"],""]
+16:I[61445,["$3","$f","$10","$11","$12","$13","$14"],"AccountRail"]
+17:I[64905,["$3","$f","$10","$11","$12","$13","$14"],"DemoImage"]
+20:"ViewportBoundary"
+21:I[64615,["$3"],"$20"]
+22:"MetadataBoundary"
+23:I[64615,["$3"],"$22"]
+24:"$Sreact.suspense"
+25:I[58585,["$3"],"IconMark"]
+:HL["/astitva/_next/static/chunks/3gfunz5z4p7bi.css","style"]
+a:X
+d:X
+d:C
+e:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$6","c",{"children":[[["$","header",null,{"className":"sys-ph","children":["$","div",null,{"className":"sys-page sys-ph__inner","children":[["$","div",null,{"className":"sys-ph__text","children":[["$","nav",null,{"aria-label":"Breadcrumb","className":"sys-crumbs","children":["$","ol",null,{"children":[[["$","li","/account",{"children":["$","$L15",null,{"href":"/account","prefetch":false,"children":"Your account"}]}]],["$","li",null,{"aria-current":"page","children":"Your pieces"}]]}]}],["$","p",null,{"className":"sys-ph__label type-label","children":"Your account"}],["$","h1",null,{"className":"sys-ph__title type-h1","children":["Your pieces",null]}],["$","p",null,{"className":"sys-ph__standfirst type-body-l","children":"Every piece you have ordered, and the journal of its making."}],null]}],null]}]}],["$","section",null,{"className":"sys-section","data-tone":"paper","children":["$","div",null,{"className":"sys-page","children":[null,["$","div",null,{"className":"grid gap-y-12 lg:grid-cols-12 lg:gap-x-gutter","children":[["$","div",null,{"className":"hidden lg:col-span-3 lg:block","children":["$","div",null,{"className":"sticky top-8","children":["$","$L16",null,{}]}]}],["$","div",null,{"className":"account-main min-w-0 lg:col-span-8 lg:col-start-5","children":[["$","section",null,{"className":"sys-section","data-tone":"paper","children":[null,["$","ul",null,{"className":"border-t border-line","aria-label":"Your pieces","data-testid":"orders-list","children":[["$","li","ord-demo-1042",{"className":"account-record","children":[["$","$L15",null,{"prefetch":false,"className":"block","href":"/account/orders/ord-demo-1042","tabIndex":-1,"aria-hidden":"true","children":["$","figure",null,{"className":"sys-plate","data-aspect":"1:1","children":[["$","div",null,{"className":"sys-plate__frame","children":["$","$L17",null,{"src":"/astitva/demo/images/blue-pottery-bowl/hero.webp","alt":"","loading":"lazy","decoding":"async","srcSet":"/astitva/demo/images/blue-pottery-bowl/hero-800.webp 800w, /astitva/demo/images/blue-pottery-bowl/hero.webp 1600w","sizes":"(max-width: 47.99rem) 100vw, 50vw"}]}],null]}]}],["$","div",null,{"className":"grid gap-1.5","children":[["$","p",null,{"className":"type-label text-text-muted","children":["In the making"," · ordered"," ","2 October 2026"]}],["$","h2",null,{"className":"type-card-title text-text","children":["$","$L15",null,{"prefetch":false,"className":"link-nav","data-clip-reveal":"","href":"/account/orders/ord-demo-1042","children":["$","span",null,{"className":"link-label","children":"Blue pottery bowl"}]}]}],["$","div",null,{"className":"grid gap-1 type-body","children":[["$","p",null,{"children":["In the kiln: the bowl has been glazed and is being fired","."]}],["$","p",null,{"className":"type-small text-text-muted","children":["Blue pottery"," · ",["$","span",null,{"translate":"no","children":"AST-DEM01042"}]]}]]}]]}],["$","div",null,{"className":"account-record__aside","children":["$","p",null,{"className":"type-numerals type-body text-text","children":"₹6,200"}]}]]}],["$","li","ord-demo-0987",{"className":"account-record","children":[["$","$L15",null,{"prefetch":false,"className":"block","href":"/account/orders/ord-demo-0987","tabIndex":-1,"aria-hidden":"true","children":["$","figure",null,{"className":"sys-plate","data-aspect":"1:1","children":[["$","div",null,{"className":"sys-plate__frame","children":["$","$L17",null,{"src":"/astitva/demo/images/bidri-vase/hero.webp","alt":"","loading":"lazy","decoding":"async","srcSet":"/astitva/demo/images/bidri-vase/hero-800.webp 800w, /astitva/demo/images/bidri-vase/hero.webp 1600w","sizes":"(max-width: 47.99rem) 100vw, 50vw"}]}],null]}]}],"$L18","$L19"]}]]}]]}],"$L1a"]}]]}]]}]}]],["$L1b","$L1c","$L1d"],"$L1e"]}],"p":"$@1f","v":null,"s":"$a"}}]]
+b:[["children",{"s":"orders","h":96,"d":{"r":["$","$6","c",{"children":[null,["$","$L7",null,{"parallelRouterKey":"children","template":["$","$L8",null,{}]}]]}],"p":"$@c","v":"$d","s":"$a"},"c":"$Qe"}]]
+2:[["children",{"s":"account","h":68,"d":{"r":["$","$L5",null,{"loading":[["$","div","l",{"className":"sys-page grid gap-16 py-16","aria-busy":"true","children":[["$","span",null,{"className":"sr-only","role":"status","children":"Loading your account"}],["$","span",null,{"aria-hidden":"true","className":"skeleton block h-14 w-2/3 max-w-[28rem]"}],["$","span",null,{"aria-hidden":"true","className":"skeleton block h-24 w-full max-w-[52ch]"}]]}],[["$","link","0",{"rel":"stylesheet","href":"/astitva/_next/static/chunks/3gfunz5z4p7bi.css","precedence":"next"}]],[["$","script","script-0",{"src":"/astitva/_next/static/chunks/1_dziflkxhtss.js","async":true}]]],"children":["$","$6","c",{"children":[null,["$","$L7",null,{"parallelRouterKey":"children","template":["$","$L8",null,{}]}]]}]}],"p":"$@9","v":null,"s":"$a"},"c":"$Qb"}]]
+1:[["children",{"s":"(account)","h":8,"c":"$Q2"}]]
+0:{"t":{"t":{"s":"","h":24,"c":"$Q1"},"h":{"r":["$","$6","h",{"children":[null,["$","$L21",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}],["$","meta","2",{"name":"theme-color","content":"#390C22"}],["$","meta","3",{"name":"color-scheme","content":"light"}]]}],["$","$L23",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$24",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Your pieces · ASTITVA"}],["$","meta","1",{"name":"description","content":"Named work by named makers, with the record of who made it."}],["$","meta","2",{"name":"robots","content":"noindex, nofollow"}],["$","link","3",{"rel":"shortcut icon","href":"/astitva/brand/icon-32.png","type":"image/png"}],["$","link","4",{"rel":"icon","href":"/astitva/brand/icon-32.png","sizes":"32x32","type":"image/png"}],["$","link","5",{"rel":"icon","href":"/astitva/brand/icon-192.png","sizes":"192x192","type":"image/png"}],["$","link","6",{"rel":"icon","href":"/astitva/brand/icon-512.png","sizes":"512x512","type":"image/png"}],["$","link","7",{"rel":"apple-touch-icon","href":"/astitva/brand/icon-180.png","sizes":"180x180","type":"image/png"}],["$","$L25","8",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@26","v":null,"s":"$a"}},"u":"$@27","b":"c1gRdpRVJytW0rQ1X258-"}
+28:I[64615,["$3"],"OutletBoundary"]
+:HL["/astitva/_next/static/chunks/2p42tdab992kz.css","style"]
+18:["$","div",null,{"className":"grid gap-1.5","children":[["$","p",null,{"className":"type-label text-text-muted","children":["Delivered"," · ordered"," ","11 August 2026"]}],["$","h2",null,{"className":"type-card-title text-text","children":["$","$L15",null,{"prefetch":false,"className":"link-nav","data-clip-reveal":"","href":"/account/orders/ord-demo-0987","children":["$","span",null,{"className":"link-label","children":"Bidri vase"}]}]}],["$","div",null,{"className":"grid gap-1 type-body","children":[["$","p",null,{"children":["Delivered on 12 November 2026","."]}],["$","p",null,{"className":"type-small text-text-muted","children":["Bidriware"," · ",["$","span",null,{"translate":"no","children":"AST-DEM00987"}]]}]]}]]}]
+19:["$","div",null,{"className":"account-record__aside","children":["$","p",null,{"className":"type-numerals type-body text-text","children":"₹24,000"}]}]
+1a:["$","section",null,{"className":"sys-section","data-tone":"paper","children":[null,[["$","p",null,{"className":"type-small text-text-muted","children":"Ordered as a guest? Your order reference and email find it."}],["$","$L15",null,{"prefetch":false,"className":"sys-textlink mt-3","href":"/track","children":[["$","span",null,{"className":"sys-textlink__label","children":"Track an order"}],["$","span",null,{"className":"sys-textlink__arrow","aria-hidden":"true","children":"→"}]]}]]]}]
+1b:["$","link","0",{"rel":"stylesheet","href":"/astitva/_next/static/chunks/3gfunz5z4p7bi.css","precedence":"next"}]
+1c:["$","link","1",{"rel":"stylesheet","href":"/astitva/_next/static/chunks/2p42tdab992kz.css","precedence":"next"}]
+1d:["$","script","script-0",{"src":"/astitva/_next/static/chunks/40bk02v5bbx2d.js","async":true}]
+1e:["$","$L28",null,{"children":["$","$24",null,{"name":"Next.MetadataOutlet","children":"$@29"}]}]
+27:true
+a:300
+29:null
+a:C
+c:"$undefined"
+9:"$undefined"
+26:"$undefined"
+1f:"$undefined"

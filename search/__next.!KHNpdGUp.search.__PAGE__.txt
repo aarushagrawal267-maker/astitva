@@ -1,0 +1,35 @@
+3:"$Sreact.fragment"
+4:"/astitva/_next/static/chunks/0dui861dz3j0f.js"
+5:I[78177,["$4"],"default"]
+6:I[66830,["$4"],"default"]
+b:"$Sreact.suspense"
+c:"/astitva/_next/static/chunks/1zc56gjn2hyuf.js"
+d:"/astitva/_next/static/chunks/1mludl35v8lzr.js"
+e:"/astitva/_next/static/chunks/27hmtdwem-xcv.js"
+f:"/astitva/_next/static/chunks/3gmki92aax646.js"
+10:"/astitva/_next/static/chunks/3getz27jovqcr.js"
+11:"/astitva/_next/static/chunks/3p_obyogvg3y4.js"
+12:I[72728,["$4","$c","$d","$e","$f","$10","$11"],"SearchForm"]
+13:I[72728,["$4","$c","$d","$e","$f","$10","$11"],"SearchFormLive"]
+14:I[72728,["$4","$c","$d","$e","$f","$10","$11"],"SearchResults"]
+15:I[64615,["$4"],"OutletBoundary"]
+18:"ViewportBoundary"
+19:I[64615,["$4"],"$18"]
+1a:"MetadataBoundary"
+1b:I[64615,["$4"],"$1a"]
+1c:I[58585,["$4"],"IconMark"]
+:HL["/astitva/_next/static/chunks/3gfunz5z4p7bi.css","style"]
+8:X
+8:C
+9:X
+a:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$3","c",{"children":[[["$","header",null,{"className":"sys-ph","children":["$","div",null,{"className":"sys-page sys-ph__inner","children":[["$","div",null,{"className":"sys-ph__text","children":[null,["$","p",null,{"className":"sys-ph__label type-label","children":"Search"}],["$","h1",null,{"className":"sys-ph__title type-h1","children":["Search the house",null]}],null,["$","div",null,{"className":"sys-ph__actions","children":["$","$b",null,{"fallback":["$","$L12",null,{"q":"","tab":"pieces"}],"children":["$","$L13",null,{}]}]}]]}],null]}]}],["$","section",null,{"className":"sys-section","data-tone":"paper","aria-labelledby":"results-heading","children":["$","div",null,{"className":"sys-page","children":[null,["$","$b",null,{"fallback":["$","p",null,{"className":"cat-count","children":"Searching"}],"children":["$","$L14",null,{}]}]]}]}]],[["$","link","0",{"rel":"stylesheet","href":"/astitva/_next/static/chunks/3gfunz5z4p7bi.css","precedence":"next"}],["$","script","script-0",{"src":"/astitva/_next/static/chunks/3p_obyogvg3y4.js","async":true}]],["$","$L15",null,{"children":["$","$b",null,{"name":"Next.MetadataOutlet","children":"$@16"}]}]]}],"p":"$@17","v":null,"s":"$9"}}]]
+2:[["children",{"s":"search","h":64,"d":{"r":["$","$3","c",{"children":[null,["$","$L5",null,{"parallelRouterKey":"children","template":["$","$L6",null,{}]}]]}],"p":"$@7","v":"$8","s":"$9"},"c":"$Qa"}]]
+1:[["children",{"s":"(site)","c":"$Q2"}]]
+0:{"t":{"t":{"s":"","h":16,"c":"$Q1"},"h":{"r":["$","$3","h",{"children":[null,["$","$L19",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}],["$","meta","2",{"name":"theme-color","content":"#390C22"}],["$","meta","3",{"name":"color-scheme","content":"light"}]]}],["$","$L1b",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$b",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Search · ASTITVA"}],["$","meta","1",{"name":"description","content":"Find pieces, crafts, makers and journal stories."}],["$","meta","2",{"name":"robots","content":"noindex, follow"}],["$","link","3",{"rel":"shortcut icon","href":"/astitva/brand/icon-32.png","type":"image/png"}],["$","link","4",{"rel":"icon","href":"/astitva/brand/icon-32.png","sizes":"32x32","type":"image/png"}],["$","link","5",{"rel":"icon","href":"/astitva/brand/icon-192.png","sizes":"192x192","type":"image/png"}],["$","link","6",{"rel":"icon","href":"/astitva/brand/icon-512.png","sizes":"512x512","type":"image/png"}],["$","link","7",{"rel":"apple-touch-icon","href":"/astitva/brand/icon-180.png","sizes":"180x180","type":"image/png"}],["$","$L1c","8",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@1d","v":null,"s":"$9"}},"u":"$@1e","b":"c1gRdpRVJytW0rQ1X258-"}
+16:null
+1e:true
+9:300
+9:C
+7:"$undefined"
+1d:"$undefined"
+17:"$undefined"

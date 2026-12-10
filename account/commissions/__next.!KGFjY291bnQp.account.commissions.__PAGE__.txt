@@ -1,0 +1,44 @@
+3:"/astitva/_next/static/chunks/0dui861dz3j0f.js"
+4:"LoadingBoundaryProvider"
+5:I[78177,["$3"],"$4"]
+6:"$Sreact.fragment"
+7:I[78177,["$3"],"default"]
+8:I[66830,["$3"],"default"]
+f:"/astitva/_next/static/chunks/1zc56gjn2hyuf.js"
+10:"/astitva/_next/static/chunks/1mludl35v8lzr.js"
+11:"/astitva/_next/static/chunks/27hmtdwem-xcv.js"
+12:"/astitva/_next/static/chunks/3gmki92aax646.js"
+13:"/astitva/_next/static/chunks/3getz27jovqcr.js"
+14:"/astitva/_next/static/chunks/40bk02v5bbx2d.js"
+15:I[77818,["$3","$f","$10","$11","$12","$13","$14"],""]
+16:I[61445,["$3","$f","$10","$11","$12","$13","$14"],"AccountRail"]
+1d:"ViewportBoundary"
+1e:I[64615,["$3"],"$1d"]
+1f:"MetadataBoundary"
+20:I[64615,["$3"],"$1f"]
+21:"$Sreact.suspense"
+22:I[58585,["$3"],"IconMark"]
+:HL["/astitva/_next/static/chunks/3gfunz5z4p7bi.css","style"]
+a:X
+d:X
+d:C
+e:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$6","c",{"children":[[["$","header",null,{"className":"sys-ph","children":["$","div",null,{"className":"sys-page sys-ph__inner","children":[["$","div",null,{"className":"sys-ph__text","children":[["$","nav",null,{"aria-label":"Breadcrumb","className":"sys-crumbs","children":["$","ol",null,{"children":[[["$","li","/account",{"children":["$","$L15",null,{"href":"/account","prefetch":false,"children":"Your account"}]}]],["$","li",null,{"aria-current":"page","children":"Bespoke"}]]}]}],["$","p",null,{"className":"sys-ph__label type-label","children":"Your account"}],["$","h1",null,{"className":"sys-ph__title type-h1","children":["Bespoke",null]}],["$","p",null,{"className":"sys-ph__standfirst type-body-l","children":"Pieces made to your request: the conversation, the quote and its two payments."}],null]}],null]}]}],["$","section",null,{"className":"sys-section","data-tone":"paper","children":["$","div",null,{"className":"sys-page","children":[null,["$","div",null,{"className":"grid gap-y-12 lg:grid-cols-12 lg:gap-x-gutter","children":[["$","div",null,{"className":"hidden lg:col-span-3 lg:block","children":["$","div",null,{"className":"sticky top-8","children":["$","$L16",null,{}]}]}],["$","div",null,{"className":"account-main min-w-0 lg:col-span-8 lg:col-start-5","children":[[["$","section","com-demo-31",{"className":"sys-section","data-tone":"paper","aria-labelledby":"com-demo-31-h","children":[null,["$","div",null,{"className":"grid gap-8","children":[["$","div",null,{"className":"sys-sh mb-0","children":[["$","div",null,{"className":"sys-sh__text","children":[["$","p",null,{"className":"sys-sh__label type-label","children":"Opened 8 November 2026"}],["$","h2",null,{"id":"com-demo-31-h","className":"sys-sh__title type-h2","children":"A Pattachitra scroll of the Jagannath procession"}],["$","p",null,{"className":"sys-sh__intro type-body","children":"Quote accepted, deposit received."}]]}],null]}],["$","dl",null,{"className":"grid border-y border-line sm:grid-cols-2","children":[["$","div",null,{"className":"py-5 sm:pr-6","children":[["$","dt",null,{"className":"type-label text-text-muted","children":"Deposit"}],["$","dd",null,{"className":"mt-1 type-body","children":[["$","span",null,{"className":"type-numerals","children":"₹24,000"}]," ·"," ","received"]}]]}],["$","div",null,{"className":"border-t border-line py-5 sm:border-t-0 sm:border-l sm:pl-6","children":[["$","dt",null,{"className":"type-label text-text-muted","children":"Balance"}],["$","dd",null,{"className":"mt-1 type-body","children":[["$","span",null,{"className":"type-numerals","children":"₹56,000"}]," ·"," ","when the scroll is finished"]}]]}]]}],["$","figure",null,{"className":"grid gap-3","children":[["$","figcaption",null,{"className":"type-label text-text-muted","children":"The latest note"}],["$","blockquote",null,{"className":"max-w-[56ch] border-l border-accent-line pl-5 type-body-l text-text","children":["$","p",null,{"children":"The painter has prepared the cloth with tamarind-seed paste and chalk. Drawing begins next week."}]}],["$","p",null,{"className":"pl-5 type-small text-text-muted","children":"The house, on behalf of the painter"}]]}]]}]]}]],["$","section",null,{"className":"sys-section","data-tone":"paper","children":[null,[["$","p",null,{"className":"max-w-[52ch] type-body","children":"Something else in mind? Tell the house what you imagine; a maker will answer."}],["$","div",null,{"className":"mt-4","children":["$","$L15",null,{"prefetch":false,"className":"sys-textlink","href":"/bespoke","children":[["$","span",null,{"className":"sys-textlink__label","children":"Begin a bespoke request"}],"$L17"]}]}]]]}]]}]]}]]}]}]],["$L18","$L19","$L1a"],"$L1b"]}],"p":"$@1c","v":null,"s":"$a"}}]]
+b:[["children",{"s":"commissions","h":96,"d":{"r":["$","$6","c",{"children":[null,["$","$L7",null,{"parallelRouterKey":"children","template":["$","$L8",null,{}]}]]}],"p":"$@c","v":"$d","s":"$a"},"c":"$Qe"}]]
+2:[["children",{"s":"account","h":68,"d":{"r":["$","$L5",null,{"loading":[["$","div","l",{"className":"sys-page grid gap-16 py-16","aria-busy":"true","children":[["$","span",null,{"className":"sr-only","role":"status","children":"Loading your account"}],["$","span",null,{"aria-hidden":"true","className":"skeleton block h-14 w-2/3 max-w-[28rem]"}],["$","span",null,{"aria-hidden":"true","className":"skeleton block h-24 w-full max-w-[52ch]"}]]}],[["$","link","0",{"rel":"stylesheet","href":"/astitva/_next/static/chunks/3gfunz5z4p7bi.css","precedence":"next"}]],[["$","script","script-0",{"src":"/astitva/_next/static/chunks/1_dziflkxhtss.js","async":true}]]],"children":["$","$6","c",{"children":[null,["$","$L7",null,{"parallelRouterKey":"children","template":["$","$L8",null,{}]}]]}]}],"p":"$@9","v":null,"s":"$a"},"c":"$Qb"}]]
+1:[["children",{"s":"(account)","h":8,"c":"$Q2"}]]
+0:{"t":{"t":{"s":"","h":24,"c":"$Q1"},"h":{"r":["$","$6","h",{"children":[null,["$","$L1e",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}],["$","meta","2",{"name":"theme-color","content":"#390C22"}],["$","meta","3",{"name":"color-scheme","content":"light"}]]}],["$","$L20",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$21",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Bespoke · ASTITVA"}],["$","meta","1",{"name":"description","content":"Named work by named makers, with the record of who made it."}],["$","meta","2",{"name":"robots","content":"noindex, nofollow"}],["$","link","3",{"rel":"shortcut icon","href":"/astitva/brand/icon-32.png","type":"image/png"}],["$","link","4",{"rel":"icon","href":"/astitva/brand/icon-32.png","sizes":"32x32","type":"image/png"}],["$","link","5",{"rel":"icon","href":"/astitva/brand/icon-192.png","sizes":"192x192","type":"image/png"}],["$","link","6",{"rel":"icon","href":"/astitva/brand/icon-512.png","sizes":"512x512","type":"image/png"}],["$","link","7",{"rel":"apple-touch-icon","href":"/astitva/brand/icon-180.png","sizes":"180x180","type":"image/png"}],["$","$L22","8",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@23","v":null,"s":"$a"}},"u":"$@24","b":"c1gRdpRVJytW0rQ1X258-"}
+25:I[64615,["$3"],"OutletBoundary"]
+:HL["/astitva/_next/static/chunks/2p42tdab992kz.css","style"]
+17:["$","span",null,{"className":"sys-textlink__arrow","aria-hidden":"true","children":"→"}]
+18:["$","link","0",{"rel":"stylesheet","href":"/astitva/_next/static/chunks/3gfunz5z4p7bi.css","precedence":"next"}]
+19:["$","link","1",{"rel":"stylesheet","href":"/astitva/_next/static/chunks/2p42tdab992kz.css","precedence":"next"}]
+1a:["$","script","script-0",{"src":"/astitva/_next/static/chunks/40bk02v5bbx2d.js","async":true}]
+1b:["$","$L25",null,{"children":["$","$21",null,{"name":"Next.MetadataOutlet","children":"$@26"}]}]
+24:true
+a:300
+26:null
+a:C
+c:"$undefined"
+9:"$undefined"
+23:"$undefined"
+1c:"$undefined"

@@ -1,0 +1,35 @@
+3:"$Sreact.fragment"
+4:"/astitva/_next/static/chunks/0dui861dz3j0f.js"
+5:I[78177,["$4"],"default"]
+6:I[66830,["$4"],"default"]
+b:"/astitva/_next/static/chunks/1zc56gjn2hyuf.js"
+c:"/astitva/_next/static/chunks/1mludl35v8lzr.js"
+d:"/astitva/_next/static/chunks/27hmtdwem-xcv.js"
+e:"/astitva/_next/static/chunks/3gmki92aax646.js"
+f:"/astitva/_next/static/chunks/3getz27jovqcr.js"
+10:"/astitva/_next/static/chunks/200grqc6rp4sc.js"
+11:I[77818,["$4","$b","$c","$d","$e","$f","$10"],""]
+12:"EmailPreferencesForm"
+13:I[49745,["$4","$b","$c","$d","$e","$f","$10"],"$12"]
+14:I[64615,["$4"],"OutletBoundary"]
+15:"$Sreact.suspense"
+18:"ViewportBoundary"
+19:I[64615,["$4"],"$18"]
+1a:"MetadataBoundary"
+1b:I[64615,["$4"],"$1a"]
+1c:I[58585,["$4"],"IconMark"]
+:HL["/astitva/_next/static/chunks/3gfunz5z4p7bi.css","style"]
+8:X
+8:C
+9:X
+a:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$3","c",{"children":[[["$","header",null,{"className":"sys-ph","children":["$","div",null,{"className":"sys-page sys-ph__inner","children":[["$","div",null,{"className":"sys-ph__text","children":[null,["$","p",null,{"className":"sys-ph__label type-label","children":"Client care"}],["$","h1",null,{"className":"sys-ph__title type-h1","children":["Email preferences",null]}],["$","p",null,{"className":"sys-ph__standfirst type-body-l","children":"We write rarely, and only about things you chose. Order and certificate emails are always sent; everything else is up to you."}],null]}],null]}]}],["$","section",null,{"className":"sys-section","data-tone":"paper","aria-labelledby":"email-prefs-h","children":["$","div",null,{"className":"sys-page","children":[null,["$","div",null,{"className":"sys-split","children":[["$","div",null,{"className":"sys-split__aside","children":["$","div",null,{"children":[["$","div",null,{"className":"sys-sh","children":[["$","div",null,{"className":"sys-sh__text","children":[null,["$","h2",null,{"id":"email-prefs-h","className":"sys-sh__title type-h2","children":"Your letters"}],["$","p",null,{"className":"sys-sh__intro type-body","children":"Change these at any time. Each letter also carries a one-click link to stop it."}]]}],null]}],["$","dl",null,{"className":"grid gap-3 border-t border-line pt-4","children":[["$","dt",null,{"className":"type-label","children":"Always sent"}],["$","dd",null,{"className":"m-0","children":["$","ul",null,{"className":"m-0 grid list-none gap-2 p-0 type-body text-text","children":[["$","li","Order confirmations and receipts",{"children":"Order confirmations and receipts"}],["$","li","Delivery updates",{"children":"Delivery updates"}],["$","li","Your certificate of provenance",{"children":"Your certificate of provenance"}],["$","li","Replies to your messages",{"children":"Replies to your messages"}]]}]}]]}],["$","div",null,{"className":"mt-6","children":["$","$L11",null,{"prefetch":false,"className":"sys-textlink","href":"/account/profile","children":[["$","span",null,{"className":"sys-textlink__label","children":"Manage your account details"}],["$","span",null,{"className":"sys-textlink__arrow","aria-hidden":"true","children":"→"}]]}]}]]}]}],["$","div",null,{"className":"sys-split__main","children":[["$","$L13",null,{}],["$","p",null,{"className":"mt-6 type-caption","children":"Preview — preferences are saved in this browser only."}]]}]]}]]}]}]],[["$","link","0",{"rel":"stylesheet","href":"/astitva/_next/static/chunks/3gfunz5z4p7bi.css","precedence":"next"}],["$","script","script-0",{"src":"/astitva/_next/static/chunks/200grqc6rp4sc.js","async":true}]],["$","$L14",null,{"children":["$","$15",null,{"name":"Next.MetadataOutlet","children":"$@16"}]}]]}],"p":"$@17","v":null,"s":"$9"}}]]
+2:[["children",{"s":"email-preferences","h":64,"d":{"r":["$","$3","c",{"children":[null,["$","$L5",null,{"parallelRouterKey":"children","template":["$","$L6",null,{}]}]]}],"p":"$@7","v":"$8","s":"$9"},"c":"$Qa"}]]
+1:[["children",{"s":"(site)","c":"$Q2"}]]
+0:{"t":{"t":{"s":"","h":16,"c":"$Q1"},"h":{"r":["$","$3","h",{"children":[null,["$","$L19",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}],["$","meta","2",{"name":"theme-color","content":"#390C22"}],["$","meta","3",{"name":"color-scheme","content":"light"}]]}],["$","$L1b",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$15",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Email preferences · ASTITVA"}],["$","meta","1",{"name":"description","content":"Choose what the house writes to you about."}],["$","meta","2",{"name":"robots","content":"noindex"}],["$","link","3",{"rel":"shortcut icon","href":"/astitva/brand/icon-32.png","type":"image/png"}],["$","link","4",{"rel":"icon","href":"/astitva/brand/icon-32.png","sizes":"32x32","type":"image/png"}],["$","link","5",{"rel":"icon","href":"/astitva/brand/icon-192.png","sizes":"192x192","type":"image/png"}],["$","link","6",{"rel":"icon","href":"/astitva/brand/icon-512.png","sizes":"512x512","type":"image/png"}],["$","link","7",{"rel":"apple-touch-icon","href":"/astitva/brand/icon-180.png","sizes":"180x180","type":"image/png"}],["$","$L1c","8",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@1d","v":null,"s":"$9"}},"u":"$@1e","b":"c1gRdpRVJytW0rQ1X258-"}
+16:null
+1e:true
+9:300
+9:C
+7:"$undefined"
+1d:"$undefined"
+17:"$undefined"
