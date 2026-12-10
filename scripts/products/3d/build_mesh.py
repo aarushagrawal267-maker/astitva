@@ -12,11 +12,20 @@ Method
   2. Depth: Depth Anything V2 Small (Apache-2.0), ONNX, run on the crop with its real surroundings.
   3. Mask: foreground by depth, snapped to the photo's edges with a guided filter (plus a colour key for
      the Dhokra, whose bronze is dark on a light tiled wall).
-  4. Figure: a closed "relief solid": the silhouette is inflated (round cross-sections from the distance
-     transform, capped to the piece's real depth) and the detrended, smoothed, clamped monocular depth is
-     added as relief, faded to zero at the silhouette. The front is textured with the photo; the back is
-     the mirrored relief (smoother, shallower) textured with the mirrored photo, softened and darkened;
-     a thin side wall closes the two.
+  4. Figure: a closed solid volume. The silhouette is inflated from its distance transform with a
+     superelliptic cross-section whose depth is a fixed share of the local width (depth/width about
+     0.6 for the Saraswati, 0.7-0.85 for the bronzes), softly capped to the piece's real depth; the cut
+     where the figure meets its base is not treated as an edge, so the volume stays full there. A broad
+     mid-plane follows the photo's depth (nearer parts sit forward) and the detrended monocular depth is
+     added as relief. Front and back are heightfields over the silhouette inset by ~22% of the local
+     half-width; a round side band carries the section from the front rim round the silhouette to the
+     back rim, with its own texture strips baked into the atlas: the photo where the band still faces
+     the camera, then the photo's edge colours (blurred along the outline) blending into the back's,
+     with triplanar material noise, so there is no seam and nothing is stretched. The back is the
+     front's relief mirrored at about 40% amplitude (face-scale detail softened) plus a small material-
+     noise displacement, textured with the piece's low-passed colours, the same material noise (wood
+     grain / cast bronze skin / Dhokra wax-thread lumps) and the mirrored relief's cavity shading.
+     Normals are shared across the UV seams; the body is watertight and consistently wound.
   5. Base: a turned (round) or rectangular (bevelled) base built row by row from the photo's own
      silhouette, front-projected with the photo; the top face takes the visible top band of the photo.
   6. Tile: perspective-squared, a slab with the depth relief on the front and a plain back.
@@ -193,7 +202,8 @@ def grid_solid(inner, step):
     Y = (vy * step).astype(np.float64)
     nv = len(vy)
     v00 = vid[cy, cx]; v01 = vid[cy, cx + 1]; v10 = vid[cy + 1, cx]; v11 = vid[cy + 1, cx + 1]
-    F = np.concatenate([np.stack([v00, v10, v11], 1), np.stack([v00, v11, v01], 1)])
+    # wound counter-clockwise seen from +z (x right, y down): consistent by construction
+    F = np.concatenate([np.stack([v00, v11, v10], 1), np.stack([v00, v01, v11], 1)])
 
     # boundary edges with their outward (2D) normal
     pad = np.zeros((ny + 2, nx + 2), bool)
@@ -221,12 +231,24 @@ def grid_solid(inner, step):
     bnd[ea] = True; bnd[eb] = True
     deg = np.bincount(np.concatenate([ea, eb]), minlength=nv)
     ok = bnd & (deg == 2)
+    def area(X, Y):
+        a, b, c = F[:, 0], F[:, 1], F[:, 2]
+        return (X[b] - X[a]) * (Y[c] - Y[a]) - (Y[b] - Y[a]) * (X[c] - X[a])
+
     for _ in range(8):
         sx = np.zeros(nv); sy = np.zeros(nv)
         np.add.at(sx, ea, X[eb]); np.add.at(sx, eb, X[ea])
         np.add.at(sy, ea, Y[eb]); np.add.at(sy, eb, Y[ea])
-        X = np.where(ok, 0.5 * X + 0.25 * sx, X)
-        Y = np.where(ok, 0.5 * Y + 0.25 * sy, Y)
+        Xn = np.where(ok, 0.5 * X + 0.25 * sx, X)
+        Yn = np.where(ok, 0.5 * Y + 0.25 * sy, Y)
+        # never fold a triangle over: vertices of faces that would invert keep their position
+        for _ in range(4):
+            bad = area(Xn, Yn) <= 0.05 * step * step
+            if not bad.any():
+                break
+            vb = np.unique(F[bad])
+            Xn[vb] = X[vb]; Yn[vb] = Y[vb]
+        X, Y = Xn, Yn
 
     # chain the directed edges into loops
     nxt = {}
@@ -520,7 +542,7 @@ def build_figure(slug, cfg, out):
     X, Y = g["X"], g["Y"]
     Pf = np.stack([X, Y, sample(zf, X, Y)], 1)
     Pb = np.stack([X, Y, sample(zb, X, Y)], 1)
-    Ff = orient(np.stack([X, Y, np.zeros_like(X)], 1), g["F"], np.tile([0, 0, 1], (len(g["F"]), 1)))
+    Ff = g["F"]
     Fb = Ff[:, [0, 2, 1]]
 
     # --- base rows
