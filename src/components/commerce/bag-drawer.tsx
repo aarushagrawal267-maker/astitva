@@ -45,7 +45,7 @@ export function BagDrawer() {
         type="button"
         tabIndex={-1}
         aria-hidden="true"
-        className={`absolute inset-0 cursor-default bg-black/40 transition-opacity duration-200 motion-reduce:transition-none ${isOpen ? "opacity-100" : "opacity-0"}`}
+        className={`absolute inset-0 cursor-default bg-surface-band-strong/75 transition-opacity duration-200 motion-reduce:transition-none ${isOpen ? "opacity-100" : "opacity-0"}`}
         onClick={() => close()}
       />
       <div

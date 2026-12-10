@@ -36,9 +36,9 @@ const SIZES = {
 export function PullQuote({ children, cite, size = "h2", className }: { children: ReactNode; cite?: ReactNode; size?: "h2" | "h3" | "margin"; className?: string }) {
   return (
     <figure className={cn("m-0", className)}>
-      <span aria-hidden="true" className="mb-6 block h-px w-12 bg-[var(--marker)]" />
+      <span aria-hidden="true" className="mb-6 block h-px w-12 bg-marker" />
       <blockquote className="m-0">
-        <p className={cn("m-0 text-text [text-wrap:balance]", SIZES[size])}>
+        <p className={cn("m-0 text-heading [text-wrap:balance]", SIZES[size])}>
           <span aria-hidden="true">“</span>
           {children}
           <span aria-hidden="true">”</span>
@@ -68,7 +68,7 @@ export function JournalCard({ slug, title, dek, date, image, priority = false }:
       <p className="type-label mt-5 mb-0 text-text-muted">
         <time dateTime={date}>{formatLongDate(date)}</time>
       </p>
-      <h3 className="type-card-title mt-2 mb-0 text-text [text-wrap:balance]">
+      <h3 className="type-card-title mt-2 mb-0 text-heading [text-wrap:balance]">
         <NextLink
           href={`/journal/${slug}`}
           prefetch={false}
@@ -93,7 +93,7 @@ export function JournalLead({ slug, title, dek, date, image, minutes }: JournalI
         <p className="type-label m-0 text-text-muted">
           Latest essay · <time dateTime={date}>{formatLongDate(date)}</time>
         </p>
-        <h2 className="type-h2 mt-3 mb-0 text-text [text-wrap:balance]">
+        <h2 className="type-h2 mt-3 mb-0 text-heading [text-wrap:balance]">
           <NextLink
             href={`/journal/${slug}`}
             prefetch={false}
@@ -155,8 +155,9 @@ export function Article({
         </dl>
       </aside>
       <div className="lg:col-span-7 lg:col-start-5 lg:row-span-2 lg:row-start-1">
-        <Prose>
-          {lede ? <p className="m-0 font-serif text-[clamp(1.375rem,1.25rem+0.55vw,1.625rem)] leading-[1.45] text-text">{lede}</p> : null}
+        {/* Long-read text: cream on the burgundy ground; headings in the brighter heading cream. */}
+        <Prose className="text-text [&>h2]:text-heading [&>h3]:text-heading [&>h4]:text-heading">
+          {lede ? <p className="m-0 font-serif text-[clamp(1.375rem,1.25rem+0.55vw,1.625rem)] leading-[1.45] text-heading">{lede}</p> : null}
           {children}
         </Prose>
       </div>

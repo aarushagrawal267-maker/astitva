@@ -158,7 +158,7 @@ export default function ContactPage() {
           }
         >
           <div className="contact-write">
-            <p className="type-body-l m-0 max-w-[48ch] text-ink">
+            <p className="type-body-l m-0 max-w-[48ch] text-text">
               Write to the house by email. A person from the house replies to every message.
             </p>
             <p className="type-h3 mt-6 mb-0">
@@ -166,7 +166,7 @@ export default function ContactPage() {
                 astitva.india23@gmail.com
               </a>
             </p>
-            <p className="type-small mt-4 mb-0 text-teak">
+            <p className="type-small mt-4 mb-0 text-text-muted">
               For a commission, a gift or trade, the forms on Bespoke, Gifting and Trade reach the right person directly.
             </p>
           </div>

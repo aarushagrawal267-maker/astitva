@@ -87,14 +87,14 @@ export function ConsentPanel({ onRecord }: { onRecord?: (choice: ConsentChoice) 
             <input id={`${titleId}-n`} type="checkbox" checked disabled aria-label={consentCopy.necessaryLabel} />
             <span>
               <span className="block font-medium">{consentCopy.necessaryLabel}</span>
-              <span className="type-small block text-teak">{consentCopy.necessaryHint}</span>
+              <span className="type-small block text-text-muted">{consentCopy.necessaryHint}</span>
             </span>
           </label>
           <label className="checkbox" htmlFor={`${titleId}-a`}>
             <input id={`${titleId}-a`} aria-label={consentCopy.analyticsLabel} type="checkbox" checked={analytics} onChange={(e) => setAnalytics(e.target.checked)} />
             <span>
               <span className="block font-medium">{consentCopy.analyticsLabel}</span>
-              <span className="type-small block text-teak">{consentCopy.analyticsHint}</span>
+              <span className="type-small block text-text-muted">{consentCopy.analyticsHint}</span>
             </span>
           </label>
           <div className="consent-panel__actions">

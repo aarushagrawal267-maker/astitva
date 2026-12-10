@@ -43,7 +43,7 @@ export function EditorialPage({ title, eyebrow, dek, breadcrumb, image, note, re
       />
       <Section>
         {note ? <div className="mb-12 max-w-[66ch]">{note}</div> : null}
-        <Prose>{children}</Prose>
+        <Prose className="text-text [&>h2]:text-heading [&>h3]:text-heading [&>h4]:text-heading">{children}</Prose>
       </Section>
       {related?.length ? <RelatedLinks links={related} /> : null}
     </>
@@ -95,7 +95,7 @@ export function LegalDocument({ title, version, updated, sections }: { title: st
             {sections.map((s, i) => <li key={s.heading}><a className="link" href={`#s${i + 1}`}>{s.heading}</a></li>)}
           </ol>
         </nav>
-        <Prose tone="plain" className="mt-10">
+        <Prose tone="plain" className="mt-10 text-text [&_h2]:text-heading">
           {sections.map((s, i) => (
             <section key={s.heading} aria-labelledby={`s${i + 1}`}>
               <h2 id={`s${i + 1}`}>{i + 1}. {s.heading}</h2>

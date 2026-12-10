@@ -1,14 +1,16 @@
 /*
  * Catalogue: the listing chrome around the page system's CardGrid + PieceCard (§3.3.2, §5B.6):
  * filters, the count, Hang sets with maker interludes, Load more, empty states and Search. Cards,
- * plates and grids are styled in src/styles/system.css. Tokens only.
+ * plates and grids are styled in src/styles/system.css. Semantic tokens only (CHANGES_DEC10 §1):
+ * burgundy grounds, cream text, gold accents; the light --plate ground only behind piece images.
  */
 
 .cat-save {
   position: absolute; right: 4px; top: 4px; z-index: 3; width: 44px; height: 44px;
-  display: grid; place-items: center; background: none; border: 0; color: var(--ink); cursor: pointer;
+  display: grid; place-items: center; background: none; border: 0; color: var(--plate-text); cursor: pointer;
 }
-.cat-save:focus-visible { outline: 2px solid var(--wine); outline-offset: 0; box-shadow: 0 0 0 4px var(--paper); }
+/* The save control sits on the light piece plate, so it keeps the plate's own ink. */
+.cat-save:focus-visible { outline: 2px solid var(--plate-text); outline-offset: 0; box-shadow: 0 0 0 4px var(--plate); }
 .cat-price { font-variant-numeric: tabular-nums lining-nums; }
 
 /* -------- listing chrome: the filter bar docks under the PageHeader's hairline */
@@ -32,16 +34,18 @@
 .cat-bar__control::after {
   content: ""; position: absolute; inset-inline-end: 2px; inset-block-start: calc(50% - 6px);
   inline-size: 7px; block-size: 7px; border-inline-end: 1px solid currentColor; border-block-end: 1px solid currentColor;
-  transform: rotate(45deg); pointer-events: none; color: var(--ink);
+  transform: rotate(45deg); pointer-events: none; color: var(--accent);
 }
 .cat-bar__control select {
   appearance: none; inline-size: 100%; min-block-size: 44px; margin: 0; padding: 0 24px 0 0;
-  border: 0; border-radius: 0; background: transparent; color: var(--ink);
+  border: 0; border-block-end: 1px solid var(--line-strong); border-radius: 0; background: transparent; color: var(--text);
   font: inherit; text-overflow: ellipsis; cursor: pointer;
 }
 @media (min-width: 64rem) { .cat-bar__control select { inline-size: auto; min-inline-size: 9rem; } }
-.cat-bar__control select:hover { color: var(--wine); }
-.cat-bar__control select:focus-visible { outline: 2px solid var(--wine); outline-offset: 2px; }
+.cat-bar__control select:hover { color: var(--accent-hover); border-block-end-color: var(--accent); }
+.cat-bar__control select:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-block-end-color: var(--focus); }
+/* Native option lists follow the field, not the OS default white. */
+.cat-bar__control select option { background-color: var(--field-bg); color: var(--field-text); }
 .cat-bar__apply { grid-column: 1 / -1; order: 3; justify-self: start; }
 
 /* More filters: the summary sits in the bar; the panel opens beneath the whole bar. */
@@ -49,7 +53,7 @@
 @media (min-width: 64rem) { .cat-more-filters { grid-column: auto; order: 0; } }
 .cat-more-filters > summary {
   list-style: none; cursor: pointer; min-block-size: 44px; display: inline-flex; align-items: center; gap: 10px;
-  color: var(--ink); border-block-end: 1px solid transparent;
+  color: var(--text); border-block-end: 1px solid transparent;
 }
 .cat-more-filters > summary::-webkit-details-marker { display: none; }
 .cat-more-filters > summary::after {
@@ -57,12 +61,12 @@
   background: linear-gradient(currentColor, currentColor) center / 9px 1px no-repeat, linear-gradient(currentColor, currentColor) center / 1px 9px no-repeat;
 }
 .cat-more-filters[open] > summary::after { background: linear-gradient(currentColor, currentColor) center / 9px 1px no-repeat; }
-.cat-more-filters > summary:hover { color: var(--wine); }
-.cat-more-filters > summary:focus-visible { outline: 2px solid var(--wine); outline-offset: 2px; }
+.cat-more-filters > summary:hover { color: var(--accent-hover); border-block-end-color: var(--accent); }
+.cat-more-filters > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .cat-more-count { color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .cat-panel {
   position: absolute; z-index: 20; inset-inline: 0; inset-block-start: calc(100% + 1px);
-  background: var(--surface); border-block-end: 1px solid var(--line);
+  background: var(--surface-raised); color: var(--text); border-block: 1px solid var(--line);
   padding-block: 32px; display: flex; flex-direction: column; gap: 32px;
 }
 .cat-panel__groups { display: grid; gap: 32px var(--grid-gutter, 24px); grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
@@ -72,7 +76,7 @@
 .cat-fieldset legend { padding: 0; margin-bottom: 8px; font-size: var(--type-small-size); line-height: var(--type-small-lh); color: var(--text-muted); }
 .cat-options { display: flex; flex-direction: column; }
 .cat-opt { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
-.cat-opt input { inline-size: 18px; block-size: 18px; margin: 0; flex: none; accent-color: var(--wine); }
+.cat-opt input { inline-size: 18px; block-size: 18px; margin: 0; flex: none; accent-color: var(--accent); }
 .cat-opt-hint { color: var(--text-muted); font-size: var(--type-small-size); }
 
 /* Count and the active filters, removable one by one */
@@ -81,12 +85,13 @@
 .cat-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .cat-chip {
   display: inline-flex; align-items: center; gap: 10px; min-block-size: 36px; padding-inline: 14px 12px;
-  border: 1px solid var(--line); background: var(--paper); color: var(--ink); text-decoration: none;
+  border: 1px solid var(--line-strong); background: var(--surface-raised); color: var(--text); text-decoration: none;
   font-size: var(--type-small-size); line-height: var(--type-small-lh);
 }
-.cat-chip:hover { border-color: var(--ink); }
-.cat-chip:focus-visible, .cat-chip-clear:focus-visible { outline: 2px solid var(--wine); outline-offset: 2px; }
-.cat-chip-clear { display: inline-flex; align-items: center; min-block-size: 36px; padding-inline: 8px; color: var(--ink); font-size: var(--type-small-size); text-underline-offset: 4px; }
+.cat-chip svg { color: var(--accent); }
+.cat-chip:hover { border-color: var(--accent); color: var(--heading); }
+.cat-chip:focus-visible, .cat-chip-clear:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.cat-chip-clear { display: inline-flex; align-items: center; min-block-size: 36px; padding-inline: 8px; color: var(--link); font-size: var(--type-small-size); text-underline-offset: 4px; }
 
 /* -------- Hang: sets of pieces (CardGrid), each closed by the maker's words */
 .cat-hang, .cat-hang-set { display: flex; flex-direction: column; gap: 96px; }
@@ -96,9 +101,9 @@
 .cat-interlude { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--grid-gutter, 24px); row-gap: 24px; align-items: center; padding-block: 24px; border-block: 1px solid var(--line); }
 .cat-interlude-portrait { grid-column: 1 / span 4; }
 .cat-interlude-words { grid-column: 6 / span 7; display: flex; flex-direction: column; align-items: flex-start; }
-.cat-interlude-words blockquote { margin: 0 0 16px; font-family: var(--font-serif); font-size: clamp(22px, 2.4vw, 32px); line-height: 1.3; color: var(--ink); }
+.cat-interlude-words blockquote { margin: 0 0 16px; font-family: var(--font-serif); font-size: clamp(22px, 2.4vw, 32px); line-height: 1.3; color: var(--heading); }
 .cat-interlude-words blockquote p { margin: 0; }
-.cat-interlude-words figcaption { color: var(--teak); font-size: 14px; }
+.cat-interlude-words figcaption { color: var(--text-muted); font-size: 14px; }
 @media (max-width: 1023px) {
   .cat-interlude-portrait, .cat-interlude-words { grid-column: 1 / -1; }
   .cat-interlude-portrait { max-width: 280px; }
@@ -119,19 +124,22 @@
 .cat-tabs { display: flex; gap: 8px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); }
 .cat-tabs li { flex: none; }
 @media (max-width: 39.99rem) { .cat-tabs { gap: 0; } .cat-tabs a { padding: 0 10px; } }
-.cat-tabs a { min-height: 44px; display: inline-flex; align-items: center; gap: 4px; padding: 0 12px; white-space: nowrap; color: var(--teak); text-decoration: none; border-bottom: 2px solid transparent; }
-.cat-tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--wine); }
-.cat-tabs a:hover { color: var(--ink); }
-.cat-tabs a:focus-visible { outline: 2px solid var(--wine); outline-offset: -2px; }
+.cat-tabs a { min-height: 44px; display: inline-flex; align-items: center; gap: 4px; padding: 0 12px; white-space: nowrap; color: var(--text-muted); text-decoration: none; border-bottom: 2px solid transparent; }
+.cat-tabs a[aria-current="page"] { color: var(--heading); border-bottom-color: var(--accent); }
+.cat-tabs a:hover { color: var(--heading); border-bottom-color: var(--line-strong); }
+.cat-tabs a[aria-current="page"]:hover { border-bottom-color: var(--accent-hover); }
+.cat-tabs a:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 .cat-search-form { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; max-width: 720px; }
 .cat-search-form label { flex: 1 1 280px; display: flex; flex-direction: column; gap: 8px; font-size: var(--type-small-size); color: var(--text-muted); }
 .cat-search-form input[type="search"] {
   box-sizing: border-box; min-block-size: 3rem; padding: 0 16px; font: inherit; font-size: 18px;
-  border: 1px solid var(--stone-strong); border-radius: 0; background: var(--paper); color: var(--ink);
+  border: 1px solid var(--field-border); border-radius: 0; background: var(--field-bg); color: var(--field-text); caret-color: var(--accent);
 }
-.cat-search-form input[type="search"]:focus-visible { outline: 2px solid var(--wine); outline-offset: 2px; }
+.cat-search-form input[type="search"]::placeholder { color: var(--field-placeholder); opacity: 1; }
+.cat-search-form input[type="search"]:hover { border-color: var(--accent); }
+.cat-search-form input[type="search"]:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-color: var(--focus); }
 @media (max-width: 39.99rem) { .cat-search-form > .btn { inline-size: 100%; } }
 .cat-search-form .cat-suggest { flex-basis: 100%; }
 .cat-suggest { margin: 0; color: var(--text-muted); font-size: var(--type-small-size); }
-.cat-suggest a { color: var(--ink); text-underline-offset: 4px; }
-.cat-suggest a:hover { color: var(--wine); }
+.cat-suggest a { color: var(--link); text-underline-offset: 4px; }
+.cat-suggest a:hover { color: var(--accent-hover); }

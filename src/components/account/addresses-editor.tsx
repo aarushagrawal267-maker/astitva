@@ -45,7 +45,7 @@ export function AddressesEditor({ initial }: { initial: DemoAddress[] }) {
   return (
     <div className="grid gap-10">
       <div>
-        <p role="status" className="type-small text-success empty:sr-only [&:not(:empty)]:mb-6">
+        <p role="status" className="type-small text-success-text empty:sr-only [&:not(:empty)]:mb-6">
           {status}
         </p>
         <ul className="grid border-t border-line sm:grid-cols-2 sm:gap-x-gutter" data-testid="address-list">

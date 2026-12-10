@@ -26,8 +26,8 @@ export default function MaintenancePage() {
           standfirst={maintenanceCopy.body}
           actions={
             <div className="grid max-w-[60ch] gap-2 border-t border-line pt-5">
-              <p className="type-label m-0 text-teak">Expected return</p>
-              <div className="type-body text-ink [&_p]:m-0">
+              <p className="type-label m-0 text-text-muted">Expected return</p>
+              <div className="type-body text-text [&_p]:m-0">
                 <Suspense fallback={<p>{maintenanceCopy.returnUnknown}</p>}>
                   <ReturnTime />
                 </Suspense>
@@ -39,8 +39,8 @@ export default function MaintenancePage() {
           <Split aside={<SectionHeading id="maint-contact-h" label="Client care" title={maintenanceCopy.contactHeading} intro={maintenanceCopy.contactBody} />}>
             <dl className="m-0 border-t border-line">
               <div className="grid gap-1 border-b border-line py-4 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-6">
-                <dt className="type-small text-teak">Write to</dt>
-                <dd className="type-body m-0 text-ink">{placeholderSeller.customerCare}</dd>
+                <dt className="type-small text-text-muted">Write to</dt>
+                <dd className="type-body m-0 text-text">{placeholderSeller.customerCare}</dd>
               </div>
             </dl>
           </Split>

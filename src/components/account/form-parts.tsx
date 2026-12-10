@@ -34,7 +34,7 @@ export function FormMessage({
           data-form-message={status}
           className={cn(
             "flex items-start gap-3 py-4 type-body outline-offset-4",
-            status === "error" ? "text-error" : "text-text",
+            status === "error" ? "text-error-text" : "text-text",
             "border-y border-line",
           )}
         >

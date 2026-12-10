@@ -242,7 +242,7 @@
 
   .cm-steps li {
     padding-block-start: 14px;
-    border-block-start: 2px solid var(--line);
+    border-block-start: 2px solid var(--line-strong);
     color: var(--text-muted);
   }
 
@@ -452,7 +452,7 @@
     display: grid;
     gap: 6px;
     padding: 16px 20px;
-    border-inline-start: 2px solid var(--error);
+    border-inline-start: 2px solid var(--error-text);
     background-color: var(--surface-raised);
     color: var(--text);
   }
@@ -552,7 +552,7 @@
     align-items: center;
     justify-content: center;
     gap: 10px;
-    color: var(--success);
+    color: var(--success-text);
   }
 
   .cm-letter-status__line svg {

@@ -107,11 +107,11 @@ export function EmailPreferencesForm() {
       <Button type="submit" className="justify-self-start" pending={sending} pendingLabel={SENDING_LABEL} disabled={sending}>
         Save preferences
       </Button>
-      <p role="status" className="type-small text-success">
+      <p role="status" className="type-small text-success-text">
         {status}
       </p>
       {state.status === "failed" ? (
-        <p role="alert" className="type-small text-error">
+        <p role="alert" className="type-small text-error-text">
           {state.error}
         </p>
       ) : null}

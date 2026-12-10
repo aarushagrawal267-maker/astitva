@@ -48,8 +48,8 @@ export function AboutNav({ current }: { current: AboutHref }) {
                   {...(active ? { "aria-current": "page" as const } : {})}
                   className={cn(
                     "inline-block py-4 type-small no-underline transition-colors duration-150",
-                    "decoration-1 underline-offset-[6px] hover:text-text hover:underline",
-                    active ? "text-text underline decoration-[var(--marker)]" : "text-text-muted decoration-current",
+                    "decoration-1 underline-offset-[6px] hover:text-heading hover:underline",
+                    active ? "text-heading underline decoration-marker" : "text-text-muted decoration-current",
                   )}
                 >
                   {l.label}
@@ -73,7 +73,7 @@ export function NextChapter({ current }: { current: AboutHref }) {
       <div className="grid gap-4 border-t border-line pt-8 lg:grid-cols-12 lg:gap-x-6 lg:pt-10">
         <p className="type-label m-0 text-text-muted lg:col-span-3">Next in About Us</p>
         <div className="lg:col-span-9">
-          <NextLink href={next} prefetch={false} className="group inline-flex items-baseline gap-4 text-text no-underline">
+          <NextLink href={next} prefetch={false} className="group inline-flex items-baseline gap-4 text-heading no-underline">
             <span className="type-h2 decoration-1 underline-offset-[8px] group-hover:underline">{chapter.title}</span>
             <span aria-hidden="true" className="type-h3 transition-transform duration-150 group-hover:translate-x-1">
               →

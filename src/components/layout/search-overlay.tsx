@@ -105,7 +105,7 @@ export function SearchOverlay() {
             {dq.length >= 2 ? `${hits.length} results` : ""}
           </p>
           {dq.length >= 2 && hits.length === 0 ? (
-            <p className="type-small mt-6 text-teak">Nothing matches “{dq}”. Try a craft, a region or a maker.</p>
+            <p className="type-small mt-6 text-text-muted">Nothing matches “{dq}”. Try a craft, a region or a maker.</p>
           ) : null}
           <div className="search-overlay__results mt-6">
             {groups.map(([kind, list]) => (
@@ -116,7 +116,7 @@ export function SearchOverlay() {
                     <li key={h.href}>
                       <NextLink href={h.href} prefetch={false} className="search-overlay__hit" onClick={close}>
                         <span className="font-serif">{h.title}</span>
-                        {h.meta ? <span className="type-small block text-teak">{h.meta}</span> : null}
+                        {h.meta ? <span className="type-small block text-text-muted">{h.meta}</span> : null}
                       </NextLink>
                     </li>
                   ))}

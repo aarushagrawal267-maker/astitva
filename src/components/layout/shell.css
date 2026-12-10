@@ -56,7 +56,7 @@ html[data-header="hidden"] .hdr:not(:focus-within) {
 }
 
 html[data-header="lintel"] .hdr {
-  box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 4%, transparent), 0 8px 24px -20px color-mix(in srgb, var(--ink) 30%, transparent);
+  box-shadow: 0 1px 0 var(--line), 0 10px 24px -18px color-mix(in srgb, var(--surface-band-strong) 85%, transparent);
 }
 
 .hdr__bar {
@@ -72,7 +72,7 @@ html[data-header="lintel"] .hdr {
   align-items: center;
   gap: 10px;
   min-block-size: 44px;
-  color: var(--ink);
+  color: var(--heading);
   --focus-offset: 4px;
 }
 
@@ -129,7 +129,7 @@ html[data-header="lintel"] .hdr {
   padding: 0 6px;
   border: 0;
   background: none;
-  color: var(--ink);
+  color: var(--text);
   font-family: var(--font-sans);
   font-size: 0.875rem;
   font-weight: 450;
@@ -209,7 +209,7 @@ html[data-header="lintel"] .hdr {
   block-size: 6px;
   margin-inline-start: 4px;
   border-radius: 50%;
-  background-color: var(--wine);
+  background-color: var(--accent);
   vertical-align: super;
 }
 
@@ -228,7 +228,7 @@ html[data-header="lintel"] .hdr {
 
 /*
  * The account panel hangs from the header's lower hairline, like the navigation dropdowns: the same
- * paper, padding, open top edge and shadow. The trigger is 44 px, centred in the bar row, so the
+ * raised burgundy, padding, open top edge and shadow. The trigger is 44 px, centred in the bar row, so the
  * panel's top is 100% + the bar's remaining half + the navigation row.
  */
 .account-menu__panel {
@@ -240,12 +240,12 @@ html[data-header="lintel"] .hdr {
   padding: 16px 28px 20px;
   border: 1px solid var(--line);
   border-block-start: 0;
-  background-color: var(--paper);
-  color: var(--ink);
-  box-shadow: 0 24px 40px -32px color-mix(in srgb, var(--ink) 45%, transparent);
+  background-color: var(--surface-raised);
+  color: var(--text);
+  box-shadow: 0 28px 44px -28px color-mix(in srgb, var(--surface-band-strong) 85%, transparent);
   animation: hdr-dd-in var(--dur-ui) var(--ease-out);
-  --focus: var(--wine);
-  --focus-halo: var(--paper);
+  --focus: var(--accent);
+  --focus-halo: var(--surface-raised);
 }
 
 .account-menu__panel[hidden] {
@@ -262,7 +262,7 @@ html[data-header="lintel"] .hdr {
   display: flex;
   align-items: center;
   min-block-size: 38px;
-  color: var(--ink);
+  color: var(--text);
   font-family: var(--font-sans);
   font-size: 0.9375rem;
   line-height: 1.35;
@@ -280,8 +280,8 @@ html[data-header="lintel"] .hdr {
 }
 
 .account-menu__link[aria-current="page"] {
-  color: var(--wine);
-  text-decoration-color: var(--wine);
+  color: var(--accent);
+  text-decoration-color: var(--accent);
 }
 
 /* --------------------------------------------------------------------------------- nav row */
@@ -326,7 +326,7 @@ html[data-header="lintel"] .hdr {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--ink);
+  color: var(--text);
   font-family: var(--font-sans);
   font-size: 0.9375rem;
   font-weight: 450;
@@ -337,10 +337,10 @@ html[data-header="lintel"] .hdr {
   cursor: pointer;
 }
 
-/* The underline: stone on hover and while open, a 1 px --wine line on the active section. */
+/* The underline: a muted brass line on hover and while open, a 1 px gold line on the active section. */
 .hdr-nav__label {
   padding-block: 6px;
-  background-image: linear-gradient(var(--u, var(--wine)), var(--u, var(--wine)));
+  background-image: linear-gradient(var(--u, var(--accent)), var(--u, var(--accent)));
   background-repeat: no-repeat;
   background-position: 0 100%;
   background-size: 0 1px;
@@ -350,21 +350,21 @@ html[data-header="lintel"] .hdr {
 .hdr-nav__item:hover .hdr-nav__label,
 .hdr-nav__item:focus-visible .hdr-nav__label,
 .hdr-nav__item[aria-expanded="true"] .hdr-nav__label {
-  --u: var(--stone-strong);
+  --u: var(--line-strong);
   background-size: 100% 1px;
 }
 
 .hdr-nav__item[data-active] .hdr-nav__label {
-  --u: var(--wine);
+  --u: var(--accent);
   background-size: 100% 1px;
 }
 
 .hdr-nav__item[data-active] {
-  color: var(--wine);
+  color: var(--accent);
 }
 
 .hdr-nav__chevron {
-  color: var(--stone-strong);
+  color: var(--text-muted);
   transition: rotate var(--dur-micro) var(--ease-out);
 }
 
@@ -378,7 +378,7 @@ html[data-header="lintel"] .hdr {
   align-items: center;
   padding: 2px 4px 1px;
   border: 1px solid currentColor;
-  color: var(--wine);
+  color: var(--accent);
   font-family: var(--font-sans);
   font-size: 0.625rem;
   font-weight: 600;
@@ -397,12 +397,12 @@ html[data-header="lintel"] .hdr {
   padding: 16px 28px 20px;
   border: 1px solid var(--line);
   border-block-start: 0;
-  background-color: var(--paper);
-  color: var(--ink);
-  box-shadow: 0 24px 40px -32px color-mix(in srgb, var(--ink) 45%, transparent);
+  background-color: var(--surface-raised);
+  color: var(--text);
+  box-shadow: 0 28px 44px -28px color-mix(in srgb, var(--surface-band-strong) 85%, transparent);
   animation: hdr-dd-in var(--dur-ui) var(--ease-out);
-  --focus: var(--wine);
-  --focus-halo: var(--paper);
+  --focus: var(--accent);
+  --focus-halo: var(--surface-raised);
 }
 
 .hdr-dd[data-meta] {
@@ -448,7 +448,7 @@ html[data-header="lintel"] .hdr {
   min-block-size: 38px;
   padding-block: 9px;
   box-sizing: border-box;
-  color: var(--ink);
+  color: var(--text);
   font-family: var(--font-sans);
   font-size: 0.9375rem;
   line-height: 1.35;
@@ -474,12 +474,12 @@ html[data-header="lintel"] .hdr {
 }
 
 .hdr-dd__link[aria-current="page"] .hdr-dd__label {
-  color: var(--wine);
-  text-decoration-color: var(--wine);
+  color: var(--accent);
+  text-decoration-color: var(--accent);
 }
 
 .hdr-dd__meta {
-  color: var(--teak);
+  color: var(--text-muted);
   font-size: 0.8125rem;
   letter-spacing: 0.01em;
 }
@@ -492,13 +492,14 @@ html[data-header="lintel"] .hdr {
   padding: max(8px, env(safe-area-inset-top)) max(var(--grid-margin), env(safe-area-inset-right)) max(32px, env(safe-area-inset-bottom))
     max(var(--grid-margin), env(safe-area-inset-left));
   border: 0;
-  background-color: var(--surface);
+  background-color: var(--surface-raised);
+  color: var(--text);
 }
 
 @media (min-width: 40rem) {
   .sheet.mnav {
     inline-size: min(30rem, 100vw);
-    border-inline-end: 1px solid var(--line);
+    border-inline-end: 1px solid var(--line-strong);
   }
 }
 
@@ -541,7 +542,7 @@ html[data-header="lintel"] .hdr {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--ink);
+  color: var(--text);
   font-family: var(--font-serif);
   font-size: 1.625rem;
   line-height: 1.2;
@@ -557,7 +558,7 @@ html[data-header="lintel"] .hdr {
 }
 
 .mnav__row[data-active] .mnav__label {
-  color: var(--wine);
+  color: var(--accent);
   text-decoration-line: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 6px;
@@ -565,7 +566,7 @@ html[data-header="lintel"] .hdr {
 
 .mnav__row svg {
   flex: none;
-  color: var(--teak);
+  color: var(--text-muted);
 }
 
 .mnav__row .hdr-nav__mark {
@@ -587,13 +588,13 @@ html[data-header="lintel"] .hdr {
   display: flex;
   align-items: center;
   min-block-size: 44px;
-  color: var(--ink);
+  color: var(--text);
   font-size: 1rem;
   text-decoration: none;
 }
 
 .mnav__sublink[aria-current="page"] {
-  color: var(--wine);
+  color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -612,7 +613,7 @@ html[data-header="lintel"] .hdr {
   display: inline-flex;
   align-items: center;
   min-block-size: 44px;
-  color: var(--ink);
+  color: var(--text);
   font-size: 1rem;
   text-decoration: underline;
   text-decoration-thickness: 1px;
@@ -622,7 +623,7 @@ html[data-header="lintel"] .hdr {
 
 .mnav__note {
   margin: 32px 0 0;
-  color: var(--teak);
+  color: var(--text-muted);
   font-size: var(--type-caption-size);
 }
 
@@ -656,7 +657,7 @@ html[data-header="lintel"] .hdr {
   flex-direction: column;
   align-items: flex-start;
   gap: 16px;
-  color: var(--ivory-lime);
+  color: var(--heading);
 }
 
 /* The larger logo above the footer wordmark (§2). */
@@ -690,7 +691,7 @@ html[data-header="lintel"] .hdr {
   font-family: var(--font-serif);
   font-size: 1.125rem;
   font-style: italic;
-  color: var(--ivory-lime);
+  color: var(--text);
 }
 
 @media (min-width: 64rem) {
@@ -704,7 +705,7 @@ html[data-header="lintel"] .hdr {
   font-family: var(--font-sans);
   font-size: var(--type-small-size);
   font-style: normal;
-  color: var(--sandstone);
+  color: var(--text-muted);
 }
 
 .ftr__cols {
@@ -721,7 +722,7 @@ html[data-header="lintel"] .hdr {
 
 .ftr__heading {
   margin: 0 0 16px;
-  color: var(--sandstone);
+  color: var(--text-muted);
   font-family: var(--font-sans);
   font-size: 0.75rem;
   font-weight: 500;
@@ -745,7 +746,7 @@ html[data-header="lintel"] .hdr {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--ivory-lime);
+  color: var(--text);
   font: inherit;
   font-size: 0.9375rem;
   line-height: 1.35;
@@ -804,12 +805,12 @@ html[data-header="lintel"] .hdr {
   display: flex;
   gap: 12px;
   margin: 0;
-  color: var(--ivory-lime);
+  color: var(--text);
   font-size: 1rem;
 }
 
 .shipto__label {
-  color: var(--sandstone);
+  color: var(--text-muted);
 }
 
 .shipto__change {
@@ -819,7 +820,7 @@ html[data-header="lintel"] .hdr {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--ivory-lime);
+  color: var(--text);
   font: inherit;
   font-size: 0.9375rem;
   text-decoration: underline;
@@ -832,7 +833,7 @@ html[data-header="lintel"] .hdr {
   flex-basis: 100%;
   max-inline-size: 46ch;
   margin: 4px 0 0;
-  color: var(--sandstone);
+  color: var(--text-muted);
   font-size: var(--type-small-size);
   line-height: var(--type-small-lh);
 }
@@ -844,7 +845,7 @@ html[data-header="lintel"] .hdr {
 .news__intro {
   max-inline-size: 52ch;
   margin: 0 0 20px;
-  color: var(--sandstone);
+  color: var(--text-muted);
   font-size: var(--type-small-size);
   line-height: var(--type-small-lh);
 }
@@ -853,7 +854,7 @@ html[data-header="lintel"] .hdr {
   display: flex;
   flex-wrap: wrap;
   align-items: stretch;
-  border-block-end: 1px solid var(--ivory-lime);
+  border-block-end: 1px solid var(--line-strong);
 }
 
 .news__input {
@@ -863,13 +864,13 @@ html[data-header="lintel"] .hdr {
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--ivory-lime);
+  color: var(--text);
   font: inherit;
   font-size: 1rem;
 }
 
 .news__input::placeholder {
-  color: var(--sandstone);
+  color: var(--text-muted);
   opacity: 1;
 }
 
@@ -878,7 +879,7 @@ html[data-header="lintel"] .hdr {
   padding: 0 0 0 16px;
   border: 0;
   background: none;
-  color: var(--ivory-lime);
+  color: var(--text);
   font: inherit;
   font-size: 0.875rem;
   font-weight: 500;
@@ -892,13 +893,13 @@ html[data-header="lintel"] .hdr {
   order: 3;
   margin: 0;
   padding-block: 8px;
-  color: var(--marigold);
+  color: var(--error-text);
   font-size: var(--type-small-size);
 }
 
 .news__done {
   margin: 0;
-  color: var(--ivory-lime);
+  color: var(--text);
   font-size: var(--type-small-size);
 }
 
@@ -922,14 +923,14 @@ html[data-header="lintel"] .hdr {
 }
 
 .ftr__care dt {
-  color: var(--sandstone);
+  color: var(--text-muted);
   font-size: var(--type-caption-size);
   line-height: var(--type-caption-lh);
 }
 
 .ftr__care dd {
   margin: 2px 0 0;
-  color: var(--ivory-lime);
+  color: var(--text);
   font-size: var(--type-small-size);
   line-height: var(--type-small-lh);
 }
@@ -953,7 +954,7 @@ html[data-header="lintel"] .hdr {
   margin-block-start: 48px;
   padding-block-start: 16px;
   border-block-start: 1px solid var(--line);
-  color: var(--sandstone);
+  color: var(--text-muted);
   font-size: var(--type-small-size);
 }
 
@@ -994,15 +995,15 @@ html[data-header="lintel"] .hdr {
   max-block-size: 42svh;
   overflow-y: auto;
   padding: 1rem 1.125rem;
-  border: 1px solid var(--stone-line);
-  background-color: var(--paper);
-  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  background-color: var(--surface-raised);
+  color: var(--text);
   font-size: var(--type-small-size);
   line-height: var(--type-small-lh);
-  box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 6%, transparent), 0 12px 32px -18px color-mix(in srgb, var(--ink) 28%, transparent);
-  --link: var(--wine);
-  --focus: var(--wine);
-  --focus-halo: var(--paper);
+  box-shadow: 0 16px 36px -16px color-mix(in srgb, var(--surface-band-strong) 85%, transparent);
+  --link: var(--accent);
+  --focus: var(--accent);
+  --focus-halo: var(--surface-raised);
   animation: astitva-rise-in var(--dur-ui) var(--ease-out);
 }
 
@@ -1068,8 +1069,9 @@ html[data-header="lintel"] .hdr {
 .status-reference {
   display: inline-block;
   padding: 0.25rem 0.5rem;
-  border: 1px solid var(--stone-line);
-  background-color: var(--paper);
+  border: 1px solid var(--field-border);
+  background-color: var(--field-bg);
+  color: var(--field-text);
   font-variant-numeric: lining-nums tabular-nums;
   letter-spacing: var(--tracking-numerals);
   user-select: all;
@@ -1077,10 +1079,10 @@ html[data-header="lintel"] .hdr {
 
 .status-closing {
   padding-block: 24px;
-  border-block-start: 1px solid var(--stone-line);
+  border-block-start: 1px solid var(--line);
   font-size: var(--type-small-size);
   line-height: var(--type-small-lh);
-  color: var(--teak);
+  color: var(--text-muted);
 }
 
 .status-closing p {
@@ -1090,8 +1092,9 @@ html[data-header="lintel"] .hdr {
 /* ------------------------------------------------------------------- reduced shop shell */
 
 .shop-header {
-  border-block-end: 1px solid var(--stone-line);
-  background-color: var(--ivory-lime);
+  border-block-end: 1px solid var(--line);
+  background-color: var(--surface);
+  color: var(--text);
 }
 
 .shop-header svg[data-mark="wordmark"] {
@@ -1109,9 +1112,9 @@ html[data-header="lintel"] .hdr {
 .shop-footer {
   margin-block-start: var(--rhythm-2);
   padding-block: 1.5rem max(1.5rem, env(safe-area-inset-bottom));
-  border-block-start: 1px solid var(--stone-line);
+  border-block-start: 1px solid var(--line);
   font-size: var(--type-small-size);
-  color: var(--teak);
+  color: var(--text-muted);
 }
 
 .shop-footer ul {
@@ -1127,7 +1130,7 @@ html[data-header="lintel"] .hdr {
   display: inline-flex;
   align-items: center;
   min-block-size: 2.75rem;
-  color: var(--ink);
+  color: var(--text);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
@@ -1136,13 +1139,16 @@ html[data-header="lintel"] .hdr {
 
 
 /* Search overlay (§4.4) */
-.search-overlay { inset: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: var(--surface); color: var(--text); }
-.search-overlay::backdrop { background: rgb(30 20 12 / 0.4); }
+.search-overlay { inset: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: var(--surface-raised); color: var(--text); --focus: var(--accent); --focus-halo: var(--surface-raised); }
+.search-overlay::backdrop { background: color-mix(in srgb, var(--surface-band-strong) 70%, transparent); }
 .search-overlay__inner { padding-block: 24px 48px; }
-.search-overlay__input { width: 100%; font-family: var(--font-serif, serif); font-size: clamp(1.75rem, 4vw, 2.75rem); background: transparent; border: 0; border-bottom: 1px solid currentColor; padding: 8px 0; outline-offset: 4px; }
+.search-overlay__input { width: 100%; font-family: var(--font-serif, serif); font-size: clamp(1.75rem, 4vw, 2.75rem); background: var(--field-bg); color: var(--field-text); caret-color: var(--accent); border: 0; border-bottom: 1px solid var(--field-border); padding: 8px 16px; outline-offset: 4px; }
+.search-overlay__input::placeholder { color: var(--field-placeholder); opacity: 1; }
+.search-overlay__input:focus-visible { border-bottom-color: var(--accent); }
 .search-overlay__results { display: grid; gap: 32px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
 .search-overlay__hit { display: block; padding: 10px 0; min-height: 44px; }
-.search-overlay__hit:hover .font-serif, .search-overlay__hit:focus-visible .font-serif { text-decoration: underline; text-underline-offset: 4px; }
+.search-overlay__hit { color: var(--text); }
+.search-overlay__hit:hover .font-serif, .search-overlay__hit:focus-visible .font-serif { color: var(--heading); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 4px; }
 @media (prefers-reduced-motion: no-preference) { .search-overlay[open] { animation: search-in 220ms ease-out; } }
 @keyframes search-in { from { opacity: 0; } to { opacity: 1; } }
 

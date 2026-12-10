@@ -21,7 +21,7 @@
   font-variant-numeric: lining-nums tabular-nums;
 }
 .verify-input.input::placeholder { color: var(--text-muted); }
-.verify-error { margin: 0; min-block-size: 1.5em; font-size: var(--type-small-size); color: var(--error); }
+.verify-error { margin: 0; min-block-size: 1.5em; font-size: var(--type-small-size); color: var(--error-text); }
 .verify-error:empty { min-block-size: 0; }
 .verify-form .btn { justify-self: start; min-inline-size: 10rem; }
 
@@ -59,12 +59,12 @@
 
 /* ------------------------------------------------------------------ verdict */
 
-/* The Register label and its glyph carry the tone; the H1 stays ink. */
+/* The Register label and its glyph carry the tone; the H1 stays in the heading colour. */
 .verdict .sys-ph__label { display: inline-flex; align-items: center; gap: 10px; }
 .verdict-glyph { inline-size: 20px; block-size: 20px; flex: none; }
-.verdict[data-tone="olive"] .sys-ph__label { color: var(--success); }
+.verdict[data-tone="olive"] .sys-ph__label { color: var(--success-text); }
 .verdict[data-tone="teak"] .sys-ph__label { color: var(--text-muted); }
-.verdict[data-tone="error"] .sys-ph__label { color: var(--error); }
+.verdict[data-tone="error"] .sys-ph__label { color: var(--error-text); }
 .verdict .sys-ph__title { max-inline-size: 20ch; text-wrap: balance; }
 .verdict .sys-ph__actions { display: block; }
 .verdict-foot { display: grid; gap: 24px; max-inline-size: 60ch; }

@@ -155,15 +155,15 @@ export function EnquiryForm({ kind, fields, submitLabel, responseTime }: { kind:
       <FallbackFields form={FORM_NAME[kind]} subject={`${SUBJECT[kind]} — website`} anchor="enquire" />
       <div ref={summaryRef} tabIndex={-1} className="outline-none" aria-live="assertive">
         {errorList.length > 0 ? (
-          <div className="border-l-2 border-error bg-surface-raised p-4">
-            <p className="text-body font-semibold text-error">Check {errorList.length === 1 ? "one answer" : `${errorList.length} answers`} below.</p>
+          <div className="border-l-2 border-error-text bg-surface-raised p-4">
+            <p className="text-body font-semibold text-error-text">Check {errorList.length === 1 ? "one answer" : `${errorList.length} answers`} below.</p>
             <ul className="mt-2 list-disc pl-5 text-small">
               {errorList.map(([k, m]) => <li key={k}><a className="underline" href={`#enq-${k}`}>{m}</a></li>)}
             </ul>
           </div>
         ) : sendError ? (
-          <div className="border-l-2 border-error bg-surface-raised p-4" data-testid="enquiry-send-error">
-            <p className="text-body font-semibold text-error">Your enquiry was not sent.</p>
+          <div className="border-l-2 border-error-text bg-surface-raised p-4" data-testid="enquiry-send-error">
+            <p className="text-body font-semibold text-error-text">Your enquiry was not sent.</p>
             <p className="mt-2 text-small">{sendError}</p>
           </div>
         ) : null}

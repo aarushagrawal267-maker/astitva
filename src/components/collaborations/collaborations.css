@@ -32,7 +32,7 @@
 .collab__heading {
   margin: 16px 0 0;
   max-inline-size: 22ch;
-  color: var(--text);
+  color: var(--heading);
   font-family: var(--font-serif);
   font-size: var(--type-h1-size);
   line-height: var(--type-h1-lh);
@@ -78,12 +78,13 @@
 }
 
 .collab-tabs__tab:hover {
-  color: var(--text);
+  color: var(--heading);
 }
 
+/* Selected tab: cream label over a gold underline, as in the founder's screenshot. */
 .collab-tabs__tab[aria-selected="true"] {
   border-block-end-color: var(--accent-line);
-  color: var(--text);
+  color: var(--heading);
 }
 
 .collab-tabs__panel {
@@ -118,7 +119,7 @@
   color: var(--text);
 }
 
-.collab .field-label .text-teak,
+.collab .field-label .text-text-muted,
 .collab .field-hint {
   color: var(--text-muted);
 }
@@ -129,7 +130,7 @@
 
 .collab-alert {
   padding: 16px;
-  border-inline-start: 2px solid var(--error);
+  border-inline-start: 2px solid var(--error-text);
   background-color: var(--surface-raised);
   color: var(--text);
   font-size: var(--type-small-size);
@@ -138,6 +139,7 @@
 
 .collab-alert__title {
   margin: 0;
+  color: var(--error-text);
   font-size: var(--type-body-size);
   font-weight: 600;
 }
@@ -207,7 +209,7 @@
 
 .collab-done__heading {
   margin: 24px 0 0;
-  color: var(--text);
+  color: var(--heading);
   font-family: var(--font-serif);
   font-size: var(--type-h3-size);
   line-height: var(--type-h3-lh);

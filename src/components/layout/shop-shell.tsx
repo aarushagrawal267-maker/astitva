@@ -18,7 +18,7 @@ export function ShopHeader({ variant = "shop" }: { variant?: "shop" | "system" }
             </NextLink>
           ) : null}
         </div>
-        <NextLink href="/" prefetch={false} className="site-header__home text-ink" aria-label={shellCopy.homeLabel}>
+        <NextLink href="/" prefetch={false} className="site-header__home text-heading" aria-label={shellCopy.homeLabel}>
           <Wordmark />
         </NextLink>
         <div className="flex flex-col items-end justify-self-end text-end">

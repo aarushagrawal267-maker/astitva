@@ -43,7 +43,7 @@ export function ErrorView({ error, retry }: { error: unknown; retry: () => void 
         }
       />
       <Section aria-label={errorCopy.referenceLabel}>
-        <p className="type-small m-0 max-w-[60ch] text-teak">
+        <p className="type-small m-0 max-w-[60ch] text-text-muted">
           {digest ? (
             <>
               {errorCopy.referenceLabel}: <code className="status-reference">{digest}</code>
