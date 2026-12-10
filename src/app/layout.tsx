@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { PreviewEnvironmentStrip } from "@/components/ui/demo-badge";
+import { asset } from "@/lib/asset";
 import { ToastProvider } from "@/components/ui/toast";
 import { PREFERENCES_HEAD_SCRIPT } from "@/lib/preferences/head-script";
 import { PreferencesSync } from "@/lib/preferences/preferences-sync";
@@ -17,6 +18,17 @@ export const metadata: Metadata = {
   ...(siteUrl ? { metadataBase: new URL(siteUrl) } : {}),
   title: { default: "ASTITVA", template: "%s · ASTITVA" },
   description: "Named work by named makers, with the record of who made it.",
+  // The round logo as browser and home-screen icons (founder changes 10 Dec, §2). Metadata icon URLs are
+  // emitted as written, so asset() adds the static export's base path (/astitva) itself.
+  icons: {
+    icon: [
+      { url: asset("/brand/icon-32.png"), sizes: "32x32", type: "image/png" },
+      { url: asset("/brand/icon-192.png"), sizes: "192x192", type: "image/png" },
+      { url: asset("/brand/icon-512.png"), sizes: "512x512", type: "image/png" },
+    ],
+    shortcut: [{ url: asset("/brand/icon-32.png"), type: "image/png" }],
+    apple: [{ url: asset("/brand/icon-180.png"), sizes: "180x180", type: "image/png" }],
+  },
   // Preview environments are never indexed (§4.10); production indexing is decided per route.
   ...(isProduction ? {} : { robots: { index: false, follow: false } }),
 };
@@ -27,7 +39,7 @@ export const viewport: Viewport = {
   viewportFit: "cover",
   colorScheme: "light",
   // --ivory-lime; the Viewing Room switches it to --wine-deep while its dialog is open (§5.2.1).
-  themeColor: colorHex["ivory-lime"],
+  themeColor: "#390C22",
 };
 
 /**

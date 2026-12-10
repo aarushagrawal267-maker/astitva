@@ -44,7 +44,7 @@ export const metadata: Metadata = {
 
 /* ------------------------------------------------------------------ data */
 
-const materials: Record<UiColor, { from: string; role: string }> = {
+const materials: Partial<Record<UiColor, { from: string; role: string }>> = {
   "ivory-lime": { from: "Lime-plaster walls of the alcove", role: "Daylight ground; text and primary fill in lamp-light" },
   sandstone: { from: "Lower walls, floor slabs, jaali stone", role: "Section bands; secondary text in lamp-light" },
   teak: { from: "The aged teak chowki", role: "Secondary text, captions; footer ground" },
