@@ -9,15 +9,17 @@ import { ImageTile, ListingBody, ListingView } from "@/components/catalogue";
 import "@/components/catalogue/catalogue.css";
 
 type Params = Promise<{ slug: string }>;
-type Listing = { slug: string; title: string; summary: string; hero: { src: string; alt: string; pieceSlug: string } | null };
+type Listing = { slug: string; title: string; summary: string; standfirst: string; hero: { src: string; alt: string; pieceSlug: string } | null };
 
-const ALL: Listing = { slug: "all", title: "All pieces", summary: "Every piece the house offers today, from every collection and every craft.", hero: null };
+const ALL_SUMMARY = "Every piece the house offers today, from every collection and every craft.";
+const ALL: Listing = { slug: "all", title: "All pieces", summary: ALL_SUMMARY, standfirst: ALL_SUMMARY, hero: null };
 
 /** "all" or one of the four categories (CHANGES_DEC10 §4). */
 function listingFor(slug: string): Listing | null {
   if (slug === "all") return ALL;
   const c = getCategory(slug);
-  return c ? { slug: c.slug, title: c.title, summary: c.summary, hero: c.hero } : null;
+  // The standfirst is the longer intro where the category has one; the summary stays the meta description.
+  return c ? { slug: c.slug, title: c.title, summary: c.summary, standfirst: c.intro ?? c.summary, hero: c.hero } : null;
 }
 
 export function generateStaticParams() {
@@ -36,6 +38,7 @@ export default async function CollectionPage({ params }: { params: Params }) {
   const collection = listingFor(slug);
   if (!collection) notFound();
   const isAll = collection === ALL;
+  const isGifting = collection.slug === "luxury-gifting";
   const [all, crafts, journal] = [getPieces(), getCrafts(), getJournal()];
   const pieces: Piece[] = isAll ? all : all.filter((p) => p.category === collection.slug);
   const craftMap = new Map(crafts.map((c) => [c.slug, c]));
@@ -54,9 +57,9 @@ export default async function CollectionPage({ params }: { params: Params }) {
     <>
       <PageHeader
         breadcrumb={[{ label: "Collections", href: "/collections" }]}
-        label="Collection"
+        label="Collections"
         title={collection.title}
-        standfirst={collection.summary}
+        standfirst={collection.standfirst}
         {...(collection.hero
           ? { plate: { src: collection.hero.src, alt: collection.hero.alt, caption: collection.hero.alt, demo: heroPiece?.isDemo ?? false } }
           : {})}
@@ -64,10 +67,11 @@ export default async function CollectionPage({ params }: { params: Params }) {
           <>
             {standing > 0 ? (
               <span className="type-small text-text-muted">
-                {standing} of these {standing === 1 ? "piece stands" : "pieces stand"} in the Viewing Room
+                {standing === 1 ? "One of these pieces stands" : `${standing} of these pieces stand`} in the Viewing Room
               </span>
             ) : null}
             {standing > 0 ? <TextLink href="/viewing-room">Enter the Viewing Room</TextLink> : null}
+            {isGifting ? <TextLink href="/gifting">Help choosing a gift</TextLink> : null}
             {isAll ? <TextLink href="/collections">The four collections</TextLink> : <TextLink href="/collections/all">All pieces</TextLink>}
           </>
         }
@@ -77,7 +81,7 @@ export default async function CollectionPage({ params }: { params: Params }) {
         {pieces.length === 0 ? (
           <div className="cat-empty">
             <h2 className="type-h3">This collection is being made.</h2>
-            <p>Its first pieces are with the makers now. Until they are shown here, a master can make one to your brief.</p>
+            <p>Its first pieces are with the makers now. Until they are shown here, one of the house's workshops can make one to your brief.</p>
             <p className="cat-empty-actions">
               <TextLink href="/bespoke">Commission something of your own</TextLink>
               <TextLink href="/collections/all">See every piece</TextLink>
@@ -90,6 +94,15 @@ export default async function CollectionPage({ params }: { params: Params }) {
         )}
       </Section>
 
+      {isGifting ? (
+        <Section aria-labelledby="gift-heading" heading={{ title: "Sent as a gift", id: "gift-heading" }}>
+          <p className="type-body-l max-w-[60ch]">Every gift travels in a teak box with a card in your words.</p>
+          <p className="mt-4">
+            <TextLink href="/gifting#planner">Plan a gift by its delivery date</TextLink>
+          </p>
+        </Section>
+      ) : null}
+
       {pieces.length > 0 ? (
         <Section
           tone="sandstone"
@@ -97,7 +110,7 @@ export default async function CollectionPage({ params }: { params: Params }) {
           heading={{
             title: "Something of your own",
             id: "closing-heading",
-            intro: `${isAll ? "That is every piece the house offers today" : `That is every piece in ${collection.title}`}: ${craftCount} ${craftCount === 1 ? "craft" : "crafts"}, ${makerCount} ${makerCount === 1 ? "workshop" : "workshops"}. A workshop can also make a piece to your brief.`,
+            intro: `${isAll ? "The house's pieces come" : `${collection.title} holds pieces`} from ${craftCount} ${craftCount === 1 ? "craft" : "crafts"} and ${makerCount} ${makerCount === 1 ? "workshop" : "workshops"}. Any of them can make a piece to your brief.`,
             action: { label: "Browse by craft", href: "/collections#crafts" },
           }}
         >

@@ -1,5 +1,13 @@
 import type { Metadata } from "next";
-import { CardGrid, PageHeader, PieceCard, Section, SectionHeading, Split, TextLink } from "@/components/system";
+import {
+  CardGrid,
+  PageHeader,
+  PieceCard,
+  Section,
+  SectionHeading,
+  Split,
+  TextLink,
+} from "@/components/system";
 import { getPiece } from "@/content";
 import { withBasePath } from "@/lib/asset";
 import { AlcovePoster, ALCOVE_STILLS } from "@/components/three/viewing-room/alcove-poster";
@@ -10,7 +18,8 @@ import "./viewing-room-page.css";
 
 export const metadata: Metadata = {
   title: "3D Viewing Room",
-  description: "Look slowly at selected pieces, at their true size, in an original room in the tradition of western Rajasthan's merchant havelis.",
+  description:
+    "Look slowly at selected pieces, at their true size, in an original room in the tradition of western Rajasthan's merchant havelis.",
   alternates: { canonical: "/viewing-room" },
 };
 
@@ -46,7 +55,12 @@ export default function ViewingRoomPage() {
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: "The Viewing Room",
-    itemListElement: stops.map((s) => ({ "@type": "ListItem", position: s.index, url: `/piece/${s.slug}`, name: s.title })),
+    itemListElement: stops.map((s) => ({
+      "@type": "ListItem",
+      position: s.index,
+      url: `/piece/${s.slug}`,
+      name: s.title,
+    })),
   };
   const pad = (i: number) => String(i).padStart(2, "0");
 
@@ -68,7 +82,8 @@ export default function ViewingRoomPage() {
               The Viewing Room
             </h1>
             <p className="type-body-l vr-threshold__lede">
-              {stops.length} pieces by {makers.length} makers, set out in one quiet room, at their true size, to be looked at slowly.
+              {stops.length} pieces by {makers.length} makers, set out in one quiet room, at their true size,
+              to be looked at slowly.
             </p>
             <ViewingRoom stops={stops} makers={makers} totalMB={totalMB} poster={ALCOVE_STILLS} />
           </div>
@@ -102,7 +117,11 @@ export default function ViewingRoomPage() {
             const piece = getPiece(s.slug);
             return (
               <div key={s.slug} id={`sheet-${s.slug}`} className="vr-sheet-item" tabIndex={-1}>
-                {piece ? <PieceCard piece={piece} saveable={false} /> : <h3 className="type-card-title">{s.title}</h3>}
+                {piece ? (
+                  <PieceCard piece={piece} saveable={false} />
+                ) : (
+                  <h3 className="type-card-title">{s.title}</h3>
+                )}
                 <div className="vr-sheet-item__room">
                   <p className="vr-sheet-item__place">
                     <span className="vr-sheet-item__num" aria-hidden="true">
@@ -136,15 +155,17 @@ export default function ViewingRoomPage() {
       <Section tone="sandstone" aria-labelledby="vr-about-h">
         <Split aside={<SectionHeading id="vr-about-h" label="The room" title="About this room" />}>
           <p className="type-body-l vr-about__text">
-            A room where things made far away were received and kept. The Haveli Alcove is the plain inner receiving room of a merchant
-            house in western Rajasthan: burnished lime plaster over a sandstone dado, a dark central door in a stepped teak frame, and a
-            hand-cut jaali that lays the late sun on the floor in front of a carved teak chowki. A brass deepak burns on the jaali&apos;s sill.
-            Life in a room like this was lived on the floor, so every piece is seen as you would see it seated.
+            A room where things made far away were received and kept. The Haveli Alcove is the plain inner
+            receiving room of a merchant house in western Rajasthan: burnished lime plaster over a sandstone
+            dado, a dark central door in a stepped teak frame, and a hand-cut jaali that lays the late sun on
+            the floor in front of a carved teak chowki. A brass deepak burns on the jaali&apos;s sill. Life in
+            a room like this was lived on the floor, so every piece is seen as you would see it seated.
           </p>
           <p className="vr-about__credit">
-            {ROOM_CREDIT} The room you see now is a demonstration built in code; the commissioned artist&apos;s room, and the makers of its
-            jaali, chowki and lamp, will be credited here. Pieces are shown as representative models or, where no model has been made yet, as
-            cut-outs of their photographs at true size, as labelled.
+            {ROOM_CREDIT} The room you see now is a demonstration built in code; the commissioned
+            artist&apos;s room, and the makers of its jaali, chowki and lamp, will be credited here. Pieces
+            are shown as representative models or, where no model has been made yet, as cut-outs of their
+            photographs at true size, as labelled.
           </p>
           <h3 className="type-card-title vr-about__sub">Materials of this room</h3>
           <ul className="vr-materials">
@@ -173,7 +194,10 @@ export default function ViewingRoomPage() {
         </div>
       </Section>
 
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemList).replace(/</g, "\\u003c") }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(itemList).replace(/</g, "\\u003c") }}
+      />
     </div>
   );
 }

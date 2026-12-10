@@ -1,0 +1,11 @@
+import { chromium } from '@playwright/test';
+const [route, tabs, out, w, h, fullPage] = process.argv.slice(2);
+const b = await chromium.launch(); const ctx = await b.newContext({viewport:{width:+(w||1280),height:+(h||900)}, reducedMotion:'reduce'});
+await ctx.addInitScript(() => { try { localStorage.setItem('astitva_consent', 'v1.a0'); } catch {} });
+const p = await ctx.newPage();
+await p.goto('http://localhost:3600/astitva' + route, {waitUntil:'networkidle'}); await p.waitForTimeout(500);
+for (let i = 0; i < +tabs; i++) await p.keyboard.press('Tab');
+await p.waitForTimeout(300);
+console.log(await p.evaluate(() => { const e=document.activeElement; return e.outerHTML.slice(0,200) + '\n parent card outline: ' + (e.closest('.sys-card') ? getComputedStyle(e.closest('.sys-card')).outline : 'n/a'); }));
+await p.screenshot({path: '/tmp/claude-0/-home-user-astitva/0b0a9122-2acd-5cd6-b743-ba52a603cce4/scratchpad/' + out, fullPage: fullPage==='1'});
+await b.close();

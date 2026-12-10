@@ -7,18 +7,22 @@
  * no badges, no descriptions. The Collections list is the four fixed categories (§4).
  *
  * Footer: four columns (Shop, About Us, Client care, Legal), then one customer care and grievance
- * block (§8). Every link points at a route that exists. Copy is literal and quiet, sentence case.
+ * block (§8). The footer Shop column reuses the Collections list, so both always agree. Every link points at a route that exists. Copy is literal and quiet, sentence case.
  */
 import type { CustomerCare, FooterColumn, NavItem, NavLink, SiteNavigation } from "@/components/layout/types";
 
-/** The Collections dropdown: All pieces, the four categories (§4), then Browse by craft. */
+/**
+ * The Collections dropdown: All pieces, the four categories (§4), then Browse by craft. "All pieces"
+ * is the section's landing link (set apart by a hairline below it); "Browse by craft" sits after a
+ * hairline of its own.
+ */
 export const collectionLinks: NavLink[] = [
-  { label: "All pieces", href: "/collections" },
+  { label: "All pieces", href: "/collections/all", landing: true },
   { label: "Home Décor", href: "/collections/home-decor", matchPrefix: true },
   { label: "Artisan Art", href: "/collections/artisan-art", matchPrefix: true },
   { label: "Luxury Gifting", href: "/collections/luxury-gifting", matchPrefix: true },
   { label: "Limited Edition", href: "/collections/limited-edition", matchPrefix: true },
-  { label: "Browse by craft", href: "/collections#crafts" },
+  { label: "Browse by craft", href: "/collections#crafts", separatorBefore: true },
 ];
 
 export const aboutLinks: NavLink[] = [
@@ -65,7 +69,7 @@ export function defaultPrimaryNavigation(): NavItem[] {
       id: "about",
       label: "About Us",
       href: "/about",
-      section: ["/about", "/house", "/authenticity", "/impact", "/journal"],
+      section: ["/about", "/house", "/authenticity", "/impact", "/journal", "/partners"],
       links: aboutLinks,
       expandOnMobile: true,
     },
@@ -74,7 +78,7 @@ export function defaultPrimaryNavigation(): NavItem[] {
       id: "contact",
       label: "Contact Us",
       href: "/contact",
-      section: ["/contact", "/bespoke", "/gifting", "/trade", "/verify"],
+      section: ["/contact", "/bespoke", "/gifting", "/trade", "/verify", "/faq", "/care", "/track"],
       links: contactLinks,
       expandOnMobile: true,
     },
@@ -87,13 +91,10 @@ export function defaultFooterColumns(): FooterColumn[] {
       id: "shop",
       heading: "Shop",
       links: [
-        { label: "All pieces", href: "/collections" },
-        { label: "Browse by craft", href: "/collections#crafts" },
-        { label: "Makers", href: "/artisans" },
+        // All pieces, the four categories and Browse by craft, exactly as in the Collections menu.
+        ...collectionLinks.map(({ label, href }) => ({ label, href })),
         { label: "3D Viewing Room", href: "/viewing-room" },
         { label: "Bespoke commissions", href: "/bespoke" },
-        { label: "Gifting", href: "/gifting" },
-        { label: "Trade & interiors", href: "/trade" },
       ],
     },
     {
@@ -101,13 +102,14 @@ export function defaultFooterColumns(): FooterColumn[] {
       heading: "About Us",
       links: [
         { label: "Our story", href: "/about" },
+        { label: "Makers", href: "/artisans" },
         { label: "How we work", href: "/house/model" },
         { label: "Maker Charter", href: "/house/charter" },
+        { label: "What partnership means", href: "/partners" },
         { label: "Authenticity", href: "/authenticity" },
         { label: "Impact", href: "/impact" },
         { label: "Journal", href: "/journal" },
         { label: "Collaborations", href: "/collaborations" },
-        { label: "Artisan partnerships", href: "/partners" },
       ],
     },
     {
@@ -116,6 +118,8 @@ export function defaultFooterColumns(): FooterColumn[] {
       links: [
         { label: "Contact Us", href: "/contact" },
         { label: "Questions and answers", href: "/faq" },
+        { label: "Gifting", href: "/gifting" },
+        { label: "Trade & interiors", href: "/trade" },
         { label: "Caring for your piece", href: "/care" },
         { label: "Track an order", href: "/track" },
         { label: "Verify a piece", href: "/verify" },
@@ -138,10 +142,10 @@ export function defaultFooterColumns(): FooterColumn[] {
 
 /** The one customer care and grievance contact (founder changes 10 Dec, §8). */
 export const customerCare: CustomerCare = {
-  phoneDisplay: "7489 832 460",
+  phoneDisplay: "+91 74898 32460",
   phoneHref: "tel:+917489832460",
   email: "astitva.india23@gmail.com",
-  hours: "Monday to Saturday, India Standard Time",
+  hours: "Monday to Saturday, 10 am to 6 pm IST",
 };
 
 /**

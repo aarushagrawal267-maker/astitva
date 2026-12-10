@@ -7,6 +7,8 @@ export type Money = { amountMinor: number; currency: "INR" };
 export type CategorySlug = "home-decor" | "artisan-art" | "luxury-gifting" | "limited-edition";
 export type Category = {
   slug: CategorySlug; title: string; summary: string;
+  /** A longer standfirst for the collection page; pages fall back to `summary` when absent. */
+  intro?: string;
   /** The category's lead image: a piece in it, shown whole. */
   hero: { src: string; alt: string; pieceSlug: string };
 };
@@ -21,7 +23,11 @@ export type Maker = {
   isHouseWorkshop?: boolean;
 };
 export type Piece = {
-  slug: string; title: string; craftSlug: string; makerSlug: string; category: CategorySlug;
+  slug: string; title: string; craftSlug: string; makerSlug: string;
+  /** The piece's home collection (breadcrumbs, category labels). */
+  category: CategorySlug;
+  /** Further collections the piece is also shown in; getPieces({ category }) includes these. */
+  alsoIn?: CategorySlug[];
   price: Money;
   /** False while the price is a placeholder awaiting the founder (shown as normal; nothing extra to visitors). */
   priceConfirmed: boolean;

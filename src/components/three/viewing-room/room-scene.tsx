@@ -68,8 +68,14 @@ export function framing(stop: RoomStop, aspect: number): Shot {
   const look = new THREE.Vector3(x, wall ? y : y + h * lift, z);
   const az = a.view.azimuthDeg * DEG;
   const rise = Math.max(0.05, a.view.eye - look.y);
-  const horiz = wall ? 2.3 : THREE.MathUtils.clamp(rise / Math.tan(Math.max(2, a.view.downDeg) * DEG), 1.3, 3.1);
-  const pos = new THREE.Vector3(x + Math.sin(az) * horiz, wall ? a.view.eye : a.view.eye, z + Math.cos(az) * horiz);
+  const horiz = wall
+    ? 2.3
+    : THREE.MathUtils.clamp(rise / Math.tan(Math.max(2, a.view.downDeg) * DEG), 1.3, 3.1);
+  const pos = new THREE.Vector3(
+    x + Math.sin(az) * horiz,
+    wall ? a.view.eye : a.view.eye,
+    z + Math.cos(az) * horiz,
+  );
   const dist = pos.distanceTo(look);
   // lens: the piece fills `fill` of the frame height, and its turning width fits in 55% of the width
   const tall = h * 1.04;
@@ -108,7 +114,9 @@ function useNormalised(object: THREE.Object3D, heightM: number) {
 /** The room renders every piece at once, so it loads the lightweight room rendition (about 25k triangles,
  *  1024px textures) built by scripts/demo/make-room-models.mjs, not the full piece-page model. */
 function roomRendition(url: string): string {
-  return url.replace(/\/demo\/models\/([^/]+\.glb)$/, "/demo/models/room/$1").replace(/(\/products\/[^/]+\/)model\.glb$/, "$1room.glb");
+  return url
+    .replace(/\/demo\/models\/([^/]+\.glb)$/, "/demo/models/room/$1")
+    .replace(/(\/products\/[^/]+\/)model\.glb$/, "$1room.glb");
 }
 
 function GltfPiece({ url, heightM }: { url: string; heightM: number }) {
@@ -129,7 +137,10 @@ function StandInPiece({ stop }: { stop: RoomStop }) {
     const pts: THREE.Vector2[] = [];
     for (let i = 0; i <= 24; i++) {
       const t = i / 24;
-      const r = w * (0.45 + 0.55 * Math.sin(Math.PI * Math.min(1, t * 1.15)) ** 0.8) * (t > 0.86 ? 0.62 + (t - 0.86) * 1.6 : 1);
+      const r =
+        w *
+        (0.45 + 0.55 * Math.sin(Math.PI * Math.min(1, t * 1.15)) ** 0.8) *
+        (t > 0.86 ? 0.62 + (t - 0.86) * 1.6 : 1);
       pts.push(new THREE.Vector2(Math.max(0.004, r), t * h));
     }
     return pts;
@@ -137,7 +148,12 @@ function StandInPiece({ stop }: { stop: RoomStop }) {
   return (
     <mesh castShadow receiveShadow>
       <latheGeometry args={[profile, 48]} />
-      <meshStandardMaterial color={colour} metalness={metal ? 0.85 : 0} roughness={metal ? 0.33 : 0.6} side={THREE.DoubleSide} />
+      <meshStandardMaterial
+        color={colour}
+        metalness={metal ? 0.85 : 0}
+        roughness={metal ? 0.33 : 0.6}
+        side={THREE.DoubleSide}
+      />
     </mesh>
   );
 }
@@ -190,7 +206,9 @@ function Hanging({ stop }: { stop: RoomStop }) {
       const x = p.getX(i);
       const y = p.getY(i);
       const fromTop = (h / 2 - y) / h;
-      const folds = Math.sin((x / w) * Math.PI * 7 + 0.6) * 0.006 * (0.3 + fromTop) + Math.sin((x / w) * Math.PI * 2.3) * 0.004;
+      const folds =
+        Math.sin((x / w) * Math.PI * 7 + 0.6) * 0.006 * (0.3 + fromTop) +
+        Math.sin((x / w) * Math.PI * 2.3) * 0.004;
       p.setZ(i, folds + 0.012);
     }
     g.computeVertexNormals();
@@ -266,7 +284,11 @@ function useCutout(url: string) {
     t.anisotropy = 4;
     t.needsUpdate = true;
     const img = t.image as { width?: number; height?: number } | undefined;
-    return { map: t, aspect: (img?.width ?? 1) / Math.max(1, img?.height ?? 1), heightPx: img?.height ?? 1000 };
+    return {
+      map: t,
+      aspect: (img?.width ?? 1) / Math.max(1, img?.height ?? 1),
+      heightPx: img?.height ?? 1000,
+    };
   }, [tex]);
 }
 
@@ -320,7 +342,13 @@ function Standee({ stop, url }: { stop: RoomStop; url: string }) {
       emissiveIntensity: 0.14,
     });
     const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: 0.45 });
-    const shade = new THREE.MeshBasicMaterial({ map: contactShadow(), transparent: true, depthWrite: false, opacity: 0.85, toneMapped: false });
+    const shade = new THREE.MeshBasicMaterial({
+      map: contactShadow(),
+      transparent: true,
+      depthWrite: false,
+      opacity: 0.85,
+      toneMapped: false,
+    });
     return { face, depth, shade };
   }, [map]);
   useEffect(
@@ -348,7 +376,12 @@ function Standee({ stop, url }: { stop: RoomStop; url: string }) {
         <planeGeometry args={[w * 0.95, Math.min(0.22, w * 0.45)]} />
       </mesh>
       <group ref={ref} rotation={[0, rest, 0]}>
-        <mesh position={[0, h / 2 - lift, 0]} material={mats.face} customDepthMaterial={mats.depth} castShadow={!roomLite()}>
+        <mesh
+          position={[0, h / 2 - lift, 0]}
+          material={mats.face}
+          customDepthMaterial={mats.depth}
+          castShadow={!roomLite()}
+        >
           <planeGeometry args={[w, h]} />
         </mesh>
       </group>
@@ -357,7 +390,7 @@ function Standee({ stop, url }: { stop: RoomStop; url: string }) {
 }
 
 /** Inside a niche a tile hangs on the recess's back wall, a little above the sill (haveli-alcove NICHE). */
-const NICHE_BACK_FROM_SILL = -0.2;
+const NICHE_BACK_FROM_SILL = -0.218;
 const NICHE_HANG_ABOVE_SILL = 0.06;
 
 /**
@@ -371,7 +404,10 @@ function WallTile({ stop }: { stop: RoomStop }) {
   const t = Math.min(0.03, Math.max(0.012, stop.depthM));
   const inNiche = stop.anchor.kind !== "wall";
   return (
-    <group rotation={[0, stop.anchor.facing ?? 0, 0]} position={inNiche ? [0, NICHE_HANG_ABOVE_SILL + h / 2, NICHE_BACK_FROM_SILL] : [0, 0, 0]}>
+    <group
+      rotation={[0, stop.anchor.facing ?? 0, 0]}
+      position={inNiche ? [0, NICHE_HANG_ABOVE_SILL + h / 2, NICHE_BACK_FROM_SILL] : [0, 0, 0]}
+    >
       <mesh position={[0, 0, t / 2]} castShadow receiveShadow>
         <boxGeometry args={[w * 0.985, h * 0.985, t]} />
         <meshStandardMaterial color="#a95f40" roughness={0.9} />
@@ -402,8 +438,10 @@ function Piece({ stop, yaw, onSelect }: { stop: RoomStop; yaw: number; onSelect:
   });
   const stand = <StandInPiece stop={stop} />;
   let body: ReactNode;
-  if (stop.flat && stop.cutout && (stop.anchor.kind === "wall" || stop.anchor.key.startsWith("niche"))) body = <WallTile stop={stop} />;
-  else if (stop.flat) body = stop.anchor.kind === "wall" ? <Hanging stop={stop} /> : <StandingPanel stop={stop} />;
+  if (stop.flat && stop.cutout && (stop.anchor.kind === "wall" || stop.anchor.key.startsWith("niche")))
+    body = <WallTile stop={stop} />;
+  else if (stop.flat)
+    body = stop.anchor.kind === "wall" ? <Hanging stop={stop} /> : <StandingPanel stop={stop} />;
   else if (stop.standee && stop.cutout)
     body = (
       <PieceBoundary fallback={stand}>
@@ -435,7 +473,17 @@ function Piece({ stop, yaw, onSelect }: { stop: RoomStop; yaw: number; onSelect:
 const LAMP_WARM = new THREE.Color("#ffcf9e"); // about 4200 K
 const LAMP_DAY = new THREE.Color("#fff6ec"); // the daylight probe, near-neutral
 
-function PieceLamp({ stop, rake, daylight, calm }: { stop: RoomStop | undefined; rake: number; daylight: boolean; calm: boolean }) {
+function PieceLamp({
+  stop,
+  rake,
+  daylight,
+  calm,
+}: {
+  stop: RoomStop | undefined;
+  rake: number;
+  daylight: boolean;
+  calm: boolean;
+}) {
   const light = useRef<THREE.SpotLight>(null);
   const fill = useRef<THREE.PointLight>(null);
   const aim = useMemo(() => new THREE.Object3D(), []);
@@ -455,12 +503,19 @@ function PieceLamp({ stop, rake, daylight, calm }: { stop: RoomStop | undefined;
     // the lamp sits above and in front of the piece, on the visitor's right; flat works rake
     let off: THREE.Vector3;
     // on a wall the lamp stands out in the room, to the visitor's right, turned with the wall
-    if (wall) off = new THREE.Vector3(0.55, 0.9, 1.5).applyAxisAngle(new THREE.Vector3(0, 1, 0), stop.anchor.facing ?? -Math.PI / 2);
+    if (wall)
+      off = new THREE.Vector3(0.55, 0.9, 1.5).applyAxisAngle(
+        new THREE.Vector3(0, 1, 0),
+        stop.anchor.facing ?? -Math.PI / 2,
+      );
     else if (stop.anchor.kind === "raised") off = new THREE.Vector3(0.45, 1.1, 1.3);
     else off = new THREE.Vector3(0.55, 1.45, 0.95);
     if (stop.flat || stop.standee) {
       const limit = Math.max(-RAKE_LIMIT, Math.min(RAKE_LIMIT, rake));
-      off.applyAxisAngle(wall ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(0, 1, 0), wall ? limit : -limit);
+      off.applyAxisAngle(
+        wall ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(0, 1, 0),
+        wall ? limit : -limit,
+      );
     }
     return { t, pos: t.clone().add(off) };
   }, [stop, rake]);
@@ -488,7 +543,11 @@ function PieceLamp({ stop, rake, daylight, calm }: { stop: RoomStop | undefined;
       aim.position.lerp(target.t, Math.min(1, dt * 4));
       l.position.lerp(target.pos, Math.min(1, dt * 4));
       // a soft fill from the visitor's side, so the shadow side never goes black
-      f.position.set(aim.position.x - (target.pos.x - aim.position.x) * 0.8, aim.position.y + 0.25, aim.position.z + 0.9);
+      f.position.set(
+        aim.position.x - (target.pos.x - aim.position.x) * 0.8,
+        aim.position.y + 0.25,
+        aim.position.z + 0.9,
+      );
     }
   });
   return (
@@ -514,7 +573,17 @@ function PieceLamp({ stop, rake, daylight, calm }: { stop: RoomStop | undefined;
 
 /* ---------- camera ---------- */
 
-function CameraRig({ stops, view, calm, onArrive }: { stops: RoomStop[]; view: ViewState; calm: boolean; onArrive: () => void }) {
+function CameraRig({
+  stops,
+  view,
+  calm,
+  onArrive,
+}: {
+  stops: RoomStop[];
+  view: ViewState;
+  calm: boolean;
+  onArrive: () => void;
+}) {
   const look = useRef(new THREE.Vector3());
   const fovRef = useRef(40);
   const first = useRef(true);
@@ -536,7 +605,10 @@ function CameraRig({ stops, view, calm, onArrive }: { stops: RoomStop[]; view: V
     const posT = shot.look.clone().add(new THREE.Vector3().setFromSpherical(sph));
     posT.y = THREE.MathUtils.clamp(posT.y, 0.95, 2.1);
     const lookT = shot.look.clone();
-    if (!current) lookT.applyAxisAngle(new THREE.Vector3(0, 1, 0), 0).add(new THREE.Vector3(Math.tan(view.glance) * (posT.z - lookT.z), 0, 0));
+    if (!current)
+      lookT
+        .applyAxisAngle(new THREE.Vector3(0, 1, 0), 0)
+        .add(new THREE.Vector3(Math.tan(view.glance) * (posT.z - lookT.z), 0, 0));
     const fovT = shot.fov * (current ? view.zoom : 1);
 
     if (lastStop.current !== view.stop) {
@@ -579,7 +651,11 @@ function CameraRig({ stops, view, calm, onArrive }: { stops: RoomStop[]; view: V
 
 /* ---------- loading telemetry and readiness ---------- */
 
-function ProgressReporter({ onProgress }: { onProgress: (p: { active: boolean; progress: number }) => void }) {
+function ProgressReporter({
+  onProgress,
+}: {
+  onProgress: (p: { active: boolean; progress: number }) => void;
+}) {
   const { active, progress } = useProgress();
   useEffect(() => onProgress({ active, progress }), [active, progress, onProgress]);
   return null;
@@ -617,10 +693,31 @@ function RoomReflections() {
   return (
     <Environment resolution={128} frames={1} environmentIntensity={0.55}>
       <color attach="background" args={["#2a1710"]} />
-      <Lightformer form="rect" intensity={2.2} color="#ffd6a3" position={[-5, 1.8, 0.5]} rotation-y={Math.PI / 2} scale={[1.2, 1.6, 1]} />
+      <Lightformer
+        form="rect"
+        intensity={2.2}
+        color="#ffd6a3"
+        position={[-5, 1.8, 0.5]}
+        rotation-y={Math.PI / 2}
+        scale={[1.2, 1.6, 1]}
+      />
       <Lightformer form="rect" intensity={0.9} color="#f2dcc0" position={[0, 2.2, -5]} scale={[6, 2.4, 1]} />
-      <Lightformer form="rect" intensity={0.6} color="#ffcf9e" position={[0, 5, 0]} rotation-x={Math.PI / 2} scale={[4, 4, 1]} />
-      <Lightformer form="rect" intensity={1.1} color="#fff1dd" position={[0, 1.5, 6]} rotation-y={Math.PI} scale={[4.4, 2.6, 1]} />
+      <Lightformer
+        form="rect"
+        intensity={0.6}
+        color="#ffcf9e"
+        position={[0, 5, 0]}
+        rotation-x={Math.PI / 2}
+        scale={[4, 4, 1]}
+      />
+      <Lightformer
+        form="rect"
+        intensity={1.1}
+        color="#fff1dd"
+        position={[0, 1.5, 6]}
+        rotation-y={Math.PI}
+        scale={[4.4, 2.6, 1]}
+      />
       <Lightformer form="ring" intensity={3} color="#ffb070" position={[-3, 1.1, 1]} scale={0.3} />
     </Environment>
   );
@@ -711,7 +808,18 @@ export interface RoomSceneProps {
   onReady: () => void;
 }
 
-export default function RoomScene({ stops, view, turns, calm, label, onSelect, onArrive, onProgress, onContextLost, onReady }: RoomSceneProps) {
+export default function RoomScene({
+  stops,
+  view,
+  turns,
+  calm,
+  label,
+  onSelect,
+  onArrive,
+  onProgress,
+  onContextLost,
+  onReady,
+}: RoomSceneProps) {
   const occupied = useMemo(() => new Set(stops.map((s) => s.anchor.key)), [stops]);
   // Laptop and phone graphics, and any device that has already reset once, get the lite room.
   const safe = roomSafe();
@@ -727,7 +835,11 @@ export default function RoomScene({ stops, view, turns, calm, label, onSelect, o
       shadows={!lite}
       dpr={lite ? 1 : [1, 1.5]}
       camera={{ fov: 45, near: 0.05, far: 40, position: [0, 1.15, 5.7] }}
-      gl={{ antialias: !lite, powerPreference: lite ? "default" : "high-performance", ...(safe ? { precision: "mediump" as const, failIfMajorPerformanceCaveat: false } : {}) }}
+      gl={{
+        antialias: !lite,
+        powerPreference: lite ? "default" : "high-performance",
+        ...(safe ? { precision: "mediump" as const, failIfMajorPerformanceCaveat: false } : {}),
+      }}
       onCreated={({ gl }) => {
         gl.toneMapping = safe ? THREE.LinearToneMapping : THREE.NeutralToneMapping;
         gl.toneMappingExposure = 0.9;

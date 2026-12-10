@@ -19,7 +19,24 @@ export type CheckoutDetails = {
   city: string;
   state: string;
   pin: string;
+  /** "This is a gift": the piece goes to someone else, with a card from the buyer. */
+  gift: boolean;
+  giftName: string;
+  giftPhone: string;
+  /** Written on the card that travels with the piece; at most GIFT_MESSAGE_MAX characters. */
+  giftMessage: string;
+  /** yyyy-mm-dd from the date input, or "". */
+  giftNeededBy: string;
 };
+
+export const GIFT_MESSAGE_MAX = 300;
+
+/** "2026-12-24" as "24 December 2026" (read as a local date, so it never shifts a day). */
+export function formatNeededBy(iso: string): string {
+  const date = new Date(`${iso}T00:00:00`);
+  if (!iso || Number.isNaN(date.getTime())) return iso;
+  return new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric" }).format(date);
+}
 
 export type PlacedCommission = {
   ref: string;
@@ -136,7 +153,7 @@ export function CommissionLetter({ order }: { order: PlacedCommission }) {
           <div>
             <dt className="type-label text-text-muted">Deliver to</dt>
             <dd>
-              {order.details.name}
+              {order.details.gift && order.details.giftName.trim() ? order.details.giftName : order.details.name}
               {addressLines(order.details).map((line) => (
                 <span key={line} className="block">
                   {line}
@@ -151,6 +168,20 @@ export function CommissionLetter({ order }: { order: PlacedCommission }) {
               <span className="type-small block text-text-muted">{delivery.detail}</span>
             </dd>
           </div>
+          {order.details.gift ? (
+            <div>
+              <dt className="type-label text-text-muted">A gift</dt>
+              <dd>
+                For {order.details.giftName}
+                {order.details.giftNeededBy ? (
+                  <span className="type-small block text-text-muted">Needed by {formatNeededBy(order.details.giftNeededBy)}</span>
+                ) : null}
+                {order.details.giftMessage.trim() ? (
+                  <span className="type-small block whitespace-pre-line text-text-muted">Card: “{order.details.giftMessage.trim()}”</span>
+                ) : null}
+              </dd>
+            </div>
+          ) : null}
         </dl>
 
         <section aria-labelledby="letter-next" className="grid gap-4">

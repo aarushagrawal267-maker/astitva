@@ -11,11 +11,26 @@
  * ever sits on the moving scene. The stage is portalled to <body> so it covers the site header.
  */
 import dynamic from "next/dynamic";
-import { Component, useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import {
+  Component,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import { createPortal } from "react-dom";
 import { withBasePath } from "@/lib/asset";
 import type { RoomStop } from "./hang";
-import { gpuDetails, reprobeRoomCapability, setRoomLite, setRoomSafe, usePrefersCalm, useRoomCapability } from "./room-capability";
+import {
+  gpuDetails,
+  reprobeRoomCapability,
+  setRoomLite,
+  setRoomSafe,
+  usePrefersCalm,
+  useRoomCapability,
+} from "./room-capability";
 import type { ViewState } from "./room-scene";
 import "./viewing-room.css";
 
@@ -33,7 +48,10 @@ const noopSubscribe = () => () => undefined;
 const searchSnapshot = () => window.location.search;
 const mountedSnapshot = () => true;
 
-class SceneBoundary extends Component<{ onError: (error: unknown) => void; children: ReactNode }, { failed: boolean }> {
+class SceneBoundary extends Component<
+  { onError: (error: unknown) => void; children: ReactNode },
+  { failed: boolean }
+> {
   override state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
@@ -66,7 +84,18 @@ function storage(): Storage | null {
 
 function Icon({ d, label }: { d: string; label?: string }) {
   return (
-    <svg className="vr-icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden={label ? undefined : true} fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      className="vr-icon"
+      viewBox="0 0 20 20"
+      width="20"
+      height="20"
+      aria-hidden={label ? undefined : true}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.25"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d={d} />
     </svg>
   );
@@ -89,7 +118,14 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
   const mounted = useSyncExternalStore(noopSubscribe, mountedSnapshot, () => false);
   const [optedIn, setOptedIn] = useState(false);
   const [phase, setPhase] = useState<Phase>("threshold");
-  const [view, setView] = useState<ViewState>({ stop: 0, turn: 0, pitch: 0, zoom: 1, glance: 0, daylight: false });
+  const [view, setView] = useState<ViewState>({
+    stop: 0,
+    turn: 0,
+    pitch: 0,
+    zoom: 1,
+    glance: 0,
+    daylight: false,
+  });
   const [turns, setTurns] = useState<number[]>(() => stops.map(() => 0));
   const [panel, setPanel] = useState(false);
   const [labels, setLabels] = useState(true);
@@ -116,7 +152,9 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
       setSceneKey((k) => k + 1);
       return;
     }
-    setLossInfo(`${gpuDetails()} · resets ${autoRestores.current} · ${navigator.userAgent.replace(/^Mozilla\/5.0 /, "")}`);
+    setLossInfo(
+      `${gpuDetails()} · resets ${autoRestores.current} · ${navigator.userAgent.replace(/^Mozilla\/5.0 /, "")}`,
+    );
     setContextLost(true);
   }, []);
   const [dissolve, setDissolve] = useState({ on: false, ms: 120 });
@@ -188,19 +226,25 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
   const turnBy = useCallback(
     (delta: number) => {
       if (view.stop < 1 || view.stop > n) {
-        if (view.stop === 0) setView((v) => ({ ...v, glance: Math.max(-0.14, Math.min(0.14, v.glance + delta * 0.3)) }));
+        if (view.stop === 0)
+          setView((v) => ({ ...v, glance: Math.max(-0.14, Math.min(0.14, v.glance + delta * 0.3)) }));
         return;
       }
       const stop = stops[view.stop - 1];
       const flat = stop?.flat || stop?.standee;
       // flat works and cut-out standees never turn: the same input rakes the lamp across them, within ±25°
-      setTurns((ts) => ts.map((t, i) => (i === view.stop - 1 ? (flat ? Math.max(-RAKE, Math.min(RAKE, t + delta * 0.6)) : t + delta) : t)));
+      setTurns((ts) =>
+        ts.map((t, i) =>
+          i === view.stop - 1 ? (flat ? Math.max(-RAKE, Math.min(RAKE, t + delta * 0.6)) : t + delta) : t,
+        ),
+      );
     },
     [view.stop, n, stops],
   );
 
   const zoomBy = (d: number) => setView((v) => ({ ...v, zoom: Math.max(0.6, Math.min(1, v.zoom + d)) }));
-  const tiltBy = (d: number) => setView((v) => ({ ...v, pitch: Math.max(-0.14, Math.min(0.14, v.pitch + d)) }));
+  const tiltBy = (d: number) =>
+    setView((v) => ({ ...v, pitch: Math.max(-0.14, Math.min(0.14, v.pitch + d)) }));
   const reset = () => {
     setView((v) => ({ ...v, pitch: 0, zoom: 1, glance: 0 }));
     if (current) setTurns((ts) => ts.map((t, i) => (i === view.stop - 1 ? 0 : t)));
@@ -210,7 +254,8 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
   /* ----- first-visit invitation turn: 12°, once per browser, never under Calm ----- */
 
   const onArrive = useCallback(() => {
-    if (calm || view.stop < 1 || view.stop > n || stops[view.stop - 1]?.flat || stops[view.stop - 1]?.standee) return;
+    if (calm || view.stop < 1 || view.stop > n || stops[view.stop - 1]?.flat || stops[view.stop - 1]?.standee)
+      return;
     const st = storage();
     if (st?.getItem(INVITE_KEY)) return;
     st?.setItem(INVITE_KEY, "1");
@@ -269,32 +314,42 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
 
   // A scene error is retried once in safe mode (basic shaders); a second error is reported with its reason.
   const sceneErrors = useRef(0);
-  const handleSceneError = useCallback((error: unknown) => {
-    sceneErrors.current += 1;
-    const reason = error instanceof Error ? error.message : String(error);
-    console.error("Viewing Room scene error", error);
-    if (sceneErrors.current === 1) {
-      setRoomLite(true);
-      setRoomSafe(true);
-      setReady(false);
-      setSceneKey((k) => k + 1);
-      return;
-    }
-    if (/creating WebGL context/i.test(reason)) {
+  const handleSceneError = useCallback(
+    (error: unknown) => {
+      sceneErrors.current += 1;
+      const reason = error instanceof Error ? error.message : String(error);
+      console.error("Viewing Room scene error", error);
+      if (sceneErrors.current === 1) {
+        setRoomLite(true);
+        setRoomSafe(true);
+        setReady(false);
+        setSceneKey((k) => k + 1);
+        return;
+      }
+      if (/creating WebGL context/i.test(reason)) {
+        fail(
+          "Chrome on this computer is not allowing 3D right now, so here are the same pieces. To see the room in 3D: close every Chrome window and reopen it; turn on “Use graphics acceleration when available” in Settings → System; or open this page in Microsoft Edge.",
+        );
+        return;
+      }
       fail(
-        "Chrome on this computer is not allowing 3D right now, so here are the same pieces. To see the room in 3D: close every Chrome window and reopen it; turn on “Use graphics acceleration when available” in Settings → System; or open this page in Microsoft Edge.",
+        `The 3D room could not load on this device — here are the same pieces. (Reason: ${reason.slice(0, 180)})`,
       );
-      return;
-    }
-    fail(`The 3D room could not load on this device — here are the same pieces. (Reason: ${reason.slice(0, 180)})`);
-  }, [fail]);
-
+    },
+    [fail],
+  );
 
   // a stuck load falls back rather than spinning (no retry loop)
   useEffect(() => {
     if (phase !== "room" || ready || progress.active) return;
     // Only give up when nothing is still downloading and the room has not drawn for 45 s.
-    const t = window.setTimeout(() => fail("The 3D room took too long to load on this device — here are the same pieces. (Reason: timed out)"), 45000);
+    const t = window.setTimeout(
+      () =>
+        fail(
+          "The 3D room took too long to load on this device — here are the same pieces. (Reason: timed out)",
+        ),
+      45000,
+    );
     return () => window.clearTimeout(t);
   }, [phase, ready, fail, progress.active]);
 
@@ -380,9 +435,9 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
         <div className="vr-launch-row">
           <p className="vr-notice" role="status">
             3D is switched off in this browser right now, so the room is shown as a list. If the room paused
-            earlier, Chrome may have turned 3D off for this site: close every Chrome window, reopen it and come
-            back. Also check that &ldquo;Use graphics acceleration when available&rdquo; is on in Chrome&apos;s
-            Settings → System.
+            earlier, Chrome may have turned 3D off for this site: close every Chrome window, reopen it and
+            come back. Also check that &ldquo;Use graphics acceleration when available&rdquo; is on in
+            Chrome&apos;s Settings → System.
           </p>
           <button type="button" className="vr-btn vr-btn-ivory" onClick={() => reprobeRoomCapability()}>
             Try 3D again
@@ -397,8 +452,17 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
         </div>
       ) : (
         <div className="vr-launch-row">
-          <button ref={enterRef} type="button" className="vr-btn vr-btn-ivory" onClick={enter} disabled={capability === "unknown"} aria-describedby="vr-how">
-            {visited ? `Return to the Viewing Room, piece ${Math.max(1, Math.min(n, view.stop))} of ${n}` : "Enter the room"}
+          <button
+            ref={enterRef}
+            type="button"
+            className="vr-btn vr-btn-ivory"
+            onClick={enter}
+            disabled={capability === "unknown"}
+            aria-describedby="vr-how"
+          >
+            {visited
+              ? `Return to the Viewing Room, piece ${Math.max(1, Math.min(n, view.stop))} of ${n}`
+              : "Enter the room"}
           </button>
           <a className="vr-link" href="#room-sheet">
             View as list
@@ -428,7 +492,11 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
     );
   }
 
-  const seat = current ? current.anchor.seat : isClosing ? "The room, from the outer hall" : "Seen seated, from the outer hall";
+  const seat = current
+    ? current.anchor.seat
+    : isClosing
+      ? "The room, from the outer hall"
+      : "Seen seated, from the outer hall";
 
   const stage = (
     <div
@@ -459,13 +527,31 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
           <button type="button" className="vr-chip vr-chip-quiet" onClick={toList}>
             View as list
           </button>
-          <button type="button" className="vr-chip vr-chip-quiet vr-desk" aria-expanded={controlsOpen} onClick={() => { setControlsOpen((o) => !o); setPanel(false); }}>
+          <button
+            type="button"
+            className="vr-chip vr-chip-quiet vr-desk"
+            aria-expanded={controlsOpen}
+            onClick={() => {
+              setControlsOpen((o) => !o);
+              setPanel(false);
+            }}
+          >
             Controls
           </button>
-          <button type="button" className="vr-chip vr-chip-quiet vr-desk" aria-pressed={!labels} onClick={() => setLabels((l) => !l)}>
+          <button
+            type="button"
+            className="vr-chip vr-chip-quiet vr-desk"
+            aria-pressed={!labels}
+            onClick={() => setLabels((l) => !l)}
+          >
             {labels ? "Hide labels" : "Show labels"}
           </button>
-          <button type="button" className="vr-chip vr-chip-quiet vr-mobile" aria-expanded={moreOpen} onClick={() => setMoreOpen((o) => !o)}>
+          <button
+            type="button"
+            className="vr-chip vr-chip-quiet vr-mobile"
+            aria-expanded={moreOpen}
+            onClick={() => setMoreOpen((o) => !o)}
+          >
             More
           </button>
           <button type="button" className="vr-chip vr-close" onClick={close}>
@@ -474,10 +560,23 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
         </nav>
         {moreOpen ? (
           <div className="vr-more">
-            <button type="button" className="vr-chip" onClick={() => { setControlsOpen(true); setPanel(false); setMoreOpen(false); }}>
+            <button
+              type="button"
+              className="vr-chip"
+              onClick={() => {
+                setControlsOpen(true);
+                setPanel(false);
+                setMoreOpen(false);
+              }}
+            >
               Controls
             </button>
-            <button type="button" className="vr-chip" aria-pressed={!labels} onClick={() => setLabels((l) => !l)}>
+            <button
+              type="button"
+              className="vr-chip"
+              aria-pressed={!labels}
+              onClick={() => setLabels((l) => !l)}
+            >
               {labels ? "Hide labels" : "Show labels"}
             </button>
           </div>
@@ -532,13 +631,27 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
             {lossInfo ? (
               <p className="vr-lost__details">
                 For support: {lossInfo}{" "}
-                <button type="button" className="vr-chip" onClick={() => void navigator.clipboard?.writeText(lossInfo)}>
+                <button
+                  type="button"
+                  className="vr-chip"
+                  onClick={() => void navigator.clipboard?.writeText(lossInfo)}
+                >
                   Copy details
                 </button>
               </p>
             ) : null}
             <div className="vr-launch-row">
-              <button type="button" className="vr-btn vr-btn-ivory" onClick={() => { setRoomLite(true); setRoomSafe(true); setContextLost(false); setReady(false); setSceneKey((k) => k + 1); }}>
+              <button
+                type="button"
+                className="vr-btn vr-btn-ivory"
+                onClick={() => {
+                  setRoomLite(true);
+                  setRoomSafe(true);
+                  setContextLost(false);
+                  setReady(false);
+                  setSceneKey((k) => k + 1);
+                }}
+              >
                 Restore the room
               </button>
               <button type="button" className="vr-chip" onClick={toList}>
@@ -547,12 +660,24 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
             </div>
           </div>
         ) : null}
-        <div className="vr-dissolve" data-on={dissolve.on ? "on" : "off"} style={{ transitionDuration: dissolve.on ? "0ms" : `${dissolve.ms}ms` }} aria-hidden="true" />
+        <div
+          className="vr-dissolve"
+          data-on={dissolve.on ? "on" : "off"}
+          style={{ transitionDuration: dissolve.on ? "0ms" : `${dissolve.ms}ms` }}
+          aria-hidden="true"
+        />
         {phase === "room" && !ready && !contextLost ? (
           <div className="vr-progress" role="status">
-            <span className="vr-progress-text">{progress.progress < 92 ? `Preparing the room — ${loadedMB} of ${totalMB} MB` : "Setting the light"}</span>
+            <span className="vr-progress-text">
+              {progress.progress < 92
+                ? `Preparing the room — ${loadedMB} of ${totalMB} MB`
+                : "Setting the light"}
+            </span>
             <span className="vr-progress-track">
-              <span className="vr-progress-line" style={{ transform: `scaleX(${Math.max(0.04, progress.progress / 100)})` }} />
+              <span
+                className="vr-progress-line"
+                style={{ transform: `scaleX(${Math.max(0.04, progress.progress / 100)})` }}
+              />
             </span>
           </div>
         ) : null}
@@ -572,7 +697,11 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
                 <span aria-hidden="true"> · </span>
                 <span className="vr-cap-h">H {current.heightCm} cm</span>
               </p>
-              <p className="vr-cap-note">{view.daylight ? "Shown in daylight, close to true colour." : "Shown in lamp-light. See in daylight for true colour."}</p>
+              <p className="vr-cap-note">
+                {view.daylight
+                  ? "Shown in daylight, close to true colour."
+                  : "Shown in lamp-light. See in daylight for true colour."}
+              </p>
             </>
           ) : isClosing ? (
             <>
@@ -589,31 +718,75 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
           ) : (
             <>
               <h2 className="vr-cap-title">The room</h2>
-              <p className="vr-cap-meta">A carved teak chowki, a hand-cut jaali and a brass deepak · demonstration environment</p>
+              <p className="vr-cap-meta">
+                A carved teak chowki, a hand-cut jaali and a brass deepak · demonstration environment
+              </p>
             </>
           )}
         </div>
 
-        <div className="vr-tools" role="toolbar" aria-label="Handle the piece" data-on={current ? "yes" : "no"}>
+        <div
+          className="vr-tools"
+          role="toolbar"
+          aria-label="Handle the piece"
+          data-on={current ? "yes" : "no"}
+        >
           {current ? (
             <>
-              <button type="button" className="vr-tool" onClick={() => turnBy(-STEP)} aria-label={fixed ? "Move the light left" : "Turn left"} title={fixed ? "Move the light left" : "Turn left"}>
+              <button
+                type="button"
+                className="vr-tool"
+                onClick={() => turnBy(-STEP)}
+                aria-label={fixed ? "Move the light left" : "Turn left"}
+                title={fixed ? "Move the light left" : "Turn left"}
+              >
                 <Icon d={ICON.turnLeft} />
               </button>
-              <button type="button" className="vr-tool" onClick={() => turnBy(STEP)} aria-label={fixed ? "Move the light right" : "Turn right"} title={fixed ? "Move the light right" : "Turn right"}>
+              <button
+                type="button"
+                className="vr-tool"
+                onClick={() => turnBy(STEP)}
+                aria-label={fixed ? "Move the light right" : "Turn right"}
+                title={fixed ? "Move the light right" : "Turn right"}
+              >
                 <Icon d={ICON.turnRight} />
               </button>
-              <button type="button" className="vr-tool" onClick={() => zoomBy(-0.1)} aria-label="Zoom in" title="Zoom in" disabled={view.zoom <= 0.6}>
+              <button
+                type="button"
+                className="vr-tool"
+                onClick={() => zoomBy(-0.1)}
+                aria-label="Zoom in"
+                title="Zoom in"
+                disabled={view.zoom <= 0.6}
+              >
                 <Icon d={ICON.zoomIn} />
               </button>
-              <button type="button" className="vr-tool" onClick={() => zoomBy(0.1)} aria-label="Zoom out" title="Zoom out" disabled={view.zoom >= 1}>
+              <button
+                type="button"
+                className="vr-tool"
+                onClick={() => zoomBy(0.1)}
+                aria-label="Zoom out"
+                title="Zoom out"
+                disabled={view.zoom >= 1}
+              >
                 <Icon d={ICON.zoomOut} />
               </button>
-              <button type="button" className="vr-tool" onClick={reset} aria-label="Reset" title="Reset the view">
+              <button
+                type="button"
+                className="vr-tool"
+                onClick={reset}
+                aria-label="Reset"
+                title="Reset the view"
+              >
                 <Icon d={ICON.reset} />
               </button>
               <span className="vr-tool-sep" aria-hidden="true" />
-              <button type="button" className="vr-tool vr-tool-text" aria-pressed={view.daylight} onClick={toggleDaylight}>
+              <button
+                type="button"
+                className="vr-tool vr-tool-text"
+                aria-pressed={view.daylight}
+                onClick={toggleDaylight}
+              >
                 <Icon d={ICON.sun} />
                 <span>See in daylight</span>
               </button>
@@ -639,19 +812,40 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
         </ol>
 
         <div className="vr-nav">
-          <button type="button" className="vr-chip vr-arrow" onClick={() => go(view.stop - 1)} disabled={view.stop === 0} aria-label="Previous">
+          <button
+            type="button"
+            className="vr-chip vr-arrow"
+            onClick={() => go(view.stop - 1)}
+            disabled={view.stop === 0}
+            aria-label="Previous"
+          >
             <Icon d={ICON.prev} />
             <span className="vr-arrow-label">Previous</span>
           </button>
           <span className="vr-count" aria-hidden="true">
             {current ? `${pad(view.stop)} / ${pad(n)}` : isClosing ? "End" : "Room"}
           </span>
-          <button type="button" className="vr-chip vr-arrow" onClick={() => go(view.stop + 1)} disabled={view.stop === n + 1} aria-label="Next">
+          <button
+            type="button"
+            className="vr-chip vr-arrow"
+            onClick={() => go(view.stop + 1)}
+            disabled={view.stop === n + 1}
+            aria-label="Next"
+          >
             <span className="vr-arrow-label">Next</span>
             <Icon d={ICON.next} />
           </button>
           {current ? (
-            <button type="button" className="vr-btn vr-btn-ivory vr-details" aria-expanded={panel} aria-controls="vr-panel" onClick={() => { setPanel((p) => !p); setControlsOpen(false); }}>
+            <button
+              type="button"
+              className="vr-btn vr-btn-ivory vr-details"
+              aria-expanded={panel}
+              aria-controls="vr-panel"
+              onClick={() => {
+                setPanel((p) => !p);
+                setControlsOpen(false);
+              }}
+            >
               Details
             </button>
           ) : isClosing ? (
@@ -678,8 +872,22 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
             <p className="vr-panel-label">
               {pad(current.index)} · {current.anchor.place}
             </p>
-            <button type="button" className="vr-panel-close" onClick={() => setPanel(false)} aria-label="Close details">
-              <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round">
+            <button
+              type="button"
+              className="vr-panel-close"
+              onClick={() => setPanel(false)}
+              aria-label="Close details"
+            >
+              <svg
+                viewBox="0 0 20 20"
+                width="20"
+                height="20"
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.25"
+                strokeLinecap="round"
+              >
                 <path d="M5 5l10 10M15 5 5 15" />
               </svg>
             </button>
@@ -730,7 +938,12 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
             <a className="vr-btn vr-btn-ivory" href={withBasePath(`/piece/${current.slug}`)}>
               View the piece
             </a>
-            <button type="button" className="vr-textbtn" aria-expanded={story} onClick={() => setStory((s) => !s)}>
+            <button
+              type="button"
+              className="vr-textbtn"
+              aria-expanded={story}
+              onClick={() => setStory((s) => !s)}
+            >
               {story ? "Hide the story" : "Read the story"}
             </button>
             <button type="button" className="vr-textbtn" onClick={() => void copyLink(current.slug)}>
@@ -744,27 +957,78 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
         <aside className="vr-panel vr-controls" aria-label="Controls">
           <div className="vr-panel-head">
             <p className="vr-panel-label">Help</p>
-            <button type="button" className="vr-panel-close" onClick={() => setControlsOpen(false)} aria-label="Close controls">
-              <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round">
+            <button
+              type="button"
+              className="vr-panel-close"
+              onClick={() => setControlsOpen(false)}
+              aria-label="Close controls"
+            >
+              <svg
+                viewBox="0 0 20 20"
+                width="20"
+                height="20"
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.25"
+                strokeLinecap="round"
+              >
                 <path d="M5 5l10 10M15 5 5 15" />
               </svg>
             </button>
           </div>
           <h2 className="vr-panel-title">Controls</h2>
           <dl className="vr-facts vr-keys">
-            <div><dt>Drag</dt><dd>Turn the piece; on a painting or textile, move the light</dd></div>
-            <div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Turn the piece by 15°</dd></div>
-            <div><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Tilt a little</dd></div>
-            <div><dt><kbd>+</kbd> <kbd>−</kbd></dt><dd>Zoom</dd></div>
-            <div><dt><kbd>R</kbd></dt><dd>Reset the view</dd></div>
-            <div><dt><kbd>Esc</kbd></dt><dd>Close a panel</dd></div>
-            <div><dt><kbd>Tab</kbd> <kbd>Enter</kbd></dt><dd>Move between pieces</dd></div>
+            <div>
+              <dt>Drag</dt>
+              <dd>Turn the piece; on a painting or textile, move the light</dd>
+            </div>
+            <div>
+              <dt>
+                <kbd>←</kbd> <kbd>→</kbd>
+              </dt>
+              <dd>Turn the piece by 15°</dd>
+            </div>
+            <div>
+              <dt>
+                <kbd>↑</kbd> <kbd>↓</kbd>
+              </dt>
+              <dd>Tilt a little</dd>
+            </div>
+            <div>
+              <dt>
+                <kbd>+</kbd> <kbd>−</kbd>
+              </dt>
+              <dd>Zoom</dd>
+            </div>
+            <div>
+              <dt>
+                <kbd>R</kbd>
+              </dt>
+              <dd>Reset the view</dd>
+            </div>
+            <div>
+              <dt>
+                <kbd>Esc</kbd>
+              </dt>
+              <dd>Close a panel</dd>
+            </div>
+            <div>
+              <dt>
+                <kbd>Tab</kbd> <kbd>Enter</kbd>
+              </dt>
+              <dd>Move between pieces</dd>
+            </div>
           </dl>
-          <p className="vr-small">Keys work while the room has focus. Motion follows your Viewing preferences; under Calm every move is a short fade.</p>
+          <p className="vr-small">
+            Keys work while the room has focus. Motion follows your Viewing preferences; under Calm every move
+            is a short fade.
+          </p>
           <h3 className="vr-sub">About this room</h3>
           <p className="vr-small">
-            A demonstration room built in code while the commissioned artist&apos;s room is made: lime plaster over a sandstone dado, a carved
-            teak chowki, a hand-cut jaali and a brass deepak. It reproduces no real building.
+            A demonstration room built in code while the commissioned artist&apos;s room is made: lime plaster
+            over a sandstone dado, a carved teak chowki, a hand-cut jaali and a brass deepak. It reproduces no
+            real building.
           </p>
         </aside>
       ) : null}

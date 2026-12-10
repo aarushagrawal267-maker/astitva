@@ -2,8 +2,9 @@ import { expect, test } from "@playwright/test";
 
 /**
  * Home (RESTRUCTURE_PLAN §4, CHANGES_DEC10): hero (the founder's Dhokra tribal couple, the H1, two
- * buttons) → the house → shop by collection → featured pieces → 3D Viewing Room band → crafts → how a
- * piece is made → verify → collaborations → journal → contact band. No Kansa Lota anywhere.
+ * buttons) → the house → shop by collection → pieces in the house now → 3D Viewing Room band → crafts →
+ * how a commission works → verify → collaborations → journal → contact band. No Kansa Lota anywhere.
+ * No founder photograph is captioned as a demonstration render.
  */
 
 test.beforeEach(async ({ context, baseURL }) => {
@@ -25,12 +26,12 @@ test.describe("Home", () => {
       "Identity, made by hand.",
       "Every craft has its own identity.",
       "Shop by collection",
-      "Featured pieces",
+      "Pieces in the house now",
       "Sit with the pieces in lamp-light.",
       "The crafts of the house",
-      "How a piece is made",
+      "How a commission works",
       "Own a piece? Verify it.",
-      "Artisans, buyers and organisations — build with us",
+      "Work with the house",
       "From the journal",
       "Speak with the house",
     ];
@@ -46,15 +47,15 @@ test.describe("Home", () => {
     await expect(page.locator("[data-demo-badge]")).toHaveCount(0);
     await expect(main).not.toContainText(/kansa|lota|bell metal/i);
     await expect(page.locator('[href*="bell-metal"], [src*="bell-metal"]')).toHaveCount(0);
-    await expect(main.getByText("Demonstration render").first()).toBeAttached();
+    await expect(main.getByText("Demonstration render")).toHaveCount(0);
     expect(scripts.some((u) => /three|model-viewer|framer|motion\.dev/i.test(u))).toBe(false);
   });
 
-  test("hero has two buttons: See the pieces and Explore the crafts", async ({ page }) => {
+  test("hero has two buttons: See the pieces and Browse by craft", async ({ page }) => {
     await page.goto("/");
     const hero = page.getByRole("region", { name: "Identity, made by hand." });
     await expect(hero.getByRole("link", { name: "See the pieces" })).toHaveAttribute("href", /\/collections$/);
-    await expect(hero.getByRole("link", { name: "Explore the crafts" })).toHaveAttribute("href", /\/collections#crafts$/);
+    await expect(hero.getByRole("link", { name: "Browse by craft" })).toHaveAttribute("href", /\/collections#crafts$/);
     await hero.getByRole("link", { name: "See the pieces" }).click();
     await expect(page).toHaveURL(/\/collections$/);
   });
@@ -70,6 +71,7 @@ test.describe("Home", () => {
     await page.goto("/");
     const house = page.getByRole("region", { name: "Every craft has its own identity." });
     await expect(house.getByRole("link", { name: "About Us" })).toHaveAttribute("href", /\/about$/);
+    await expect(house).not.toContainText(/master you can name/i);
 
     const shop = page.getByRole("region", { name: "Shop by collection" });
     await expect(shop.getByRole("article")).toHaveCount(4);
@@ -81,21 +83,31 @@ test.describe("Home", () => {
     ] as const) {
       await expect(shop.getByRole("link", { name, exact: true })).toHaveAttribute("href", new RegExp(`/collections/${slug}$`));
     }
+    // One source with /collections: the tiles show the founder's photographs.
+    const srcs = await shop.locator("img").evaluateAll((els) => els.map((el) => el.getAttribute("src") ?? ""));
+    expect(srcs.every((src) => /\/products\/[^/]+\/hero\.webp$/.test(src))).toBe(true);
   });
 
-  test("featured pieces open with the founder's four pieces", async ({ page }) => {
+  test("pieces in the house now open with the founder's four pieces", async ({ page }) => {
     await page.goto("/");
-    const featured = page.getByRole("region", { name: "Featured pieces" });
+    const featured = page.getByRole("region", { name: "Pieces in the house now" });
     const cards = featured.getByRole("article");
     await expect(cards).toHaveCount(8);
     const slugs = await cards.evaluateAll((els) => els.map((el) => el.getAttribute("data-piece")));
     expect(slugs.slice(0, 4)).toEqual(["dhokra-tribal-couple", "saraswati-wood-carving", "terracotta-lotus-tile", "standing-bronze-figure"]);
-    await expect(featured.getByRole("link", { name: "View all" })).toHaveAttribute("href", /\/collections$/);
+    await expect(featured.getByRole("link", { name: "View all" })).toHaveAttribute("href", /\/collections\/all$/);
   });
 
   test("3D Viewing Room band enters the room or opens the list", async ({ page }) => {
     await page.goto("/");
     const room = page.getByRole("region", { name: "Sit with the pieces in lamp-light." });
+    // A founder piece: its 3D-impression poster (labelled) or its photograph; never a "Demonstration render".
+    const plate = room.locator("[data-piece]");
+    await expect(plate.locator("img")).toHaveAttribute("src", /\/products\/[^/]+\/(hero|poster)\.webp$/);
+    await expect(plate).not.toContainText("Demonstration render");
+    if ((await plate.getAttribute("data-impression")) !== null) {
+      await expect(plate).toContainText("3D impression from photograph — not a scan of the piece");
+    }
     await expect(room.getByRole("link", { name: "View as list" })).toHaveAttribute("href", /\/viewing-room#room-sheet$/);
     await room.getByRole("link", { name: "Enter the 3D Viewing Room" }).click();
     await expect(page).toHaveURL(/\/viewing-room$/);
@@ -110,16 +122,16 @@ test.describe("Home", () => {
     await expect(crafts.getByRole("article").first().getByRole("link")).toHaveAttribute("href", /\/crafts\/[^/]+$/);
   });
 
-  test("how a piece is made shows four steps", async ({ page }) => {
+  test("how a commission works shows four steps", async ({ page }) => {
     await page.goto("/");
-    const making = page.getByRole("region", { name: "How a piece is made" });
+    const making = page.getByRole("region", { name: "How a commission works" });
     await expect(making.getByRole("heading", { level: 3 })).toHaveCount(4);
     await expect(making.getByRole("link", { name: "Bespoke commissions" })).toHaveAttribute("href", /\/bespoke$/);
   });
 
   test("collaborations band links to /collaborations", async ({ page }) => {
     await page.goto("/");
-    const band = page.getByRole("region", { name: "Artisans, buyers and organisations — build with us" });
+    const band = page.getByRole("region", { name: "Work with the house" });
     await expect(band.getByRole("link", { name: "Collaborate with us" })).toHaveAttribute("href", /\/collaborations$/);
   });
 
@@ -130,7 +142,8 @@ test.describe("Home", () => {
       await expect(contact.getByText(label, { exact: true })).toBeVisible();
     }
     await expect(contact.getByRole("link", { name: "Request an appointment" })).toHaveAttribute("href", /\/contact#enquiry$/);
-    await expect(contact.getByRole("link", { name: "Contact Us" })).toHaveAttribute("href", /\/contact$/);
+    await expect(contact.getByRole("link", { name: "Message on WhatsApp" })).toHaveAttribute("href", "https://wa.me/917489832460");
+    await expect(contact).toContainText("7489 832 460");
   });
 
   test("verify field submits to /verify/[code]", async ({ page }) => {
@@ -140,6 +153,17 @@ test.describe("Home", () => {
     await field.press("Enter");
     await expect(page).toHaveURL(/\/verify\/DEM0-2026-0003-D$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(/DEMO: not a real certificate/);
+  });
+
+  test("390 × 664: the H1 and the first hero button are in the first screen", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 664 });
+    await page.goto("/");
+    const hero = page.getByRole("region", { name: "Identity, made by hand." });
+    for (const el of [page.getByRole("heading", { level: 1 }), hero.getByRole("link", { name: "See the pieces" })]) {
+      const box = await el.boundingBox();
+      expect(box, "visible").not.toBeNull();
+      expect(box!.y + box!.height).toBeLessThanOrEqual(664);
+    }
   });
 
   test("390 px: no horizontal scroll and the room band is reachable", async ({ page }) => {

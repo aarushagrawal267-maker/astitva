@@ -13,6 +13,13 @@ export interface NavLink {
   meta?: string;
   /** Prefix match for aria-current (defaults to exact `href` match). */
   matchPrefix?: boolean;
+  /**
+   * The section's landing link in a dropdown ("All pieces"): set in medium weight and parted from the
+   * rest by a hairline. A link whose href equals its menu's href is a landing link without the flag.
+   */
+  landing?: boolean;
+  /** A hairline before this link in the dropdown and the mobile menu ("Browse by craft"). */
+  separatorBefore?: boolean;
 }
 
 /** A top-level item with a simple text dropdown (Collections, About Us, Contact Us). */
@@ -52,7 +59,7 @@ export interface FooterColumn {
 
 /** The one customer care and grievance officer contact in the footer (founder changes 10 Dec, §8). */
 export interface CustomerCare {
-  /** As shown: "7489 832 460". */
+  /** As shown: "+91 74898 32460". */
   phoneDisplay: string;
   /** tel: link with country code: "tel:+917489832460". */
   phoneHref: string;

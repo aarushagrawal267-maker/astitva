@@ -8,7 +8,9 @@ import { expect, test, type Page } from "@playwright/test";
 const PREVIEW_NOTICE = "Preview site · all pieces, makers and prices are demonstrations";
 
 test.beforeEach(async ({ context, baseURL }) => {
-  await context.addCookies([{ name: "astitva_consent", value: "v1.a0", url: baseURL ?? "http://localhost:3100" }]);
+  await context.addCookies([
+    { name: "astitva_consent", value: "v1.a0", url: baseURL ?? "http://localhost:3100" },
+  ]);
 });
 
 function roomSheet(page: Page) {
@@ -28,7 +30,10 @@ test("threshold and Room Sheet are server-rendered", async ({ page }) => {
       .or(threshold.getByRole("button", { name: /^Load the 3D room/ }))
       .or(threshold.getByText("3D is not available in this browser", { exact: false })),
   ).toBeVisible();
-  await expect(page.getByRole("link", { name: "Skip to list of pieces" })).toHaveAttribute("href", /#room-sheet$/);
+  await expect(page.getByRole("link", { name: "Skip to list of pieces" })).toHaveAttribute(
+    "href",
+    /#room-sheet$/,
+  );
 
   const sheet = roomSheet(page);
   await expect(sheet.getByRole("heading", { level: 2, name: "The Room Sheet" })).toBeVisible();
@@ -42,16 +47,25 @@ test("threshold and Room Sheet are server-rendered", async ({ page }) => {
 });
 
 /** The founder's four photographed pieces (CHANGES_DEC10 §6), shown in the room as cut-outs. */
-const PHOTOGRAPHED = ["saraswati-wood-carving", "terracotta-lotus-tile", "standing-bronze-figure", "dhokra-tribal-couple"];
+const PHOTOGRAPHED = [
+  "saraswati-wood-carving",
+  "terracotta-lotus-tile",
+  "standing-bronze-figure",
+  "dhokra-tribal-couple",
+];
 
-test("the hang: no Kansa Lota; the photographed pieces are in, sacred figures raised, the tile on the wall", async ({ page }) => {
+test("the hang: no Kansa Lota; the photographed pieces are in, sacred figures raised, the tile on the wall", async ({
+  page,
+}) => {
   await page.goto("/viewing-room");
   const sheet = roomSheet(page);
   await expect(sheet).not.toContainText(/kansa|lota/i);
   await expect(page.locator("#sheet-bell-metal-lota")).toHaveCount(0);
   for (const slug of PHOTOGRAPHED) await expect(page.locator(`#sheet-${slug}`)).toHaveCount(1);
   for (const slug of ["saraswati-wood-carving", "standing-bronze-figure"]) {
-    await expect(page.locator(`#sheet-${slug}`)).toContainText(/Shown (in the (left|right) niche|on the ledge)/);
+    await expect(page.locator(`#sheet-${slug}`)).toContainText(
+      /Shown (in the (left|right) niche|on the ledge)/,
+    );
   }
   await expect(page.locator("#sheet-terracotta-lotus-tile")).toContainText(/Shown on the (back|right) wall/);
 });
@@ -60,7 +74,10 @@ test("a Room Sheet entry opens its piece", async ({ page }) => {
   await page.goto("/viewing-room");
   const first = roomSheet(page).getByRole("listitem").first();
   await expect(first.getByRole("heading", { level: 3 })).toBeVisible();
-  await expect(first.getByRole("link", { name: "Show in the room" })).toHaveAttribute("href", /\/viewing-room\?piece=[^&]+$/);
+  await expect(first.getByRole("link", { name: "Show in the room" })).toHaveAttribute(
+    "href",
+    /\/viewing-room\?piece=[^&]+$/,
+  );
   await first.getByRole("link", { name: "View the piece" }).click();
   await expect(page).toHaveURL(/\/piece\/[^/]+$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
@@ -73,10 +90,14 @@ test.describe("without JavaScript", () => {
     await expect(page.getByRole("heading", { level: 1, name: "The Viewing Room" })).toBeVisible();
     const sheet = roomSheet(page);
     await expect(sheet.getByRole("link", { name: "View the piece" }).first()).toBeVisible();
-    await expect(sheet.getByRole("link", { name: "View the piece" })).toHaveCount(await sheet.getByRole("listitem").count());
+    await expect(sheet.getByRole("link", { name: "View the piece" })).toHaveCount(
+      await sheet.getByRole("listitem").count(),
+    );
   });
 
-  test("threshold offers Enter the room and View as list; View as list moves to the Room Sheet", async ({ page }) => {
+  test("threshold offers Enter the room and View as list; View as list moves to the Room Sheet", async ({
+    page,
+  }) => {
     await page.goto("/viewing-room");
     const threshold = page.getByRole("region", { name: "The Viewing Room", exact: true });
     // Server HTML: the button waits for the capability probe, so it is present but disabled.
@@ -123,10 +144,14 @@ test("enter, move between pieces, open details, close", async ({ page }) => {
   await expect(live).toContainText(`Piece 2 of ${n}`);
   await close.click();
   await expect(page.getByRole("heading", { level: 1, name: "The Viewing Room" })).toBeVisible();
-  await expect(threshold.getByRole("button", { name: `Return to the Viewing Room, piece 2 of ${n}` })).toBeVisible();
+  await expect(
+    threshold.getByRole("button", { name: `Return to the Viewing Room, piece 2 of ${n}` }),
+  ).toBeVisible();
 });
 
-test("a photographed piece stands as a cut-out: the controls move the lamp, the panel says so", async ({ page }) => {
+test("a photographed piece stands as a cut-out: the controls move the lamp, the panel says so", async ({
+  page,
+}) => {
   await page.goto("/viewing-room?piece=saraswati-wood-carving");
   const threshold = page.getByRole("region", { name: "The Viewing Room", exact: true });
   const enter = threshold.getByRole("button", { name: /^(Enter the room|Return to the Viewing Room)/ });
@@ -152,6 +177,9 @@ test("unknown ?piece= shows a notice", async ({ page }) => {
 test("3D Viewing Room is the active item in the header", async ({ page, isMobile }) => {
   test.skip(isMobile, "desktop nav only");
   await page.goto("/viewing-room");
-  const link = page.getByRole("banner").getByRole("navigation", { name: "Main" }).getByRole("link", { name: "3D Viewing Room", exact: true });
+  const link = page
+    .getByRole("banner")
+    .getByRole("navigation", { name: "Main" })
+    .getByRole("link", { name: "3D Viewing Room", exact: true });
   await expect(link).toHaveAttribute("aria-current", "page");
 });

@@ -73,7 +73,10 @@ export default async function CraftPage({ params }: { params: Params }) {
   return (
     <article>
       <PageHeader
-        breadcrumb={[{ label: "Collections", href: "/collections" }]}
+        breadcrumb={[
+          { label: "Collections", href: "/collections" },
+          { label: "Browse by craft", href: "/collections#crafts" },
+        ]}
         label={place}
         title={craft.name}
         standfirst={craft.summary}

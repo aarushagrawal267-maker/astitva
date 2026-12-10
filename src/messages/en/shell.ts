@@ -34,12 +34,26 @@ export const shellCopy = {
   announcementDismiss: "Dismiss this notice",
 } as const;
 
+/**
+ * How long the house takes to reply, per channel: one promise, written once, used by every page that
+ * states it. Client care, gifting and bespoke reply within two working days; Collaborations keeps the
+ * founder's "5 working days" (her own wording on that page).
+ */
+export const REPLY_WINDOW = {
+  clientCare: "two working days",
+  gifting: "two working days",
+  bespoke: "two working days",
+  collaborations: "5 working days",
+} as const;
+
+export type ReplyChannel = keyof typeof REPLY_WINDOW;
+
 export const shopShellCopy = {
   back: "Back to the bag",
   help: "Questions? Contact client care",
   helpShort: "Contact",
   footerLinks: [
-    { label: "Terms of sale", href: "/legal/terms-of-sale" },
+    { label: "Terms of sale", href: "/legal/terms" },
     { label: "Privacy", href: "/legal/privacy" },
     { label: "Returns & cancellations", href: "/legal/returns-and-cancellations" },
     { label: "Contact", href: "/contact" },
@@ -48,13 +62,15 @@ export const shopShellCopy = {
 
 export const consentCopy = {
   title: "Cookies on this site",
-  body: "We use cookies the site needs to work, including your ship-to and currency choice. With your permission we also measure how pages are used, without advertising cookies. Nothing optional loads until you choose.",
+  body: "We use the cookies the site needs to work. With your permission we also count which pages are read, with no advertising cookies. Nothing optional loads until you choose.",
+  /** Below 40rem the panel is kept short so it never covers a page's own buttons for long. */
+  bodyShort: "We use the cookies the site needs. With your permission we also count which pages are read; no advertising.",
   acceptAll: "Accept all",
   rejectNonEssential: "Reject non-essential",
   choose: "Choose",
   save: "Save choices",
   necessaryLabel: "Strictly necessary",
-  necessaryHint: "Always on. Sign-in, your bag, and your ship-to and currency choice.",
+  necessaryHint: "Always on. Sign-in and your bag.",
   analyticsLabel: "Analytics",
   analyticsHint: "Counts which pages are read, so we can improve them. No advertising.",
   policyLink: { label: "Cookie notice", href: "/legal/cookies" },
@@ -71,8 +87,8 @@ export const notFoundCopy = {
   searchButton: "Search",
   linksHeading: "Begin again",
   links: [
-    { label: "Open the Craft Atlas", href: "/crafts" },
-    { label: "See the collections", href: "/collections" },
+    { label: "See all pieces", href: "/collections/all" },
+    { label: "Browse by craft", href: "/collections#crafts" },
     { label: "Verify a piece", href: "/verify" },
     { label: "Return to the home page", href: "/" },
   ],
@@ -107,10 +123,10 @@ export const maintenanceCopy = {
 /** Phase-1 Home foundation (§3.2 chapters 1–2). Only approved promise wording; no counts, no names. */
 export const homeCopy = {
   metaTitle: "Identity, made by hand",
-  metaDescription: "Pieces made to order by named Indian masters — signed, numbered and traceable for life. Delivered worldwide.",
+  metaDescription: "Handmade in India by the workshops that practise each craft: signed, numbered and traceable for life. Delivered across India; worldwide delivery opens soon.",
   tagline: "हर हुनर का अपना अस्तित्व",
   heading: "Identity, made by hand.",
-  promise: "Pieces made to order by named Indian masters — signed, numbered and traceable for life. Delivered worldwide.",
+  promise: "Handmade in India by the workshops that practise each craft: signed, numbered and traceable for life. Delivered across India; worldwide delivery opens soon.",
   transliteration: "Har Hunar Ka Apna Astitva",
   meaning: "Every craft has its own identity.",
   promiseLabel: "The promise",

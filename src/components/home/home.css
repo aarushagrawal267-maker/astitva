@@ -43,17 +43,35 @@
     color: var(--text);
   }
 
-  /* Phones: the piece leads, then the words; buttons share one width. */
   .home-hero__plate {
-    order: -1;
     inline-size: min(100%, 32rem);
   }
 
+  /*
+   * Phones: the words and buttons come first so the H1 and the first button sit in the first screen
+   * (a 390 × 664 viewport); the piece follows. Buttons share one width.
+   */
   @media (max-width: 39.99rem) {
+    .home-hero {
+      padding-block: 24px 48px;
+    }
+
+    .home-hero__grid {
+      gap: 32px;
+    }
+
     .home-hero .home-actions {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      gap: 16px;
+      gap: 12px;
+    }
+  }
+
+  /* Tablets: the piece leads, held to a height that leaves the H1 in view. */
+  @media (min-width: 40rem) and (max-width: 63.99rem) {
+    .home-hero__plate {
+      order: -1;
+      inline-size: min(100%, 26rem, calc(52svh * 4 / 5));
     }
   }
 
@@ -128,6 +146,12 @@
 
   .home-room .sys-split {
     align-items: center;
+  }
+
+  /* The room band's founder piece: a 4:5 plate, held to a modest width so the band stays a band. */
+  .home-room__plate {
+    inline-size: min(100%, 26rem);
+    margin-inline: auto;
   }
 
   /* Below the split breakpoint the room's plate opens the band. */

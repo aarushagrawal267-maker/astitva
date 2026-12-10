@@ -12,11 +12,14 @@ export const metadata: Metadata = {
 };
 
 /**
- * Collections (CHANGES_DEC10 §4): the four categories as large image tiles, then "Browse by craft"
+ * Collections (CHANGES_DEC10 §4): the four categories as image tiles (the same ImageTile and the same
+ * category photographs as Home's "Shop by collection", four across on wide screens, the founder's own
+ * photographs in an ivory mount), then "Browse by craft"
  * (#crafts), where the craft pages are reached from now that the menu has no Crafts tab.
  */
 export default function CollectionsIndex() {
   const [categories, crafts, pieces] = [getCategories(), getCrafts(), getPieces()];
+  const isPhotograph = (slug: string) => pieces.find((p) => p.slug === slug)?.isDemo === false;
   const count = (slug: string) => pieces.filter((p) => p.category === slug).length;
   const craftsWithPieces = crafts.filter((c) => pieces.some((p) => p.craftSlug === c.slug));
 
@@ -30,7 +33,7 @@ export default function CollectionsIndex() {
       />
 
       <Section aria-labelledby="categories-heading" heading={{ title: "The four collections", id: "categories-heading", action: { label: "All pieces", href: "/collections/all" } }}>
-        <CardGrid max={2} aria-label="Collections">
+        <CardGrid max={4} aria-label="Collections">
           {categories.map((c, i) => {
             const n = count(c.slug);
             return (
@@ -41,7 +44,8 @@ export default function CollectionsIndex() {
                 meta={`${c.summary} ${n} ${n === 1 ? "piece" : "pieces"}.`}
                 image={c.hero.src}
                 alt={c.hero.alt}
-                priority={i < 2}
+                priority={i < 4}
+                framed={isPhotograph(c.hero.pieceSlug)}
                 as="h3"
                 variant="feature"
                 cue="Explore the collection"
@@ -60,7 +64,7 @@ export default function CollectionsIndex() {
           label: "Browse by craft",
           title: "The crafts behind the pieces",
           id: "crafts-heading",
-          intro: "Each craft is practised where it belongs. Open one to see how it is made, who makes it and its pieces.",
+          intro: "Open a craft to see where it comes from, how it is made and the pieces the house offers in it.",
         }}
       >
         <CardGrid kind="pieces" max={4} aria-label="Crafts">

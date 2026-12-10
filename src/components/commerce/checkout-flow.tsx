@@ -7,10 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field } from "@/components/ui/field";
 import { ChevronDownIcon } from "@/components/ui/icons";
-import { Input } from "@/components/ui/input";
+import { Input, Textarea } from "@/components/ui/input";
 import { submitToHouse } from "@/lib/forms/submit";
 import { clearBag, useBag, type BagLine } from "./bag-store";
-import { addressLines, CommissionLetter, type CheckoutDetails, type PlacedCommission } from "./commission-letter";
+import { addressLines, CommissionLetter, formatNeededBy, GIFT_MESSAGE_MAX, type CheckoutDetails, type PlacedCommission } from "./commission-letter";
 import { newCommissionRef, saveCommission } from "./commission-store";
 import { EmptyBag } from "./empty-bag";
 import { formatInr } from "./format";
@@ -21,10 +21,19 @@ import "./commerce.css";
 
 const STEPS = ["Details", "Delivery", "Review", "Payment"] as const;
 type Errors = Partial<Record<keyof CheckoutDetails | "terms", string | undefined>>;
+/** The text fields of the form (everything but the gift switch). */
+type TextKey = Exclude<keyof CheckoutDetails, "gift">;
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE = /^\+?[\d\s()-]{8,}$/;
 const PIN = /^[1-9]\d{5}$/;
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Today as yyyy-mm-dd in the visitor's own time zone (the date input's floor for "Needed by"). */
+function todayIso(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+}
 
 function validate(step: number, d: CheckoutDetails, agreed: boolean): Errors {
   const e: Errors = {};
@@ -40,6 +49,15 @@ function validate(step: number, d: CheckoutDetails, agreed: boolean): Errors {
     if (!d.city.trim()) e.city = "Enter the city.";
     if (!d.state.trim()) e.state = "Enter the state.";
     if (!PIN.test(d.pin.trim())) e.pin = "Enter the six-digit PIN code.";
+    if (d.gift) {
+      if (!d.giftName.trim()) e.giftName = "Enter the name of the person receiving the gift.";
+      if (!d.giftPhone.trim()) e.giftPhone = "Enter the recipient's phone number for the courier.";
+      else if (!PHONE.test(d.giftPhone.trim())) e.giftPhone = "Enter a phone number with country code, for example +91 98200 00000.";
+      if (d.giftMessage.length > GIFT_MESSAGE_MAX) e.giftMessage = `Keep the card message to ${GIFT_MESSAGE_MAX} characters or fewer.`;
+      const by = d.giftNeededBy.trim();
+      if (by && !ISO_DATE.test(by)) e.giftNeededBy = "Enter the date as day, month and year.";
+      else if (by && by < todayIso()) e.giftNeededBy = "Choose today or a later date.";
+    }
   }
   if (step === 3 && !agreed) e.terms = "Confirm that you have read the terms of sale.";
   return e;
@@ -119,6 +137,15 @@ function commissionEmail(ref: string, d: CheckoutDetails, lines: BagLine[], subt
       "Postal code": d.pin,
       "Delivery method": `${delivery.label} (${delivery.detail})`,
       "Delivery charge": delivery.minor ? formatInr(delivery.minor) : "Complimentary",
+      Gift: d.gift ? "Yes" : "No",
+      ...(d.gift
+        ? {
+            "Recipient name": d.giftName,
+            "Recipient phone": d.giftPhone,
+            "Card message": d.giftMessage,
+            "Needed by": d.giftNeededBy ? `${formatNeededBy(d.giftNeededBy)} (${d.giftNeededBy})` : "",
+          }
+        : {}),
       Pieces: lines
         .map((l) => `${l.title} (${l.slug}) × ${l.qty} at ${formatInr(l.priceMinor)} each = ${formatInr(l.priceMinor * l.qty)}`)
         .join("\n"),
@@ -133,7 +160,7 @@ function commissionEmail(ref: string, d: CheckoutDetails, lines: BagLine[], subt
 export function CheckoutFlow() {
   const bag = useBag();
   const [step, setStep] = useState(0);
-  const [d, setD] = useState<CheckoutDetails>({ email: "", name: "", phone: "", line1: "", line2: "", city: "", state: "", pin: "" });
+  const [d, setD] = useState<CheckoutDetails>({ email: "", name: "", phone: "", line1: "", line2: "", city: "", state: "", pin: "", gift: false, giftName: "", giftPhone: "", giftMessage: "", giftNeededBy: "" });
   const [ship, setShip] = useState<DeliveryKey>("standard");
   const [agreed, setAgreed] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
@@ -157,7 +184,7 @@ export function CheckoutFlow() {
   const delivery = DELIVERY[ship];
   const total = bag.subtotalMinor + delivery.minor;
 
-  const set = (n: keyof CheckoutDetails, v: string) => {
+  const set = (n: TextKey, v: string) => {
     setD((p) => ({ ...p, [n]: v }));
     if (errors[n]) setErrors((p) => ({ ...p, [n]: undefined }));
   };
@@ -206,7 +233,12 @@ export function CheckoutFlow() {
     clearBag();
   };
 
-  const field = (name: keyof CheckoutDetails, label: string, props: { type?: string; autoComplete?: string; inputMode?: "numeric" | "tel" | "email"; hint?: string; optional?: boolean; className?: string } = {}) => (
+  const setGift = (on: boolean) => {
+    setD((p) => ({ ...p, gift: on }));
+    if (!on) setErrors((p) => ({ ...p, giftName: undefined, giftPhone: undefined, giftMessage: undefined, giftNeededBy: undefined }));
+  };
+
+  const field = (name: TextKey, label: string, props: { type?: string; autoComplete?: string; inputMode?: "numeric" | "tel" | "email"; hint?: string; optional?: boolean; className?: string; min?: string } = {}) => (
     <Field
       id={`co-${name}`}
       label={label}
@@ -221,6 +253,7 @@ export function CheckoutFlow() {
         type={props.type ?? "text"}
         autoComplete={props.autoComplete}
         inputMode={props.inputMode}
+        min={props.min}
         value={d[name]}
         onChange={(e) => set(name, e.target.value)}
       />
@@ -299,6 +332,36 @@ export function CheckoutFlow() {
                 </TextLink>
                 .
               </p>
+              <div className="cm-gift">
+                <Checkbox
+                  id="co-gift"
+                  name="gift"
+                  checked={d.gift}
+                  onChange={(e) => setGift(e.target.checked)}
+                  aria-controls="co-gift-details"
+                  label="This is a gift"
+                  hint="The piece goes to the address above, to the person you name, with a card from you if you wish."
+                />
+                {d.gift ? (
+                  <fieldset id="co-gift-details" className="cm-gift__details">
+                    <legend className="field-label mb-3">The gift</legend>
+                    <div className="cm-pair">
+                      {field("giftName", "Recipient name", { autoComplete: "off", hint: "The courier asks for this person at the door." })}
+                      {field("giftPhone", "Recipient phone", { type: "tel", autoComplete: "off", inputMode: "tel", hint: "With country code. For the courier only." })}
+                    </div>
+                    <Field
+                      id="co-giftMessage"
+                      label="Card message"
+                      optional
+                      error={errors.giftMessage}
+                      hint={`Handwritten on the house's card. ${GIFT_MESSAGE_MAX - d.giftMessage.length} of ${GIFT_MESSAGE_MAX} characters left.`}
+                    >
+                      <Textarea name="giftMessage" rows={4} maxLength={GIFT_MESSAGE_MAX} value={d.giftMessage} onChange={(e) => set("giftMessage", e.target.value)} />
+                    </Field>
+                    {field("giftNeededBy", "Needed by", { type: "date", autoComplete: "off", optional: true, min: todayIso(), hint: "If the gift is for a date, the house confirms whether it can arrive in time." })}
+                  </fieldset>
+                ) : null}
+              </div>
               <fieldset className="cm-options">
                 <legend className="field-label mb-3">Delivery</legend>
                 {(Object.keys(DELIVERY) as DeliveryKey[]).map((k) => (
@@ -346,6 +409,28 @@ export function CheckoutFlow() {
                   </dd>
                   <Button variant="text" className="cm-review__edit type-small" onClick={() => go(1)}>
                     Edit<span className="sr-only"> delivery address</span>
+                  </Button>
+                </div>
+                <div>
+                  <dt className="type-small">Gift</dt>
+                  <dd>
+                    {d.gift ? (
+                      <>
+                        For {d.giftName}
+                        <span className="block">{d.giftPhone}</span>
+                        <span className="type-small block text-text-muted">
+                          {d.giftNeededBy ? `Needed by ${formatNeededBy(d.giftNeededBy)}` : "No date given"}
+                        </span>
+                        <span className="type-small block whitespace-pre-line text-text-muted">
+                          {d.giftMessage.trim() ? `Card: “${d.giftMessage.trim()}”` : "No card message"}
+                        </span>
+                      </>
+                    ) : (
+                      "Not a gift"
+                    )}
+                  </dd>
+                  <Button variant="text" className="cm-review__edit type-small" onClick={() => go(1)}>
+                    Edit<span className="sr-only"> gift details</span>
                   </Button>
                 </div>
                 <div>

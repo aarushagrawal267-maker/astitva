@@ -1,16 +1,18 @@
 /**
- * Home view model (RESTRUCTURE_PLAN §4). Built at render time from the static demo content layer
- * (frontend-only mode). Every record here is demonstration content; the site-wide preview notice says
- * so once, so nothing on Home carries a per-item pill. No figure is typed into copy: the room size is
- * computed from the model manifests.
+ * Home view model (RESTRUCTURE_PLAN §4). Built at render time from the static content layer
+ * (frontend-only mode). The founder's four pieces are real ASTITVA pieces photographed by the founder;
+ * the rest is demonstration content, which the site-wide preview notice covers once, so nothing on Home
+ * carries a per-item pill. No figure is typed into copy: the room size is computed from the model
+ * manifests.
  *
- * Art direction (CHANGES_DEC10 §6): the hero is one of the founder's own pieces (the Dhokra tribal
- * couple, a real photograph, so no "Demonstration render" line). The featured grid opens with the
- * founder's four pieces; the collection tiles, room band, craft tiles and journal plates are cast from
- * other renders, and every plate shows its object whole at the plate's aspect. Each choice falls back
- * to the data, so the page still fills if a record goes away.
+ * Art direction (CHANGES_DEC10 §6, §10): the hero is the founder's Dhokra tribal couple. The collection
+ * tiles are the same tiles, images and summaries as /collections (one source: src/content categories).
+ * The room band shows a founder piece: its 3D-impression poster once the content layer carries one
+ * (labelled as an impression, not a scan), otherwise its photograph. A founder photograph is never
+ * captioned as a demonstration render. Each choice falls back to the data, so the page still fills if a
+ * record goes away.
  */
-import { getCrafts, getJournal, getPieces } from "@/content";
+import { getCategories, getCrafts, getJournal, getPieces } from "@/content";
 import type { Craft, JournalPost, Piece } from "@/content/types";
 import { asset } from "@/lib/asset";
 
@@ -36,6 +38,18 @@ export interface HomeHero {
   caption: string;
 }
 
+export interface HomeRoomPlate {
+  slug: string;
+  image: string;
+  alt: string;
+  caption: string;
+  /** True when the image is a 3D impression built from the photograph (CHANGES_DEC10 §10). */
+  impression: boolean;
+}
+
+/** The label every 3D impression of a founder piece carries (CHANGES_DEC10 §10). */
+export const IMPRESSION_LABEL = "3D impression from photograph — not a scan of the piece";
+
 export interface HomeModel {
   /** The hero: one of the founder's own pieces (a photograph, not a render). */
   hero: HomeHero;
@@ -43,8 +57,8 @@ export interface HomeModel {
   collections: HomeCollectionTile[];
   /** The founder's four pieces first, then up to four more. */
   pieces: Piece[];
-  /** The room band: a landscape piece from the room, whole in a 3:2 plate. */
-  room: { piece: Piece; craft: Craft } | null;
+  /** The room band: a founder piece, as its 3D-impression poster or (until one exists) its photograph. */
+  room: HomeRoomPlate | null;
   /** Six crafts, each shown through a render not used elsewhere on the page. */
   crafts: HomeTile[];
   journal: (HomeTile & { date: string })[];
@@ -56,7 +70,7 @@ export const MAKING_STEPS = [
   { title: "Choose a piece or describe one", body: "Start from a piece of the house, or tell us what you have in mind." },
   { title: "The maker accepts", body: "Your commission goes to the workshop. The maker confirms the timing before work begins." },
   { title: "Follow the making", body: "Dated notes from the workshop appear in your Making Journal as the piece takes shape." },
-  { title: "Signed, numbered, delivered", body: "The piece leaves with its serial and certificate, insured to your door." },
+  { title: "Signed, numbered, delivered", body: "The piece leaves with its serial and certificate, packed for the journey." },
 ] as const;
 
 /** The founder's piece in the hero; its photographs are at /products/<slug>/ (CHANGES_DEC10 §6). */
@@ -71,13 +85,18 @@ const HERO = {
 export const FOUNDER_PIECES = ["dhokra-tribal-couple", "saraswati-wood-carving", "terracotta-lotus-tile", "standing-bronze-figure"] as const;
 /** The rest of the featured grid, after the founder's pieces. */
 const FEATURED = ["kalamkari-wall-hanging", "longpi-kettle", "channapatna-spinning-top", "dhokra-horse"];
-const ROOM = "pattachitra-panel";
-/** The four collections (CHANGES_DEC10 §4), each tile cast from a render not used elsewhere on the page. */
-export const HOME_COLLECTIONS: { slug: string; title: string; meta: string; piece: string }[] = [
-  { slug: "home-decor", title: "Home Décor", meta: "Tiles, vessels and hangings for the home", piece: "blue-pottery-bowl" },
-  { slug: "artisan-art", title: "Artisan Art", meta: "Carving, painting and casting by master hands", piece: "bankura-horse" },
-  { slug: "luxury-gifting", title: "Luxury Gifting", meta: "Pieces chosen to be given", piece: "dhokra-lamp" },
-  { slug: "limited-edition", title: "Limited Edition", meta: "Numbered pieces in small editions", piece: "bidri-vase" },
+/** The founder piece in the room band (it stands in the Viewing Room on a plinth). */
+const ROOM = "saraswati-wood-carving";
+/**
+ * The four collections (CHANGES_DEC10 §4) in Home's order. Title, summary and image come from the
+ * category records in src/content (the same as /collections); `meta` is only the fallback line if a
+ * record has no summary.
+ */
+export const HOME_COLLECTIONS: { slug: string; title: string; meta: string }[] = [
+  { slug: "home-decor", title: "Home Décor", meta: "Tiles, vessels and hangings to live with" },
+  { slug: "artisan-art", title: "Artisan Art", meta: "Carving, casting and painting by hand" },
+  { slug: "luxury-gifting", title: "Luxury Gifting", meta: "Pieces chosen to be given" },
+  { slug: "limited-edition", title: "Limited Edition", meta: "Made once, or in small numbered editions" },
 ];
 /** Craft → the render its tile uses: a piece's whole render, or the craft's own render (null). */
 const CRAFT_TILES: [craft: string, piece: string | null][] = [
@@ -119,10 +138,6 @@ export function loadHome(): HomeModel {
   const pieceMap = new Map(pieces.map((p) => [p.slug, p] as const));
 
   const documented = (p: Piece | undefined): p is Piece => !!p && craftMap.has(p.craftSlug) && p.images.hero.length > 0;
-  const withCraft = (p: Piece | undefined) => {
-    const craft = p ? craftMap.get(p.craftSlug) : undefined;
-    return p && craft ? { piece: p, craft } : null;
-  };
 
   // Hero: the founder's Dhokra tribal couple. The photograph path is fixed (the media agent writes it);
   // the title and story come from the record once it is in the content layer.
@@ -145,26 +160,38 @@ export function loadHome(): HomeModel {
     used.add(p.slug);
   }
 
-  // Collections: four large tiles, each from a render no other plate on the page uses.
-  const collections: HomeCollectionTile[] = HOME_COLLECTIONS.map((c) => {
-    const p = pieceMap.get(c.piece);
-    const piece = documented(p) && !used.has(p.slug) ? p : pieces.find((x) => documented(x) && !used.has(x.slug));
-    if (piece) used.add(piece.slug);
-    const image = piece?.images.hero ?? "";
-    return { slug: c.slug, href: `/collections/${c.slug}`, title: c.title, meta: c.meta, image: small(image), fallbackSrc: image, alt: "" };
+  // Collections: one source with /collections: the category records' titles, summaries and images
+  // (the founder's photographs). Home's order; a category missing from the content layer is skipped.
+  const categoryMap = new Map(getCategories().map((c) => [c.slug, c] as const));
+  const collections: HomeCollectionTile[] = HOME_COLLECTIONS.flatMap((h) => {
+    const c = categoryMap.get(h.slug);
+    if (!c) return [];
+    return [{ slug: c.slug, href: `/collections/${c.slug}`, title: c.title, meta: c.summary || h.meta, image: c.hero.src, fallbackSrc: c.hero.src, alt: c.hero.alt }];
   });
 
   // Featured, second part: the cast list, then any other piece, up to four more.
   const featuredMax = chosen.length + 4;
   for (const p of [...FEATURED.map((s) => pieceMap.get(s)), ...pieces]) {
     if (chosen.length >= featuredMax) break;
-    if (!documented(p) || used.has(p.slug) || p.slug === ROOM) continue;
+    if (!documented(p) || used.has(p.slug)) continue;
     chosen.push(p);
     used.add(p.slug);
   }
 
-  const roomPiece = [pieceMap.get(ROOM), ...pieces.filter((p) => !used.has(p.slug))].find(documented);
-  if (roomPiece) used.add(roomPiece.slug);
+  // Room band: a founder piece (never a demonstration render). Its 3D-impression poster once the
+  // content layer carries one for it (CHANGES_DEC10 §10), otherwise its photograph.
+  const roomPiece = [ROOM, ...FOUNDER_PIECES].map((s) => pieceMap.get(s)).find((p) => !!p && !p.isDemo && !!p.images.hero);
+  const poster = roomPiece?.model?.poster;
+  const impression = !!poster && poster.includes("/products/");
+  const room: HomeRoomPlate | null = roomPiece
+    ? {
+        slug: roomPiece.slug,
+        image: impression && poster ? poster : roomPiece.images.hero,
+        alt: `${roomPiece.title}. ${roomPiece.story}`,
+        caption: impression ? `${roomPiece.title} · ${IMPRESSION_LABEL}` : `${roomPiece.title} · one of the pieces in the room`,
+        impression,
+      }
+    : null;
 
   // Crafts: the cast list, then any other craft, each with a render no other plate on the page uses.
   const tiles: HomeTile[] = [];
@@ -194,7 +221,7 @@ export function loadHome(): HomeModel {
     hero,
     collections,
     pieces: chosen,
-    room: withCraft(roomPiece),
+    room,
     crafts: tiles,
     journal,
     roomSizeMB,

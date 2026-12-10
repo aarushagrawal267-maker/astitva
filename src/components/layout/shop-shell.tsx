@@ -1,11 +1,11 @@
 /**
- * Reduced shells (§6.1): (shop) gets the wordmark, help and a secure-checkout note, and a one-line
+ * Reduced shells (§6.1): (shop) gets the round logo and the wordmark, help and a secure-checkout note, and a one-line
  * footer (§4.7.1); root-level system pages (404 / 500 outside (site), maintenance) reuse it with no
  * commerce links. Static, never hides, no motion.
  */
 import NextLink from "next/link";
 import { shellCopy, shopShellCopy } from "@/messages/en/shell";
-import { Wordmark } from "./brand";
+import { Logo, Wordmark } from "./brand";
 
 export function ShopHeader({ variant = "shop" }: { variant?: "shop" | "system" }) {
   return (
@@ -18,7 +18,8 @@ export function ShopHeader({ variant = "shop" }: { variant?: "shop" | "system" }
             </NextLink>
           ) : null}
         </div>
-        <NextLink href="/" prefetch={false} className="site-header__home text-heading" aria-label={shellCopy.homeLabel}>
+        <NextLink href="/" prefetch={false} className="shop-header__brand" aria-label={shellCopy.homeLabel}>
+          <Logo className="shop-header__logo" />
           <Wordmark />
         </NextLink>
         <div className="flex flex-col items-end justify-self-end text-end">

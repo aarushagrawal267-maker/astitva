@@ -244,11 +244,11 @@ export function DesktopNav({ items, label }: { items: NavItem[]; label: string }
         <div id={panelId(menu.id)} className="hdr-dd" data-menu={menu.id} data-meta={hasMeta ? "" : undefined} hidden={!open}>
           <ul className="hdr-dd__list" aria-labelledby={triggerId(menu.id)}>
             {menu.links.map((link) => (
-              <li key={link.href}>
+              <li key={link.href} data-separator-before={link.separatorBefore ? "" : undefined}>
                 <IntentLink
                   href={link.href}
                   className="hdr-dd__link"
-                  data-landing={link.href === menu.href ? "" : undefined}
+                  data-landing={link.landing || link.href === menu.href ? "" : undefined}
                   aria-current={linkIsCurrent(pathname, link) ? "page" : undefined}
                   onKeyDown={onLinkKeyDown}
                   onClick={() => close()}

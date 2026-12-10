@@ -10,18 +10,21 @@ const SLUG = process.env["E2E_PIECE_SLUG"] ?? "dhokra-horse";
 const PHOTOGRAPHED = process.env["E2E_PHOTO_SLUG"] ?? "saraswati-wood-carving";
 
 test.beforeEach(async ({ context, baseURL }) => {
-  await context.addCookies([{ name: "astitva_consent", value: "v1.a0", url: baseURL ?? "http://localhost:3100" }]);
+  await context.addCookies([
+    { name: "astitva_consent", value: "v1.a0", url: baseURL ?? "http://localhost:3100" },
+  ]);
 });
 
 test.describe("piece page", () => {
-  test("renders one H1 with the Demonstration label, breadcrumb, ledger and structured data", async ({ page }) => {
+  test("renders one H1 with the Demonstration label, breadcrumb, ledger and structured data", async ({
+    page,
+  }) => {
     await page.goto(`/piece/${SLUG}`);
     await expect(page.locator("h1")).toHaveCount(1);
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Demonstration");
-    await expect(page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "Collection" })).toHaveAttribute(
-      "href",
-      /\/collections$/,
-    );
+    await expect(
+      page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "Collection" }),
+    ).toHaveAttribute("href", /\/collections$/);
     await expect(page.getByRole("heading", { level: 2, name: "Where the price goes" })).toBeVisible();
     await expect(page.getByRole("table", { name: /price components/i })).toBeVisible();
     const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
@@ -60,7 +63,11 @@ test.describe("piece page", () => {
     const gallery = page.getByRole("region", { name: "Gallery" });
     await expect(gallery.getByRole("tablist")).toHaveCount(0);
     await expect(gallery.getByRole("tab")).toHaveCount(0);
-    const hero = gallery.getByRole("button", { name: /^Enlarge plate 1:/ }).first().locator("img").first();
+    const hero = gallery
+      .getByRole("button", { name: /^Enlarge plate 1:/ })
+      .first()
+      .locator("img")
+      .first();
     await expect(hero).toHaveAttribute("src", new RegExp(`/products/${PHOTOGRAPHED}/hero\\.webp$`));
   });
 

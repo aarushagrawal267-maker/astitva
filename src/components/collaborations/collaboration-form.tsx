@@ -8,6 +8,7 @@
  */
 import { useId, useRef, useState, type FormEvent } from "react";
 import { Button, Field, Input, Select, Textarea } from "@/components/ui";
+import { Link } from "@/components/ui/link";
 import {
   FallbackFields,
   HOUSE_EMAIL_FALLBACK,
@@ -20,9 +21,30 @@ import {
   useReturnedFromFallback,
 } from "@/lib/forms/house-form";
 import { submitToHouse } from "@/lib/forms/submit";
-import { COLLABORATION_COPY, validateCollaboration, type CollaborationTab } from "./collaboration-fields";
+import { validateCollaboration, type CollaborationTab, type RichLine } from "./collaboration-fields";
 
 const FORM = "collaboration" as const;
+
+/** A line of copy with links in it: internal paths go through next/link, the rest are plain anchors. */
+function Rich({ line }: { line: RichLine }) {
+  return (
+    <>
+      {line.map((part, i) =>
+        typeof part === "string" ? (
+          part
+        ) : part.href.startsWith("/") ? (
+          <Link key={i} href={part.href}>
+            {part.label}
+          </Link>
+        ) : (
+          <a key={i} className="link" href={part.href} {...(part.href.startsWith("https:") ? { rel: "noopener" } : {})}>
+            {part.label}
+          </a>
+        ),
+      )}
+    </>
+  );
+}
 
 export function CollaborationForm({ tab }: { tab: CollaborationTab }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -85,9 +107,13 @@ export function CollaborationForm({ tab }: { tab: CollaborationTab }) {
           {doneName ? `Thank you, ${doneName} — your message has reached the house.` : THANK_YOU}
         </h3>
         <p className="collab-done__body">
-          {replySentence(COLLABORATION_COPY.responseTime)} A person from the house writes back to the details you gave.
-          {tab.note ? ` ${tab.note}` : ""}
+          {replySentence(tab.responseTime)} A person from the house writes back to the details you gave.
         </p>
+        {tab.note ? (
+          <p className="collab-done__body">
+            <Rich line={tab.note} />
+          </p>
+        ) : null}
         <Button
           variant="secondary"
           className="collab-done__again"
@@ -113,6 +139,11 @@ export function CollaborationForm({ tab }: { tab: CollaborationTab }) {
     >
       <FallbackFields form={FORM} subject={`Collaboration — ${tab.subjectLabel} — website`} anchor="collaborate" />
       <input type="hidden" name="Enquiry type" value={tab.label} />
+      {tab.lead ? (
+        <p className="collab-form__lead">
+          <Rich line={tab.lead} />
+        </p>
+      ) : null}
       <div ref={summaryRef} tabIndex={-1} className="collab-form__summary" aria-live="assertive">
         {errorList.length > 0 ? (
           <div className="collab-alert">
@@ -173,7 +204,11 @@ export function CollaborationForm({ tab }: { tab: CollaborationTab }) {
           );
         })}
       </div>
-      {tab.note ? <p className="collab-form__note">{tab.note}</p> : null}
+      {tab.note ? (
+        <p className="collab-form__note">
+          <Rich line={tab.note} />
+        </p>
+      ) : null}
       <div className="collab-form__actions">
         <Button type="submit" pending={pending} pendingLabel={SENDING_LABEL} disabled={pending}>
           {tab.submitLabel}

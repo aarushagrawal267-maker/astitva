@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import NextLink from "next/link";
 import { ImageTile } from "@/components/catalogue/image-tile";
+import "@/components/catalogue/catalogue.css";
 import { Button, CardGrid, Page, PieceCard, Plate, Section, SectionHeading, Split, TextCard, TextLink } from "@/components/system";
 import { MAKING_STEPS, loadHome } from "@/components/home/home-data";
 import { VerifyField } from "@/components/home/verify-field";
@@ -13,14 +14,14 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
   openGraph: {
     title: "ASTITVA — Identity, made by hand",
-    description: "Pieces made to order by named Indian masters — signed, numbered and traceable for life.",
+    description: "Handmade in India by the workshops that practise each craft: signed, numbered and traceable for life.",
     type: "website",
   },
 };
 
 /**
  * Home (RESTRUCTURE_PLAN §4, CHANGES_DEC10): hero (the founder's Dhokra tribal couple) → the house →
- * shop by collection → featured pieces → 3D Viewing Room → crafts → how a piece is made → verify →
+ * shop by collection → pieces in the house now → 3D Viewing Room → crafts → how a commission works → verify →
  * collaborations → journal → contact. Built only from the page system and tokens. No 3D or Motion here
  * (eslint astitva/no-heavy-bundles-home-shop); the one client island is the verify field.
  */
@@ -47,7 +48,7 @@ export default function HomePage() {
               </Button>
               <Button asChild variant="secondary">
                 <NextLink href="/collections#crafts" prefetch={false}>
-                  Explore the crafts
+                  Browse by craft
                 </NextLink>
               </Button>
             </div>
@@ -75,14 +76,14 @@ export default function HomePage() {
             {homeCopy.meaning}
           </h2>
           <p className="home-lines type-body-l">
-            Each piece is made for you after you order, by a master you can name. It is signed, numbered and recorded in the house
-            registry, and its certificate can be checked by anyone.
+            Each piece is made by hand in a workshop the house works with directly. It is numbered and recorded in the house
+            registry, and its certificate can be checked by anyone. Makers are named on a piece once they have agreed to be.
           </p>
           <TextLink href="/about">About Us</TextLink>
         </Split>
       </Section>
 
-      {/* Shop by collection: the four collections as large tiles */}
+      {/* Shop by collection: the four collections, the same tiles, images and summaries as /collections */}
       {collections.length > 0 ? (
         <Section
           id="collections"
@@ -96,13 +97,23 @@ export default function HomePage() {
         >
           <CardGrid max={4} className="home-collections">
             {collections.map((c) => (
-              <ImageTile key={c.slug} href={c.href} title={c.title} meta={c.meta} image={c.image} fallbackSrc={c.fallbackSrc} alt={c.alt} />
+              <ImageTile
+                key={c.slug}
+                href={c.href}
+                title={c.title}
+                meta={c.meta}
+                image={c.image}
+                fallbackSrc={c.fallbackSrc}
+                alt={c.alt}
+                variant="feature"
+                cue="Explore the collection"
+              />
             ))}
           </CardGrid>
         </Section>
       ) : null}
 
-      {/* Featured pieces: the founder's four pieces first */}
+      {/* Pieces in the house now: the founder's four pieces first */}
       {pieces.length > 0 ? (
         <Section
           id="pieces"
@@ -110,8 +121,8 @@ export default function HomePage() {
           heading={{
             id: "pieces-h",
             label: "The collection",
-            title: "Featured pieces",
-            action: { label: "View all", href: "/collections" },
+            title: "Pieces in the house now",
+            action: { label: "View all", href: "/collections/all" },
           }}
         >
           <CardGrid kind="pieces">
@@ -147,14 +158,11 @@ export default function HomePage() {
             </div>
           }
         >
+          {/* A founder piece: its 3D-impression poster once one exists, else its photograph. Never a "Demonstration render" line. */}
           {room ? (
-            <Plate
-              src={room.piece.images.hero}
-              alt={`${room.piece.title}, ${room.craft.name}. ${room.piece.story}`}
-              aspect="3:2"
-              caption={`${room.piece.title} · one of the pieces in the room`}
-              demo
-            />
+            <div className="home-room__plate" data-piece={room.slug} data-impression={room.impression || undefined}>
+              <Plate src={room.image} alt={room.alt} aspect="4:5" caption={room.caption} />
+            </div>
           ) : null}
         </Split>
       </Section>
@@ -167,7 +175,8 @@ export default function HomePage() {
             id: "crafts-h",
             label: "Crafts",
             title: "The crafts of the house",
-            intro: "Each craft is chosen with the people who practise it, in the place it belongs to.",
+            intro:
+              "Each craft is shown in the place it comes from: what it is made from and how it is made, step by step. Its makers are named once they agree to it.",
             action: { label: "Browse by craft", href: "/collections#crafts" },
           }}
         >
@@ -179,14 +188,14 @@ export default function HomePage() {
         </Section>
       ) : null}
 
-      {/* How a piece is made: four steps */}
+      {/* How a commission works: four steps */}
       <Section
         tone="sandstone"
         aria-labelledby="making-h"
         heading={{
           id: "making-h",
           label: "Made to order",
-          title: "How a piece is made",
+          title: "How a commission works",
           action: { label: "Bespoke commissions", href: "/bespoke" },
         }}
       >
@@ -226,14 +235,14 @@ export default function HomePage() {
             <div>
               <p className="type-label m-0">Collaborations</p>
               <h2 id="collab-h" className="type-h2 home-collab__title">
-                Artisans, buyers and organisations — build with us
+                Work with the house
               </h2>
             </div>
           }
         >
           <p className="type-body-l home-collab__text">
-            Artisans and groups, buyers and organisations: tell us who you are and what you would like to make together. Our team
-            reviews every submission and replies within 5 working days.
+            If you practise a craft, buy for a shop or studio, or represent an organisation, tell us what you would like to make
+            together. We reply within five working days.
           </p>
           <div className="home-actions">
             <Button asChild>
@@ -274,8 +283,8 @@ export default function HomePage() {
           <TextCard label="Email" title="Client care" link={{ label: "Write to us", href: "/contact#enquiry" }}>
             <p>Questions about a piece, a commission, delivery or care.</p>
           </TextCard>
-          <TextCard label="WhatsApp" title="Message the house" link={{ label: "All the ways to reach us", href: "/contact" }}>
-            <p>A WhatsApp line for clients opens with the first collection.</p>
+          <TextCard label="WhatsApp" title="Message the house" link={{ label: "Message on WhatsApp", href: "https://wa.me/917489832460" }}>
+            <p>Message client care on WhatsApp at 7489 832 460.</p>
           </TextCard>
         </CardGrid>
       </Section>

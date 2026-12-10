@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 /**
  * Crafts (CHANGES_DEC10 §3–4): craft information lives in Collections. /crafts is a short page pointing
- * to "Browse by craft" on /collections; craft pages stay at /crafts/<slug> with a Collections breadcrumb.
+ * to "Browse by craft" on /collections; craft pages stay at /crafts/<slug> with a Collections › Browse by craft breadcrumb.
  */
 
 test.beforeEach(async ({ context, baseURL }) => {
@@ -32,6 +32,7 @@ test("browse by craft lists craft tiles and opens a craft page", async ({ page }
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
   const crumbs = page.getByRole("navigation", { name: "Breadcrumb" });
   await expect(crumbs.getByRole("link", { name: "Collections" })).toHaveAttribute("href", /\/collections$/);
+  await expect(crumbs.getByRole("link", { name: "Browse by craft" })).toHaveAttribute("href", /\/collections#crafts$/);
   await expect(crumbs.getByRole("listitem").last()).toHaveAttribute("aria-current", "page");
 });
 

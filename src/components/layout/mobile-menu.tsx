@@ -72,7 +72,7 @@ export function MobileMenu({ items, secondary }: MobileMenuProps) {
                     </button>
                     <ul id={listId} className="mnav__sub" hidden={!isOpen}>
                       {item.links.map((link) => (
-                        <li key={link.href}>
+                        <li key={link.href} data-separator-before={link.separatorBefore ? "" : undefined}>
                           <IntentLink
                             href={link.href}
                             className="mnav__sublink"

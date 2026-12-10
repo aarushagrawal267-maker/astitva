@@ -42,12 +42,12 @@ export const viewport: Viewport = {
 };
 
 /**
- * Root layout: <html lang="en">, the house fonts, tokens, and the viewing-preferences head script that
+ * Root layout: <html lang="en-IN">, the house fonts, tokens, and the viewing-preferences head script that
  * sets html data attributes before first paint (§4.14, §6.14). Providers here are consent-free only.
  */
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en" className={fontVariables} suppressHydrationWarning>
+    <html lang="en-IN" className={fontVariables} suppressHydrationWarning>
       <head>
         {/* Static inline script; its sha256 is exported by src/lib/preferences/csp.ts for the CSP. */}
         <script dangerouslySetInnerHTML={{ __html: PREFERENCES_HEAD_SCRIPT }} />

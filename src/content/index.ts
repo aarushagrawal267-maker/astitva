@@ -70,7 +70,7 @@ const raw: P[] = [
   ["bidri-vase", "Bidri vase", "bidriware", "limited-edition", 24000, "ONE_OF_A_KIND", [20, 10, 10], 650, ["Zinc alloy", "Silver"], "A slender vase with poppy-leaf silver inlay on a matt black ground."],
   ["blue-pottery-bowl", "Blue pottery bowl", "blue-pottery", "home-decor", 6200, "LIMITED", [8, 22, 22], 500, ["Quartz paste", "Oxide glaze"], "A shallow bowl painted with a cobalt floral ring."],
   ["longpi-kettle", "Longpi kettle", "longpi", "home-decor", 7800, "OPEN", [18, 20, 16], 1200, ["Serpentine stone", "Clay", "Cane"], "A black Longpi pot made as a kettle, with a cane-wrapped handle."],
-  ["channapatna-spinning-top", "Channapatna tops (set of three)", "channapatna", "luxury-gifting", 2400, "OPEN", [6, 6, 6], 120, ["Wood", "Lac"], "Three lathe-turned tops in lac colours."],
+  ["channapatna-spinning-top", "Channapatna tops (set of three)", "channapatna", "home-decor", 2400, "OPEN", [6, 6, 6], 120, ["Wood", "Lac"], "Three lathe-turned tops in lac colours."],
   ["pattachitra-panel", "Pattachitra panel", "pattachitra", "artisan-art", 16000, "ONE_OF_A_KIND", [45, 60, 1], 300, ["Treated cotton", "Natural pigments"], "A narrative panel with a dense floral border."],
   ["kalamkari-wall-hanging", "Kalamkari wall hanging", "kalamkari", "home-decor", 11500, "ONE_OF_A_KIND", [90, 60, 0.3], 250, ["Cotton", "Natural dyes"], "Hand-drawn tree-of-life composition in madder and indigo."],
   ["bankura-horse", "Bankura horse", "terracotta", "artisan-art", 5400, "LIMITED", [35, 28, 10], 1800, ["Terracotta"], "The stylised long-necked horse, wheel-thrown in parts and joined by hand."],
@@ -101,10 +101,10 @@ const demoPieces: Piece[] = raw.map(([slug, title, craft, category, inr, kind, [
  * until the founder confirms them (priceConfirmed: false). Lost-wax castings and hand carvings are one of a kind
  * by method: the mould is broken, the block is cut once.
  */
-type F = { slug: string; title: string; craft: string; category: CategorySlug; inr: number; kind: Piece["edition"]["kind"]; dims: [number, number, number]; weightG: number; materials: string[]; story: string; care: string[]; sacred?: boolean };
+type F = { slug: string; title: string; craft: string; category: CategorySlug; alsoIn?: CategorySlug[]; inr: number; kind: Piece["edition"]["kind"]; dims: [number, number, number]; weightG: number; materials: string[]; story: string; care: string[]; sacred?: boolean };
 const founder: F[] = [
   {
-    slug: "saraswati-wood-carving", title: "Saraswati, carved in wood", craft: "wood-carving", category: "artisan-art", inr: 28000, kind: "ONE_OF_A_KIND",
+    slug: "saraswati-wood-carving", title: "Saraswati, carved in wood", craft: "wood-carving", category: "artisan-art", alsoIn: ["luxury-gifting"], inr: 28000, kind: "ONE_OF_A_KIND",
     dims: [30, 22, 12], weightG: 1800, materials: ["Wood (species to be confirmed)"], sacred: true,
     story: "Saraswati, goddess of learning, music and the arts, sits on an open lotus with the veena across her lap, a crown on her head and a halo behind it. Her jewellery, the folds of her garment and the petals beneath her were cut by hand with chisel and gouge, and the tool marks are left to be seen. She rises from a stepped base banded with a wave pattern, made to be kept raised: on a shelf, a chowki or a home shrine.",
     care: [
@@ -128,7 +128,7 @@ const founder: F[] = [
   },
   {
     // The deity is not named until the founder confirms it with the maker (cultural review 1).
-    slug: "standing-bronze-figure", title: "Standing figure in bronze", craft: "bronze-casting", category: "limited-edition", inr: 65000, kind: "ONE_OF_A_KIND",
+    slug: "standing-bronze-figure", title: "Standing figure in bronze", craft: "bronze-casting", category: "limited-edition", alsoIn: ["luxury-gifting"], inr: 65000, kind: "ONE_OF_A_KIND",
     dims: [46, 16, 16], weightG: 3200, materials: ["Bronze"], sacred: true,
     story: "A standing figure in the South Indian bronze tradition: a tall crown of matted locks, a gentle three-bend pose, raised hands, on a round lotus base. Cast in bronze by the lost-wax method and finished by hand. The deity it depicts will be named here once confirmed with the maker.",
     care: [
@@ -154,7 +154,7 @@ const founder: F[] = [
 ];
 
 const founderPieces: Piece[] = founder.map((f) => ({
-  slug: f.slug, title: f.title, craftSlug: f.craft, makerSlug: `house-${f.craft}`, category: f.category,
+  slug: f.slug, title: f.title, craftSlug: f.craft, makerSlug: `house-${f.craft}`, category: f.category, ...(f.alsoIn ? { alsoIn: f.alsoIn } : {}),
   price: { amountMinor: f.inr * 100, currency: "INR" }, priceConfirmed: false,
   edition: { kind: f.kind }, leadWeeks: f.kind === "OPEN" ? [2, 4] : [3, 6],
   dimensionsCm: { h: f.dims[0], w: f.dims[1], d: f.dims[2] }, weightG: f.weightG, materials: f.materials, story: f.story, care: f.care,
@@ -246,7 +246,9 @@ export const getCraft = (slug: string) => crafts.find((c) => c.slug === slug) ??
 export const getMakers = () => makers;
 export const getMaker = (slug: string) => makers.find((m) => m.slug === slug) ?? null;
 export const getPieces = (f?: { craftSlug?: string; category?: string; makerSlug?: string }) =>
-  pieces.filter((p) => (!f?.craftSlug || p.craftSlug === f.craftSlug) && (!f?.makerSlug || p.makerSlug === f.makerSlug) && (!f?.category || p.category === f.category));
+  pieces.filter((p) => (!f?.craftSlug || p.craftSlug === f.craftSlug) && (!f?.makerSlug || p.makerSlug === f.makerSlug) && (!f?.category || inCategory(p, f.category)));
+/** True when the piece belongs to the collection, as its home category or through `alsoIn`. */
+export const inCategory = (p: Piece, category: string) => p.category === category || (p.alsoIn ?? []).some((c) => c === category);
 export const getPiece = (slug: string) => pieces.find((p) => p.slug === slug) ?? null;
 export const getJournal = () => [...journal].sort((a, b) => b.date.localeCompare(a.date));
 export const getPost = (slug: string) => journal.find((j) => j.slug === slug) ?? null;
@@ -261,7 +263,7 @@ export function searchAll(q: string) {
   return {
     crafts: crafts.filter((c) => hit(c.name, c.region, c.state, c.family, c.summary, ...c.materials)),
     makers: makers.filter((m) => hit(m.label, m.district, m.state, craftName(m.craftSlug))),
-    pieces: pieces.filter((p) => hit(p.title, p.story, ...p.materials, craftName(p.craftSlug), categoryTitle(p.category))),
+    pieces: pieces.filter((p) => hit(p.title, p.story, ...p.materials, craftName(p.craftSlug), ...[p.category, ...(p.alsoIn ?? [])].map(categoryTitle))),
     collections: categories.filter((c) => hit(c.title, c.summary)),
     journal: journal.filter((j) => hit(j.title, j.dek, ...j.body)),
   };

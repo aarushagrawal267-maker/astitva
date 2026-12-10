@@ -8,8 +8,8 @@ import { withBasePath } from "@/lib/asset";
 import { notFoundCopy } from "@/messages/en/shell";
 
 const WAYS = [
-  { label: "Collection", title: "All pieces", body: "Every piece the house offers, with its maker, its craft and its price.", link: { label: "See the collection", href: "/collections" } },
-  { label: "Crafts", title: "The Craft Atlas", body: "The crafts the house works with, region by region, and how each is made.", link: { label: "Open the crafts", href: "/crafts" } },
+  { label: "Collections", title: "All pieces", body: "Every piece the house offers, with its maker, its craft and its price.", link: { label: "See all pieces", href: "/collections/all" } },
+  { label: "Collections", title: "Browse by craft", body: "The crafts the house works with, where each is practised and how it is made.", link: { label: "See the crafts", href: "/collections#crafts" } },
   { label: "Provenance", title: "Verify a piece", body: "Check a certificate code against the register. Nothing about the owner is shown.", link: { label: "Verify a piece", href: "/verify" } },
   { label: "Client care", title: "Speak with the house", body: "Write to us, book a private viewing, or ask about a commission.", link: { label: "Contact Us", href: "/contact" } },
 ] as const;

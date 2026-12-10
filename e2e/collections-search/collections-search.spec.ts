@@ -37,16 +37,25 @@ test.describe("collections and search", () => {
   });
 
   test("each category lists its own pieces", async ({ page }) => {
-    const cases: [string, string, string][] = [
+    const cases: [string, string, string | RegExp][] = [
       ["home-decor", "Home Décor", "Lotus and bird, terracotta wall tile"],
-      ["luxury-gifting", "Luxury Gifting", "Dhokra tribal couple"],
+      ["luxury-gifting", "Luxury Gifting", /^Dhokra (tribal )?couple$/],
       ["limited-edition", "Limited Edition", "Standing figure in bronze"],
     ];
     for (const [slug, title, piece] of cases) {
       await page.goto(`/collections/${slug}`);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
-      await expect(page.getByRole("list", { name: "Pieces" }).getByRole("link", { name: piece, exact: true })).toBeVisible();
+      await expect(page.getByRole("list", { name: "Pieces" }).getByRole("link", typeof piece === "string" ? { name: piece, exact: true } : { name: piece })).toBeVisible();
     }
+    // Luxury Gifting points to gift help: the gifting page and its delivery-date planner.
+    await page.goto("/collections/luxury-gifting");
+    await expect(page.getByRole("link", { name: "Help choosing a gift" })).toHaveAttribute("href", /\/gifting$/);
+    await expect(page.getByText("Every gift travels in a teak box with a card in your words.")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Plan a gift by its delivery date" })).toHaveAttribute("href", /\/gifting#planner$/);
+    // A piece from one of the house's own workshops shows its craft, not an unconfirmed region.
+    const couple = page.getByRole("list", { name: "Pieces" }).locator('[data-piece="dhokra-tribal-couple"]');
+    await expect(couple.getByText("Dhokra", { exact: true })).toBeVisible();
+
     const res = await page.goto("/collections/no-such-collection");
     expect(res?.status()).toBe(404);
   });
@@ -89,8 +98,8 @@ test.describe("collections and search", () => {
     await page.goto("/collections/all");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("All pieces");
     const grid = page.getByRole("list", { name: "Pieces" });
-    for (const name of ["Saraswati, carved in wood", "Lotus and bird, terracotta wall tile", "Standing figure in bronze", "Dhokra tribal couple"]) {
-      await expect(grid.getByRole("link", { name, exact: true })).toBeVisible();
+    for (const name of ["Saraswati, carved in wood", "Lotus and bird, terracotta wall tile", "Standing figure in bronze", /^Dhokra (tribal )?couple$/]) {
+      await expect(grid.getByRole("link", typeof name === "string" ? { name, exact: true } : { name })).toBeVisible();
     }
   });
 });

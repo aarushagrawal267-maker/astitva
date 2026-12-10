@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { formatPublicCode, parseCreationSerial, parsePublicCode } from "@/lib/ids";
-import { demoCertificate, demoCertificateCodes, demoSerial, demoStatusCertificates, getCategories, getCategory, getCraft, getCrafts, getMaker, getMakers, getPiece, getPieces, searchAll, viewingRoomHang } from "./index";
+import { demoCertificate, demoCertificateCodes, demoSerial, demoStatusCertificates, getCategories, getCategory, getCraft, getCrafts, getJournal, getMaker, getMakers, getPiece, getPieces, inCategory, searchAll, viewingRoomHang } from "./index";
 
 const allCodes = [...demoCertificateCodes, ...demoStatusCertificates.map((c) => c.code)];
 
@@ -63,29 +63,39 @@ describe("demo serials", () => {
   });
 });
 
-describe("categories (CHANGES_DEC10 §4)", () => {
+describe("categories (CHANGES_DEC10 §4, persona review 16)", () => {
+  // Each piece's home category. The Channapatna tops moved from Luxury Gifting to Home Décor (persona review 16).
   const assignments: Record<string, string[]> = {
-    "home-decor": ["terracotta-lotus-tile", "blue-pottery-bowl", "kalamkari-wall-hanging", "longpi-kettle"],
+    "home-decor": ["terracotta-lotus-tile", "blue-pottery-bowl", "kalamkari-wall-hanging", "longpi-kettle", "channapatna-spinning-top"],
     "artisan-art": ["saraswati-wood-carving", "pattachitra-panel", "dhokra-horse", "bankura-horse"],
-    "luxury-gifting": ["dhokra-tribal-couple", "dhokra-lamp", "channapatna-spinning-top"],
+    "luxury-gifting": ["dhokra-tribal-couple", "dhokra-lamp"],
     "limited-edition": ["standing-bronze-figure", "bidri-vase"],
   };
+  /** Pieces also shown in a further collection (`alsoIn`). */
+  const alsoIn: Record<string, string[]> = { "luxury-gifting": ["saraswati-wood-carving", "standing-bronze-figure"] };
 
-  it("has the four categories, each with a title, summary and hero image of one of its pieces", () => {
+  it("has the four categories, each with a title, summary, intro and hero image of one of its pieces", () => {
     expect(getCategories().map((c) => c.slug)).toEqual(Object.keys(assignments));
     for (const c of getCategories()) {
-      expect(c.title && c.summary && c.hero.src && c.hero.alt).toBeTruthy();
+      expect(c.title && c.summary && c.intro && c.hero.src && c.hero.alt).toBeTruthy();
+      expect(c.intro).not.toBe(c.summary);
       expect(getPiece(c.hero.pieceSlug)?.category).toBe(c.slug);
       expect(getCategory(c.slug)).toBe(c);
     }
     expect(getCategory("no-such-category")).toBeNull();
   });
 
-  it("assigns every piece as §4 says", () => {
+  it("gives every piece one home category, and lists alsoIn pieces in their further collections", () => {
     for (const [slug, members] of Object.entries(assignments)) {
-      expect(getPieces({ category: slug }).map((p) => p.slug).sort()).toEqual([...members].sort());
+      expect(getPieces().filter((p) => p.category === slug).map((p) => p.slug).sort()).toEqual([...members].sort());
+      const listed = [...members, ...(alsoIn[slug] ?? [])];
+      expect(getPieces({ category: slug }).map((p) => p.slug).sort()).toEqual(listed.sort());
+      for (const p of getPieces({ category: slug })) expect(inCategory(p, slug)).toBe(true);
     }
     expect(getPieces().length).toBe(Object.values(assignments).flat().length);
+    for (const p of getPieces()) expect(p.alsoIn ?? [], p.slug).not.toContain(p.category);
+    expect(getPiece("saraswati-wood-carving")?.category).toBe("artisan-art");
+    expect(getPiece("standing-bronze-figure")?.category).toBe("limited-edition");
   });
 });
 
@@ -100,7 +110,7 @@ describe("content integrity", () => {
 
   it("holds exactly the crafts of the house, after the removals of CHANGES_DEC10 §5", () => {
     expect(getCrafts().map((c) => c.slug).sort()).toEqual(
-      ["bidriware", "blue-pottery", "bronze-casting", "channapatna", "dhokra", "kalamkari", "longpi", "pattachitra", "terracotta", "wood-carving"],
+      ["bidriware", "blue-pottery", "bronze-casting", "channapatna", "dhokra", "kalamkari", "longpi", "pattachitra", "terracotta", "terracotta-relief", "wood-carving"],
     );
     expect(getMakers().every((m) => getPieces({ makerSlug: m.slug }).length > 0)).toBe(true);
   });
@@ -125,6 +135,56 @@ describe("content integrity", () => {
     expect(getPiece("standing-bronze-figure")?.isSacredFigure).toBe(true);
     expect(getCraft("wood-carving")?.name).toBe("Wood carving");
     expect(getCraft("bronze-casting")?.name).toBe("Bronze casting (lost-wax)");
+  });
+
+  it("the lotus tile is terracotta relief from its house workshop; Bankura terracotta stays a demo craft (cultural review 9)", () => {
+    expect(getCraft("terracotta-relief")).toMatchObject({ name: "Terracotta relief", family: "Ceramic", isDemo: false });
+    expect(getCraft("terracotta-relief")?.image).toMatch(/\/products\/terracotta-lotus-tile\/hero\.webp$/);
+    expect(getPiece("terracotta-lotus-tile")).toMatchObject({ craftSlug: "terracotta-relief", makerSlug: "house-terracotta-relief" });
+    expect(getMaker("house-terracotta-relief")).toMatchObject({ label: "The house's terracotta relief workshop", isHouseWorkshop: true, isDemo: false });
+    expect(getMaker("house-terracotta")).toBeNull();
+    expect(getCraft("terracotta")).toMatchObject({ name: "Bankura terracotta", region: "Bankura", isDemo: true });
+    expect(getPiece("bankura-horse")?.craftSlug).toBe("terracotta");
+  });
+
+  it("the founder's pieces carry the reviewed titles, stories and worship care (cultural review 1, 5, 13, 18)", () => {
+    expect(getPiece("dhokra-tribal-couple")?.title).toBe("Dhokra couple");
+    expect(getPiece("dhokra-tribal-couple")?.story).not.toMatch(/tribal/i);
+    expect(getCategory("luxury-gifting")?.hero.alt).not.toMatch(/tribal/i);
+    expect(getPiece("saraswati-wood-carving")?.story).toMatch(/^Saraswati, goddess of learning, music and the arts/);
+    expect(getPiece("saraswati-wood-carving")?.care.some((c) => c.startsWith("If kept for worship"))).toBe(true);
+    expect(getPiece("standing-bronze-figure")?.title).toBe("Standing figure in bronze");
+    expect(getPiece("standing-bronze-figure")?.care.some((c) => c.includes("abhishekam"))).toBe(true);
+    for (const slug of ["saraswati-wood-carving", "standing-bronze-figure"]) {
+      expect(getPiece(slug)?.care[0]).toMatch(/never on the floor/);
+    }
+  });
+
+  it("states GI status without public caveats (cultural review 4, brand review 17)", () => {
+    for (const c of getCrafts()) expect(c.giStatus, c.slug).not.toMatch(/verify/i);
+    expect(getCraft("dhokra")?.giStatus).toContain("“Bastar Dhokra” is a registered Geographical Indication");
+    expect(getCraft("longpi")?.giStatus).toBe("GI application filed (2025); not yet registered");
+    expect(getCraft("longpi")?.summary).not.toMatch(/stoneware/i);
+    expect(getPiece("longpi-kettle")?.story).not.toMatch(/stoneware/i);
+  });
+
+  it("orders Bidri making as practised: darken, engrave, inlay, then blacken with Bidar soil (cultural review 12)", () => {
+    const process = getCraft("bidriware")?.process ?? [];
+    const at = (word: string) => process.findIndex((s) => s.includes(word));
+    expect(at("copper sulphate")).toBeLessThan(at("engraved"));
+    expect(at("engraved")).toBeLessThan(at("hammered into the grooves"));
+    expect(at("hammered into the grooves")).toBeLessThan(at("Bidar soil"));
+  });
+
+  it("demo piece titles are in sentence case (brand review 12)", () => {
+    for (const p of getPieces().filter((x) => x.isDemo)) {
+      const rest = p.title.split(" ").slice(1).filter((w) => !/^\(/.test(w));
+      expect(rest.every((w) => w === w.toLowerCase()), p.title).toBe(true);
+    }
+  });
+
+  it("the lost-wax journal note distinguishes Dhokra's clay core from solid South Indian icons (cultural review 15)", () => {
+    expect(getJournal().find((j) => j.slug === "what-lost-wax-means")?.body[0]).toMatch(/in South Indian bronze icons, usually solid/);
   });
 
   it("the Viewing Room hang holds 7 to 9 known pieces, the founder's four among them", () => {

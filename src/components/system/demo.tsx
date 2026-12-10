@@ -13,8 +13,9 @@
  */
 import { cn } from "@/lib/cn";
 
-export const PREVIEW_NOTICE = "Preview site · all pieces, makers and prices are demonstrations";
-export const PREVIEW_SHORT = "Preview — demonstration content";
+export const PREVIEW_NOTICE = "Preview site · pieces marked Demonstration are illustrations; prices are provisional";
+/** The footer base line and the mobile menu note. */
+export const PREVIEW_SHORT = "Preview site · some pieces are demonstrations; prices are provisional";
 export const DEMO_RENDER_CAPTION = "Demonstration render";
 
 /** The site-wide line under the header. Rendered once by the site chrome. */

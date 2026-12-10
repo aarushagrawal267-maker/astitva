@@ -426,7 +426,7 @@ html[data-header="lintel"] .hdr {
   list-style: none;
 }
 
-/* The landing link ("All pieces", "All crafts", "Our story", "Contact") is set apart by a hairline. */
+/* The landing link ("All pieces", "Our story", "Contact") is set apart by a hairline. */
 .hdr-dd__list > li:first-child:has(> [data-landing]) {
   margin-block-end: 8px;
   padding-block-end: 8px;
@@ -434,6 +434,13 @@ html[data-header="lintel"] .hdr {
 }
 
 .hdr-dd__list > li:last-child:has(> [data-landing]) {
+  margin-block-start: 8px;
+  padding-block-start: 8px;
+  border-block-start: 1px solid var(--line);
+}
+
+/* A hairline before a link that opens a different way into the section ("Browse by craft"). */
+.hdr-dd__list > li[data-separator-before] {
   margin-block-start: 8px;
   padding-block-start: 8px;
   border-block-start: 1px solid var(--line);
@@ -581,6 +588,12 @@ html[data-header="lintel"] .hdr {
 
 .mnav__sub[hidden] {
   display: none;
+}
+
+.mnav__sub > li[data-separator-before] {
+  margin-block-start: 4px;
+  padding-block-start: 4px;
+  border-block-start: 1px solid var(--line);
 }
 
 .mnav__sublink {
@@ -992,10 +1005,11 @@ html[data-header="lintel"] .hdr {
   z-index: 55;
   inset-inline: max(0.75rem, env(safe-area-inset-left)) max(0.75rem, env(safe-area-inset-right));
   inset-block-end: max(0.75rem, env(safe-area-inset-bottom));
-  max-block-size: 42svh;
+  max-block-size: 28svh;
   overflow-y: auto;
-  padding: 1rem 1.125rem;
-  border: 1px solid var(--line-strong);
+  overscroll-behavior: contain;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--gold-hairline);
   background-color: var(--surface-raised);
   color: var(--text);
   font-size: var(--type-small-size);
@@ -1005,6 +1019,11 @@ html[data-header="lintel"] .hdr {
   --focus: var(--accent);
   --focus-halo: var(--surface-raised);
   animation: astitva-rise-in var(--dur-ui) var(--ease-out);
+}
+
+/* Choosing categories needs more room than the first strip. */
+.consent-panel:has(fieldset) {
+  max-block-size: 60svh;
 }
 
 .consent-panel :is(h2, h3, p) {
@@ -1018,22 +1037,43 @@ html[data-header="lintel"] .hdr {
   font-weight: 400;
 }
 
-/* Tablet and desktop: a small bottom-right card, clear of the hero copy and the H1 (§4.8). */
-@media (min-width: 40rem) {
-  .consent-panel {
-    inset-inline: auto max(1.5rem, env(safe-area-inset-right));
-    inset-block-end: 1.5rem;
-    inline-size: 24rem;
-    padding: 1.25rem 1.5rem 1.5rem;
+/* Phones get the short copy; tablets and desktops the full sentence. */
+.consent-panel__body {
+  display: none;
+}
+
+/* Phones: while the strip is open the page can scroll its last buttons clear of it. */
+@media (max-width: 39.999rem) {
+  html[data-consent-open] body {
+    padding-block-end: calc(var(--consent-h, 0px) + 1.5rem);
   }
 }
 
-/* Accept and Reject side by side at equal width, Choose below at full width: never a wrapped label. */
+/* Tablet and desktop: a small card at bottom-LEFT, clear of the H1 and of the buy column on the right. */
+@media (min-width: 40rem) {
+  .consent-panel {
+    inset-inline: max(1.5rem, env(safe-area-inset-left)) auto;
+    inset-block-end: 1.5rem;
+    inline-size: min(24rem, calc(100vw - 3rem));
+    max-block-size: min(32rem, calc(100svh - 3rem));
+    padding: 1.25rem 1.5rem 1.5rem;
+  }
+
+  .consent-panel__body {
+    display: inline;
+  }
+
+  .consent-panel__body-short {
+    display: none;
+  }
+}
+
+/* Accept and Reject side by side at equal width; Choose is a quiet text button in the copy above. */
 .consent-panel__actions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.5rem;
-  margin-block-start: 1rem;
+  margin-block-start: 0.75rem;
 }
 
 .consent-panel__actions .btn:last-child:nth-child(odd) {
@@ -1045,6 +1085,25 @@ html[data-header="lintel"] .hdr {
   padding-inline: 0.25rem;
   font-size: var(--type-small-size);
   white-space: nowrap;
+}
+
+.consent-panel__choose {
+  --focus-offset: 2px;
+  display: inline;
+  min-block-size: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: inherit;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.consent-panel__choose:hover {
+  text-decoration-thickness: 2px;
 }
 
 /* ---------------------------------------------------------------------- status pages */
@@ -1099,6 +1158,30 @@ html[data-header="lintel"] .hdr {
 
 .shop-header svg[data-mark="wordmark"] {
   inline-size: 120px;
+}
+
+.shop-header__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 44px;
+  color: var(--heading);
+  --focus-offset: 4px;
+}
+
+.shop-header__logo {
+  flex: none;
+  inline-size: 40px;
+  block-size: 40px;
+}
+
+/* Header links are cream, underlined; gold is kept for the accent (Brand review 18). */
+.shop-header .link {
+  --link: var(--text);
+}
+
+.shop-header .link:hover {
+  color: var(--heading);
 }
 
 .shop-header__row {

@@ -351,6 +351,22 @@
     }
   }
 
+  /* "This is a gift": the switch, then the recipient's details in a raised panel once it is on. */
+  .cm-gift {
+    display: grid;
+    gap: 16px;
+  }
+
+  .cm-gift__details {
+    display: grid;
+    gap: 20px;
+    margin: 0;
+    padding: 20px;
+    border: var(--hairline) solid var(--line-strong);
+    background-color: var(--surface-raised);
+    min-inline-size: 0;
+  }
+
   /* Delivery options: native radios inside bordered, full-width rows. */
   .cm-options {
     display: grid;
