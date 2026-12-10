@@ -54,8 +54,12 @@ test("register shows field errors, then sends the house an account request witho
 
 test("sign in opens the demonstration account; sign out returns to sign in", async ({ page }) => {
   await page.goto("/login");
-  await expect(page.getByTestId("preview-note")).toContainText(PREVIEW);
-  await page.getByRole("button", { name: "Sign in" }).click();
+  // Role-scoped: while the page streams, a hidden second copy of the form briefly sits in the DOM.
+  const form = page.getByRole("form", { name: /^Sign in/ });
+  await expect(form.getByTestId("preview-note")).toContainText(PREVIEW);
+  const signIn = form.getByRole("button", { name: "Sign in" });
+  await waitForHydration(signIn);
+  await signIn.click();
   await expect(page.getByLabel("Email", { exact: true })).toBeFocused();
   await page.getByLabel("Email", { exact: true }).fill("client@example.test");
   await page.getByLabel("Password", { exact: true }).fill("anything");
