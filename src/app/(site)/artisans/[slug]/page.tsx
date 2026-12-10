@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { benchPieces, makerName, makerPlace } from "@/components/artisans/maker-display";
 import { NumberedList } from "@/components/atlas";
 import { Button, CardGrid, DemoLabel, PageHeader, PieceCard, Section, SectionHeading, Split, TextLink } from "@/components/system";
-import { getCraft, getMaker, getMakers } from "@/content";
+import { getCraft, getMaker, getMakers, REGION_TBC } from "@/content";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -21,7 +21,9 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     title: name,
     description: maker.isHouseWorkshop
       ? `${name}: ${craft?.name ?? "craft"} made for ASTITVA.`
-      : `${name}: ${craft?.name ?? "craft"} from ${makerPlace(maker.district, maker.state)}. A verified maker working with the house.`,
+      : maker.isDemo
+        ? `${name}: an illustration of a maker's record for ${craft?.name ?? "a craft"}.`
+        : `${name}: ${craft?.name ?? "craft"} from ${makerPlace(maker.district, maker.state)}. A verified maker working with the house.`,
   };
 }
 
@@ -45,17 +47,25 @@ export default async function MakerFolioPage({ params }: Params) {
   // A demonstration record has no words from a maker, so the block stays out until a real one does.
   const words = maker.isDemo ? "" : maker.statement;
 
-  // The portrait when published; otherwise a whole piece from this bench (never a crop), then the craft's render.
+  // The portrait when published. Otherwise the header must not repeat the piece shown below it: the
+  // craft's own image when it differs from the bench's lead piece, else a detail of that piece, else the
+  // whole piece.
   const lead = fromBench[0];
+  const where = place ? `, ${place}` : "";
+  const leadDetail = lead?.images.details[0];
   const plate = maker.image
-    ? { src: maker.image, alt: `${name}, ${craftName}, ${place}` }
-    : lead
-      ? { src: lead.images.hero, alt: `${lead.title}, made at this bench`, caption: lead.title }
-      : { src: craft?.image, alt: `${craftName}, ${place}` };
+    ? { src: maker.image, alt: `${name}, ${craftName}${where}` }
+    : craft?.image && craft.image !== lead?.images.hero
+      ? { src: craft.image, alt: `${craftName}${where}` }
+      : lead && leadDetail
+        ? { src: leadDetail, alt: `Detail of ${lead.title}, made at this bench`, caption: `${lead.title}. Detail.` }
+        : lead
+          ? { src: lead.images.hero, alt: `${lead.title}, made at this bench`, caption: lead.title }
+          : { src: craft?.image, alt: `${craftName}${where}` };
 
   const record = [
     ["Craft", craftName],
-    ["Workshop", place],
+    ["Workshop", place || REGION_TBC],
     ["Materials", craft?.materials.join(", ") ?? ""],
     ["Verification", house ? "" : "Identity · Workshop visit · Craft skill · Paid directly"],
   ].filter(([, v]) => v);
@@ -64,14 +74,14 @@ export default async function MakerFolioPage({ params }: Params) {
     <article data-testid="maker-folio">
       <PageHeader
         breadcrumb={[{ label: "Makers", href: "/artisans" }]}
-        label={place}
+        {...(place ? { label: place } : {})}
         title={name}
         {...(maker.isDemo ? { titleAside: <DemoLabel /> } : {})}
-        standfirst={house ? craft?.summary : craft ? `At the bench in ${place}. ${craft.summary}` : `At the bench in ${place}.`}
+        standfirst={house || !place ? craft?.summary : craft ? `At the bench in ${place}. ${craft.summary}` : `At the bench in ${place}.`}
         plate={{ ...plate, fallbackSrc: craft?.image, demo: maker.isDemo }}
         actions={
           <p className="m-0 type-small text-text-muted" data-testid="folio-status">
-            {house ? "The house's own workshop" : "Verified"}{maker.since ? ` · Working with the house since ${maker.since}` : ""} · Accepting commissions
+            {house ? "The house's own workshop" : maker.isDemo ? "Demonstration record" : "Verified"}{maker.since ? ` · Working with the house since ${maker.since}` : ""} · Accepting commissions
           </p>
         }
       />
@@ -84,7 +94,24 @@ export default async function MakerFolioPage({ params }: Params) {
         </Section>
       ) : null}
 
-      {fromBench.length ? (
+      {fromBench.length === 1 && lead ? (
+        // One piece is given room beside its heading, not left alone in a four-column grid.
+        <Section aria-labelledby="bench-heading">
+          <Split
+            aside={
+              <SectionHeading
+                id="bench-heading"
+                title="From this bench"
+                intro={house ? "The piece this workshop made for the house." : "A piece from this bench."}
+              />
+            }
+          >
+            <div className="max-w-[24rem]">
+              <PieceCard piece={lead} craft={craft} />
+            </div>
+          </Split>
+        </Section>
+      ) : fromBench.length ? (
         <Section aria-labelledby="bench-heading" heading={{ title: "From this bench", id: "bench-heading" }}>
           <CardGrid kind="pieces">
             {fromBench.map((p) => (
@@ -152,6 +179,7 @@ export default async function MakerFolioPage({ params }: Params) {
           <div className="flex flex-wrap gap-x-8 gap-y-3">
             <TextLink href="/house/charter">Our charter with makers</TextLink>
             <TextLink href="/artisans">All makers</TextLink>
+            <TextLink href="/collaborations?as=artisan">Are you an artisan? Register to collaborate</TextLink>
           </div>
         </div>
       </Section>

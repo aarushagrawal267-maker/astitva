@@ -37,15 +37,15 @@ test.describe("collections and search", () => {
   });
 
   test("each category lists its own pieces", async ({ page }) => {
-    const cases: [string, string, string | RegExp][] = [
+    const cases: [string, string, string][] = [
       ["home-decor", "Home Décor", "Lotus and bird, terracotta wall tile"],
-      ["luxury-gifting", "Luxury Gifting", /^Dhokra (tribal )?couple$/],
+      ["luxury-gifting", "Luxury Gifting", "Dhokra couple"],
       ["limited-edition", "Limited Edition", "Standing figure in bronze"],
     ];
     for (const [slug, title, piece] of cases) {
       await page.goto(`/collections/${slug}`);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
-      await expect(page.getByRole("list", { name: "Pieces" }).getByRole("link", typeof piece === "string" ? { name: piece, exact: true } : { name: piece })).toBeVisible();
+      await expect(page.getByRole("list", { name: "Pieces" }).getByRole("link", { name: piece, exact: true })).toBeVisible();
     }
     // Luxury Gifting points to gift help: the gifting page and its delivery-date planner.
     await page.goto("/collections/luxury-gifting");
@@ -98,8 +98,13 @@ test.describe("collections and search", () => {
     await page.goto("/collections/all");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("All pieces");
     const grid = page.getByRole("list", { name: "Pieces" });
-    for (const name of ["Saraswati, carved in wood", "Lotus and bird, terracotta wall tile", "Standing figure in bronze", /^Dhokra (tribal )?couple$/]) {
-      await expect(grid.getByRole("link", typeof name === "string" ? { name, exact: true } : { name })).toBeVisible();
+    for (const name of ["Saraswati, carved in wood", "Lotus and bird, terracotta wall tile", "Standing figure in bronze", "Dhokra couple"]) {
+      await expect(grid.getByRole("link", { name, exact: true })).toBeVisible();
+    }
+    // The house's own pieces lead the house order.
+    const first = grid.locator("[data-piece]");
+    for (const slug of ["saraswati-wood-carving", "terracotta-lotus-tile", "standing-bronze-figure", "dhokra-tribal-couple"]) {
+      expect(await first.evaluateAll((els, s) => els.slice(0, 4).some((e) => e.getAttribute("data-piece") === s), slug), slug).toBe(true);
     }
   });
 });

@@ -5,6 +5,10 @@
  *
  * `variant="feature"` is the premium category tile on /collections (CHANGES_DEC10 §1): the light image
  * plate inside a gold hairline mount on a raised burgundy ground, a cream serif title and a gold cue.
+ * (/collections now uses the default card, as Home does; the variant stays for other callers.)
+ *
+ * `mount` is for the house's own pieces: `photo` sets a photograph in an ivory mount, `cutout` stands a
+ * transparent cut-out on the paper plate with a soft contact shadow, as the PieceCard does.
  */
 import NextLink from "next/link";
 import { Plate, type PlateAspect } from "@/components/system/plate";
