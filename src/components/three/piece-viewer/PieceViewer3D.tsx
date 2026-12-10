@@ -915,21 +915,24 @@ function inertOutside(el: HTMLElement): () => void {
   };
 }
 
-type DimPoints = Record<"base" | "peak" | "left" | "right", { x: number; y: number }>;
+type DimPoints = Record<"base" | "peak" | "left" | "right", { x: number; y: number }> & {
+  /** The viewer's size in CSS px, so labels can stay inside it. */
+  stage: { w: number; h: number };
+};
 
 /** Projects the dimension end points through model-viewer's hotspot positioning (positions only). */
 function projectDimensionPoints(el: ModelViewerElement, model: PieceModel3D): DimPoints | null {
   const top = model.stand?.topM ?? 0;
   const h = model.piece.heightMm / 1000;
   const r = model.piece.widthMm / 2000;
-  const points: Record<keyof DimPoints, string> = {
+  const points: Record<"base" | "peak" | "left" | "right", string> = {
     base: `${r * 1.25}m ${top}m 0m`,
     peak: `${r * 1.25}m ${top + h}m 0m`,
     left: `${-r}m ${top - 0.012}m ${r * 1.1}m`,
     right: `${r}m ${top - 0.012}m ${r * 1.1}m`,
   };
-  const out: Partial<DimPoints> = {};
-  for (const [name, position] of Object.entries(points) as [keyof DimPoints, string][]) {
+  const out: Partial<Record<"base" | "peak" | "left" | "right", { x: number; y: number }>> = {};
+  for (const [name, position] of Object.entries(points) as ["base" | "peak" | "left" | "right", string][]) {
     const slot = `hotspot-dim-${name}`;
     if (!el.querySelector(`[slot="${slot}"]`)) {
       const s = document.createElement("span");
@@ -942,7 +945,9 @@ function projectDimensionPoints(el: ModelViewerElement, model: PieceModel3D): Di
     if (!q) return null;
     out[name] = { x: q.canvasPosition.x, y: q.canvasPosition.y };
   }
-  return out.base && out.peak && out.left && out.right ? (out as DimPoints) : null;
+  return out.base && out.peak && out.left && out.right
+    ? { base: out.base, peak: out.peak, left: out.left, right: out.right, stage: { w: el.clientWidth, h: el.clientHeight } }
+    : null;
 }
 
 /** Width and height lines as positioned HTML over the canvas: 1 px --ink on a --paper casing, cm and in. */
@@ -959,12 +964,27 @@ function dimensionOverlay(p: DimPoints, model: PieceModel3D): ReactNode {
         {line(p.base, p.peak, "h")}
         {line(p.left, p.right, "w")}
       </svg>
-      <span className={styles.dimensionLabel} style={{ left: p.peak.x + 8, top: Math.min(p.base.y, p.peak.y) - 2 }}>
+      <span
+        className={styles.dimensionLabel}
+        style={{
+          // Beside the height line, on whichever side has room, so it is never cut off at the stage's edge.
+          ...(p.peak.x > p.stage.w * 0.55 ? { right: Math.max(4, p.stage.w - p.peak.x + 8) } : { left: p.peak.x + 8 }),
+          top: Math.max(4, Math.min(p.base.y, p.peak.y) - 2),
+        }}
+      >
         {/* Own line, so the wider label still fits beside the height line near the stage's edge. */}
         {model.dimensionsApprox ? <span className={styles.dimensionApprox}>Approx.</span> : null}
         {formatDimension("H", model.piece.heightMm)}
       </span>
-      <span className={styles.dimensionLabel} style={{ left: (p.left.x + p.right.x) / 2 - 60, top: p.left.y + 10 }}>
+      <span
+        className={styles.dimensionLabel}
+        style={{
+          // Centred on the width line, kept inside the stage and clear of the control bar at the bottom.
+          left: Math.min(Math.max((p.left.x + p.right.x) / 2, 110), Math.max(110, p.stage.w - 110)),
+          transform: "translateX(-50%)",
+          top: p.left.y + 10 + 26 > p.stage.h - 64 ? p.left.y - 30 : p.left.y + 10,
+        }}
+      >
         {model.dimensionsApprox ? "Approx. " : ""}
         {formatDimension("W", model.piece.widthMm)}
       </span>

@@ -728,7 +728,7 @@ export function ViewingRoom({ stops, makers, totalMB, poster }: ViewingRoomProps
               <p className="vr-cap-note">
                 {view.daylight
                   ? "Shown in daylight, close to true colour."
-                  : "Shown in lamp-light. See in daylight for true colour."}
+                  : "Shown in lamp-light. See in daylight for truer colour."}
               </p>
             </>
           ) : isClosing ? (
