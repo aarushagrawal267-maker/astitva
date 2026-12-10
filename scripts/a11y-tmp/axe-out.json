@@ -1,0 +1,610 @@
+{
+ "desktop /": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 37,
+    "targets": [
+     ".hdr__brand > .h-auto.overflow-visible[viewBox=\"0 0 118 24\"] > text :: Element's background color could not be determined because element contains an image node",
+     "button[aria-label=\"Search\"] > .hdr-util__word[aria-hidden=\"true\"] :: Element's background color could not be determined due to a background gradient",
+     "button[aria-controls=\"_R_54l5tlb_-panel\"] > .hdr-util__word :: Element's background color could not be determined due to a background gradient",
+     "button[aria-label=\"Bag, 0 pieces\"] > .hdr-util__word[aria-hidden=\"true\"] :: Element's background color could not be determined due to a background gradient",
+     ".hdr-util__word[aria-hidden=\"true\"] > .hdr-util__count :: Element's background color could not be determined due to a background gradient",
+     "a[data-active=\"\"] > .hdr-nav__label :: Element's background color could not be determined due to a background gradient",
+     "#_R_8l5tlb_-collections-trigger > .hdr-nav__label :: Element's background color could not be determined due to a background gradient",
+     ".hdr-nav__item[href$=\"artisans/\"][data-top-item=\"\"] > .hdr-nav__label :: Element's background color could not be determined due to a background gradient"
+    ]
+   }
+  ]
+ },
+ "desktop /collections/": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 25,
+    "targets": [
+     ".hdr__brand > .h-auto.overflow-visible[viewBox=\"0 0 118 24\"] > text :: Element's background color could not be determined because element contains an image node",
+     "button[aria-label=\"Search\"] > .hdr-util__word[aria-hidden=\"true\"] :: Element's background color could not be determined due to a background gradient",
+     "button[aria-controls=\"_R_54l5tlb_-panel\"] > .hdr-util__word :: Element's background color could not be determined due to a background gradient",
+     "button[aria-label=\"Bag, 0 pieces\"] > .hdr-util__word[aria-hidden=\"true\"] :: Element's background color could not be determined due to a background gradient",
+     ".hdr-util__word[aria-hidden=\"true\"] > .hdr-util__count :: Element's background color could not be determined due to a background gradient",
+     ".hdr-nav__item[href$=\"astitva/\"][data-top-item=\"\"] > .hdr-nav__label :: Element's background color could not be determined due to a background gradient",
+     "#_R_8l5tlb_-collections-trigger > .hdr-nav__label :: Element's background color could not be determined due to a background gradient",
+     ".hdr-nav__item[href$=\"artisans/\"][data-top-item=\"\"] > .hdr-nav__label :: Element's background color could not be determined due to a background gradient"
+    ]
+   }
+  ]
+ },
+ "desktop /collections/home-decor/": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 22,
+    "targets": [
+     ".hdr__brand > .h-auto.overflow-visible[viewBox=\"0 0 118 24\"] > text :: Element's background color could not be determined because element contains an image node",
+     "button[aria-label=\"Search\"] > .hdr-util__word[aria-hidden=\"true\"] :: Element's background color could not be determined due to a background gradient",
+     "button[aria-controls=\"_R_54l5tlb_-panel\"] > .hdr-util__word :: Element's background color could not be determined due to a background gradient",
+     "button[aria-label=\"Bag, 0 pieces\"] > .hdr-util__word[aria-hidden=\"true\"] :: Element's background color could not be determined due to a background gradient",
+     ".hdr-util__word[aria-hidden=\"true\"] > .hdr-util__count :: Element's background color could not be determined due to a background gradient",
+     ".hdr-nav__item[href$=\"astitva/\"][data-top-item=\"\"] > .hdr-nav__label :: Element's background color could not be determined due to a background gradient",
+     "#_R_8l5tlb_-collections-trigger > .hdr-nav__label :: Element's background color could not be determined due to a background gradient",
+     ".hdr-nav__item[href$=\"artisans/\"][data-top-item=\"\"] > .hdr-nav__label :: Element's background color could not be determined due to a background gradient"
+    ]
+   }
+  ]
+ },
+ "desktop /piece/saraswati-wood-carving/": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 25,
+    "targets": [
+     ".hdr__brand > .h-auto.overflow-visible[viewBox=\"0 0 118 24\"] > text :: Element's background color could not be determined because element contains an image node",
+     "button[aria-label=\"Search\"] > .hdr-util__word[aria-hidden=\"true\"] :: Element's background color could not be determined due to a background gradient",
+     "button[aria-controls=\"_R_54l5tlb_-panel\"] > .hdr-util__word :: Element's background color could not be determined due to a background gradient",
+     "button[aria-label=\"Bag, 0 pieces\"] > .hdr-util__word[aria-hidden=\"true\"] :: Element's background color could not be determined due to a background gradient",
+     ".hdr-util__word[aria-hidden=\"true\"] > .hdr-util__count :: Element's background color could not be determined due to a background gradient",
+     ".hdr-nav__item[href$=\"astitva/\"][data-top-item=\"\"] > .hdr-nav__label :: Element's background color could not be determined due to a background gradient",
+     "#_R_8l5tlb_-collections-trigger > .hdr-nav__label :: Element's background color could not be determined due to a background gradient",
+     ".hdr-nav__item[href$=\"artisans/\"][data-top-item=\"\"] > .hdr-nav__label :: Element's background color could not be determined due to a background gradient"
+    ]
+   }
+  ]
+ },
+ "desktop /artisans/": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 20,
+    "targets": [
+     ".hdr__brand > .h-auto.overflow-visible[viewBox=\"0 0 118 24\"] > text :: Element's background color could not be determined because element contains an image node",
+     "button[aria-label=\"Search\"] > .hdr-util__word[aria-hidden=\"true\"] :: Element's background color could not be determined due to a background gradient",
+     "button[aria-controls=\"_R_54l5tlb_-panel\"] > .hdr-util__word :: Element's background color could not be determined due to a background gradient",
+     "button[aria-label=\"Bag, 0 pieces\"] > .hdr-util__word[aria-hidden=\"true\"] :: Element's background color could not be determined due to a background gradient",
+     ".hdr-util__word[aria-hidden=\"true\"] > .hdr-util__count :: Element's background color could not be determined due to a background gradient",
+     ".hdr-nav__item[href$=\"astitva/\"][data-top-item=\"\"] > .hdr-nav__label :: Element's background color could not be determined due to a background gradient",
+     "#_R_8l5tlb_-collections-trigger > .hdr-nav__label :: Element's background color could not be determined due to a background gradient",
+     "a[data-active=\"\"] > .hdr-nav__label :: Element's background color could not be determined due to a background gradient"
+    ]
+   }
+  ]
+ },
+ "desktop /collaborations/": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 19,
+    "targets": [
+     ".hdr__brand > .h-auto.overflow-visible[viewBox=\"0 0 118 24\"] > text :: Element's background color could not be determined because element contains an image node",
+     "button[aria-label=\"Search\"] > .hdr-util__word[aria-hidden=\"true\"] :: Element's background color could not be determined due to a background gradient",
+     "button[aria-controls=\"_R_54l5tlb_-panel\"] > .hdr-util__word :: Element's background color could not be determined due to a background gradient",
+     "button[aria-label=\"Bag, 0 pieces\"] > .hdr-util__word[aria-hidden=\"true\"] :: Element's background color could not be determined due to a background gradient",
+     ".hdr-util__word[aria-hidden=\"true\"] > .hdr-util__count :: Element's background color could not be determined due to a background gradient",
+     ".hdr-nav__item[href$=\"astitva/\"][data-top-item=\"\"] > .hdr-nav__label :: Element's background color could not be determined due to a background gradient",
+     "#_R_8l5tlb_-collections-trigger > .hdr-nav__label :: Element's background color could not be determined due to a background gradient",
+     ".hdr-nav__item[href$=\"artisans/\"][data-top-item=\"\"] > .hdr-nav__label :: Element's background color could not be determined due to a background gradient"
+    ]
+   }
+  ]
+ },
+ "desktop /collaborations/ [tab 0: I am an artisan or group]": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 19,
+    "targets": [
+     ".hdr__brand > .h-auto.overflow-visible[viewBox=\"0 0 118 24\"] > text :: Element's background color could not be determined because element contains an image node",
+     "button[aria-label=\"Search\"] > .hdr-util__word[aria-hidden=\"true\"] :: Element's background color could not be determined due to a background gradient",
+     "button[aria-controls=\"_R_54l5tlb_-panel\"] > .hdr-util__word :: Element's background color could not be determined due to a background gradient",
+     "button[aria-label=\"Bag, 0 pieces\"] > .hdr-util__word[aria-hidden=\"true\"] :: Element's background color could not be determined due to a background gradient",
+     ".hdr-util__word[aria-hidden=\"true\"] > .hdr-util__count :: Element's background color could not be determined due to a background gradient",
+     ".hdr-nav__item[href$=\"astitva/\"][data-top-item=\"\"] > .hdr-nav__label :: Element's background color could not be determined due to a background gradient",
+     "#_R_8l5tlb_-collections-trigger > .hdr-nav__label :: Element's background color could not be determined due to a background gradient",
+     ".hdr-nav__item[href$=\"artisans/\"][data-top-item=\"\"] > .hdr-nav__label :: Element's background color could not be determined due to a background gradient"
+    ]
+   }
+  ]
+ },
+ "desktop /collaborations/ [tab 1: I am a buyer]": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 19,
+    "targets": [
+     ".hdr__brand > .h-auto.overflow-visible[viewBox=\"0 0 118 24\"] > text :: Element's background color could not be determined because element contains an image node",
+     "button[aria-label=\"Search\"] > .hdr-util__word[aria-hidden=\"true\"] :: Element's background color could not be determined due to a background gradient",
+     "button[aria-controls=\"_R_54l5tlb_-panel\"] > .hdr-util__word :: Element's background color could not be determined due to a background gradient",
+     "button[aria-label=\"Bag, 0 pieces\"] > .hdr-util__word[aria-hidden=\"true\"] :: Element's background color could not be determined due to a background gradient",
+     ".hdr-util__word[aria-hidden=\"true\"] > .hdr-util__count :: Element's background color could not be determined due to a background gradient",
+     ".hdr-nav__item[href$=\"astitva/\"][data-top-item=\"\"] > .hdr-nav__label :: Element's background color could not be determined due to a background gradient",
+     "#_R_8l5tlb_-collections-trigger > .hdr-nav__label :: Element's background color could not be determined due to a background gradient",
+     ".hdr-nav__item[href$=\"artisans/\"][data-top-item=\"\"] > .hdr-nav__label :: Element's background color could not be determined due to a background gradient"
+    ]
+   }
+  ]
+ },
+ "desktop /collaborations/ [tab 2: I represent an organisation]": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 19,
+    "targets": [
+     ".hdr__brand > .h-auto.overflow-visible[viewBox=\"0 0 118 24\"] > text :: Element's background color could not be determined because element contains an image node",
+     "button[aria-label=\"Search\"] > .hdr-util__word[aria-hidden=\"true\"] :: Element's background color could not be determined due to a background gradient",
+     "button[aria-controls=\"_R_54l5tlb_-panel\"] > .hdr-util__word :: Element's background color could not be determined due to a background gradient",
+     "button[aria-label=\"Bag, 0 pieces\"] > .hdr-util__word[aria-hidden=\"true\"] :: Element's background color could not be determined due to a background gradient",
+     ".hdr-util__word[aria-hidden=\"true\"] > .hdr-util__count :: Element's background color could not be determined due to a background gradient",
+     ".hdr-nav__item[href$=\"astitva/\"][data-top-item=\"\"] > .hdr-nav__label :: Element's background color could not be determined due to a background gradient",
+     "#_R_8l5tlb_-collections-trigger > .hdr-nav__label :: Element's background color could not be determined due to a background gradient",
+     ".hdr-nav__item[href$=\"artisans/\"][data-top-item=\"\"] > .hdr-nav__label :: Element's background color could not be determined due to a background gradient"
+    ]
+   }
+  ]
+ },
+ "desktop /contact/": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 24,
+    "targets": [
+     ".hdr__brand > .h-auto.overflow-visible[viewBox=\"0 0 118 24\"] > text :: Element's background color could not be determined because element contains an image node",
+     "button[aria-label=\"Search\"] > .hdr-util__word[aria-hidden=\"true\"] :: Element's background color could not be determined due to a background gradient",
+     "button[aria-controls=\"_R_54l5tlb_-panel\"] > .hdr-util__word :: Element's background color could not be determined due to a background gradient",
+     "button[aria-label=\"Bag, 0 pieces\"] > .hdr-util__word[aria-hidden=\"true\"] :: Element's background color could not be determined due to a background gradient",
+     ".hdr-util__word[aria-hidden=\"true\"] > .hdr-util__count :: Element's background color could not be determined due to a background gradient",
+     ".hdr-nav__item[href$=\"astitva/\"][data-top-item=\"\"] > .hdr-nav__label :: Element's background color could not be determined due to a background gradient",
+     "#_R_8l5tlb_-collections-trigger > .hdr-nav__label :: Element's background color could not be determined due to a background gradient",
+     ".hdr-nav__item[href$=\"artisans/\"][data-top-item=\"\"] > .hdr-nav__label :: Element's background color could not be determined due to a background gradient"
+    ]
+   }
+  ]
+ },
+ "desktop /bespoke/": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 22,
+    "targets": [
+     ".hdr__brand > .h-auto.overflow-visible[viewBox=\"0 0 118 24\"] > text :: Element's background color could not be determined because element contains an image node",
+     "button[aria-label=\"Search\"] > .hdr-util__word[aria-hidden=\"true\"] :: Element's background color could not be determined due to a background gradient",
+     "button[aria-controls=\"_R_54l5tlb_-panel\"] > .hdr-util__word :: Element's background color could not be determined due to a background gradient",
+     "button[aria-label=\"Bag, 0 pieces\"] > .hdr-util__word[aria-hidden=\"true\"] :: Element's background color could not be determined due to a background gradient",
+     ".hdr-util__word[aria-hidden=\"true\"] > .hdr-util__count :: Element's background color could not be determined due to a background gradient",
+     ".hdr-nav__item[href$=\"astitva/\"][data-top-item=\"\"] > .hdr-nav__label :: Element's background color could not be determined due to a background gradient",
+     "#_R_8l5tlb_-collections-trigger > .hdr-nav__label :: Element's background color could not be determined due to a background gradient",
+     ".hdr-nav__item[href$=\"artisans/\"][data-top-item=\"\"] > .hdr-nav__label :: Element's background color could not be determined due to a background gradient"
+    ]
+   }
+  ]
+ },
+ "desktop /checkout/": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 20,
+    "targets": [
+     ".hdr__brand > .h-auto.overflow-visible[viewBox=\"0 0 118 24\"] > text :: Element's background color could not be determined because element contains an image node",
+     "button[aria-label=\"Search\"] > .hdr-util__word[aria-hidden=\"true\"] :: Element's background color could not be determined due to a background gradient",
+     "button[aria-controls=\"_R_54l5tlb_-panel\"] > .hdr-util__word :: Element's background color could not be determined due to a background gradient",
+     "button[aria-label=\"Bag, 0 pieces\"] > .hdr-util__word[aria-hidden=\"true\"] :: Element's background color could not be determined due to a background gradient",
+     ".hdr-util__word[aria-hidden=\"true\"] > .hdr-util__count :: Element's background color could not be determined due to a background gradient",
+     ".hdr-nav__item[href$=\"astitva/\"][data-top-item=\"\"] > .hdr-nav__label :: Element's background color could not be determined due to a background gradient",
+     "#_R_8l5tlb_-collections-trigger > .hdr-nav__label :: Element's background color could not be determined due to a background gradient",
+     ".hdr-nav__item[href$=\"artisans/\"][data-top-item=\"\"] > .hdr-nav__label :: Element's background color could not be determined due to a background gradient"
+    ]
+   }
+  ]
+ },
+ "desktop /account/": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 21,
+    "targets": [
+     ".hdr__brand > .h-auto.overflow-visible[viewBox=\"0 0 118 24\"] > text :: Element's background color could not be determined because element contains an image node",
+     "button[aria-label=\"Search\"] > .hdr-util__word[aria-hidden=\"true\"] :: Element's background color could not be determined due to a background gradient",
+     "button[aria-controls=\"_R_54l5tlb_-panel\"] > .hdr-util__word :: Element's background color could not be determined due to a background gradient",
+     "button[aria-label=\"Bag, 0 pieces\"] > .hdr-util__word[aria-hidden=\"true\"] :: Element's background color could not be determined due to a background gradient",
+     ".hdr-util__word[aria-hidden=\"true\"] > .hdr-util__count :: Element's background color could not be determined due to a background gradient",
+     ".hdr-nav__item[href$=\"astitva/\"][data-top-item=\"\"] > .hdr-nav__label :: Element's background color could not be determined due to a background gradient",
+     "#_R_8l5tlb_-collections-trigger > .hdr-nav__label :: Element's background color could not be determined due to a background gradient",
+     ".hdr-nav__item[href$=\"artisans/\"][data-top-item=\"\"] > .hdr-nav__label :: Element's background color could not be determined due to a background gradient"
+    ]
+   }
+  ]
+ },
+ "desktop /verify/": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 20,
+    "targets": [
+     ".hdr__brand > .h-auto.overflow-visible[viewBox=\"0 0 118 24\"] > text :: Element's background color could not be determined because element contains an image node",
+     "button[aria-label=\"Search\"] > .hdr-util__word[aria-hidden=\"true\"] :: Element's background color could not be determined due to a background gradient",
+     "button[aria-controls=\"_R_54l5tlb_-panel\"] > .hdr-util__word :: Element's background color could not be determined due to a background gradient",
+     "button[aria-label=\"Bag, 0 pieces\"] > .hdr-util__word[aria-hidden=\"true\"] :: Element's background color could not be determined due to a background gradient",
+     ".hdr-util__word[aria-hidden=\"true\"] > .hdr-util__count :: Element's background color could not be determined due to a background gradient",
+     ".hdr-nav__item[href$=\"astitva/\"][data-top-item=\"\"] > .hdr-nav__label :: Element's background color could not be determined due to a background gradient",
+     "#_R_8l5tlb_-collections-trigger > .hdr-nav__label :: Element's background color could not be determined due to a background gradient",
+     ".hdr-nav__item[href$=\"artisans/\"][data-top-item=\"\"] > .hdr-nav__label :: Element's background color could not be determined due to a background gradient"
+    ]
+   }
+  ]
+ },
+ "desktop /about/": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 31,
+    "targets": [
+     ".hdr__brand > .h-auto.overflow-visible[viewBox=\"0 0 118 24\"] > text :: Element's background color could not be determined because element contains an image node",
+     "button[aria-label=\"Search\"] > .hdr-util__word[aria-hidden=\"true\"] :: Element's background color could not be determined due to a background gradient",
+     "button[aria-controls=\"_R_54l5tlb_-panel\"] > .hdr-util__word :: Element's background color could not be determined due to a background gradient",
+     "button[aria-label=\"Bag, 0 pieces\"] > .hdr-util__word[aria-hidden=\"true\"] :: Element's background color could not be determined due to a background gradient",
+     ".hdr-util__word[aria-hidden=\"true\"] > .hdr-util__count :: Element's background color could not be determined due to a background gradient",
+     ".hdr-nav__item[href$=\"astitva/\"][data-top-item=\"\"] > .hdr-nav__label :: Element's background color could not be determined due to a background gradient",
+     "#_R_8l5tlb_-collections-trigger > .hdr-nav__label :: Element's background color could not be determined due to a background gradient",
+     ".hdr-nav__item[href$=\"artisans/\"][data-top-item=\"\"] > .hdr-nav__label :: Element's background color could not be determined due to a background gradient"
+    ]
+   }
+  ]
+ },
+ "desktop /journal/": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 21,
+    "targets": [
+     ".hdr__brand > .h-auto.overflow-visible[viewBox=\"0 0 118 24\"] > text :: Element's background color could not be determined because element contains an image node",
+     "button[aria-label=\"Search\"] > .hdr-util__word[aria-hidden=\"true\"] :: Element's background color could not be determined due to a background gradient",
+     "button[aria-controls=\"_R_54l5tlb_-panel\"] > .hdr-util__word :: Element's background color could not be determined due to a background gradient",
+     "button[aria-label=\"Bag, 0 pieces\"] > .hdr-util__word[aria-hidden=\"true\"] :: Element's background color could not be determined due to a background gradient",
+     ".hdr-util__word[aria-hidden=\"true\"] > .hdr-util__count :: Element's background color could not be determined due to a background gradient",
+     ".hdr-nav__item[href$=\"astitva/\"][data-top-item=\"\"] > .hdr-nav__label :: Element's background color could not be determined due to a background gradient",
+     "#_R_8l5tlb_-collections-trigger > .hdr-nav__label :: Element's background color could not be determined due to a background gradient",
+     ".hdr-nav__item[href$=\"artisans/\"][data-top-item=\"\"] > .hdr-nav__label :: Element's background color could not be determined due to a background gradient"
+    ]
+   }
+  ]
+ },
+ "mobile /": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 26,
+    "targets": [
+     ".hdr__brand > .h-auto.overflow-visible[viewBox=\"0 0 118 24\"] > text :: Element's background color could not be determined because element contains an image node",
+     ".sys-textlink[href$=\"about/\"] > .sys-textlink__arrow[aria-hidden=\"true\"] :: Element content contains only non-text characters",
+     "a[href$=\"all/\"] > .sys-textlink__arrow[aria-hidden=\"true\"] :: Element content contains only non-text characters",
+     ".sys-sh__action.sys-textlink[href$=\"collections/\"] > .sys-textlink__arrow[aria-hidden=\"true\"] :: Element content contains only non-text characters",
+     ".home-room > .sys-page > .sys-split > .sys-split__aside > div > .m-0.type-label :: Element's background color could not be determined due to a background gradient",
+     "#room-h :: Element's background color could not be determined due to a background gradient",
+     ".home-room__text :: Element's background color could not be determined due to a background gradient",
+     ".home-actions > .sys-textlink > .sys-textlink__label :: Element's background color could not be determined due to a background gradient"
+    ]
+   }
+  ]
+ },
+ "mobile /collections/": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 14,
+    "targets": [
+     ".hdr__brand > .h-auto.overflow-visible[viewBox=\"0 0 118 24\"] > text :: Element's background color could not be determined because element contains an image node",
+     ".sys-ph__actions > .sys-textlink[href$=\"all/\"] > .sys-textlink__arrow[aria-hidden=\"true\"] :: Element content contains only non-text characters",
+     ".sys-sh__action > .sys-textlink__arrow[aria-hidden=\"true\"] :: Element content contains only non-text characters",
+     "li:nth-child(1) > .cat-feature[data-variant=\"feature\"] > .sys-card__body > .cat-feature__cue[aria-hidden=\"true\"] > .cat-feature__arrow :: Element content contains only non-text characters",
+     "li:nth-child(2) > .cat-feature[data-variant=\"feature\"] > .sys-card__body > .cat-feature__cue[aria-hidden=\"true\"] > .cat-feature__arrow :: Element content contains only non-text characters",
+     "li:nth-child(3) > .cat-feature[data-variant=\"feature\"] > .sys-card__body > .cat-feature__cue[aria-hidden=\"true\"] > .cat-feature__arrow :: Element content contains only non-text characters",
+     "li:nth-child(4) > .cat-feature[data-variant=\"feature\"] > .sys-card__body > .cat-feature__cue[aria-hidden=\"true\"] > .cat-feature__arrow :: Element content contains only non-text characters",
+     ".ftr__mark > .h-auto.overflow-visible[viewBox=\"0 0 118 24\"] > text :: Element's background color could not be determined because element contains an image node"
+    ]
+   }
+  ]
+ },
+ "mobile /collections/home-decor/": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 11,
+    "targets": [
+     ".hdr__brand > .h-auto.overflow-visible[viewBox=\"0 0 118 24\"] > text :: Element's background color could not be determined because element contains an image node",
+     ".sys-textlink[href$=\"viewing-room/\"] > .sys-textlink__arrow[aria-hidden=\"true\"] :: Element content contains only non-text characters",
+     "a[href$=\"all/\"] > .sys-textlink__arrow[aria-hidden=\"true\"] :: Element content contains only non-text characters",
+     ".sys-sh__action > .sys-textlink__arrow[aria-hidden=\"true\"] :: Element content contains only non-text characters",
+     ".ftr__mark > .h-auto.overflow-visible[viewBox=\"0 0 118 24\"] > text :: Element's background color could not be determined because element contains an image node",
+     "#_R_b5tlb_ :: Element's background color could not be determined because it is overlapped by another element",
+     ".mt-2 :: Element's background color could not be determined because it is overlapped by another element",
+     ".link[href$=\"cookies/\"] :: Element's background color could not be determined because it is overlapped by another element"
+    ]
+   }
+  ]
+ },
+ "mobile /piece/saraswati-wood-carving/": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 19,
+    "targets": [
+     ".hdr__brand > .h-auto.overflow-visible[viewBox=\"0 0 118 24\"] > text :: Element's background color could not be determined because element contains an image node",
+     ".pc-strip__slide:nth-child(2) > figure > figcaption > .pc-plate-caption > span:nth-child(2) :: Element's background color could not be determined because it's partially obscured by another element",
+     ".pc-strip__slide:nth-child(3) > figure > figcaption > .pc-plate-caption > .pc-plate-number[aria-hidden=\"true\"] :: Element's background color could not be determined because it's partially obscured by another element",
+     ".pc-strip__slide:nth-child(3) > figure > figcaption > .pc-plate-caption > span:nth-child(2) :: Element's background color could not be determined because it's partially obscured by another element",
+     "a[href$=\"#ledger\"] > .sys-textlink__arrow[aria-hidden=\"true\"] :: Element content contains only non-text characters",
+     ".pc-bar__text > .pc-bar__price :: Element's background color could not be determined because it is overlapped by another element",
+     ".pc-bar__action > .btn-primary.btn[type=\"button\"] :: Element's background color could not be determined because it is overlapped by another element",
+     ".pc-making__arrow :: Element content contains only non-text characters"
+    ]
+   }
+  ]
+ },
+ "mobile /artisans/": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 9,
+    "targets": [
+     ".hdr__brand > .h-auto.overflow-visible[viewBox=\"0 0 118 24\"] > text :: Element's background color could not be determined because element contains an image node",
+     ".sys-sh__action > .sys-textlink__arrow[aria-hidden=\"true\"] :: Element content contains only non-text characters",
+     ".ftr__mark > .h-auto.overflow-visible[viewBox=\"0 0 118 24\"] > text :: Element's background color could not be determined because element contains an image node",
+     "#_R_b5tlb_ :: Element's background color could not be determined because it is overlapped by another element",
+     ".mt-2 :: Element's background color could not be determined because it is overlapped by another element",
+     ".link[href$=\"cookies/\"] :: Element's background color could not be determined because it is overlapped by another element",
+     ".btn-secondary.btn[type=\"button\"]:nth-child(1) :: Element's background color could not be determined because it is overlapped by another element",
+     ".btn-secondary.btn[type=\"button\"]:nth-child(2) :: Element's background color could not be determined because it is overlapped by another element"
+    ]
+   }
+  ]
+ },
+ "mobile /collaborations/": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 8,
+    "targets": [
+     ".hdr__brand > .h-auto.overflow-visible[viewBox=\"0 0 118 24\"] > text :: Element's background color could not be determined because element contains an image node",
+     ".ftr__mark > .h-auto.overflow-visible[viewBox=\"0 0 118 24\"] > text :: Element's background color could not be determined because element contains an image node",
+     "#_R_b5tlb_ :: Element's background color could not be determined because it is overlapped by another element",
+     ".type-small :: Element's background color could not be determined because it is overlapped by another element",
+     ".link[href$=\"cookies/\"] :: Element's background color could not be determined because it is overlapped by another element",
+     ".btn-secondary.btn[type=\"button\"]:nth-child(1) :: Element's background color could not be determined because it is overlapped by another element",
+     ".btn-secondary.btn[type=\"button\"]:nth-child(2) :: Element's background color could not be determined because it is overlapped by another element",
+     ".btn-secondary.btn[type=\"button\"]:nth-child(3) :: Element's background color could not be determined because it is overlapped by another element"
+    ]
+   }
+  ]
+ },
+ "mobile /collaborations/ [tab 0: I am an artisan or group]": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 8,
+    "targets": [
+     ".hdr__brand > .h-auto.overflow-visible[viewBox=\"0 0 118 24\"] > text :: Element's background color could not be determined because element contains an image node",
+     ".ftr__mark > .h-auto.overflow-visible[viewBox=\"0 0 118 24\"] > text :: Element's background color could not be determined because element contains an image node",
+     "#_R_b5tlb_ :: Element's background color could not be determined because it is overlapped by another element",
+     ".type-small :: Element's background color could not be determined because it is overlapped by another element",
+     ".link[href$=\"cookies/\"] :: Element's background color could not be determined because it is overlapped by another element",
+     ".btn-secondary.btn[type=\"button\"]:nth-child(1) :: Element's background color could not be determined because it is overlapped by another element",
+     ".btn-secondary.btn[type=\"button\"]:nth-child(2) :: Element's background color could not be determined because it is overlapped by another element",
+     ".btn-secondary.btn[type=\"button\"]:nth-child(3) :: Element's background color could not be determined because it is overlapped by another element"
+    ]
+   }
+  ]
+ },
+ "mobile /collaborations/ [tab 1: I am a buyer]": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 8,
+    "targets": [
+     ".hdr__brand > .h-auto.overflow-visible[viewBox=\"0 0 118 24\"] > text :: Element's background color could not be determined because element contains an image node",
+     ".ftr__mark > .h-auto.overflow-visible[viewBox=\"0 0 118 24\"] > text :: Element's background color could not be determined because element contains an image node",
+     "#_R_b5tlb_ :: Element's background color could not be determined because it is overlapped by another element",
+     ".type-small :: Element's background color could not be determined because it is overlapped by another element",
+     ".link[href$=\"cookies/\"] :: Element's background color could not be determined because it is overlapped by another element",
+     ".btn-secondary.btn[type=\"button\"]:nth-child(1) :: Element's background color could not be determined because it is overlapped by another element",
+     ".btn-secondary.btn[type=\"button\"]:nth-child(2) :: Element's background color could not be determined because it is overlapped by another element",
+     ".btn-secondary.btn[type=\"button\"]:nth-child(3) :: Element's background color could not be determined because it is overlapped by another element"
+    ]
+   }
+  ]
+ },
+ "mobile /collaborations/ [tab 2: I represent an organisation]": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 8,
+    "targets": [
+     ".hdr__brand > .h-auto.overflow-visible[viewBox=\"0 0 118 24\"] > text :: Element's background color could not be determined because element contains an image node",
+     ".ftr__mark > .h-auto.overflow-visible[viewBox=\"0 0 118 24\"] > text :: Element's background color could not be determined because element contains an image node",
+     "#_R_b5tlb_ :: Element's background color could not be determined because it is overlapped by another element",
+     ".type-small :: Element's background color could not be determined because it is overlapped by another element",
+     ".link[href$=\"cookies/\"] :: Element's background color could not be determined because it is overlapped by another element",
+     ".btn-secondary.btn[type=\"button\"]:nth-child(1) :: Element's background color could not be determined because it is overlapped by another element",
+     ".btn-secondary.btn[type=\"button\"]:nth-child(2) :: Element's background color could not be determined because it is overlapped by another element",
+     ".btn-secondary.btn[type=\"button\"]:nth-child(3) :: Element's background color could not be determined because it is overlapped by another element"
+    ]
+   }
+  ]
+ },
+ "mobile /contact/": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 13,
+    "targets": [
+     ".hdr__brand > .h-auto.overflow-visible[viewBox=\"0 0 118 24\"] > text :: Element's background color could not be determined because element contains an image node",
+     "li:nth-child(1) > .sys-textcard > .sys-textcard__link.sys-textlink[href$=\"#enquiry\"] > .sys-textlink__arrow[aria-hidden=\"true\"] :: Element content contains only non-text characters",
+     "li:nth-child(2) > .sys-textcard > .sys-textcard__link.sys-textlink[href$=\"#enquiry\"] > .sys-textlink__arrow[aria-hidden=\"true\"] :: Element content contains only non-text characters",
+     ".sys-textcard__link.sys-textlink[href$=\"bespoke/\"] > .sys-textlink__arrow[aria-hidden=\"true\"] :: Element content contains only non-text characters",
+     "dd > .sys-textlink[href$=\"faq/\"] > .sys-textlink__arrow[aria-hidden=\"true\"] :: Element content contains only non-text characters",
+     ".sys-sh__action > .sys-textlink__arrow[aria-hidden=\"true\"] :: Element content contains only non-text characters",
+     ".ftr__mark > .h-auto.overflow-visible[viewBox=\"0 0 118 24\"] > text :: Element's background color could not be determined because element contains an image node",
+     "#_R_b5tlb_ :: Element's background color could not be determined because it is overlapped by another element"
+    ]
+   }
+  ]
+ },
+ "mobile /bespoke/": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 11,
+    "targets": [
+     ".hdr__brand > .h-auto.overflow-visible[viewBox=\"0 0 118 24\"] > text :: Element's background color could not be determined because element contains an image node",
+     "a[href$=\"#enquire\"] > .sys-textlink__arrow[aria-hidden=\"true\"] :: Element content contains only non-text characters",
+     "a[href$=\"#process\"] > .sys-textlink__arrow[aria-hidden=\"true\"] :: Element content contains only non-text characters",
+     ".svc-note__body > .sys-textlink > .sys-textlink__arrow[aria-hidden=\"true\"] :: Element content contains only non-text characters",
+     ".ftr__mark > .h-auto.overflow-visible[viewBox=\"0 0 118 24\"] > text :: Element's background color could not be determined because element contains an image node",
+     "#_R_b5tlb_ :: Element's background color could not be determined because it is overlapped by another element",
+     ".type-small :: Element's background color could not be determined because it is overlapped by another element",
+     ".link[href$=\"cookies/\"] :: Element's background color could not be determined because it is overlapped by another element"
+    ]
+   }
+  ]
+ },
+ "mobile /checkout/": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 9,
+    "targets": [
+     ".hdr__brand > .h-auto.overflow-visible[viewBox=\"0 0 118 24\"] > text :: Element's background color could not be determined because element contains an image node",
+     ".sys-textlink[href$=\"bespoke/\"] > .sys-textlink__arrow[aria-hidden=\"true\"] :: Element content contains only non-text characters",
+     ".ftr__mark > .h-auto.overflow-visible[viewBox=\"0 0 118 24\"] > text :: Element's background color could not be determined because element contains an image node",
+     "#_R_b5tlb_ :: Element's background color could not be determined because it is overlapped by another element",
+     ".type-small :: Element's background color could not be determined because it is overlapped by another element",
+     ".link[href$=\"cookies/\"] :: Element's background color could not be determined because it is overlapped by another element",
+     ".btn-secondary.btn[type=\"button\"]:nth-child(1) :: Element's background color could not be determined because it is overlapped by another element",
+     ".btn-secondary.btn[type=\"button\"]:nth-child(2) :: Element's background color could not be determined because it is overlapped by another element"
+    ]
+   }
+  ]
+ },
+ "mobile /account/": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 16,
+    "targets": [
+     ".hdr__brand > .h-auto.overflow-visible[viewBox=\"0 0 118 24\"] > text :: Element's background color could not be determined because element contains an image node",
+     ".content-start > .sys-textlink.mt-2 > .sys-textlink__arrow[aria-hidden=\"true\"] :: Element content contains only non-text characters",
+     ".sys-textlink.mt-2[href$=\"commissions/\"] > .sys-textlink__arrow[aria-hidden=\"true\"] :: Element content contains only non-text characters",
+     ".min-h-16.py-3[href$=\"orders/\"] > .text-text-muted[aria-hidden=\"true\"] :: Element content contains only non-text characters",
+     ".min-h-16.py-3[href$=\"commissions/\"] > .text-text-muted[aria-hidden=\"true\"] :: Element content contains only non-text characters",
+     ".min-h-16.py-3[href$=\"certificates/\"] > .text-text-muted[aria-hidden=\"true\"] :: Element content contains only non-text characters",
+     ".min-h-16.py-3[href$=\"wishlist/\"] > .text-text-muted[aria-hidden=\"true\"] :: Element content contains only non-text characters",
+     ".min-h-16.py-3[href$=\"addresses/\"] > .text-text-muted[aria-hidden=\"true\"] :: Element content contains only non-text characters"
+    ]
+   }
+  ]
+ },
+ "mobile /verify/": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 9,
+    "targets": [
+     ".hdr__brand > .h-auto.overflow-visible[viewBox=\"0 0 118 24\"] > text :: Element's background color could not be determined because element contains an image node",
+     ".sys-textlink[href$=\"authenticity/\"] > .sys-textlink__arrow[aria-hidden=\"true\"] :: Element content contains only non-text characters",
+     ".ftr__mark > .h-auto.overflow-visible[viewBox=\"0 0 118 24\"] > text :: Element's background color could not be determined because element contains an image node",
+     "#_R_b5tlb_ :: Element's background color could not be determined because it is overlapped by another element",
+     ".type-small :: Element's background color could not be determined because it is overlapped by another element",
+     ".link[href$=\"cookies/\"] :: Element's background color could not be determined because it is overlapped by another element",
+     ".btn-secondary.btn[type=\"button\"]:nth-child(1) :: Element's background color could not be determined because it is overlapped by another element",
+     ".btn-secondary.btn[type=\"button\"]:nth-child(2) :: Element's background color could not be determined because it is overlapped by another element"
+    ]
+   }
+  ]
+ },
+ "mobile /about/": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 23,
+    "targets": [
+     ".hdr__brand > .h-auto.overflow-visible[viewBox=\"0 0 118 24\"] > text :: Element's background color could not be determined because element contains an image node",
+     ".decoration-current.inline-block[href$=\"authenticity/\"] :: Element's background color could not be determined because it's partially obscured by another element",
+     ".decoration-current.inline-block[href$=\"impact/\"] :: Element's background color could not be determined because it's partially obscured by another element",
+     ".decoration-current.inline-block[href$=\"journal/\"] :: Element's background color could not be determined because it's partially obscured by another element",
+     ".sys-textlink[href$=\"viewing-room/\"] > .sys-textlink__arrow[aria-hidden=\"true\"] :: Element content contains only non-text characters",
+     ".sys-sh__action.sys-textlink[href$=\"verify/\"] > .sys-textlink__arrow[aria-hidden=\"true\"] :: Element content contains only non-text characters",
+     ".max-w-\\[24rem\\] > .sys-plate[data-aspect=\"4:5\"] > figcaption > span :: Element's background color could not be determined due to a background gradient",
+     ".mb-8 :: Element's background color could not be determined due to a background gradient"
+    ]
+   }
+  ]
+ },
+ "mobile /journal/": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 13,
+    "targets": [
+     ".hdr__brand > .h-auto.overflow-visible[viewBox=\"0 0 118 24\"] > text :: Element's background color could not be determined because element contains an image node",
+     ".decoration-current.py-4[href$=\"authenticity/\"] :: Element's background color could not be determined because it's partially obscured by another element",
+     ".decoration-current.py-4[href$=\"impact/\"] :: Element's background color could not be determined because it's partially obscured by another element",
+     ".underline :: Element's background color could not be determined because it's partially obscured by another element",
+     ".ms-2 :: Element content contains only non-text characters",
+     ".group-hover\\:translate-x-1 :: Element content contains only non-text characters",
+     ".ftr__mark > .h-auto.overflow-visible[viewBox=\"0 0 118 24\"] > text :: Element's background color could not be determined because element contains an image node",
+     "#_R_b5tlb_ :: Element's background color could not be determined because it is overlapped by another element"
+    ]
+   }
+  ]
+ }
+}

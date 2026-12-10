@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { DEMO_RENDER_CAPTION } from "@/components/system/demo";
 import { Button } from "@/components/ui/button";
 import { DemoImage } from "@/components/ui/demo-image";
@@ -37,6 +37,16 @@ export interface PieceGalleryProps {
   /** Flat works (paintings, textiles) tilt differently in 3D. */
   flat?: boolean;
   isDemo: boolean;
+  /**
+   * The hero split in two aligned layers (the room behind, the piece alone). With them, a piece that has
+   * only photographs gets a quiet depth effect on Plate 1 under a fine pointer; never under reduced motion.
+   */
+  depth?: DepthLayers | null;
+}
+
+export interface DepthLayers {
+  backdrop: string;
+  cutout: string;
 }
 
 const MODE_LABEL: Record<GalleryMode, string> = { photos: "Photos", "3d": "3D", spin: "360°" };
@@ -47,8 +57,10 @@ const MODE_LABEL: Record<GalleryMode, string> = { photos: "Photos", "3d": "3D", 
  * plates follow in chapters, one under another; below 1024 px every plate sits in one strip with the
  * next plate peeking. Each plate opens the plate room.
  */
-export function PieceGallery({ title, plates, model, spin, heightCm, widthCm, depthCm, flat = false, isDemo }: PieceGalleryProps) {
+export function PieceGallery({ title, plates, model, spin, heightCm, widthCm, depthCm, flat = false, isDemo, depth = null }: PieceGalleryProps) {
+  // Pieces with neither a model nor spin frames show Photos only: no tab list at all.
   const modes: GalleryMode[] = ["photos", ...(model ? (["3d"] as const) : []), ...(spin.length ? (["spin"] as const) : [])];
+  const heroDepth = modes.length === 1 ? depth : null;
   const [mode, setMode] = useState<GalleryMode>("photos");
   const [index, setIndex] = useState(0);
   const [room, setRoom] = useState<number | null>(null);
@@ -143,14 +155,14 @@ export function PieceGallery({ title, plates, model, spin, heightCm, widthCm, de
           <>
             {/* Desktop: Plate 1 on the stage. Below 1024 px the strip carries every plate. */}
             <div className="pc-stage pc-hero--desktop">
-              <ZoomPlate plate={hero} number={1} isDemo={isDemo} priority onOpen={() => setRoom(0)} />
+              <ZoomPlate plate={hero} number={1} isDemo={isDemo} priority depth={heroDepth} onOpen={() => setRoom(0)} />
             </div>
 
             <div className="pc-strip-wrap">
               <ul ref={stripRef} onScroll={onStripScroll} className="pc-strip" aria-label="Photographs">
                 {plates.map((p, i) => (
                   <li key={p.src + i} className="pc-strip__slide">
-                    <ZoomPlate plate={p} number={i + 1} isDemo={isDemo} priority={i === 0} onOpen={() => setRoom(i)} />
+                    <ZoomPlate plate={p} number={i + 1} isDemo={isDemo} priority={i === 0} depth={i === 0 ? heroDepth : null} onOpen={() => setRoom(i)} />
                   </li>
                 ))}
               </ul>
@@ -268,10 +280,56 @@ function Chevron({ dir }: { dir: "left" | "right" }) {
  * ground; the plate number and caption below; "Demonstration render" for demonstration images. The
  * image is a button that opens the plate room.
  */
-function ZoomPlate({ plate, number, isDemo, priority = false, onOpen }: { plate: GalleryPlate; number: number; isDemo: boolean; priority?: boolean; onOpen: () => void }) {
+function ZoomPlate({
+  plate,
+  number,
+  isDemo,
+  priority = false,
+  depth = null,
+  onOpen,
+}: {
+  plate: GalleryPlate;
+  number: number;
+  isDemo: boolean;
+  priority?: boolean;
+  depth?: DepthLayers | null;
+  onOpen: () => void;
+}) {
+  const motion = useDepthMotion();
+  const layers = depth && motion ? depth : null;
+  const frameRef = useRef<HTMLDivElement>(null);
+  const raf = useRef(0);
+  useEffect(() => () => cancelAnimationFrame(raf.current), []);
+
+  // The pointer's place over the plate, -1…1 each way, written straight to CSS variables (no re-render).
+  const onMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (!layers || e.pointerType === "touch") return;
+    const el = e.currentTarget;
+    const r = el.getBoundingClientRect();
+    const dx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
+    const dy = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
+    cancelAnimationFrame(raf.current);
+    raf.current = requestAnimationFrame(() => {
+      el.style.setProperty("--pc-dx", dx.toFixed(3));
+      el.style.setProperty("--pc-dy", dy.toFixed(3));
+      el.dataset["depth"] = "on";
+    });
+  };
+  const onLeave = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const el = e.currentTarget;
+    cancelAnimationFrame(raf.current);
+    el.style.setProperty("--pc-dx", "0");
+    el.style.setProperty("--pc-dy", "0");
+    delete el.dataset["depth"];
+  };
+
   return (
     <figure className="sys-plate" data-aspect="4:5">
-      <div className="sys-plate__frame">
+      <div
+        ref={frameRef}
+        className={layers ? "sys-plate__frame pc-depth" : "sys-plate__frame"}
+        {...(layers ? { onPointerMove: onMove, onPointerLeave: onLeave } : {})}
+      >
         <button type="button" className="pc-zoom" onClick={onOpen} aria-label={`Enlarge plate ${number}: ${plate.alt}`}>
           {/* The first plate is the LCP image: server-rendered, never JS-gated. */}
           <DemoImage
@@ -282,6 +340,13 @@ function ZoomPlate({ plate, number, isDemo, priority = false, onOpen }: { plate:
             draggable={false}
             {...(priority ? { fetchPriority: "high" as const } : { loading: "lazy" as const })}
           />
+          {layers ? (
+            // Decorative: the same photograph in two layers; the plate's own image carries the alt text.
+            <span className="pc-depth__layers" aria-hidden="true">
+              <img className="pc-depth__back" src={layers.backdrop} alt="" width={1200} height={1500} loading="lazy" decoding="async" draggable={false} />
+              <img className="pc-depth__fore" src={layers.cutout} alt="" width={1200} height={1500} loading="lazy" decoding="async" draggable={false} />
+            </span>
+          ) : null}
         </button>
       </div>
       <figcaption className="sys-plate__caption">
@@ -297,4 +362,27 @@ function ZoomPlate({ plate, number, isDemo, priority = false, onOpen }: { plate:
       </figcaption>
     </figure>
   );
+}
+
+/* ---------- the depth effect's gate: a fine pointer that hovers, and motion allowed ---------- */
+
+const DEPTH_QUERY = "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)";
+
+function subscribeDepth(onChange: () => void): () => void {
+  const mq = window.matchMedia(DEPTH_QUERY);
+  mq.addEventListener("change", onChange);
+  // the house Calm preference flips html[data-motion]
+  const mo = new MutationObserver(onChange);
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-motion"] });
+  return () => {
+    mq.removeEventListener("change", onChange);
+    mo.disconnect();
+  };
+}
+
+const depthSnapshot = () => window.matchMedia(DEPTH_QUERY).matches && document.documentElement.dataset["motion"] !== "reduced";
+
+/** False on the server and until hydration, so the server-rendered hero is always the plain image. */
+function useDepthMotion(): boolean {
+  return useSyncExternalStore(subscribeDepth, depthSnapshot, () => false);
 }

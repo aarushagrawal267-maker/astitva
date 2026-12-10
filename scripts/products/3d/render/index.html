@@ -59,7 +59,7 @@ window.load = async (url) => {
   const model = gltf.scene;
   model.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   pivot.add(model);
-  const box = new THREE.Box3().setFromObject(model);
+  const box = new THREE.Box3().setFromObject(model, true);
   const size = box.getSize(new THREE.Vector3());
   const r = Math.max(size.x, size.z) / 2;
   const h = size.y;

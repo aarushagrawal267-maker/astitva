@@ -51,6 +51,23 @@ function readMesh(slug) {
 }
 
 async function buildVariant(slug, v) {
+  // simplify toward the triangle budget; thin side walls simplify less than asked, so correct and retry
+  let k = 1;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const res = await buildOnce(slug, v, k);
+    if (res.tris <= v.tris * 1.06 || res.ratio >= 1) return report(slug, v, res);
+    k *= (v.tris / res.tris) * 0.98;
+  }
+  throw new Error(`${slug}/${v.file}: could not reach ${v.tris} triangles`);
+}
+
+function report(slug, v, { tris, bytes, texW, texH }) {
+  const ok = bytes <= v.maxBytes;
+  console.log(`${slug}/${v.file}: ${tris} triangles, ${(bytes / 1024).toFixed(0)} KB, texture ${texW}×${texH}${ok ? "" : "  OVER BUDGET"}`);
+  if (!ok) process.exitCode = 1;
+}
+
+async function buildOnce(slug, v, k) {
   const { desc, prims, atlas } = readMesh(slug);
   await MeshoptEncoder.ready;
   await MeshoptSimplifier.ready;
@@ -105,7 +122,7 @@ async function buildVariant(slug, v) {
   doc.getRoot().getAsset().generator = "astitva scripts/products/3d";
 
   const total = prims.reduce((n, p) => n + p.F.length / 3, 0);
-  const ratio = Math.min(1, v.tris / total);
+  const ratio = Math.min(1, (v.tris / total) * k);
   await doc.transform(
     weld(),
     simplify({ simplifier: MeshoptSimplifier, ratio, error: v.error, lockBorder: false }),
@@ -119,10 +136,7 @@ async function buildVariant(slug, v) {
   const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.encoder": MeshoptEncoder });
   const out = path.join(ROOT, "public/products", slug, v.file);
   await io.write(out, doc);
-  const bytes = statSync(out).size;
-  const ok = bytes <= v.maxBytes;
-  console.log(`${slug}/${v.file}: ${tris} triangles, ${(bytes / 1024).toFixed(0)} KB, texture ${Math.round(meta.width * scale)}×${Math.round(meta.height * scale)}${ok ? "" : "  OVER BUDGET"}`);
-  if (!ok) process.exitCode = 1;
+  return { tris, ratio, bytes: statSync(out).size, texW: Math.round(meta.width * scale), texH: Math.round(meta.height * scale) };
 }
 
 const slugs = process.argv.slice(2).length ? process.argv.slice(2) : SLUGS;
