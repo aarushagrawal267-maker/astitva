@@ -90,14 +90,15 @@ export function framing(stop: RoomStop, aspect: number): Shot {
 
 /* ---------- a piece ---------- */
 
+/** The model scaled to the piece's true height, standing at the origin (centred in x and z), and its size. */
 function useNormalised(object: THREE.Object3D, heightM: number) {
   return useMemo(() => {
     const clone = object.clone(true);
     clone.traverse((o) => {
       const m = o as THREE.Mesh;
       if (m.isMesh) {
-        m.castShadow = true;
-        m.receiveShadow = true;
+        m.castShadow = !roomLite();
+        m.receiveShadow = !roomLite();
       }
     });
     const box = new THREE.Box3().setFromObject(clone);
@@ -107,22 +108,35 @@ function useNormalised(object: THREE.Object3D, heightM: number) {
     const b2 = new THREE.Box3().setFromObject(clone);
     const c = b2.getCenter(new THREE.Vector3());
     clone.position.set(-c.x, -b2.min.y, -c.z);
-    return clone;
+    return { obj: clone, size: b2.getSize(new THREE.Vector3()) };
   }, [object, heightM]);
 }
 
-/** The room renders every piece at once, so it loads the lightweight room rendition (about 25k triangles,
- *  1024px textures) built by scripts/demo/make-room-models.mjs, not the full piece-page model. */
-function roomRendition(url: string): string {
-  return url
-    .replace(/\/demo\/models\/([^/]+\.glb)$/, "/demo/models/room/$1")
-    .replace(/(\/products\/[^/]+\/)model\.glb$/, "$1room.glb");
+/** The room rendition (stop.roomGlb: light, about 25k triangles), resolved on the server by the hang. */
+function GltfPiece({ url, heightM }: { url: string; heightM: number }) {
+  const gltf = useGLTF(asset(url));
+  const { obj } = useNormalised(gltf.scene, heightM);
+  return <primitive object={obj} />;
 }
 
-function GltfPiece({ url, heightM }: { url: string; heightM: number }) {
-  const gltf = useGLTF(asset(roomRendition(url)));
-  const obj = useNormalised(gltf.scene, heightM);
-  return <primitive object={obj} />;
+/**
+ * A relief tile's model on a wall: its back against the plaster, its face (+z) to the room. On a wall
+ * anchor the anchor is the tile's centre; in a niche it hangs on the niche's back wall, like WallTile.
+ */
+function GltfWallTile({ stop, url }: { stop: RoomStop; url: string }) {
+  const gltf = useGLTF(asset(url));
+  const { obj, size } = useNormalised(gltf.scene, stop.heightM);
+  const inNiche = stop.anchor.kind !== "wall";
+  return (
+    <group
+      rotation={[0, stop.anchor.facing ?? 0, 0]}
+      position={inNiche ? [0, NICHE_HANG_ABOVE_SILL, NICHE_BACK_FROM_SILL] : [0, -size.y / 2, 0]}
+    >
+      <group position-z={size.z / 2 + 0.002}>
+        <primitive object={obj} />
+      </group>
+    </group>
+  );
 }
 
 /** Representative stand-in where no model has been made yet: a turned form in the piece's material. */
@@ -430,31 +444,41 @@ class PieceBoundary extends Component<{ fallback: ReactNode; children: ReactNode
   }
 }
 
+/** The photograph of a piece, as the room shows it when there is no model (or the model cannot load). */
+function photoBody(stop: RoomStop): ReactNode {
+  if (stop.flat && stop.cutout && (stop.anchor.kind === "wall" || stop.anchor.key.startsWith("niche")))
+    return <WallTile stop={stop} />;
+  if (stop.flat) return stop.anchor.kind === "wall" ? <Hanging stop={stop} /> : <StandingPanel stop={stop} />;
+  if (stop.cutout) return <Standee stop={stop} url={stop.cutout} />;
+  return null;
+}
+
 function Piece({ stop, yaw, onSelect }: { stop: RoomStop; yaw: number; onSelect: (i: number) => void }) {
   const ref = useRef<THREE.Group>(null);
+  // An impression (built from one photograph, relief-like) rests facing its seat, so the stop and the
+  // establishing view both meet it front-on; it turns only a little either side of that.
+  const rest = stop.impression && !stop.flat ? stop.anchor.view.azimuthDeg * DEG : 0;
+  const turns = !stop.flat && (!stop.standee || !!stop.roomGlb);
   useFrame((_, dt) => {
-    if (!ref.current || stop.flat || stop.standee) return;
-    ref.current.rotation.y = THREE.MathUtils.damp(ref.current.rotation.y, yaw, 9, dt);
+    if (!ref.current || !turns) return;
+    ref.current.rotation.y = THREE.MathUtils.damp(ref.current.rotation.y, rest + yaw, 9, dt);
   });
   const stand = <StandInPiece stop={stop} />;
+  const photo = photoBody(stop);
+  // if a model cannot load, the room falls back to the photograph, and failing that to the stand-in
+  const fallback = photo ? <PieceBoundary fallback={stand}>{photo}</PieceBoundary> : stand;
   let body: ReactNode;
-  if (stop.flat && stop.cutout && (stop.anchor.kind === "wall" || stop.anchor.key.startsWith("niche")))
-    body = <WallTile stop={stop} />;
-  else if (stop.flat)
-    body = stop.anchor.kind === "wall" ? <Hanging stop={stop} /> : <StandingPanel stop={stop} />;
-  else if (stop.standee && stop.cutout)
+  if (stop.roomGlb)
     body = (
-      <PieceBoundary fallback={stand}>
-        <Standee stop={stop} url={stop.cutout} />
+      <PieceBoundary fallback={fallback}>
+        {stop.flat ? (
+          <GltfWallTile stop={stop} url={stop.roomGlb} />
+        ) : (
+          <GltfPiece url={stop.roomGlb} heightM={stop.heightM} />
+        )}
       </PieceBoundary>
     );
-  else if (stop.model?.glb)
-    body = (
-      <PieceBoundary fallback={stand}>
-        <GltfPiece url={stop.model.glb} heightM={stop.heightM} />
-      </PieceBoundary>
-    );
-  else body = stand;
+  else body = fallback;
   return (
     <group
       position={stop.anchor.position}
@@ -463,7 +487,9 @@ function Piece({ stop, yaw, onSelect }: { stop: RoomStop; yaw: number; onSelect:
         onSelect(stop.index);
       }}
     >
-      <group ref={ref}>{body}</group>
+      <group ref={ref} rotation-y={turns ? rest : 0}>
+        {body}
+      </group>
     </group>
   );
 }
@@ -656,8 +682,29 @@ function ProgressReporter({
 }: {
   onProgress: (p: { active: boolean; progress: number }) => void;
 }) {
-  const { active, progress } = useProgress();
-  useEffect(() => onProgress({ active, progress }), [active, progress, onProgress]);
+  // The loaders report while the pieces are rendering (useGLTF / useTexture start loads during render), so
+  // read the progress store outside React and pass it on after the render, never during it.
+  useEffect(() => {
+    let timer = 0;
+    let last = "";
+    const send = () => {
+      timer = 0;
+      const { active, progress } = useProgress.getState();
+      const key = `${active}:${Math.round(progress)}`;
+      if (key === last) return;
+      last = key;
+      onProgress({ active, progress });
+    };
+    const schedule = () => {
+      if (!timer) timer = window.setTimeout(send, 0);
+    };
+    schedule();
+    const unsubscribe = useProgress.subscribe(schedule);
+    return () => {
+      unsubscribe();
+      if (timer) window.clearTimeout(timer);
+    };
+  }, [onProgress]);
   return null;
 }
 

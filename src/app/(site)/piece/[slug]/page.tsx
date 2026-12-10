@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
-import { getCraft, getMaker, getPiece, getPieces } from "@/content";
+import { getCategory, getCraft, getMaker, getPiece, getPieces, MODEL_IMPRESSION_CAPTION, piecePlace, REGION_TBC } from "@/content";
 import type { Piece } from "@/content/types";
 import {
   CardGrid,
@@ -23,13 +23,19 @@ import "@/components/piece/piece.css";
 
 type Params = { slug: string };
 
+/** Up to four other pieces: the same collection first, then the same craft, then any other. */
+function relatedPieces(piece: Piece, all: Piece[]): Piece[] {
+  const others = all.filter((p) => p.slug !== piece.slug);
+  const sameCategory = others.filter((p) => p.category === piece.category);
+  const sameCraft = others.filter((p) => p.craftSlug === piece.craftSlug);
+  return [...new Set([...sameCategory, ...sameCraft, ...others])].slice(0, 4);
+}
+
 /**
- * The founder's photographed pieces (public/products/<slug>/, CHANGES_DEC10 §6) have no model and no
- * spin frames; scripts/products/prepare.mjs splits their hero into two aligned layers for the Photos
- * tab's depth effect. Pieces with a model or spin frames, or other images, get none.
+ * The founder's photographed pieces (public/products/<slug>/, CHANGES_DEC10 §6): scripts/products/prepare.mjs
+ * splits their hero into two aligned layers for the Photos tab's hover depth effect. Other pieces get none.
  */
 function depthLayers(piece: Piece): DepthLayers | null {
-  if (piece.model || piece.images.spin.length > 0) return null;
   const hero = piece.images.hero;
   if (!/\/products\/[^/]+\/hero\.webp$/.test(hero)) return null;
   return {
@@ -48,7 +54,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const piece = getPiece(slug);
   if (!piece) return { title: "Piece not found" };
   const craft = getCraft(piece.craftSlug);
-  const description = `${piece.title} — ${craft?.name ?? "handmade"}, ${editionLabel(piece.edition).toLowerCase()}, made by hand in ${craft?.region ?? "India"}.`;
+  const description = `${piece.title} — ${craft?.name ?? "handmade"}, ${editionLabel(piece.edition).toLowerCase()}, made by hand in ${piecePlace(piece) || "India"}.`;
   return {
     title: piece.title,
     description,
@@ -84,13 +90,14 @@ export default async function PiecePage({ params }: { params: Promise<Params> })
   const { slug } = await params;
   const piece = getPiece(slug);
   if (!piece) notFound();
-  const [craft, maker, all] = [getCraft(piece.craftSlug), getMaker(piece.makerSlug), getPieces()];
+  const [craft, maker, category, all] = [getCraft(piece.craftSlug), getMaker(piece.makerSlug), getCategory(piece.category), getPieces()];
 
   const commissioned = isCommissioned(piece);
   const soldOut = isSoldOut(piece);
   const state = commissioned || soldOut ? "record" : maker ? "offer" : "enquire";
   const craftName = craft?.name ?? "Handmade";
-  const place = craft ? `${maker?.district ?? craft.region}, ${craft.state}` : "";
+  // "" while the workshop's region is to be confirmed: no stand-in place, no trailing separator.
+  const place = piecePlace(piece);
   const makerLabel = maker?.label ?? `A verified ${craftName} master`;
   const priceLabel = formatMoney(piece.price);
   const { h, w, d } = piece.dimensionsCm;
@@ -99,6 +106,8 @@ export default async function PiecePage({ params }: { params: Promise<Params> })
 
   // The founder's own photographs (CHANGES_DEC10 §6) are of the piece itself, not demonstration renders.
   const photographed = !piece.isDemo;
+  const oneOfAKind = piece.edition.kind === "ONE_OF_A_KIND";
+  const impressionCaption = piece.modelIsImpression ? MODEL_IMPRESSION_CAPTION : null;
   const credit = photographed
     ? "An ASTITVA photograph"
     : maker
@@ -109,7 +118,9 @@ export default async function PiecePage({ params }: { params: Promise<Params> })
       src: piece.images.hero,
       alt: photographed ? piece.title : `${piece.title}, front three-quarter view`,
       caption: photographed
-        ? `The piece. Made by hand, so yours will differ a little. ${credit}.`
+        ? oneOfAKind
+          ? `The piece itself, made once by hand. ${credit}.`
+          : `The piece. Made by hand, so yours will differ a little. ${credit}.`
         : `The piece. Representative image — yours will differ. ${credit}.`,
       chapter: "The piece",
     },
@@ -121,11 +132,7 @@ export default async function PiecePage({ params }: { params: Promise<Params> })
     })),
   ];
 
-  const related = all
-    .filter(
-      (p) => p.slug !== piece.slug && (p.craftSlug === piece.craftSlug || p.makerSlug === piece.makerSlug),
-    )
-    .slice(0, 4);
+  const related = relatedPieces(piece, all);
 
   const editionLine =
     piece.edition.kind === "LIMITED" && piece.edition.size
@@ -133,9 +140,15 @@ export default async function PiecePage({ params }: { params: Promise<Params> })
       : null;
 
   const provenance = [
-    { n: "01", t: "The region", b: craft ? `${craft.region}, ${craft.state}.` : "India." },
+    { n: "01", t: "The region", b: `${place || REGION_TBC}.` },
     { n: "02", t: "The craft", b: craft?.summary ?? "" },
-    { n: "03", t: "The maker", b: maker?.statement ?? "A verified master of the craft." },
+    {
+      n: "03",
+      t: maker?.isHouseWorkshop ? "The workshop" : "The maker",
+      b: maker?.isHouseWorkshop
+        ? `Made in ${maker.label.replace(/^The /, "the ")}.`
+        : maker?.statement || "A verified master of the craft.",
+    },
     { n: "04", t: "The piece", b: `${piece.materials.join(", ")}. ${editionLabel(piece.edition)}.` },
   ];
 
@@ -178,8 +191,8 @@ export default async function PiecePage({ params }: { params: Promise<Params> })
 
       <PageHeader
         breadcrumb={[
-          { label: "Collection", href: "/collections" },
-          ...(craft ? [{ label: craft.name, href: `/crafts/${craft.slug}` }] : []),
+          { label: "Collections", href: "/collections" },
+          ...(category ? [{ label: category.title, href: `/collections/${category.slug}` }] : []),
         ]}
         label={`${craftName}${place ? ` · ${place}` : ""}`}
         title={piece.title}
@@ -200,6 +213,8 @@ export default async function PiecePage({ params }: { params: Promise<Params> })
               depthCm={d}
               flat={flat}
               isDemo={piece.isDemo}
+              sacred={Boolean(piece.isSacredFigure)}
+              impressionCaption={impressionCaption}
               depth={depthLayers(piece)}
             />
           </div>
@@ -229,6 +244,9 @@ export default async function PiecePage({ params }: { params: Promise<Params> })
                     Including GST. Delivery, and any import duties outside India, are shown at checkout.
                   </p>
                   <TextLink href="#ledger">Where the price goes</TextLink>
+                  <TextLink href="/contact">
+                    Outside India: ask the house
+                  </TextLink>
                 </div>
               )}
 
@@ -257,11 +275,15 @@ export default async function PiecePage({ params }: { params: Promise<Params> })
                   <h2 id="maker-heading" className="pc-maker__name type-card-title">
                     {makerLabel}
                   </h2>
-                  <p className="pc-maker__place type-small">
-                    {maker
-                      ? `${maker.district}, ${maker.state}${maker.since ? ` · making since ${maker.since}` : ""}`
-                      : "Your maker is named once they accept the commission."}
-                  </p>
+                  {maker ? (
+                    place || maker.since ? (
+                      <p className="pc-maker__place type-small">
+                        {[place, maker.since ? `making since ${maker.since}` : ""].filter(Boolean).join(" · ")}
+                      </p>
+                    ) : null
+                  ) : (
+                    <p className="pc-maker__place type-small">Your maker is named once they accept the commission.</p>
+                  )}
                   {maker ? <TextLink href={`/artisans/${maker.slug}`}>Meet the maker</TextLink> : null}
                 </div>
               </section>
@@ -277,7 +299,7 @@ export default async function PiecePage({ params }: { params: Promise<Params> })
         heading={{ title: "The story", id: "story-heading" }}
       >
         <Split aside={<p className="m-0 max-w-[44ch] type-body-l">{piece.story}</p>}>
-          {maker ? (
+          {maker?.statement.trim() ? (
             <blockquote className="pc-quote">
               <p className="type-h3">“{maker.statement}”</p>
               <footer className="type-small text-[var(--text-muted)]">— {maker.label}, in translation</footer>
@@ -342,9 +364,11 @@ export default async function PiecePage({ params }: { params: Promise<Params> })
                 In the hand: {weight} of {piece.materials.join(", ").toLowerCase()}. Lift it with both hands
                 from the base, never by a projecting edge.
               </p>
-              <p className="pc-hand type-small text-[var(--text-muted)]">
-                New work, made to order for you. Not an antiquity.
-              </p>
+              {piece.isDemo ? (
+                <p className="pc-hand type-small text-[var(--text-muted)]">
+                  New work, made to order for you. Not an antiquity.
+                </p>
+              ) : null}
             </>
           }
         >
@@ -381,6 +405,7 @@ export default async function PiecePage({ params }: { params: Promise<Params> })
                 Shipped DAP: import duties and taxes are charged by your country&rsquo;s customs and paid by
                 you on delivery.
               </p>
+              <TextLink href="/contact">Outside India: ask the house</TextLink>
             </div>
           </details>
           <details className="pc-disclosure">
@@ -397,7 +422,7 @@ export default async function PiecePage({ params }: { params: Promise<Params> })
         <Section
           aria-labelledby="related-heading"
           heading={{
-            title: craft ? `More from ${craft.name}` : "More pieces",
+            title: "More pieces",
             id: "related-heading",
             action: { label: "All pieces", href: "/collections" },
           }}

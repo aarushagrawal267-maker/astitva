@@ -11,6 +11,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { DEMO_RENDER_CAPTION } from "@/components/system/demo";
+import { imageSrcSet } from "@/components/system/image-variants";
 import { Button } from "@/components/ui/button";
 import { DemoImage } from "@/components/ui/demo-image";
 import { asset } from "@/lib/asset";
@@ -29,6 +30,8 @@ export type GalleryMode = "photos" | "3d" | "spin";
 
 export interface GalleryPlate {
   src: string;
+  /** Responsive candidates; omitted, the known smaller variants of `src` (image-variants.ts). */
+  srcSet?: string;
   alt: string;
   caption: string;
   /** Chapter this plate opens under (§5B.7): "The piece", "In the hand and in a room", "Marks of the hand". */
@@ -46,9 +49,16 @@ export interface PieceGalleryProps {
   /** Flat works (paintings, textiles) tilt differently in 3D. */
   flat?: boolean;
   isDemo: boolean;
+  /** A deity or sacred figure: the 3D view keeps a respectful, level orbit. */
+  sacred?: boolean;
   /**
-   * The hero split in two aligned layers (the room behind, the piece alone). With them, a piece that has
-   * only photographs gets a quiet depth effect on Plate 1 under a fine pointer; never under reduced motion.
+   * Set when the model and 360° frames are an impression built from a photograph: this caption is shown
+   * with both views ("3D impression from photograph — not a scan of the piece").
+   */
+  impressionCaption?: string | null;
+  /**
+   * The hero split in two aligned layers (the room behind, the piece alone). With them, Plate 1 gets a quiet
+   * depth effect under a hovering mouse; the layers load on first hover, never on touch or reduced motion.
    */
   depth?: DepthLayers | null;
 }
@@ -59,6 +69,12 @@ export interface DepthLayers {
 }
 
 const MODE_LABEL: Record<GalleryMode, string> = { photos: "Photos", "3d": "3D", spin: "360°" };
+
+/* `sizes` for the gallery's images (piece.css): the stage is 7 of 12 columns from 64rem, the phone strip
+   shows one plate with the next peeking, and a chapter of two plates sets them side by side. */
+const STAGE_SIZES = "(min-width: 64rem) 58vw, 100vw";
+const STRIP_SIZES = "(min-width: 64rem) 58vw, 88vw";
+const CHAPTER_PAIR_SIZES = "(min-width: 64rem) 29vw, 88vw";
 
 /**
  * The piece-page gallery (RESTRUCTURE_PLAN §4, §5B.7): tabs above one 4:5 stage. Photos shows Plate 1
@@ -76,6 +92,8 @@ export function PieceGallery({
   depthCm,
   flat = false,
   isDemo,
+  sacred = false,
+  impressionCaption = null,
   depth = null,
 }: PieceGalleryProps) {
   // Pieces with neither a model nor spin frames show Photos only: no tab list at all.
@@ -84,8 +102,16 @@ export function PieceGallery({
     ...(model ? (["3d"] as const) : []),
     ...(spin.length ? (["spin"] as const) : []),
   ];
-  const heroDepth = modes.length === 1 ? depth : null;
   const [mode, setMode] = useState<GalleryMode>("photos");
+
+  // A link may open a view directly: /piece/<slug>?view=3d or ?view=360.
+  useEffect(() => {
+    const view = new URLSearchParams(window.location.search).get("view");
+    const wanted: GalleryMode | null = view === "3d" ? "3d" : view === "360" || view === "spin" ? "spin" : null;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- read once after hydration; the server renders Photos
+    if (wanted && modes.includes(wanted)) setMode(wanted);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
+  }, []);
   const [index, setIndex] = useState(0);
   const [room, setRoom] = useState<number | null>(null);
   const stripRef = useRef<HTMLUListElement>(null);
@@ -191,8 +217,9 @@ export function PieceGallery({
                 plate={hero}
                 number={1}
                 isDemo={isDemo}
+                sizes={STAGE_SIZES}
                 priority
-                depth={heroDepth}
+                depth={depth}
                 onOpen={() => setRoom(0)}
               />
             </div>
@@ -205,8 +232,9 @@ export function PieceGallery({
                       plate={p}
                       number={i + 1}
                       isDemo={isDemo}
+                      sizes={STRIP_SIZES}
                       priority={i === 0}
-                      depth={i === 0 ? heroDepth : null}
+                      depth={i === 0 ? depth : null}
                       onOpen={() => setRoom(i)}
                     />
                   </li>
@@ -255,6 +283,8 @@ export function PieceGallery({
               widthCm={widthCm}
               depthCm={depthCm}
               displayType={flat ? "FLAT" : "VESSEL"}
+              isSacred={sacred}
+              {...(impressionCaption ? { label: "impression" as const } : {})}
               isDemo={isDemo}
               aspect={0.8}
             />
@@ -263,7 +293,14 @@ export function PieceGallery({
 
         {mode === "spin" && spin.length > 0 ? (
           <div className="pc-stage">
-            <SpinSet frames={spin} alt={title} isDemo={isDemo} aspect={0.8} eager />
+            <SpinSet
+              frames={spin}
+              alt={title}
+              isDemo={isDemo}
+              aspect={0.8}
+              eager
+              {...(impressionCaption ? { caption: impressionCaption, frameNoun: "views" } : {})}
+            />
           </div>
         ) : null}
 
@@ -281,7 +318,13 @@ export function PieceGallery({
                 <ol className="pc-chapter__plates">
                   {ch.items.map(({ p, i }) => (
                     <li key={p.src + i} className="pc-stage">
-                      <ZoomPlate plate={p} number={i + 1} isDemo={isDemo} onOpen={() => setRoom(i)} />
+                      <ZoomPlate
+                        plate={p}
+                        number={i + 1}
+                        isDemo={isDemo}
+                        sizes={ch.items.length > 1 ? CHAPTER_PAIR_SIZES : STAGE_SIZES}
+                        onOpen={() => setRoom(i)}
+                      />
                     </li>
                   ))}
                 </ol>
@@ -374,6 +417,7 @@ function ZoomPlate({
   plate,
   number,
   isDemo,
+  sizes,
   priority = false,
   depth = null,
   onOpen,
@@ -381,18 +425,31 @@ function ZoomPlate({
   plate: GalleryPlate;
   number: number;
   isDemo: boolean;
+  /** `sizes` for the image's srcSet (only used when smaller variants exist). */
+  sizes: string;
   priority?: boolean;
   depth?: DepthLayers | null;
   onOpen: () => void;
 }) {
   const motion = useDepthMotion();
   const layers = depth && motion ? depth : null;
+  // The two layers are fetched only once a mouse first rests on the plate, and the effect starts only
+  // once both have loaded, so phones and touch screens never download them.
+  const [armed, setArmed] = useState(false);
+  const loadedLayers = useRef(0);
   const raf = useRef(0);
   useEffect(() => () => cancelAnimationFrame(raf.current), []);
+  const candidates = plate.srcSet ?? imageSrcSet(plate.src);
+
+  const onEnter = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (layers && e.pointerType === "mouse") setArmed(true);
+  };
 
   // The pointer's place over the plate, -1…1 each way, written straight to CSS variables (no re-render).
   const onMove = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (!layers || e.pointerType === "touch") return;
+    if (!layers || e.pointerType !== "mouse") return;
+    if (!armed) setArmed(true);
+    if (loadedLayers.current < 2) return;
     const el = e.currentTarget;
     const r = el.getBoundingClientRect();
     const dx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
@@ -416,7 +473,7 @@ function ZoomPlate({
     <figure className="sys-plate" data-aspect="4:5">
       <div
         className={layers ? "sys-plate__frame pc-depth" : "sys-plate__frame"}
-        {...(layers ? { onPointerMove: onMove, onPointerLeave: onLeave } : {})}
+        {...(layers ? { onPointerEnter: onEnter, onPointerMove: onMove, onPointerLeave: onLeave } : {})}
       >
         <button
           type="button"
@@ -431,9 +488,11 @@ function ZoomPlate({
             width={1200}
             height={1500}
             draggable={false}
+            decoding="async"
+            {...(candidates ? { srcSet: candidates, sizes } : {})}
             {...(priority ? { fetchPriority: "high" as const } : { loading: "lazy" as const })}
           />
-          {layers ? (
+          {layers && armed ? (
             // Decorative: the same photograph in two layers; the plate's own image carries the alt text.
             <span className="pc-depth__layers" aria-hidden="true">
               {/* eslint-disable-next-line @next/next/no-img-element -- static export, no image optimiser */}
@@ -443,8 +502,8 @@ function ZoomPlate({
                 alt=""
                 width={1200}
                 height={1500}
-                loading="lazy"
                 decoding="async"
+                onLoad={() => (loadedLayers.current += 1)}
                 draggable={false}
               />
               {/* eslint-disable-next-line @next/next/no-img-element -- static export, no image optimiser */}
@@ -454,8 +513,8 @@ function ZoomPlate({
                 alt=""
                 width={1200}
                 height={1500}
-                loading="lazy"
                 decoding="async"
+                onLoad={() => (loadedLayers.current += 1)}
                 draggable={false}
               />
             </span>
@@ -477,7 +536,7 @@ function ZoomPlate({
   );
 }
 
-/* ---------- the depth effect's gate: a fine pointer that hovers, and motion allowed ---------- */
+/* ---------- the depth effect's gate: a hover-capable fine pointer, and motion allowed ---------- */
 
 const DEPTH_QUERY = "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)";
 

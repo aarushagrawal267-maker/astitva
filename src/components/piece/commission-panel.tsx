@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { toggleSaved, useSavedSlugs } from "@/components/catalogue/saved-store";
-import { addToBag } from "@/components/commerce/bag-store";
+import { addToBag, setBagOpen } from "@/components/commerce/bag-store";
 import { TextLink } from "@/components/system/text-link";
 import { Button } from "@/components/ui/button";
 import { useDeliveryWeek } from "./making-line";
@@ -62,9 +62,10 @@ export function CommissionPanel({ slug, title, makerLabel, priceLabel, leadWeeks
   }, [state]);
 
   const router = useRouter();
-  /** "Place order": puts the piece in the bag and goes straight to checkout. */
+  /** "Place order": puts the piece in the bag and goes straight to checkout (the bag drawer stays shut). */
   const commission = () => {
     addToBag(slug);
+    setBagOpen(false);
     setAdded(true);
     router.push("/checkout");
   };

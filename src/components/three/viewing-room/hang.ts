@@ -1,9 +1,14 @@
 /**
  * The Viewing Room hang (§3.28, §5B.8), resolved from the static demo content layer.
- * Server-safe: no three.js here. The client room receives plain `RoomStop` data.
+ * Server-only (it reads public/ to find the room renditions): no three.js here. The client room receives
+ * plain `RoomStop` data.
  */
+import { existsSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { makerName } from "@/components/artisans/maker-display";
 import * as content from "@/content";
 import type { Craft, Maker, Piece } from "@/content/types";
+import { asset, stripBasePath } from "@/lib/asset";
 
 export type AnchorKey =
   | "chowki-centre"
@@ -216,8 +221,19 @@ export interface RoomStop {
   story: string;
   care: string[];
   model: { glb: string; poster: string; sizeMB: number } | null;
+  /**
+   * The lightweight room rendition the scene loads (base path applied), or null when the piece has no model
+   * file: the demo pieces' /demo/models/room/*.glb, the founder's /products/<slug>/room.glb.
+   */
+  roomGlb: string | null;
+  /**
+   * The model is a 3D impression built from one photograph (the founder's pieces), not a scan: labelled
+   * as such, and turned only within IMPRESSION_TURN (./impression) of its front, since it is relief-like
+   * and thin from the side.
+   */
+  impression: boolean;
   image: string;
-  /** The piece alone on a transparent ground (photographed pieces with no model, CHANGES_DEC10 §6). */
+  /** The piece alone on a transparent ground (photographed pieces; shown when there is no model, or it fails). */
   cutout: string | null;
   /**
    * Shown as a cut-out standee: a photograph of the piece on an upright plane at its true height, turned
@@ -277,6 +293,51 @@ function isAnchor(v: string | undefined): v is AnchorKey {
   return !!v && v in ANCHORS;
 }
 
+/** The founder's four pieces (CHANGES_DEC10 §6), in case the content does not flag their models yet. */
+const FOUNDER_SLUGS = new Set([
+  "saraswati-wood-carving",
+  "terracotta-lotus-tile",
+  "standing-bronze-figure",
+  "dhokra-tribal-couple",
+]);
+
+/** The content's `modelIsImpression` flag when it is set, else the founder's four pieces. */
+export function isImpression(p: Piece): boolean {
+  const flag = (p as { modelIsImpression?: boolean }).modelIsImpression;
+  return typeof flag === "boolean" ? flag : FOUNDER_SLUGS.has(p.slug);
+}
+
+/** A file under public/, by its app path (no base path), with its size in MB; null when it is not there. */
+function publicFile(path: string): { sizeMB: number } | null {
+  try {
+    const file = join(process.cwd(), "public", stripBasePath(path).replace(/^\/+/, ""));
+    return existsSync(file) ? { sizeMB: statSync(file).size / 1e6 } : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The room rendition of a piece's model: every piece is on view at once, so the room loads the light
+ * rendition (about 25k triangles, 1024 px textures), not the piece page's model. A demo piece's
+ * /demo/models/x.glb → /demo/models/room/x.glb; a founder piece → /products/<slug>/room.glb, used as soon as
+ * that file exists, whether or not the content names a model yet. Null when there is no file (the cut-out).
+ */
+function roomModel(p: Piece): { glb: string; sizeMB: number } | null {
+  const own = p.model?.glb
+    ? stripBasePath(p.model.glb)
+        .replace(/\/demo\/models\/([^/]+\.glb)$/, "/demo/models/room/$1")
+        .replace(/(\/products\/[^/]+\/)model\.glb$/, "$1room.glb")
+    : null;
+  const candidates = [own, FOUNDER_SLUGS.has(p.slug) ? `/products/${p.slug}/room.glb` : null];
+  for (const path of candidates) {
+    if (!path) continue;
+    const file = publicFile(path);
+    if (file) return { glb: asset(path), sizeMB: file.sizeMB };
+  }
+  return null;
+}
+
 /** The founder's sacred figures (CHANGES_DEC10 §6), in case the content does not flag them yet. */
 const SACRED_SLUGS = new Set(["saraswati-wood-carving", "standing-bronze-figure"]);
 
@@ -299,11 +360,18 @@ export function cutoutOf(p: Piece): string | null {
 /** A small, square-ish, shallow relief (the lotus tile): hung on the wall rather than stood up. */
 function isWallTile(p: Piece): boolean {
   const { h, w, d } = p.dimensionsCm;
-  return !!cutoutOf(p) && !p.model && d <= 8 && h <= 45 && Math.abs(h - w) / Math.max(h, w) < 0.25;
+  return (
+    !!cutoutOf(p) &&
+    (!p.model || isImpression(p)) &&
+    d <= 8 &&
+    h <= 45 &&
+    Math.abs(h - w) / Math.max(h, w) < 0.25
+  );
 }
 
 export function getRoomHang(): RoomHang {
   const raw = (call<HangEntry[] | string[]>("viewingRoomHang") ?? []) as (HangEntry | string)[];
+  const sizes = new Map<string, number>();
   const used = new Set<AnchorKey>();
   const stops: RoomStop[] = [];
   const makers = new Map<string, string>();
@@ -379,6 +447,10 @@ export function getRoomHang(): RoomHang {
     const cutout = cutoutOf(piece);
     const maker = call<Maker | null>("getMaker", piece.makerSlug);
     const craft = call<Craft | null>("getCraft", piece.craftSlug);
+    // the house's workshops and demonstration makers are named as the Makers pages name them
+    const makerLabel = maker ? makerName(maker, craft?.name ?? "").name : "An ASTITVA maker";
+    const room = roomModel(piece);
+    if (room) sizes.set(piece.slug, room.sizeMB);
     const d = piece.dimensionsCm;
     const inch = (cm: number) => (cm / 2.54).toFixed(1);
     stops.push({
@@ -387,7 +459,7 @@ export function getRoomHang(): RoomHang {
       slug: piece.slug,
       title: piece.title,
       label: piece.label,
-      makerLabel: maker?.label ?? "An ASTITVA maker",
+      makerLabel,
       makerSlug: piece.makerSlug,
       craftName: craft?.name ?? piece.craftSlug,
       craftSlug: piece.craftSlug,
@@ -404,14 +476,16 @@ export function getRoomHang(): RoomHang {
       story: piece.story,
       care: piece.care,
       model: piece.model,
+      roomGlb: room?.glb ?? null,
+      impression: isImpression(piece),
       image: piece.images.hero,
       cutout,
-      standee: !piece.model?.glb && !!cutout && !flat,
+      standee: !room && !!cutout && !flat,
       flat,
       sacred: isSacred(piece),
       isDemo: (piece as { isDemo?: boolean }).isDemo !== false,
     });
-    makers.set(piece.makerSlug, maker?.label ?? piece.makerSlug);
+    makers.set(piece.makerSlug, maker ? makerLabel : piece.makerSlug);
     if (craft) crafts.set(craft.slug, craft.name);
   }
 
@@ -424,7 +498,9 @@ export function getRoomHang(): RoomHang {
     makers: [...makers].map(([slug, label]) => ({ slug, label })),
     crafts: [...crafts].map(([slug, name]) => ({ slug, name })),
     totalMB:
-      Math.round(stops.reduce((t, s) => t + (s.model?.sizeMB ?? (s.cutout ? 0.05 : 0)), 0.6) * 10) / 10,
+      Math.round(
+        stops.reduce((t, s) => t + (sizes.get(s.slug) ?? s.model?.sizeMB ?? (s.cutout ? 0.05 : 0)), 0.6) * 10,
+      ) / 10,
     isOpen: stops.length >= MIN_PIECES_TO_OPEN,
   };
 }
