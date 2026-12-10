@@ -57,3 +57,11 @@ Contact Us page uses the same phone number (replace any placeholder numbers).
 
 ## 9. Publish
 When done: `pnpm build:pages` and publish `out/` to the `gh-pages` branch (see HANDOFF.md).
+
+## 10. 3D impressions of the founder's 4 pieces (founder request, 10 Dec, after §1–9)
+The founder has no time to photograph each piece all round and asked for 3D and 360° to be made by assumption.
+- Build each model from the founder's own photo only (never other people's models or photos): estimate depth from the photo (monocular depth model, e.g. Depth Anything V2 via huggingface.co), make a relief mesh for the front textured with the photo, and an assumed back and sides (mirrored relief, darker, consistent material), on the piece's base. Real-world heights: Saraswati ~45 cm, lotus tile ~30 × 30 × 3 cm, bronze figure ~60 cm, Dhokra couple ~40 cm.
+- Outputs per piece: `model.glb` (piece page and room), `room.glb` (lightweight), `spin/00–35.webp` (360°), `poster.webp`.
+- Label everywhere these appear: "3D impression from photograph — not a scan of the piece".
+- These replace the cut-outs in the Viewing Room and enable the 3D and 360° tabs on these four piece pages.
+- Restore point before this step: see docs/build/REWIND.md.
