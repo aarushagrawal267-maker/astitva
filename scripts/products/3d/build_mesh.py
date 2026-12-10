@@ -52,8 +52,8 @@ CONFIG = {
         # base: rectangular plinth (upper slab + fluted lower tier) on the photo's own outline
         base=dict(shape="rect", top_back=946, top=953, bottom=1102, mask_rows=(953, 1096), depth_ratio=0.52,
                   cap_band=(954, 962)),
-        body=dict(af=0.64, ab=0.56, cap_f=0.080, cap_b=0.070, relief=0.035, relief_b=0.014, mid=0.020, fade=0.012,
-                  R=0.03, kmin=0.55, noise_m=0.0004),
+        body=dict(af=0.72, ab=0.62, cap_f=0.090, cap_b=0.080, relief=0.035, relief_b=0.014, mid=0.020, fade=0.012,
+                  R=0.03, kmin=0.4, noise_m=0.0004),
         material="wood",
     ),
     "standing-bronze-figure": dict(
@@ -61,7 +61,7 @@ CONFIG = {
         seg={},
         # turned base: a disc on a domed foot
         base=dict(shape="round", top_back=957, top=976, bottom=1094, mask_rows=(976, 1080)),
-        body=dict(af=0.64, ab=0.58, cap_f=0.060, cap_b=0.055, relief=0.022, relief_b=0.009, mid=0.012, fade=0.010,
+        body=dict(af=0.72, ab=0.66, cap_f=0.060, cap_b=0.055, relief=0.022, relief_b=0.009, mid=0.012, fade=0.010,
                   R=0.025, kmin=0.7, noise_m=0.0002),
         material="bronze",
     ),
@@ -71,7 +71,7 @@ CONFIG = {
         # one rectangular plinth with bevelled sides, measured on the photo (Y, left, right)
         base=dict(shape="rect", top_back=952, top=977, bottom=1027,
                   profile=[(977, 437, 846), (1000, 428, 852), (1027, 420, 857)], half_depth=0.034),
-        body=dict(af=0.62, ab=0.56, cap_f=0.034, cap_b=0.030, relief=0.016, relief_b=0.0065, mid=0.006, fade=0.008,
+        body=dict(af=0.88, ab=0.82, cap_f=0.030, cap_b=0.028, relief=0.016, relief_b=0.0065, mid=0.006, fade=0.008,
                   R=0.02, kmin=0.7, noise_m=0.0004),
         material="dhokra",
     ),
@@ -459,7 +459,15 @@ def build_figure(slug, cfg, out):
     # at distance dt from the silhouette is an ellipse with half-axes R (in the photo plane) and T (depth),
     # so every part is round in section and its depth is a fixed share of its own width.
     bp = cfg["body"]
-    dt = np.maximum(cv2.distanceTransform(m.astype(np.uint8), cv2.DIST_L2, 5).astype(np.float32) - 0.5, 0)
+    # the cut where the figure meets its base is not a silhouette: continue the mask below it so the
+    # volume stays full down into the base instead of pinching to an edge
+    ycut = np.nonzero(m.any(1))[0][-1]
+    PADR = 400
+    mp = np.zeros((H + PADR, W), np.uint8)
+    mp[:H] = m
+    mp[ycut + 1:] = m[max(0, ycut - 2):ycut + 1].any(0)
+    dt = cv2.distanceTransform(mp, cv2.DIST_L2, 5)[:H].astype(np.float32)
+    dt = np.where(m, np.maximum(dt - 0.5, 0), 0).astype(np.float32)
     Rk = max(2, int(px(bp["R"])))
     M = cv2.dilate(dt, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * Rk + 1, 2 * Rk + 1)))
     M = masked_blur(M, m, Rk / 2)
@@ -555,7 +563,10 @@ def build_figure(slug, cfg, out):
     amp = float(np.clip(hp[core].std() / max(lum[core].mean(), 1), 0.02, 0.12)) * bp.get("grain", 1.0)
     # back: the piece's own colours, low-passed (no ghost of the face), with the craft's surface noise and
     # the shading of the mirrored relief baked in (hollows a little darker, ridges a little lighter)
+    # (the photo's front lighting is halved: the back keeps the piece's colour regions, not its highlights)
     low = masked_blur(ff, mask, px(bp.get("back_blur", 0.005)))
+    broad = masked_blur(ff, mask, px(0.04))
+    low = broad + 0.5 * (low - broad)
     rb_hp = rel_b - masked_blur(rel_b, m, 6.0)
     shade = 1 + 0.35 * np.tanh(rb_hp / max(px(bp["relief_b"]) * 0.25, 0.3))
     back = low * bp.get("back_tone", 0.9) * (1 + amp * 1.2 * noise)[..., None] * shade[..., None]

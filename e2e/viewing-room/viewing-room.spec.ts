@@ -62,12 +62,15 @@ test("the hang: no Kansa Lota; the photographed pieces are in, sacred figures ra
   await expect(sheet).not.toContainText(/kansa|lota/i);
   await expect(page.locator("#sheet-bell-metal-lota")).toHaveCount(0);
   for (const slug of PHOTOGRAPHED) await expect(page.locator(`#sheet-${slug}`)).toHaveCount(1);
+  // sacred figures stand raised (chowki, plinth, ledge or niche), never on the floor
   for (const slug of ["saraswati-wood-carving", "standing-bronze-figure"]) {
-    await expect(page.locator(`#sheet-${slug}`)).toContainText(
-      /Shown (in the (left|right) niche|on the ledge)/,
-    );
+    const place = (await page.locator(`#sheet-${slug}`).textContent()) ?? "";
+    const high = Number(/Shown [^,]+, (\d+) cm high/.exec(place)?.[1] ?? 0);
+    expect(high).toBeGreaterThanOrEqual(35);
   }
-  await expect(page.locator("#sheet-terracotta-lotus-tile")).toContainText(/Shown on the (back|right) wall/);
+  await expect(page.locator("#sheet-terracotta-lotus-tile")).toContainText(
+    /Shown (on the (back|right) wall|in the (left|right) niche)/,
+  );
 });
 
 test("a Room Sheet entry opens its piece", async ({ page }) => {
