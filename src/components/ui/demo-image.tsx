@@ -46,9 +46,21 @@ export function platePlaceholder(caption: string): string {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
-export function DemoImage({ src: rawSrc, alt = "", caption, onError, ...rest }: DemoImageProps) {
-  // Raw public/ paths ("/demo/…") get the static export's base path (src/lib/asset.ts).
+/** Applies the base path to every candidate URL of a `srcSet` ("/a-800.webp 800w, /a.webp 1600w"). */
+function assetSrcSet(srcSet: string): string {
+  return srcSet
+    .split(",")
+    .map((part) => {
+      const [url = "", ...descriptor] = part.trim().split(/\s+/);
+      return [asset(url), ...descriptor].join(" ");
+    })
+    .join(", ");
+}
+
+export function DemoImage({ src: rawSrc, srcSet: rawSrcSet, alt = "", caption, onError, ...rest }: DemoImageProps) {
+  // Raw public/ paths ("/demo/…") get the static export's base path (src/lib/asset.ts), srcSet included.
   const src = asset(rawSrc);
+  const srcSet = rawSrcSet ? assetSrcSet(rawSrcSet) : undefined;
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const failed = failedSrc === src;
   const label = caption ?? (alt || "Demonstration image");
@@ -68,6 +80,7 @@ export function DemoImage({ src: rawSrc, alt = "", caption, onError, ...rest }: 
       {...rest}
       ref={probe}
       src={src}
+      {...(srcSet ? { srcSet } : {})}
       alt={alt}
       onError={(e) => {
         setFailedSrc(src);

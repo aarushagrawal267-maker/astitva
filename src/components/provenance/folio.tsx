@@ -40,13 +40,20 @@ function CertificateSheet({ c }: { c: CertView }) {
     <article className="cert" aria-labelledby={`cert-${c.code}-h`} data-testid="folio">
       <header className="cert-head">
         <div>
-          <p className="type-label cert-kind">{demo ? "Sample certificate of making" : "Certificate of making"}</p>
+          <p className="type-label cert-kind">
+            {demo ? "Sample certificate of making" : "Certificate of making"}
+          </p>
           <h2 id={`cert-${c.code}-h`} className="type-h2 cert-title">
             {c.title ?? "The record"}
           </h2>
           <RegisterLine c={c} />
         </div>
-        <Seal size={72} tone={c.state === "ACTIVE" ? "olive" : "ink"} label={demo ? "Sample seal, demonstration" : "ASTITVA register seal"} className="cert-seal" />
+        <Seal
+          size={72}
+          tone={c.state === "ACTIVE" ? "olive" : "ink"}
+          label={demo ? "Sample seal, demonstration" : "ASTITVA register seal"}
+          className="cert-seal"
+        />
       </header>
       <dl className="cert-rows">
         <Row k="Serial">{c.serial ? <span className="tabular">{c.serial}</span> : null}</Row>
@@ -54,7 +61,9 @@ function CertificateSheet({ c }: { c: CertView }) {
         <Row k="Craft">{c.craft}</Row>
         <Row k="Region">{c.region}</Row>
         <Row k="Edition">{c.edition}</Row>
-        <Row k="Made">{c.madeOn ? `${c.madeOn} · New work, not an antiquity` : "New work, not an antiquity"}</Row>
+        <Row k="Made">
+          {c.madeOn ? `${c.madeOn} · New work, not an antiquity` : "New work, not an antiquity"}
+        </Row>
         {c.makers?.length ? (
           <Row k={c.makers.length > 1 ? "Makers" : "Maker"}>
             <ul className="cert-makers">
@@ -138,7 +147,12 @@ export function RestrictedRecord({ c, headingId }: { c: CertView; headingId?: st
 /** A replaced code: when and why, then the register's current version in full. */
 export function SupersededRecord({ c }: { c: CertView }) {
   const cur = c.current;
-  const when = [c.reasonDate ? `on ${c.reasonDate}` : null, c.reasonCategory ? `(${c.reasonCategory.toLowerCase()})` : null].filter(Boolean).join(" ");
+  const when = [
+    c.reasonDate ? `on ${c.reasonDate}` : null,
+    c.reasonCategory ? `(${c.reasonCategory.toLowerCase()})` : null,
+  ]
+    .filter(Boolean)
+    .join(" ");
   return (
     <div data-testid="superseded">
       <SectionHeading
@@ -171,7 +185,11 @@ export function NotFoundHelp({ malformed }: { malformed: boolean }) {
         <SectionHeading
           id="nf-h"
           title="Check the code"
-          intro={malformed ? "Nothing was looked up. Compare each character with the card and try again." : "The register has no certificate under this code. Compare it with the card and try again."}
+          intro={
+            malformed
+              ? "Nothing was looked up. Compare each character with the card and try again."
+              : "The register has no certificate under this code. Compare it with the card and try again."
+          }
         />
       }
     >
@@ -195,7 +213,8 @@ const STEPS: { title: string; body: (key: string) => ReactNode }[] = [
     title: "Fetch the record and the keys",
     body: () => (
       <>
-        Fetch this certificate&rsquo;s record and the published key file at <code>/.well-known/astitva-certificate-keys.json</code>.
+        Fetch this certificate&rsquo;s record and the published key file at{" "}
+        <code>/.well-known/astitva-certificate-keys.json</code>.
       </>
     ),
   },
@@ -203,22 +222,30 @@ const STEPS: { title: string; body: (key: string) => ReactNode }[] = [
     title: "Find the signing key",
     body: (key) => (
       <>
-        Find key <code>{key}</code>. A signature by a withdrawn (compromised) key proves nothing on its own; rely on the re-signed current
-        version.
+        Find key <code>{key}</code>. A signature by a withdrawn (compromised) key proves nothing on its own;
+        rely on the re-signed current version.
       </>
     ),
   },
-  { title: "Verify the signature", body: () => <>Canonicalise the payload (RFC 8785) and verify the Ed25519 signature.</> },
+  {
+    title: "Verify the signature",
+    body: () => <>Canonicalise the payload (RFC 8785) and verify the Ed25519 signature.</>,
+  },
   {
     title: "Match the makers",
     body: () => (
       <>
-        For each maker, normalise the name on the card to Unicode NFC, trim it, and compare SHA-256 of <code>nameSalt|name</code> with{" "}
-        <code>nameDigest</code>.
+        For each maker, normalise the name on the card to Unicode NFC, trim it, and compare SHA-256 of{" "}
+        <code>nameSalt|name</code> with <code>nameDigest</code>.
       </>
     ),
   },
-  { title: "Confirm the state", body: () => <>Confirm the register state is current. For a replaced code, repeat on the current version.</> },
+  {
+    title: "Confirm the state",
+    body: () => (
+      <>Confirm the register state is current. For a replaced code, repeat on the current version.</>
+    ),
+  },
 ];
 
 /** Independent verification (§14.9): the steps as a numbered ruled list, the signed payload on request. */
@@ -230,24 +257,27 @@ export function CheckItYourself({ c }: { c: CertView }) {
           id="check-h"
           label="Independent check"
           title="Check it yourself"
-          intro="Every certificate is signed by the register. Anyone can confirm the signature without relying on this website."
+          intro="Every certificate is signed by the register. Anyone can confirm it without relying on this website; the technical steps are below."
         />
       }
     >
       <div data-testid="check-yourself">
-        <ol className="cert-steps">
-          {STEPS.map((s, i) => (
-            <li key={s.title}>
-              <span aria-hidden="true" className="cert-steps__n">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <div>
-                <h3 className="type-h4 cert-steps__title">{s.title}</h3>
-                <p className="cert-steps__body">{s.body(c.keyId ?? "")}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+        <details className="cert-payload">
+          <summary>For technical verification</summary>
+          <ol className="cert-steps">
+            {STEPS.map((s, i) => (
+              <li key={s.title}>
+                <span aria-hidden="true" className="cert-steps__n">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <div>
+                  <h3 className="type-h4 cert-steps__title">{s.title}</h3>
+                  <p className="cert-steps__body">{s.body(c.keyId ?? "")}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </details>
         {c.payload !== undefined && (
           <details className="cert-payload">
             <summary>Show the signed payload (demonstration)</summary>

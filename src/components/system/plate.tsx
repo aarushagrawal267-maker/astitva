@@ -13,6 +13,10 @@
 import { DemoImage } from "@/components/ui/demo-image";
 import { cn } from "@/lib/cn";
 import { DEMO_RENDER_CAPTION } from "./demo";
+import { imageSrcSet } from "./image-variants";
+
+/** Default `sizes` for a plate: full width on phones, at most half the page beside text. */
+const PLATE_SIZES = "(max-width: 47.99rem) 100vw, 50vw";
 
 export type PlateAspect = "4:5" | "3:2" | "1:1";
 
@@ -26,13 +30,30 @@ export interface PlateProps {
   /** Adds the "Demonstration render" line under the image. */
   demo?: boolean;
   priority?: boolean;
-  /** `sizes` hint for responsive images. */
-  sizes?: string;
+  /**
+   * Responsive candidates (`"/a-800.webp 800w, /a.webp 1600w"`). Omitted, a demonstration render's
+   * `hero.webp` lists its `hero-800.webp` variant (image-variants.ts).
+   */
+  srcSet?: string | undefined;
+  /** `sizes` hint for `srcSet` (default: full width on phones, half beside text). */
+  sizes?: string | undefined;
   className?: string;
 }
 
-export function Plate({ src, fallbackSrc, alt, aspect = "4:5", caption, demo = false, priority = false, className }: PlateProps) {
+export function Plate({
+  src,
+  fallbackSrc,
+  alt,
+  aspect = "4:5",
+  caption,
+  demo = false,
+  priority = false,
+  srcSet,
+  sizes,
+  className,
+}: PlateProps) {
   const image = src || fallbackSrc || null;
+  const candidates = srcSet || imageSrcSet(image);
   const lines = [caption, demo ? DEMO_RENDER_CAPTION : null].filter(Boolean) as string[];
   return (
     <figure className={cn("sys-plate", className)} data-aspect={aspect}>
@@ -43,6 +64,7 @@ export function Plate({ src, fallbackSrc, alt, aspect = "4:5", caption, demo = f
             alt={alt}
             loading={priority ? "eager" : "lazy"}
             decoding="async"
+            {...(candidates ? { srcSet: candidates, sizes: sizes || PLATE_SIZES } : {})}
             {...(priority ? { fetchPriority: "high" as const } : {})}
           />
         ) : (

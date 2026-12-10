@@ -9,7 +9,8 @@
  *
  * No badges or pills on the image (the site-wide preview notice covers demonstration content), no
  * border, radius, shadow or zoom. One stretched link to the piece plus Save: two tab stops. On a fine
- * pointer the first detail image fades in on hover.
+ * pointer the first detail image fades in on hover; elsewhere it is display:none, so (being lazy) it is
+ * never downloaded.
  */
 import NextLink from "next/link";
 import { getCraft, piecePlace } from "@/content";
@@ -18,7 +19,11 @@ import { Price } from "@/components/catalogue/price";
 import { SaveButton } from "@/components/catalogue/save-button";
 import { DemoImage } from "@/components/ui/demo-image";
 import { cn } from "@/lib/cn";
+import { imageSrcSet } from "./image-variants";
 import "@/components/catalogue/catalogue.css";
+
+/** Card width: two columns on phones (pieces grid), four on desktop. */
+const CARD_SIZES = "(max-width: 47.99rem) 45vw, 22vw";
 
 export interface PieceCardProps {
   piece: Piece;
@@ -48,6 +53,7 @@ export function PieceCard({ piece, craft, priority = false, saveable = true, cla
   const titleId = `piece-${piece.slug}-title`;
   const hero = piece.images.card || piece.images.hero || c?.image || "";
   const cutout = !piece.isDemo && !!piece.images.card && piece.images.card === piece.images.cutout;
+  const heroSrcSet = imageSrcSet(hero);
   const second = piece.images.details[0];
   return (
     <article className={cn("sys-card", className)} aria-labelledby={titleId} data-piece={piece.slug}>
@@ -58,6 +64,7 @@ export function PieceCard({ piece, craft, priority = false, saveable = true, cla
           caption={piece.title}
           loading={priority ? "eager" : "lazy"}
           decoding="async"
+          {...(heroSrcSet ? { srcSet: heroSrcSet, sizes: CARD_SIZES } : {})}
           className="sys-card__img"
         />
         {second ? (

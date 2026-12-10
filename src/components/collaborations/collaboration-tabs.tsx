@@ -8,15 +8,20 @@
  * the panels stay mounted (hidden when not selected) so typed answers survive switching tabs.
  *
  * Links can open a tab directly: /collaborations?as=artisan|buyer|organisation (or #buyer). The address
- * is read after hydration (the static HTML shows the artisan tab), and choosing a tab rewrites ?as= in
- * place, so a shared or reloaded link opens the same tab.
+ * is read through useSearchParams (so a client-side navigation is read correctly) inside a Suspense
+ * boundary whose fallback is the artisan tab (the static HTML); choosing a tab rewrites ?as= in place,
+ * so a shared or reloaded link opens the same tab.
  */
-import { useId, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import { COLLABORATION_COPY, COLLABORATION_TABS, tabFromLocation, type CollaborationTabId } from "./collaboration-fields";
 import { CollaborationForm } from "./collaboration-form";
 
-const noopSubscribe = () => () => {};
-const readTabFromUrl = () => tabFromLocation(window.location.search, window.location.hash);
+function subscribeHash(listener: () => void) {
+  window.addEventListener("hashchange", listener);
+  return () => window.removeEventListener("hashchange", listener);
+}
+const readHash = () => window.location.hash;
 
 /** Writes ?as=<tab> into the address without a navigation or a new history entry. */
 function rememberTab(id: CollaborationTabId) {
@@ -30,9 +35,23 @@ function rememberTab(id: CollaborationTabId) {
   }
 }
 
+/** The tabs, opened on the tab the address names. */
 export function CollaborationTabs() {
+  return (
+    <Suspense fallback={<TabSet fromUrl={null} />}>
+      <TabsFromAddress />
+    </Suspense>
+  );
+}
+
+function TabsFromAddress() {
+  const as = useSearchParams().get("as") ?? "";
+  const hash = useSyncExternalStore(subscribeHash, readHash, () => "");
+  return <TabSet fromUrl={tabFromLocation(as ? `?as=${encodeURIComponent(as)}` : "", hash)} />;
+}
+
+function TabSet({ fromUrl }: { fromUrl: CollaborationTabId | null }) {
   const baseId = useId();
-  const fromUrl = useSyncExternalStore(noopSubscribe, readTabFromUrl, () => null);
   const [chosen, setChosen] = useState<CollaborationTabId | null>(null);
   const selected: CollaborationTabId = chosen ?? fromUrl ?? "artisan";
   const setSelected = (id: CollaborationTabId) => {
