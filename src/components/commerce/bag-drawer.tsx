@@ -72,8 +72,8 @@ export function BagDrawer() {
           ) : (
             <div className="grid gap-4 border-t border-line py-10">
               <p className="type-body m-0 text-text-muted">Your bag is empty. Each piece is made by a named maker; take your time.</p>
-              <TextLink href="/collections" onClick={close}>
-                Explore the collection
+              <TextLink href="/collections/all" onClick={close}>
+                Browse all pieces
               </TextLink>
             </div>
           )}

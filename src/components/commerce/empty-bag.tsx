@@ -19,8 +19,8 @@ export function EmptyBag({ title = "Your bag is empty" }: { title?: string }) {
       </p>
       <div className="cm-empty__actions">
         <Button asChild variant="primary">
-          <NextLink href="/collections" prefetch={false}>
-            Explore the collection
+          <NextLink href="/collections/all" prefetch={false}>
+            Browse all pieces
           </NextLink>
         </Button>
         <TextLink href="/bespoke">Commission a bespoke piece</TextLink>

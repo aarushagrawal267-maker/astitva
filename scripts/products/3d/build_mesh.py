@@ -500,7 +500,7 @@ def build_figure(slug, cfg, out):
 
     add("front", mesh["Pf"], mesh["Ff"], uv_front(fx_, fy_), "piece")
     add("back", mesh["Pb"], mesh["Fb"], uv_back(bx_, by_), "piece")
-    add("side", mesh["Pw"], mesh["Fw"], uv_front(mesh["Pw"][:, 0], mesh["Pw"][:, 1]), "piece")
+    add("side", mesh["Pw"], mesh["Fw"], uv_back(mesh["Pw"][:, 0], mesh["Pw"][:, 1]), "piece")
     for i, (P, F, uv) in enumerate(build_base(rows, b["shape"], offset, uv_front, uv_cap)):
         add(f"base{i}", P, F, uv, "piece")
     return prims, dict(scale_m_per_px=s, step=step)

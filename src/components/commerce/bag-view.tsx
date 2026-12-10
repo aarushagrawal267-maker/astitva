@@ -21,7 +21,7 @@ export function BagView() {
           <h2 id="bag-pieces" className="type-h4 m-0 text-text">
             {bag.count} {bag.count === 1 ? "piece" : "pieces"}
           </h2>
-          <TextLink href="/collections">Continue browsing</TextLink>
+          <TextLink href="/collections/all">Continue browsing all pieces</TextLink>
         </div>
         <BagLines lines={bag.lines} />
         <p className="type-small mt-6 text-text-muted">

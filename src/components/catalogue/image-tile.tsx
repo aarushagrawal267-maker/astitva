@@ -9,6 +9,7 @@
 import NextLink from "next/link";
 import { Plate, type PlateAspect } from "@/components/system/plate";
 import { cn } from "@/lib/cn";
+import "./catalogue.css";
 
 export interface ImageTileProps {
   href: string;
@@ -26,14 +27,16 @@ export interface ImageTileProps {
   variant?: "card" | "feature";
   /** A short gold cue under a feature tile's meta, such as "Explore the collection". Decorative: the title is the link. */
   cue?: string | undefined;
+  /** An ivory mount around the image: for real photographs (records with isDemo false). */
+  framed?: boolean;
   className?: string;
 }
 
-export function ImageTile({ href, title, meta, image, fallbackSrc, alt = "", aspect = "4:5", priority = false, as: Tag = "h3", variant = "card", cue, className }: ImageTileProps) {
+export function ImageTile({ href, title, meta, image, fallbackSrc, alt = "", aspect = "4:5", priority = false, as: Tag = "h3", variant = "card", cue, framed = false, className }: ImageTileProps) {
   const feature = variant === "feature";
   return (
     <article className={cn("sys-card", feature && "cat-feature", className)} data-variant={variant}>
-      <Plate src={image} fallbackSrc={fallbackSrc} alt={alt} aspect={aspect} priority={priority} />
+      <Plate src={image} fallbackSrc={fallbackSrc} alt={alt} aspect={aspect} priority={priority} {...(framed ? { className: "cat-framed" } : {})} />
       <div className="sys-card__body">
         <Tag className={cn("sys-card__title text-balance", feature ? "type-h3" : "type-card-title")}>
           <NextLink href={href} prefetch={false} className="sys-card__link">

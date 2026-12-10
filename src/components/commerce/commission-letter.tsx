@@ -176,7 +176,7 @@ export function CommissionLetter({ order }: { order: PlacedCommission }) {
             Track this commission
           </NextLink>
         </Button>
-        <TextLink href="/collections">Return to the collection</TextLink>
+        <TextLink href="/collections/all">Return to all pieces</TextLink>
       </div>
     </div>
   );

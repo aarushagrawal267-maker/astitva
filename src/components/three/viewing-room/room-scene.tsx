@@ -108,7 +108,7 @@ function useNormalised(object: THREE.Object3D, heightM: number) {
 /** The room renders every piece at once, so it loads the lightweight room rendition (about 25k triangles,
  *  1024px textures) built by scripts/demo/make-room-models.mjs, not the full piece-page model. */
 function roomRendition(url: string): string {
-  return url.replace(/\/demo\/models\/([^/]+\.glb)$/, "/demo/models/room/$1");
+  return url.replace(/\/demo\/models\/([^/]+\.glb)$/, "/demo/models/room/$1").replace(/(\/products\/[^/]+\/)model\.glb$/, "$1room.glb");
 }
 
 function GltfPiece({ url, heightM }: { url: string; heightM: number }) {
@@ -356,14 +356,22 @@ function Standee({ stop, url }: { stop: RoomStop; url: string }) {
   );
 }
 
-/** A relief tile on the wall: its photograph on a shallow fired-clay slab, a finger's breadth proud of the plaster. */
+/** Inside a niche a tile hangs on the recess's back wall, a little above the sill (haveli-alcove NICHE). */
+const NICHE_BACK_FROM_SILL = -0.2;
+const NICHE_HANG_ABOVE_SILL = 0.06;
+
+/**
+ * A relief tile on a wall: its photograph on a shallow fired-clay slab, a finger's breadth proud of the
+ * plaster. On a wall anchor the anchor is the tile's centre; in a niche it hangs on the niche's back wall.
+ */
 function WallTile({ stop }: { stop: RoomStop }) {
   const map = useWorkTexture(stop);
   const w = stop.widthM;
   const h = stop.heightM;
   const t = Math.min(0.03, Math.max(0.012, stop.depthM));
+  const inNiche = stop.anchor.kind !== "wall";
   return (
-    <group rotation={[0, stop.anchor.facing ?? 0, 0]}>
+    <group rotation={[0, stop.anchor.facing ?? 0, 0]} position={inNiche ? [0, NICHE_HANG_ABOVE_SILL + h / 2, NICHE_BACK_FROM_SILL] : [0, 0, 0]}>
       <mesh position={[0, 0, t / 2]} castShadow receiveShadow>
         <boxGeometry args={[w * 0.985, h * 0.985, t]} />
         <meshStandardMaterial color="#a95f40" roughness={0.9} />
@@ -394,7 +402,8 @@ function Piece({ stop, yaw, onSelect }: { stop: RoomStop; yaw: number; onSelect:
   });
   const stand = <StandInPiece stop={stop} />;
   let body: ReactNode;
-  if (stop.flat) body = stop.anchor.kind === "wall" ? stop.cutout ? <WallTile stop={stop} /> : <Hanging stop={stop} /> : <StandingPanel stop={stop} />;
+  if (stop.flat && stop.cutout && (stop.anchor.kind === "wall" || stop.anchor.key.startsWith("niche"))) body = <WallTile stop={stop} />;
+  else if (stop.flat) body = stop.anchor.kind === "wall" ? <Hanging stop={stop} /> : <StandingPanel stop={stop} />;
   else if (stop.standee && stop.cutout)
     body = (
       <PieceBoundary fallback={stand}>

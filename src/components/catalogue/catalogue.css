@@ -172,3 +172,10 @@
 }
 @media (prefers-reduced-motion: reduce) { .cat-feature .sys-plate__frame > img { transition: none; } }
 @media (forced-colors: active) { .cat-feature { border-color: CanvasText; } }
+
+/* -------- Ivory mount for the founder's own photographs (not demonstration renders): the photo sits
+ * inside a paper margin within the light plate, so it reads as a framed photograph on the burgundy page.
+ * Used by PieceCard (.sys-card__plate.cat-framed) and ImageTile (`framed`, on its Plate). */
+.cat-framed .sys-card__img,
+.cat-framed .sys-plate__frame > img { box-sizing: border-box; padding: 6%; background-color: var(--paper); }
+
