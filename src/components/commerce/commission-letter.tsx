@@ -9,6 +9,7 @@ import type { BagLine } from "./bag-store";
 import { formatInr } from "./format";
 import { DELIVERY, lineMeta, type DeliveryKey } from "./piece-meta";
 import "./commerce.css";
+import { REPLY_WINDOW } from "@/messages/en/shell";
 
 export type CheckoutDetails = {
   email: string;
@@ -52,7 +53,7 @@ export function addressLines(d: CheckoutDetails): string[] {
 }
 
 const NEXT_STEPS = [
-  "A member of the house writes within one working day to confirm your commission and answer any questions.",
+  `A member of the house writes within ${REPLY_WINDOW.clientCare} to confirm your commission and answer any questions.`,
   "Your maker begins. We send a note, and photographs from the workshop, as the piece takes shape.",
   "Each piece is signed, numbered and issued its certificate of provenance.",
   "It travels insured to your door and is signed for on delivery.",

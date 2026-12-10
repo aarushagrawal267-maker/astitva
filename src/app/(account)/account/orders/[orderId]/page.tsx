@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AccountPage, ACCOUNT_CRUMB } from "@/components/account/account-page";
 import { DEMO_ORDERS, formatDate, formatInr } from "@/components/account/demo-data";
-import { MakingJournal } from "@/components/account/making-journal";
+import { MakingJournal, type JournalPhoto } from "@/components/account/making-journal";
 import { Plate, Section, TextLink } from "@/components/system";
 import { getCraft, getPiece } from "@/content";
+import { isDemoAsset } from "@/lib/asset";
 
 type Params = Promise<{ orderId: string }>;
 
@@ -25,10 +26,13 @@ export default async function OrderPage({ params }: { params: Params }) {
   if (!order) notFound();
   const piece = getPiece(order.pieceSlug);
   const craft = piece ? getCraft(piece.craftSlug) : null;
-  // Workshop photographs to come: the craft's render and the piece's detail renders stand in, in turn.
-  const photos = [craft?.image, ...(piece?.images.details ?? [])].filter((src): src is string =>
-    Boolean(src),
-  );
+  // Beside the stages: the craft's image and the piece's detail images, in turn, each captioned with
+  // what it actually shows (a demonstration render, or the house's own photograph).
+  const kind = (src: string) => (isDemoAsset(src) ? "Demonstration render" : "Photograph");
+  const photos: JournalPhoto[] = [
+    ...(craft?.image ? [{ src: craft.image, description: `${kind(craft.image)} of finished ${craft.name} work` }] : []),
+    ...(piece?.images.details ?? []).map((src) => ({ src, description: `${kind(src)} of the finished piece, in detail` })),
+  ];
   const facts: [string, string][] = [
     ["Order", order.reference],
     ["Ordered", formatDate(order.placedOn)],
@@ -49,7 +53,7 @@ export default async function OrderPage({ params }: { params: Params }) {
               fallbackSrc={craft?.image}
               alt={order.pieceTitle}
               aspect="4:5"
-              demo
+              demo={isDemoAsset(piece?.images.hero ?? craft?.image)}
             />
           </div>
           <div className="grid content-start gap-8">

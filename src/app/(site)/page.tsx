@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import NextLink from "next/link";
 import { ImageTile } from "@/components/catalogue/image-tile";
-import "@/components/catalogue/catalogue.css";
 import { Button, CardGrid, Page, PieceCard, Plate, Section, SectionHeading, Split, TextCard, TextLink } from "@/components/system";
 import { MAKING_STEPS, loadHome } from "@/components/home/home-data";
 import { VerifyField } from "@/components/home/verify-field";
@@ -105,8 +104,6 @@ export default function HomePage() {
                 image={c.image}
                 fallbackSrc={c.fallbackSrc}
                 alt={c.alt}
-                variant="feature"
-                cue="Explore the collection"
               />
             ))}
           </CardGrid>
@@ -167,7 +164,7 @@ export default function HomePage() {
         </Split>
       </Section>
 
-      {/* Crafts: six image tiles */}
+      {/* Crafts: a compact row of six 1:1 thumbnails (three per row on phones) */}
       {crafts.length > 0 ? (
         <Section
           aria-labelledby="crafts-h"
@@ -180,9 +177,18 @@ export default function HomePage() {
             action: { label: "Browse by craft", href: "/collections#crafts" },
           }}
         >
-          <CardGrid kind="pieces" max={3}>
+          <CardGrid kind="pieces" className="home-crafts">
             {crafts.map((c) => (
-              <ImageTile key={c.slug} href={`/crafts/${c.slug}`} title={c.title} meta={c.meta} image={c.image} fallbackSrc={c.fallbackSrc} alt={c.alt} />
+              <ImageTile
+                key={c.slug}
+                href={`/crafts/${c.slug}`}
+                title={c.title}
+                meta={c.meta}
+                image={c.image}
+                fallbackSrc={c.fallbackSrc}
+                alt={c.alt}
+                aspect="1:1"
+              />
             ))}
           </CardGrid>
         </Section>
@@ -233,9 +239,9 @@ export default function HomePage() {
         <Split
           aside={
             <div>
-              <p className="type-label m-0">Collaborations</p>
+              <p className="type-label m-0">Artisans, buyers and organisations</p>
               <h2 id="collab-h" className="type-h2 home-collab__title">
-                Work with the house
+                Build with us
               </h2>
             </div>
           }

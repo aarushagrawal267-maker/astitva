@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { formatPublicCode, parseCreationSerial, parsePublicCode } from "@/lib/ids";
-import { demoCertificate, demoCertificateCodes, demoSerial, demoStatusCertificates, getCategories, getCategory, getCraft, getCrafts, getJournal, getMaker, getMakers, getPiece, getPieces, inCategory, searchAll, viewingRoomHang } from "./index";
+import { demoCertificate, demoCertificateCodes, demoSerial, demoStatusCertificates, getCategories, getCategory, getCraft, getCrafts, getJournal, getMaker, getMakers, getPiece, getPieces, inCategory, piecePlace, placeLabel, REGION_TBC, searchAll, viewingRoomHang } from "./index";
 
 const allCodes = [...demoCertificateCodes, ...demoStatusCertificates.map((c) => c.code)];
 
@@ -181,6 +181,43 @@ describe("content integrity", () => {
       const rest = p.title.split(" ").slice(1).filter((w) => !/^\(/.test(w));
       expect(rest.every((w) => w === w.toLowerCase()), p.title).toBe(true);
     }
+  });
+
+  it("placeLabel hides an unconfirmed region, and founder pieces take their place from the maker, not a demo craft (finish gate 3)", () => {
+    expect(placeLabel("Bastar", "Chhattisgarh")).toBe("Bastar, Chhattisgarh");
+    expect(placeLabel("Bastar", "")).toBe("Bastar");
+    expect(placeLabel(REGION_TBC, "India")).toBe("");
+    expect(placeLabel(REGION_TBC, "")).toBe("");
+    for (const m of getMakers().filter((x) => x.isHouseWorkshop)) {
+      expect(placeLabel(m.district, m.state), m.slug).toBe("");
+      expect(m.label, m.slug).not.toMatch(/Bastar|Bankura|Odisha|Chhattisgarh/);
+    }
+    for (const p of getPieces().filter((x) => !x.isDemo)) expect(piecePlace(p), p.slug).toBe("");
+    expect(getCraft("dhokra")?.region).toBe("Bastar");
+    expect(piecePlace(getPiece("dhokra-horse")!)).toBe("Bastar, Chhattisgarh");
+  });
+
+  it("every category has one hero, a founder photograph (finish gate 6)", () => {
+    for (const c of getCategories()) {
+      expect(c.hero.src, c.slug).toMatch(new RegExp(`/products/${c.hero.pieceSlug}/hero\\.webp$`));
+      expect(getPiece(c.hero.pieceSlug)?.isDemo, c.slug).toBe(false);
+    }
+  });
+
+  it("images.card is the cut-out for founder pieces and the hero for demo pieces (finish gate 7)", () => {
+    for (const p of getPieces()) {
+      if (p.isDemo) expect(p.images.card, p.slug).toBe(p.images.hero);
+      else expect(p.images.card, p.slug).toMatch(new RegExp(`/products/${p.slug}/cutout\\.webp$`));
+    }
+  });
+
+  it("every journal post has one cover; lost-wax uses the founder's bronze and has no demo aside (finish gate 17)", () => {
+    for (const j of getJournal()) {
+      expect(j.cover, j.slug).toBeTruthy();
+      expect(j.image, j.slug).toBe(j.cover);
+      expect(j.body.join(" "), j.slug).not.toMatch(/general introduction written for the demonstration site/);
+    }
+    expect(getJournal().find((j) => j.slug === "what-lost-wax-means")?.cover).toMatch(/\/products\/standing-bronze-figure\/hero\.webp$/);
   });
 
   it("the lost-wax journal note distinguishes Dhokra's clay core from solid South Indian icons (cultural review 15)", () => {

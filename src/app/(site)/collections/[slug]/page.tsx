@@ -57,7 +57,6 @@ export default async function CollectionPage({ params }: { params: Params }) {
     <>
       <PageHeader
         breadcrumb={[{ label: "Collections", href: "/collections" }]}
-        label="Collections"
         title={collection.title}
         standfirst={collection.standfirst}
         {...(collection.hero

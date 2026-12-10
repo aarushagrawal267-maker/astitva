@@ -41,6 +41,7 @@ async function measure(browser, path, run) {
   });
   const page = await context.newPage();
   await page.addInitScript(initScript);
+  if (process.env.BLOCK) await page.route(new RegExp(process.env.BLOCK), (r) => r.abort());
   const cdp = await context.newCDPSession(page);
   await cdp.send("Network.enable");
   await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });

@@ -1,21 +1,23 @@
 import { expect, test } from "@playwright/test";
 
 /**
- * Crafts (CHANGES_DEC10 §3–4): craft information lives in Collections. /crafts is a short page pointing
- * to "Browse by craft" on /collections; craft pages stay at /crafts/<slug> with a Collections › Browse by craft breadcrumb.
+ * Crafts (CHANGES_DEC10 §3–4): craft information lives in Collections. /crafts is the full
+ * "Browse by craft" grid (as on /collections#crafts); craft pages stay at /crafts/<slug> with a Collections › Browse by craft breadcrumb.
  */
 
 test.beforeEach(async ({ context, baseURL }) => {
   await context.addCookies([{ name: "astitva_consent", value: "v1.a0", url: baseURL ?? "http://localhost:3100" }]);
 });
 
-test("/crafts points to Browse by craft on /collections", async ({ page }) => {
+test("/crafts is the Browse by craft grid under Collections", async ({ page }) => {
   await page.goto("/crafts");
   await expect(page.locator("h1")).toHaveCount(1);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("The crafts are now in Collections");
-  await page.getByRole("main").getByRole("link", { name: "Browse by craft" }).click();
-  await expect(page).toHaveURL(/\/collections#crafts$/);
-  await expect(page.locator("#crafts")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Browse by craft");
+  await expect(page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "Collections" })).toHaveAttribute("href", /\/collections$/);
+  const tiles = page.getByRole("main").getByRole("list", { name: "Crafts", exact: true }).getByRole("article");
+  expect(await tiles.count()).toBeGreaterThan(1);
+  await tiles.getByRole("link", { name: "Wood carving", exact: true }).click();
+  await expect(page).toHaveURL(/\/crafts\/wood-carving$/);
 });
 
 test("browse by craft lists craft tiles and opens a craft page", async ({ page }) => {

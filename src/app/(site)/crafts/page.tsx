@@ -1,38 +1,36 @@
 import type { Metadata } from "next";
-import NextLink from "next/link";
-import { Button, PageHeader, Section, TextLink } from "@/components/system";
+import { getCrafts, getPieces } from "@/content";
+import { CardGrid, PageHeader, Section, TextLink } from "@/components/system";
+import { CraftTile } from "@/components/atlas";
 
 export const metadata: Metadata = {
-  title: "Crafts",
-  description: "The crafts of the house are now browsed from Collections.",
-  alternates: { canonical: "/collections" },
-  robots: { index: false, follow: true },
+  title: "Browse by craft",
+  description: "The crafts behind the house's pieces: where each comes from, how it is made and the pieces the house offers in it.",
+  alternates: { canonical: "/crafts" },
 };
 
 /**
- * /crafts (CHANGES_DEC10 §3–4): the Crafts tab is gone and craft information lives in Collections. A
- * static export cannot redirect, so this short page points to "Browse by craft" on /collections.
+ * /crafts (CHANGES_DEC10 §3–4): the Crafts tab is gone and craft information lives in Collections, so
+ * this page is the full "Browse by craft" grid under a Collections breadcrumb, the same tiles as
+ * /collections#crafts. Each tile opens the craft's own page.
  */
 export default function CraftsPage() {
+  const [crafts, pieces] = [getCrafts(), getPieces()];
+  const craftsWithPieces = crafts.filter((c) => pieces.some((p) => p.craftSlug === c.slug));
   return (
     <>
       <PageHeader
-        label="Crafts"
-        title="The crafts are now in Collections"
-        standfirst="Every craft of the house, from Dhokra to wood carving, is under Browse by craft on the Collections page."
-        actions={
-          <>
-            <Button asChild>
-              <NextLink href="/collections#crafts" prefetch={false}>Browse by craft</NextLink>
-            </Button>
-            <TextLink href="/collections">All collections</TextLink>
-          </>
-        }
+        breadcrumb={[{ label: "Collections", href: "/collections" }]}
+        title="Browse by craft"
+        standfirst="Open a craft to see where it comes from, how it is made and the pieces the house offers in it."
+        actions={<TextLink href="/collections">The four collections</TextLink>}
       />
-      <Section aria-label="Where to go next">
-        <p className="m-0 max-w-[60ch] type-body text-text-muted">
-          Each craft keeps its own page, reached from its tile: how it is made, who makes it and its pieces.
-        </p>
+      <Section aria-label="Crafts">
+        <CardGrid kind="pieces" max={4} aria-label="Crafts">
+          {craftsWithPieces.map((c, i) => (
+            <CraftTile key={c.slug} craft={c} priority={i < 4} />
+          ))}
+        </CardGrid>
       </Section>
     </>
   );

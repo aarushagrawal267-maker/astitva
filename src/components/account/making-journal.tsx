@@ -2,15 +2,18 @@ import { Plate } from "@/components/system/plate";
 import { cn } from "@/lib/cn";
 import { formatDate, type JournalEntry } from "./demo-data";
 
+/** An image shown beside a stage, with a description of what it actually shows (used as alt and caption). */
+export type JournalPhoto = { src: string; description: string };
+
 /**
  * The Making Journal (§3.24.1): a vertical thread of the stages, the newest finished stage marked
  * "Now", workshop photographs beside each note. Static, so reduced motion and Calm need nothing extra.
  *
- * Until the workshop photographs arrive, each photograph sits in a 3:2 Plate showing one of the
- * piece's demonstration renders (`photos`, used in turn so no two stages repeat an image), captioned
- * with what the photograph will show; never an empty plate.
+ * Stages with a photograph show, in a 3:2 Plate, one of the images the page passes in (`photos`, used in
+ * turn so no two stages repeat an image). Alt and caption say what that image actually shows, such as
+ * "Demonstration render of the finished piece, in detail"; never an empty plate, never a promise.
  */
-export function MakingJournal({ entries, photos }: { entries: JournalEntry[]; photos: readonly string[] }) {
+export function MakingJournal({ entries, photos }: { entries: JournalEntry[]; photos: readonly JournalPhoto[] }) {
   const current = entries.filter((e) => e.done).at(-1)?.id;
   const done = entries.filter((e) => e.done).length;
   // The nth entry with a photograph shows the nth render, in turn.
@@ -27,13 +30,13 @@ export function MakingJournal({ entries, photos }: { entries: JournalEntry[]; ph
       </p>
       <ol className="relative grid gap-12 border-l border-line pl-8 lg:pl-12" data-testid="making-journal">
         {entries.map((entry) => {
-          const src = photoFor.get(entry.id);
+          const photo = photoFor.get(entry.id);
           const isCurrent = entry.id === current;
           return (
             <li
               key={entry.id}
               className="account-journal-entry relative"
-              data-photo={src ? "" : undefined}
+              data-photo={photo ? "" : undefined}
               aria-current={isCurrent ? "step" : undefined}
             >
               <span
@@ -56,15 +59,9 @@ export function MakingJournal({ entries, photos }: { entries: JournalEntry[]; ph
                   {entry.note}
                 </p>
               </div>
-              {src && entry.photo ? (
+              {photo && entry.photo ? (
                 <div className="max-w-[24rem]">
-                  <Plate
-                    src={src}
-                    alt={`${entry.photo.alt} (demonstration render in its place)`}
-                    aspect="3:2"
-                    caption={`${entry.photo.alt}. Workshop photograph to come.`}
-                    demo
-                  />
+                  <Plate src={photo.src} alt={photo.description} aspect="3:2" caption={photo.description} />
                 </div>
               ) : null}
             </li>

@@ -8,6 +8,16 @@ import type { Category, CategorySlug, Craft, Maker, Piece, JournalPost } from ".
 const GI_TBC = "GI status to be confirmed";
 /** Region of a house workshop that has not been confirmed yet (CHANGES_DEC10 §6). */
 export const REGION_TBC = "Region to be confirmed";
+/**
+ * A place line for labels, tiles and meta ("Bastar, Chhattisgarh"). Returns "" while the region is to be confirmed,
+ * so nothing stands in for an unknown place; show REGION_TBC once, in the piece's details or the maker's record.
+ */
+export function placeLabel(region: string, state: string): string {
+  const r = region.trim();
+  if (!r || r === REGION_TBC) return "";
+  const s = state.trim();
+  return s && s !== "India" && s !== r ? `${r}, ${s}` : r;
+}
 // File URLs go through asset() so they carry the base path of the static export (src/lib/asset.ts).
 const img = (slug: string) => asset(`/demo/images/${slug}/hero.webp`);
 /** The founder's photographs, prepared by the media agent into public/products/<slug>/. */
@@ -89,7 +99,7 @@ const demoPieces: Piece[] = raw.map(([slug, title, craft, category, inr, kind, [
   edition: kind === "LIMITED" ? { kind, size: 12, taken: 4 } : { kind },
   leadWeeks: kind === "OPEN" ? [2, 4] : [3, 6], dimensionsCm: { h, w, d }, weightG, materials, story,
   care: ["Dust with a soft dry cloth", "Keep away from prolonged damp", "Avoid abrasive cleaners"],
-  images: { hero: asset(`/demo/images/${slug}/hero.webp`), details: [asset(`/demo/images/${slug}/detail-1.webp`), asset(`/demo/images/${slug}/detail-2.webp`)], spin: Array.from({ length: slug === "bankura-horse" ? 28 : 36 }, (_, i) => asset(`/demo/images/${slug}/spin/${String(i).padStart(2, "0")}.webp`)) },
+  images: { hero: asset(`/demo/images/${slug}/hero.webp`), card: asset(`/demo/images/${slug}/hero.webp`), details: [asset(`/demo/images/${slug}/detail-1.webp`), asset(`/demo/images/${slug}/detail-2.webp`)], spin: Array.from({ length: slug === "bankura-horse" ? 28 : 36 }, (_, i) => asset(`/demo/images/${slug}/spin/${String(i).padStart(2, "0")}.webp`)) },
   // Every demo piece ships a GLB; paintings and textiles have no 3D tab in v1 (§3.4.2).
   model: !["pattachitra", "kalamkari"].includes(craft) ? { glb: asset(`/demo/models/${slug}.glb`), poster: asset(`/demo/images/${slug}/hero.webp`), sizeMB: 2 } : null,
   ledger: ledgerFor(inr), label: "Demonstration piece · illustrative price", isDemo: true,
@@ -158,7 +168,7 @@ const founderPieces: Piece[] = founder.map((f) => ({
   price: { amountMinor: f.inr * 100, currency: "INR" }, priceConfirmed: false,
   edition: { kind: f.kind }, leadWeeks: f.kind === "OPEN" ? [2, 4] : [3, 6],
   dimensionsCm: { h: f.dims[0], w: f.dims[1], d: f.dims[2] }, weightG: f.weightG, materials: f.materials, story: f.story, care: f.care,
-  images: { hero: product(f.slug, "hero"), details: [product(f.slug, "detail-1"), product(f.slug, "detail-2")], spin: [], cutout: product(f.slug, "cutout") },
+  images: { hero: product(f.slug, "hero"), card: product(f.slug, "cutout"), details: [product(f.slug, "detail-1"), product(f.slug, "detail-2")], spin: [], cutout: product(f.slug, "cutout") },
   model: null, ledger: ledgerFor(f.inr), ...(f.sacred ? { isSacredFigure: true } : {}),
   label: "An ASTITVA piece", isDemo: false,
 }));
@@ -166,14 +176,15 @@ const founderPieces: Piece[] = founder.map((f) => ({
 // Demo pieces keep their place first so their demo serials stay stable; the founder's pieces follow.
 const pieces: Piece[] = [...demoPieces, ...founderPieces];
 
-const journal: JournalPost[] = [
-  { slug: "what-lost-wax-means", title: "What lost-wax means", dek: "Every cire-perdue casting begins as a model that will be destroyed.", date: "2026-10-02", image: img("dhokra"), isDemo: true,
-    body: ["In lost-wax casting, a form is modelled in wax (in Dhokra, over a clay core; in South Indian bronze icons, usually solid), encased in clay, and heated until the wax runs out. Metal takes its place.", "Because the mould is broken to release the casting, no two pieces are identical. Variation is the record of the method, not a flaw.", "This is a general introduction written for the demonstration site."] },
-  { slug: "reading-a-handmade-surface", title: "Reading a handmade surface", dek: "Tool marks, burnish and small asymmetries tell you how a piece was made.", date: "2026-10-20", image: img("longpi"), isDemo: true,
+// `image` mirrors `cover` for existing callers (see JournalPost).
+const journal: JournalPost[] = ([
+  { slug: "what-lost-wax-means", title: "What lost-wax means", dek: "Every cire-perdue casting begins as a model that will be destroyed.", date: "2026-10-02", cover: product("standing-bronze-figure", "hero"), isDemo: true,
+    body: ["In lost-wax casting, a form is modelled in wax (in Dhokra, over a clay core; in South Indian bronze icons, usually solid), encased in clay, and heated until the wax runs out. Metal takes its place.", "Because the mould is broken to release the casting, no two pieces are identical. Variation is the record of the method, not a flaw."] },
+  { slug: "reading-a-handmade-surface", title: "Reading a handmade surface", dek: "Tool marks, burnish and small asymmetries tell you how a piece was made.", date: "2026-10-20", cover: img("longpi"), isDemo: true,
     body: ["Hammered metal shows faint facets; turned wood shows concentric rings; hand-built clay shows the pressure of fingers.", "Learning to see these marks is the easiest way to understand what you are buying and why it costs what it does."] },
-  { slug: "why-provenance-matters", title: "Why provenance matters", dek: "A certificate is only useful if it says something checkable.", date: "2026-11-10", image: img("pattachitra"), isDemo: true,
+  { slug: "why-provenance-matters", title: "Why provenance matters", dek: "A certificate is only useful if it says something checkable.", date: "2026-11-10", cover: img("pattachitra"), isDemo: true,
     body: ["Provenance answers who made a piece, where, and with what. It protects makers from imitation and buyers from misdescription.", "Geographical Indication registrations protect some craft names; we state GI status only where it can be verified.", "Certificates on this site are demonstration certificates."] },
-];
+] satisfies Omit<JournalPost, "image">[]).map((j) => ({ ...j, image: j.cover }));
 
 // ---------------------------------------------------------------------------
 // Demo serials and certificates
@@ -250,6 +261,14 @@ export const getPieces = (f?: { craftSlug?: string; category?: string; makerSlug
 /** True when the piece belongs to the collection, as its home category or through `alsoIn`. */
 export const inCategory = (p: Piece, category: string) => p.category === category || (p.alsoIn ?? []).some((c) => c === category);
 export const getPiece = (slug: string) => pieces.find((p) => p.slug === slug) ?? null;
+/**
+ * Where a piece was made, from its maker's record (never from the craft's demo region): "" while the region is to be
+ * confirmed, which is always the case for the house's own workshops for now.
+ */
+export const piecePlace = (p: Piece) => {
+  const m = getMaker(p.makerSlug);
+  return m ? placeLabel(m.district, m.state) : "";
+};
 export const getJournal = () => [...journal].sort((a, b) => b.date.localeCompare(a.date));
 export const getPost = (slug: string) => journal.find((j) => j.slug === slug) ?? null;
 

@@ -52,7 +52,7 @@ export default function CarePage() {
         aria-labelledby="by-craft"
         heading={{ label: "By craft", title: "Care guides", id: "by-craft", intro: "Each guide gathers the care notes of that craft's pieces with the guidance for its material." }}
       >
-        <CardGrid kind="pieces" max={3} aria-label="Care guides">
+        <CardGrid kind="pieces" max={4} aria-label="Care guides">
           {crafts.map((c) => (
             <CraftTile key={c.slug} craft={c} href={`/care/${c.slug}`} meta={materialCareFor(c).title} />
           ))}

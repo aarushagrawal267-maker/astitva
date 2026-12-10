@@ -38,7 +38,10 @@ export function ListingBody({ pieces, searchParams, path, allowHang = false, ext
   const lookups: Lookups = { crafts: new Map(crafts.map((c) => [c.slug, c])), makers: new Map(makers.map((m) => [m.slug, m])) };
   const q = parseListingQuery(searchParams);
   const refined = isRefined(q);
-  const result = applyListing(pieces, q, lookups);
+  // The house's own pieces (the founder's photographs, not demonstrations) lead the house order; the
+  // sort is stable, so the catalogue order holds within each group and ties in other sorts keep it too.
+  const ordered = [...pieces].sort((a, b) => Number(a.isDemo) - Number(b.isDemo));
+  const result = applyListing(ordered, q, lookups);
   const mode = allowHang && !refined ? "hang" : "compare";
 
   const present = new Set(pieces.map((p) => p.craftSlug));

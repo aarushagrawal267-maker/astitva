@@ -14,8 +14,9 @@ import { Turnstile } from "./turnstile";
 import type { FormState } from "./preview-actions";
 import { useAuthForm } from "./use-auth-form";
 import { FIELD, hasErrors, NAME_MAX, PASSWORD_HINT, PASSWORD_MAX, PASSWORD_MIN, validateRegister } from "./validation";
+import { REPLY_WINDOW } from "@/messages/en/shell";
 
-const REPLY = "We reply within two working days.";
+const REPLY = `We reply within ${REPLY_WINDOW.clientCare}.`;
 
 /**
  * Sends an "Account request" to the house: the name and email only. The password is checked here and

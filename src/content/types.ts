@@ -34,15 +34,25 @@ export type Piece = {
   edition: { kind: "ONE_OF_A_KIND" | "LIMITED" | "OPEN"; size?: number; taken?: number };
   leadWeeks: [number, number]; dimensionsCm: { h: number; w: number; d: number }; weightG: number;
   materials: string[]; story: string; care: string[];
-  /** `cutout`: a transparent-background image for the Viewing Room (pieces without a 3D model). */
-  images: { hero: string; details: string[]; spin: string[]; cutout?: string }; model: { glb: string; poster: string; sizeMB: number } | null;
+  /**
+   * `card`: the image for grids and tiles (PieceCard, maker and craft tiles): the cut-out for the founder's pieces
+   * (set on a paper plate), the hero render for demo pieces. `cutout`: a transparent-background image for the Viewing Room.
+   */
+  images: { hero: string; card: string; details: string[]; spin: string[]; cutout?: string }; model: { glb: string; poster: string; sizeMB: number } | null;
   ledger: { artisan: number; materials: number; packaging: number; overhead: number; taxes: number };
   /** A deity or sacred figure: shown and placed with respect (no playful framing, never on the floor). */
   isSacredFigure?: boolean;
   label: string; isDemo: boolean;
 };
-export type JournalPost = { slug: string; title: string; dek: string; date: string; body: string[]; image: string; isDemo: true };
+export type JournalPost = {
+  slug: string; title: string; dek: string; date: string; body: string[];
+  /** The post's one cover image, used everywhere the post is shown. */
+  cover: string;
+  /** @deprecated Same as `cover`; kept for existing callers. */
+  image: string;
+  isDemo: true;
+};
 // Implemented in src/content/index.ts: getCategories, getCategory, getCrafts, getCraft, getMakers, getMaker, getPieces,
-// getPiece, getJournal, getPost, searchAll(q), demoSerial(slug), demoCertificate(code) (DEMO, SUPERSEDED, SUSPENDED,
+// getPiece, getJournal, getPost, searchAll(q), placeLabel(region, state), piecePlace(piece), inCategory(piece, category), demoSerial(slug), demoCertificate(code) (DEMO, SUPERSEDED, SUSPENDED,
 // REVOKED, NOT_FOUND, MALFORMED), demoCertificateCodes, demoStatusCertificates, viewingRoomHang() (9 piece slugs, each
 // with the Viewing Room anchor key it stands at).

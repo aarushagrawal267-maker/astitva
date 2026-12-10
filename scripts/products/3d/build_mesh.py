@@ -56,7 +56,7 @@ CONFIG = {
         material="wood",
     ),
     "standing-bronze-figure": dict(
-        kind="figure", box=(60, 300, 520, 1120), screen=True, height_m=0.60, grade=(1.0, 0.98, 0.88),
+        kind="figure", box=(60, 300, 520, 1120), screen=True, height_m=0.60, grade=(1.0, 0.98, 0.88), clahe=2.2,
         seg={},
         # turned base: a disc on a domed foot
         base=dict(shape="round", top_back=957, top=976, bottom=1094, mask_rows=(976, 1080)),
@@ -462,6 +462,10 @@ def build_figure(slug, cfg, out):
     front = fill_outside(rgb, mask, erode=2)
     if "grade" in cfg:  # the screen photos carry a magenta cast: warm them back toward the material
         front = np.clip(front.astype(np.float32) * np.array(cfg["grade"], np.float32), 0, 255).astype(np.uint8)
+    if cfg.get("clahe"):  # a soft photo under a metallic material reads flat: lift local contrast
+        lab = cv2.cvtColor(front, cv2.COLOR_RGB2LAB)
+        lab[..., 0] = cv2.createCLAHE(clipLimit=cfg["clahe"], tileGridSize=(8, 8)).apply(lab[..., 0])
+        front = cv2.cvtColor(lab, cv2.COLOR_LAB2RGB)
     # assumed back: the mirrored photo with its features dissolved (no ghost face), keeping the grain
     low = masked_blur(front.astype(np.float32), mask, px(0.016))
     grain = front.astype(np.float32) - cv2.GaussianBlur(front.astype(np.float32), (0, 0), 1.5)

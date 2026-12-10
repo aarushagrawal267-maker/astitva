@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { PageHeader, Section, TextLink } from "@/components/system";
+import { REPLY_WINDOW } from "@/messages/en/shell";
 
 /**
  * The composition shared by the sign-in pages (§5.8, §5B.11; RESTRUCTURE_PLAN §3): the PageHeader
@@ -78,6 +79,6 @@ export function AuthAside({ blocks }: { blocks: AuthAsideBlock[] }) {
 /** The help block every token page ends with. */
 export const HELP_BLOCK: AuthAsideBlock = {
   title: "Need a hand?",
-  text: "Client care replies within two working days and can help with any account or order.",
+  text: `Client care replies within ${REPLY_WINDOW.clientCare} and can help with any account or order.`,
   link: { href: "/contact", label: "Write to the house" },
 };

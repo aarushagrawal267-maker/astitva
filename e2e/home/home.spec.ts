@@ -31,7 +31,7 @@ test.describe("Home", () => {
       "The crafts of the house",
       "How a commission works",
       "Own a piece? Verify it.",
-      "Work with the house",
+      "Build with us",
       "From the journal",
       "Speak with the house",
     ];
@@ -114,12 +114,14 @@ test.describe("Home", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("The Viewing Room");
   });
 
-  test("crafts band shows six tiles and links to Browse by craft in Collections", async ({ page }) => {
+  test("crafts band shows six distinct thumbnails and links to Browse by craft in Collections", async ({ page }) => {
     await page.goto("/");
     const crafts = page.getByRole("region", { name: "The crafts of the house" });
     await expect(crafts.getByRole("article")).toHaveCount(6);
     await expect(crafts.getByRole("link", { name: "Browse by craft" })).toHaveAttribute("href", /\/collections#crafts$/);
     await expect(crafts.getByRole("article").first().getByRole("link")).toHaveAttribute("href", /\/crafts\/[^/]+$/);
+    const srcs = await crafts.locator("img").evaluateAll((els) => els.map((el) => el.getAttribute("src")));
+    expect(new Set(srcs).size, "no craft image repeats").toBe(srcs.length);
   });
 
   test("how a commission works shows four steps", async ({ page }) => {
@@ -131,7 +133,7 @@ test.describe("Home", () => {
 
   test("collaborations band links to /collaborations", async ({ page }) => {
     await page.goto("/");
-    const band = page.getByRole("region", { name: "Work with the house" });
+    const band = page.getByRole("region", { name: "Build with us" });
     await expect(band.getByRole("link", { name: "Collaborate with us" })).toHaveAttribute("href", /\/collaborations$/);
   });
 

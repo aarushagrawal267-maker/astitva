@@ -169,6 +169,29 @@
     line-height: var(--type-h3-lh);
   }
 
+  /* ------------------------------------------------------------ Crafts row */
+
+  /* A compact row of 1:1 thumbnails: three per row on phones, six from 64rem. */
+  .home .home-crafts.sys-cardgrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px 12px;
+  }
+
+  .home-crafts .sys-card__title {
+    font-size: var(--type-small-size);
+  }
+
+  .home-crafts .sys-card__meta {
+    font-size: var(--type-caption-size);
+  }
+
+  @media (min-width: 64rem) {
+    .home .home-crafts.sys-cardgrid {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 32px var(--grid-gutter);
+    }
+  }
+
   /* ------------------------------------------------------- Collaborations band */
 
   .home-collab__title {

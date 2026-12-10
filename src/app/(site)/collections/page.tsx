@@ -26,14 +26,13 @@ export default function CollectionsIndex() {
   return (
     <>
       <PageHeader
-        label="Collections"
         title="Collections"
         standfirst="Four ways into the house: pieces for the home, works of art, gifts, and pieces made only once or in very small numbers."
         actions={<TextLink href="/collections/all">See all {pieces.length} pieces</TextLink>}
       />
 
       <Section aria-labelledby="categories-heading" heading={{ title: "The four collections", id: "categories-heading", action: { label: "All pieces", href: "/collections/all" } }}>
-        <CardGrid max={4} aria-label="Collections">
+        <CardGrid max={4} className="cat-four" aria-label="Collections">
           {categories.map((c, i) => {
             const n = count(c.slug);
             return (
@@ -47,8 +46,6 @@ export default function CollectionsIndex() {
                 priority={i < 4}
                 framed={isPhotograph(c.hero.pieceSlug)}
                 as="h3"
-                variant="feature"
-                cue="Explore the collection"
               />
             );
           })}

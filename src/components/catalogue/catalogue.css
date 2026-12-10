@@ -179,3 +179,8 @@
 .cat-framed .sys-card__img,
 .cat-framed .sys-plate__frame > img { box-sizing: border-box; padding: 6%; background-color: var(--paper); }
 
+
+/* -------- The four category tiles on /collections: four across from 64rem (no orphan in a row of three),
+ * and never wider than about 460 px, so the founder's photographs are not blown up past their detail. */
+.cat-four > li { max-inline-size: 460px; }
+@media (min-width: 64rem) { .sys-cardgrid.cat-four { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
